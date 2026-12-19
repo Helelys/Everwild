@@ -13,3 +13,7 @@ production/session-state/
 .scratch/
 .claude/agent-memory/
 .claude/worktrees/
+
+# pxl: previas ampliadas e anotacoes do visualizador (geradas)
+art_src/**/_preview/
+art_src/**/_feedback/

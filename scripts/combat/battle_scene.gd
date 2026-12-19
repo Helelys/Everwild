@@ -102,7 +102,9 @@ const ANIM_POSITION_DEFAULT: Vector2 = Vector2(120.0, 36.0)
 ## pes ficam na linha 72, 6 px abaixo do que a folha 96x96 em 0.6667 punha,
 ## por isso o ponto sobe 6 px. As medidas acima valem para as criaturas V2.
 const ANIM_LAYOUT := {
-	MonsterCatalog.VARKHAN_ID: {"scale": 1.0, "position": Vector2(120.0, 30.0)},
+	# Varkhan (arte de referencia do usuario): quadro 96x96 com os pes na
+	# linha 88, entao o ponto sobe mais 8 px. A frente ja' olha para o jogador.
+	MonsterCatalog.VARKHAN_ID: {"scale": 1.0, "position": Vector2(120.0, 22.0)},
 	MonsterCatalog.NERITH_ID: {"scale": 1.0, "position": Vector2(120.0, 30.0)},
 	MonsterCatalog.SYLVARN_ID: {"scale": 1.0, "position": Vector2(120.0, 30.0)},
 	MonsterCatalog.KAEDRON_ID: {"scale": 1.0, "position": Vector2(120.0, 30.0)},
@@ -121,7 +123,6 @@ const ANIM_LAYOUT := {
 ## quando estao do lado do jogador). Do lado do adversario elas sao espelhadas
 ## com flip_h (PX-09 permite) para olharem para o jogador.
 const FACES_RIGHT := {
-	MonsterCatalog.VARKHAN_ID: true,
 	MonsterCatalog.NERITH_ID: true,
 	MonsterCatalog.SYLVARN_ID: true,
 	MonsterCatalog.KAEDRON_ID: true,
@@ -135,6 +136,11 @@ const FACES_RIGHT := {
 	MonsterCatalog.ELARION_ID: true,
 	MonsterCatalog.MYRTHALIS_ID: true,
 	MonsterCatalog.DRAEVEN_ID: true,
+}
+## Criaturas com vista de costas (estilo GBA): do lado do jogador usam este
+## SpriteFrames em vez do ANIM_SETS, com os mesmos nomes de animacao.
+const BACK_ANIM_SETS := {
+	MonsterCatalog.VARKHAN_ID: "res://art/varkhan/varkhan_back_frames.tres",
 }
 const ELEMENT_COLORS := {
 	MonsterData.Element.FIRE: Palette.ELEM_FIRE,
@@ -359,7 +365,7 @@ func _refresh_side(monster: BattleMonster, sprite: TextureRect, anim: AnimatedSp
 	if monster == null:
 		return
 	sprite.texture = monster.sprite
-	var frames: SpriteFrames = _anim_frames(monster)
+	var frames: SpriteFrames = _anim_frames(monster, anim)
 	var animated: bool = frames != null
 	# Criaturas animadas sao desenhadas pelo AnimatedSprite2D; o PNG do catalogo
 	# continua no TextureRect (contrato da Etapa 6), apenas transparente.
@@ -473,10 +479,12 @@ func _arena_point(anim: AnimatedSprite2D) -> Vector2:
 
 ## SpriteFrames da criatura (null quando ela usa o PNG 32x32 do catalogo).
 ## O recurso e' carregado uma vez por cena e reaproveitado nos dois paineis.
-func _anim_frames(monster: BattleMonster) -> SpriteFrames:
+func _anim_frames(monster: BattleMonster, anim: AnimatedSprite2D = null) -> SpriteFrames:
 	if monster == null:
 		return null
 	var path: String = ANIM_SETS.get(monster.monster_id, "")
+	if anim != null and anim == _player_anim and BACK_ANIM_SETS.has(monster.monster_id):
+		path = BACK_ANIM_SETS[monster.monster_id]
 	if path == "":
 		return null
 	if not _frames_cache.has(path):
@@ -488,7 +496,7 @@ func _anim_frames(monster: BattleMonster) -> SpriteFrames:
 func _play_anim(anim: AnimatedSprite2D, monster: BattleMonster, anim_name: StringName) -> void:
 	if anim == null:
 		return
-	var frames: SpriteFrames = _anim_frames(monster)
+	var frames: SpriteFrames = _anim_frames(monster, anim)
 	if frames == null:
 		return
 	if anim.sprite_frames != frames:
