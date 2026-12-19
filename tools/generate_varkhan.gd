@@ -28,6 +28,7 @@ func _initialize() -> void:
 			pending = true
 			continue
 		_save_resource(_build_frames(texture), paths["frames"])
+	_save_png(VarkhanArt.portrait(), VarkhanArt.PORTRAIT_PATH)
 	_save_previews()
 	if pending:
 		print("Folhas gravadas. Rode '--import' e execute este gerador de novo para gravar os SpriteFrames.")

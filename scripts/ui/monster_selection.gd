@@ -15,6 +15,14 @@ extends Control
 signal monster_confirmed(monster_id: StringName)
 
 const CARD_NODE_PREFIX := "Option_"
+## Retratos grandes no lugar do icone 32x32 do catalogo, mostrados no tamanho
+## real (1:1, sem esticar). Quem nao esta aqui usa monster.sprite em 64x64.
+const PORTRAITS := {
+	&"varkhan": "res://art/varkhan/varkhan_portrait.png",
+}
+## Altura da area da imagem em todos os cartoes (a do maior retrato), para os
+## nomes ficarem na mesma linha; o icone 32x32 continua ampliado 2x.
+const SPRITE_BOX_HEIGHT := 71.0
 const Palette := preload("res://scripts/art/palette.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const ELEMENT_COLORS := {
@@ -228,10 +236,14 @@ func _create_card(monster: MonsterData) -> PanelContainer:
 
 	var sprite := TextureRect.new()
 	sprite.name = "Sprite"
-	sprite.texture = monster.sprite
-	sprite.custom_minimum_size = Vector2(64, 64)
+	sprite.texture = portrait_for(monster)
 	sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	if sprite.texture != monster.sprite and sprite.texture != null:
+		sprite.custom_minimum_size = Vector2(sprite.texture.get_width(), maxf(sprite.texture.get_height(), SPRITE_BOX_HEIGHT))
+		sprite.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	else:
+		sprite.custom_minimum_size = Vector2(64, SPRITE_BOX_HEIGHT)
+		sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	sprite.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	content.add_child(sprite)
@@ -327,3 +339,11 @@ func _on_yes_pressed() -> void:
 
 func _on_no_pressed() -> void:
 	cancel_confirmation()
+
+
+## Imagem do cartao: o retrato de PORTRAITS quando existe, senao o icone do catalogo.
+static func portrait_for(monster: MonsterData) -> Texture2D:
+	var path: String = PORTRAITS.get(monster.id, "")
+	if path != "" and ResourceLoader.exists(path, "Texture2D"):
+		return load(path) as Texture2D
+	return monster.sprite

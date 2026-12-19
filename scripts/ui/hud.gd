@@ -33,6 +33,19 @@ func _ready() -> void:
 	_notice_label.text = ""
 	_set_notice_visible(false)
 	set_process(false)
+	# Opcoes > Jogo > "Mostrar dicas de teclas" liga/desliga a placa de dicas.
+	var settings := GameSettings.instance(self)
+	if settings != null:
+		_apply_hints(bool(settings.get_value(&"show_hints")))
+		settings.setting_changed.connect(func(key: StringName, value: Variant) -> void:
+			if key == &"show_hints":
+				_apply_hints(bool(value)))
+
+
+func _apply_hints(show: bool) -> void:
+	var plate := get_node_or_null("HintPlate") as CanvasItem
+	if plate != null:
+		plate.visible = show
 
 
 func _process(delta: float) -> void:

@@ -237,7 +237,7 @@ func _check_selection_options() -> void:
 		var element_label := card.get_node_or_null("Margin/Content/ElementLabel") as Label
 		var desc_label := card.get_node_or_null("Margin/Content/DescriptionLabel") as Label
 		var stats := card.get_node_or_null("Margin/Content/Stats") as GridContainer
-		if sprite == null or sprite.texture != monster.sprite:
+		if sprite == null or sprite.texture != preload("res://scripts/ui/monster_selection.gd").portrait_for(monster):
 			cards_ok = false
 		if name_label == null or name_label.text != monster.display_name:
 			cards_ok = false

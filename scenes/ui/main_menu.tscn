@@ -109,49 +109,6 @@ custom_minimum_size = Vector2(128, 20)
 layout_mode = 2
 text = "Sair"
 
-[node name="Options" type="VBoxContainer" parent="Center/Layout/Panel/Margin"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-
-[node name="OptionsTitle" type="Label" parent="Center/Layout/Panel/Margin/Options"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Opções"
-horizontal_alignment = 1
-
-[node name="MusicRow" type="HBoxContainer" parent="Center/Layout/Panel/Margin/Options"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(128, 20)
-layout_mode = 2
-
-[node name="MusicLabel" type="Label" parent="Center/Layout/Panel/Margin/Options/MusicRow"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Música"
-
-[node name="MusicSlider" type="HSlider" parent="Center/Layout/Panel/Margin/Options/MusicRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(56, 12)
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
-step = 10.0
-value = 80.0
-
-[node name="MusicValue" type="Label" parent="Center/Layout/Panel/Margin/Options/MusicRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(24, 0)
-layout_mode = 2
-text = "80%"
-horizontal_alignment = 2
-
-[node name="BackButton" type="Button" parent="Center/Layout/Panel/Margin/Options"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(128, 20)
-layout_mode = 2
-text = "Voltar"
-
 [node name="Version" type="Label" parent="."]
 unique_name_in_owner = true
 layout_mode = 0

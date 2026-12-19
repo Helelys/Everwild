@@ -24,6 +24,8 @@ const SIDES := {
 	&"back": {"sheet": "res://art/varkhan/varkhan_back_sheet.png", "frames": "res://art/varkhan/varkhan_back_frames.tres"},
 }
 const PREVIEW_DIR := "res://tools/_preview/"
+## Retrato da tela de escolha de inicial: a pose de frente, no tamanho real.
+const PORTRAIT_PATH := "res://art/varkhan/varkhan_portrait.png"
 const ANIMATIONS: Array[Dictionary] = VarkhanArt.ANIMATIONS
 ## Linhas acima desta distancia dos pes "respiram" (sobem 1 px).
 const BREATH_FROM_FEET := 14
@@ -93,6 +95,21 @@ static func frame(side: StringName, anim: String, f: int) -> Image:
 				img = _dither(img, steps[f])
 			return _place(img, 0, hop[f])
 	return Image.create_empty(FRAME_SIZE, FRAME_SIZE, false, Image.FORMAT_RGBA8)
+
+
+## Pose de frente inteira (retrato da escolha de inicial), alfa 0/1.
+static func portrait() -> Image:
+	var pose: Image = _pose("vk_front")
+	return _place_tight(pose)
+
+
+static func _place_tight(pose: Image) -> Image:
+	var out: Image = pose.duplicate() as Image
+	for y in out.get_height():
+		for x in out.get_width():
+			var c: Color = out.get_pixel(x, y)
+			out.set_pixel(x, y, Color(c.r, c.g, c.b, 1.0) if c.a >= 0.5 else Color(0, 0, 0, 0))
+	return out
 
 
 # ------------------------------------------------------------------ poses
