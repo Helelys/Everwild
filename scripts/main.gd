@@ -267,7 +267,9 @@ func _connect_region(region: Node2D) -> void:
 
 
 func _on_harvested(item_id: StringName, amount: int) -> void:
-	_inventory.add_item(item_id, amount)
+	var added: int = _inventory.add_item(item_id, amount)
+	if added < amount and _ui != null:
+		_ui.show_notice("Mochila cheia! %d item(ns) ficaram de fora." % (amount - added))
 
 
 ## True enquanto a cena de batalha selvagem esta aberta por cima do mapa.

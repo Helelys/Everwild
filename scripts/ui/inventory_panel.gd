@@ -1,26 +1,51 @@
 extends Control
-## Painel de inventario: lista os itens armazenados com icone e quantidade.
+## Mochila (tecla I): 30 espacos em 3 fileiras de 10, com pilhas de ate' 99,
+## no estilo de caderno de madeira (scripts/ui/backpack_ui.gd). Embaixo fica o
+## resumo do fazendeiro: retrato, dia, moedas e monstros capturados, e o nome
+## do item sob o mouse.
 ##
 ## Apenas le o inventario e se atualiza pelo sinal "changed"; nao conhece
-## agricultura nem economia. Aberto/fechado pela tecla I (acao
-## "toggle_inventory" tratada em game_ui.gd).
+## agricultura nem economia (o resumo chega por set_summary, de game_ui.gd).
+## A aba "Monstros" pede a game_ui.gd para trocar de painel (tab_requested).
 
 const ItemData = preload("res://scripts/inventory/item_data.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
-const SLOT_SIZE := Vector2(22, 22)
-const ICON_OFFSET := Vector2(3, 3)
+const Palette := preload("res://scripts/art/palette.gd")
+const BackpackUi := preload("res://scripts/ui/backpack_ui.gd")
 
-@onready var _grid: GridContainer = $Frame/ItemsGrid
-@onready var _empty_label: Label = $Frame/EmptyLabel
+const FRAME_SIZE := Vector2(268, 200)
+const DIVIDER_Y := 92
+const COLUMNS := 10
+const SLOT_SIZE := Vector2(22, 22)
+const SLOT_GAP := 2
+const ICON_OFFSET := Vector2(3, 3)
+const GRID_TOP := 14
+const PLAYER_SHEET := "res://assets/characters/player/player_sheet.png"
+const PLAYER_FRAME := Rect2(0, 0, 16, 24)
+const COIN_ICON := "res://assets/ui/coin.png"
+## Margem do numero da pilha dentro do espaco (mesma regra dos espacos V1).
+const COUNT_MARGIN := UiTheme.SLOT_MARGIN - 3
+
+## A aba pedida pelo jogador (BackpackUi.TAB_MONSTERS abre os monstros).
+signal tab_requested(tab: StringName)
 
 var _inventory: Inventory
-var _slot_texture: Texture2D
+var _frame: Control
+var _grid: GridContainer
+var _empty_label: Label
+var _detail_label: Label
+var _day_label: Label
+var _coins_label: Label
+var _souls_label: Label
+var _selected := -1
 
 
 func _ready() -> void:
 	visible = false
 	theme = UiTheme.shared()
-	_slot_texture = load(UiTheme.SLOT_TEXTURE_PATH)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_build()
+	_refresh()
 
 
 ## Liga o painel ao inventario (feito por game_ui.gd).
@@ -31,6 +56,15 @@ func bind(inventory: Inventory) -> void:
 	if _inventory != null:
 		_inventory.changed.connect(_refresh)
 	_refresh()
+
+
+## Resumo exibido embaixo (dia, moedas e monstros capturados "1/5").
+func set_summary(day: int, coins: int, souls_text: String) -> void:
+	if _day_label == null:
+		return
+	_day_label.text = "Dia %d" % maxi(day, 1)
+	_coins_label.text = "%d moedas" % coins
+	_souls_label.text = "Monstros: %s" % souls_text
 
 
 func toggle() -> void:
@@ -53,60 +87,170 @@ func is_open() -> bool:
 	return visible
 
 
-## Quantidade de espacos exibidos (usado pela validacao).
+## Espacos ocupados (0 com a mochila vazia).
 func get_slot_count() -> int:
-	return _grid.get_child_count()
+	return _inventory.get_used_slots() if _inventory != null else 0
 
 
-## Quantidade exibida no espaco do item (0 se o item nao esta na grade).
+## Espacos da mochila (sempre 30, ocupados ou nao).
+func get_capacity() -> int:
+	return _inventory.capacity if _inventory != null else Inventory.DEFAULT_CAPACITY
+
+
+## Soma das quantidades exibidas de um item em todos os espacos.
 func get_displayed_count(item_id: StringName) -> int:
-	var slot := _grid.get_node_or_null("Slot_" + String(item_id))
-	if slot == null:
+	if _grid == null or _inventory == null:
 		return 0
-	var label := slot.get_node_or_null("Count") as Label
-	if label == null:
-		return 0
-	return int(label.text)
+	var total := 0
+	var slots: Array = _inventory.get_slots()
+	for index in slots.size():
+		if slots[index] != null and slots[index]["id"] == item_id:
+			var label := _grid.get_child(index).get_node_or_null("Count") as Label
+			if label != null:
+				total += int(label.text) if not label.text.is_empty() else 1
+	return total
 
 
-func _refresh() -> void:
-	if _grid == null:
-		return
-	for child in _grid.get_children():
-		_grid.remove_child(child)
-		child.queue_free()
-	var items: Array[Dictionary] = _inventory.get_items() if _inventory != null else []
-	_empty_label.visible = items.is_empty()
-	_grid.visible = not items.is_empty()
-	for entry in items:
-		_grid.add_child(_create_slot(entry["id"], entry["count"]))
+## Texto da linha de detalhe (nome do item sob o mouse ou selecionado).
+func get_detail_text() -> String:
+	return _detail_label.text if _detail_label != null else ""
 
 
-func _create_slot(item_id: StringName, count: int) -> Control:
-	var slot := NinePatchRect.new()
-	slot.name = "Slot_" + String(item_id)
-	slot.texture = _slot_texture
-	slot.patch_margin_left = UiTheme.SLOT_MARGIN
-	slot.patch_margin_top = UiTheme.SLOT_MARGIN
-	slot.patch_margin_right = UiTheme.SLOT_MARGIN
-	slot.patch_margin_bottom = UiTheme.SLOT_MARGIN
-	slot.custom_minimum_size = SLOT_SIZE
-	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+func _build() -> void:
+	_frame = BackpackUi.build_frame(self, FRAME_SIZE, DIVIDER_Y, BackpackUi.TAB_BAG,
+		func(tab: StringName) -> void: tab_requested.emit(tab), close)
+	_grid = GridContainer.new()
+	_grid.name = "ItemsGrid"
+	_grid.columns = COLUMNS
+	_grid.add_theme_constant_override("h_separation", SLOT_GAP)
+	_grid.add_theme_constant_override("v_separation", SLOT_GAP)
+	var grid_width: float = COLUMNS * SLOT_SIZE.x + (COLUMNS - 1) * SLOT_GAP
+	_grid.position = Vector2(floor((FRAME_SIZE.x - grid_width) / 2.0), GRID_TOP)
+	_grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_frame.add_child(_grid)
+	for index in Inventory.DEFAULT_CAPACITY:
+		_grid.add_child(_create_slot(index))
+
+
+	# Parte de baixo: retrato e resumo do fazendeiro.
+	var portrait := BackpackUi.make_portrait_box("Portrait", Vector2(40, 52))
+	portrait.position = Vector2(16, DIVIDER_Y + 10)
+	_frame.add_child(portrait)
+	var atlas := AtlasTexture.new()
+	atlas.atlas = load(PLAYER_SHEET) as Texture2D
+	atlas.region = PLAYER_FRAME
+	var player := TextureRect.new()
+	player.name = "Player"
+	player.texture = atlas
+	player.position = Vector2(12, 52 - 24 - 6)
+	player.size = PLAYER_FRAME.size
+	player.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	portrait.add_child(player)
+	var you := BackpackUi.ink_label("PlayerName", "Voce", UiTheme.FONT_SIZE_SMALL)
+	you.position = Vector2(16, DIVIDER_Y + 63)
+	you.size = Vector2(40, 10)
+	you.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_frame.add_child(you)
+
+	var farm := BackpackUi.ink_label("FarmLabel", "Fazenda Everwild", UiTheme.FONT_SIZE_SECTION)
+	farm.position = Vector2(70, DIVIDER_Y + 9)
+	farm.size = Vector2(180, 12)
+	_frame.add_child(farm)
+	_day_label = BackpackUi.ink_label("DayLabel", "Dia 1", UiTheme.FONT_SIZE_BODY, Palette.WOOD_SHADE)
+	_day_label.position = Vector2(70, DIVIDER_Y + 22)
+	_day_label.size = Vector2(180, 10)
+	_frame.add_child(_day_label)
+	var coin := TextureRect.new()
+	coin.name = "CoinIcon"
+	coin.texture = load(COIN_ICON) as Texture2D
+	coin.position = Vector2(70, DIVIDER_Y + 35)
+	coin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_frame.add_child(coin)
+	_coins_label = BackpackUi.ink_label("CoinsLabel", "0 moedas", UiTheme.FONT_SIZE_BODY)
+	_coins_label.position = Vector2(84, DIVIDER_Y + 35)
+	_coins_label.size = Vector2(160, 10)
+	_frame.add_child(_coins_label)
+	_souls_label = BackpackUi.ink_label("SoulsLabel", "Monstros: 0/5", UiTheme.FONT_SIZE_BODY)
+	_souls_label.position = Vector2(70, DIVIDER_Y + 48)
+	_souls_label.size = Vector2(180, 10)
+	_frame.add_child(_souls_label)
+
+	_detail_label = BackpackUi.ink_label("DetailLabel", "", UiTheme.FONT_SIZE_BODY, Palette.WOOD_SHADE)
+	_detail_label.position = Vector2(70, DIVIDER_Y + 63)
+	_detail_label.size = Vector2(186, 10)
+	_frame.add_child(_detail_label)
+	_empty_label = BackpackUi.ink_label("EmptyLabel", "A mochila esta vazia.", UiTheme.FONT_SIZE_BODY,
+		Palette.WOOD_SHADE)
+	_empty_label.position = _detail_label.position
+	_empty_label.size = _detail_label.size
+	_frame.add_child(_empty_label)
+
+	var footer := BackpackUi.ink_label("FooterHint", "I / Esc: fechar   R: monstros",
+		UiTheme.FONT_SIZE_SMALL, Palette.WOOD_MID)
+	footer.position = Vector2(14, FRAME_SIZE.y - 18)
+	footer.size = Vector2(FRAME_SIZE.x - 28, 10)
+	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_frame.add_child(footer)
+
+
+func _create_slot(index: int) -> Control:
+	var slot := BackpackUi.make_slot("Slot_%d" % (index + 1), SLOT_SIZE)
 	var icon := TextureRect.new()
 	icon.name = "Icon"
-	icon.texture = ItemData.icon(item_id)
 	icon.position = ICON_OFFSET
 	icon.size = Vector2(16, 16)
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	slot.add_child(icon)
 	var count_label := Label.new()
 	count_label.name = "Count"
-	count_label.text = str(count)
-	count_label.position = Vector2(2, 7)
-	count_label.size = Vector2(19, 13)
+	# Ocupa o espaco todo e alinha embaixo a direita (o texto nao vaza).
+	count_label.position = Vector2(COUNT_MARGIN, -1)
+	count_label.size = Vector2(SLOT_SIZE.x - COUNT_MARGIN - 1, SLOT_SIZE.y)
 	count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	count_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	count_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UiTheme.style_slot_count(count_label)
 	slot.add_child(count_label)
+	slot.mouse_entered.connect(_show_detail.bind(index))
+	slot.mouse_exited.connect(_show_detail.bind(_selected))
+	slot.gui_input.connect(_on_slot_input.bind(index))
 	return slot
+
+
+func _on_slot_input(event: InputEvent, index: int) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		_selected = index
+		for child_index in _grid.get_child_count():
+			_grid.get_child(child_index).set("highlighted", child_index == _selected)
+		_show_detail(index)
+
+
+func _show_detail(index: int) -> void:
+	if _detail_label == null:
+		return
+	var slot = _inventory.get_slot(index) if _inventory != null and index >= 0 else null
+	if slot == null:
+		_detail_label.text = ""
+		return
+	var item_id: StringName = slot["id"]
+	var price: int = ItemData.sell_price(item_id)
+	var text := "%s  x%d" % [ItemData.display_name(item_id), int(slot["count"])]
+	if price > 0:
+		text += "  -  vende por %d" % price
+	_detail_label.text = text
+
+
+func _refresh() -> void:
+	if _grid == null:
+		return
+	var slots: Array = _inventory.get_slots() if _inventory != null else []
+	for index in _grid.get_child_count():
+		var node := _grid.get_child(index)
+		var icon := node.get_node("Icon") as TextureRect
+		var count_label := node.get_node("Count") as Label
+		var slot = slots[index] if index < slots.size() else null
+		icon.texture = ItemData.icon(slot["id"]) if slot != null else null
+		# Como no Stardew: o numero so' aparece em pilhas de 2 ou mais.
+		count_label.text = str(slot["count"]) if slot != null and int(slot["count"]) > 1 else ""
+	_empty_label.visible = get_slot_count() == 0
+	_show_detail(_selected)

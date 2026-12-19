@@ -1,31 +1,49 @@
 extends Control
-## Painel de rubis de almas (Etapa 7).
+## Monstros capturados (tecla R): os 5 espacos do bau de almas (SoulInventory)
+## no mesmo caderno de madeira da mochila (scripts/ui/backpack_ui.gd). Em cima
+## ficam os espacos com o sprite de cada criatura; embaixo, a ficha da que
+## estiver selecionada (retrato, elemento, atributos e descricao).
 ##
-## Mostra os 5 espacos do bau de almas (SoulInventory): cada alma aparece
-## dentro de um rubi, com o sprite e o nome da criatura e os seus elementos.
-## O painel so le o inventario (fonte: GameState.get_soul_inventory()); nada
-## aqui altera o bau. Espacos livres aparecem como "vazio".
+## O painel so' le o bau (fonte: GameState.get_soul_inventory()); nada aqui o
+## altera. A aba "Mochila" pede a game_ui.gd para trocar de painel.
 
 const Palette := preload("res://scripts/art/palette.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
-const ROW_HEIGHT := 16
-const RUBY_TEXTURE_PATH := "res://assets/ui/ruby.png"
+const BackpackUi := preload("res://scripts/ui/backpack_ui.gd")
+const MonsterSelectionScript := preload("res://scripts/ui/monster_selection.gd")
 
-@onready var _list: VBoxContainer = $Frame/SoulsList
-@onready var _capacity_label: Label = $Frame/CapacityLabel
-@onready var _message: Label = $Frame/MessageLabel
-@onready var _close_button: Button = $Frame/CloseButton
+const FRAME_SIZE := Vector2(268, 200)
+const DIVIDER_Y := 92
+const SLOT_SIZE := Vector2(36, 36)
+const SLOT_GAP := 8
+const SLOTS_TOP := 24
+const PORTRAIT_BOX := Vector2(88, 90)
+const INFO_X := 108
+
+## A aba pedida pelo jogador (BackpackUi.TAB_BAG volta para a mochila).
+signal tab_requested(tab: StringName)
 
 var _inventory: SoulInventory
-var _ruby_texture: Texture2D
+var _frame: Control
+var _list: HBoxContainer
+var _capacity_label: Label
+var _message: Label
+var _close_button: Button
+var _portrait_box: Control
+var _portrait: TextureRect
+var _name_label: Label
+var _element_label: Label
+var _stats_label: Label
+var _description: Label
+var _empty_label: Label
+var _selected := 0
 
 
 func _ready() -> void:
 	visible = false
 	theme = UiTheme.shared()
-	_ruby_texture = _load_ruby_texture()
-	UiTheme.style_button(_close_button, UiTheme.FONT_SIZE_SMALL)
-	_close_button.pressed.connect(close)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_build()
 	_rebuild()
 
 
@@ -74,7 +92,7 @@ func get_soul_count() -> int:
 	return _inventory.count()
 
 
-## Quantidade de linhas exibidas (sempre igual a capacidade).
+## Quantidade de espacos exibidos (sempre igual a capacidade).
 func get_slot_count() -> int:
 	if _list == null:
 		return 0
@@ -100,7 +118,7 @@ func show_message(text: String, success: bool = true) -> void:
 	if _message == null:
 		return
 	_message.text = text
-	_message.add_theme_color_override("font_color", Palette.TEXT_GOLD if success else Palette.TEXT_DIM)
+	_message.add_theme_color_override("font_color", Palette.GOLD_SHADE if success else Palette.WOOD_SHADE)
 
 
 ## Nomes exibidos em cada espaco ("" nos espacos vazios), na ordem.
@@ -108,14 +126,100 @@ func get_slot_names() -> Array[String]:
 	var names: Array[String] = []
 	if _list == null:
 		return names
-	for row in _list.get_children():
-		var label := row.get_node_or_null("NameLabel") as Label
+	for slot in _list.get_children():
+		var label := slot.get_node_or_null("NameLabel") as Label
 		names.append(label.text if label != null else "")
 	return names
 
 
+## Nome da criatura na ficha de baixo ("" sem monstros).
+func get_selected_name() -> String:
+	return _name_label.text if _name_label != null and _name_label.visible else ""
+
+
+## Seleciona o espaco (0 a 4) e mostra a ficha da criatura.
+func select_slot(index: int) -> void:
+	_selected = clampi(index, 0, get_capacity() - 1)
+	_rebuild()
+
+
 func _on_inventory_changed() -> void:
 	_rebuild()
+
+
+func _build() -> void:
+	_frame = BackpackUi.build_frame(self, FRAME_SIZE, DIVIDER_Y, BackpackUi.TAB_MONSTERS,
+		func(tab: StringName) -> void: tab_requested.emit(tab), close)
+	_close_button = _frame.get_node("CloseButton") as Button
+
+	var title := BackpackUi.ink_label("Title", "Monstros capturados", UiTheme.FONT_SIZE_SECTION)
+	title.position = Vector2(14, 9)
+	title.size = Vector2(180, 12)
+	_frame.add_child(title)
+	_capacity_label = BackpackUi.ink_label("CapacityLabel", "0/5", UiTheme.FONT_SIZE_BODY, Palette.WOOD_SHADE)
+	_capacity_label.position = Vector2(FRAME_SIZE.x - 64, 9)
+	_capacity_label.size = Vector2(50, 12)
+	_capacity_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_frame.add_child(_capacity_label)
+
+	_list = HBoxContainer.new()
+	_list.name = "SoulsList"
+	_list.add_theme_constant_override("separation", SLOT_GAP)
+	var width: float = SoulInventory.CAPACITY * SLOT_SIZE.x + (SoulInventory.CAPACITY - 1) * SLOT_GAP
+	_list.position = Vector2(floor((FRAME_SIZE.x - width) / 2.0), SLOTS_TOP)
+	_list.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_frame.add_child(_list)
+
+	_message = BackpackUi.ink_label("MessageLabel", "", UiTheme.FONT_SIZE_SMALL, Palette.GOLD_SHADE)
+	_message.position = Vector2(14, 66)
+	_message.size = Vector2(FRAME_SIZE.x - 28, 18)
+	_message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_frame.add_child(_message)
+
+	# Ficha da criatura selecionada.
+	_portrait_box = BackpackUi.make_portrait_box("Portrait", PORTRAIT_BOX)
+	_portrait_box.position = Vector2(12, DIVIDER_Y + 8)
+	_frame.add_child(_portrait_box)
+	_portrait = TextureRect.new()
+	_portrait.name = "Sprite"
+	_portrait.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_portrait_box.add_child(_portrait)
+
+	_name_label = BackpackUi.ink_label("NameLabel", "", UiTheme.FONT_SIZE_TITLE)
+	_name_label.position = Vector2(INFO_X, DIVIDER_Y + 8)
+	_name_label.size = Vector2(110, 14)
+	_frame.add_child(_name_label)
+	_element_label = BackpackUi.ink_label("ElementLabel", "", UiTheme.FONT_SIZE_BODY)
+	_element_label.position = Vector2(INFO_X, DIVIDER_Y + 23)
+	_element_label.size = Vector2(150, 10)
+	_element_label.add_theme_color_override("font_outline_color", Palette.INK_DARK)
+	_element_label.add_theme_constant_override("outline_size", UiTheme.OUTLINE_OVER_WORLD)
+	_frame.add_child(_element_label)
+	_stats_label = BackpackUi.ink_label("StatsLabel", "", UiTheme.FONT_SIZE_BODY, Palette.WOOD_SHADE)
+	_stats_label.position = Vector2(INFO_X, DIVIDER_Y + 35)
+	_stats_label.size = Vector2(150, 10)
+	_frame.add_child(_stats_label)
+	_description = BackpackUi.ink_label("DescriptionLabel", "", UiTheme.FONT_SIZE_SMALL)
+	_description.position = Vector2(INFO_X, DIVIDER_Y + 48)
+	_description.size = Vector2(FRAME_SIZE.x - INFO_X - 12, 44)
+	_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_frame.add_child(_description)
+	_empty_label = BackpackUi.ink_label("EmptyLabel",
+		"Nenhum monstro capturado ainda. Vença batalhas no capim alto para achar rubis de almas.",
+		UiTheme.FONT_SIZE_BODY, Palette.WOOD_SHADE)
+	_empty_label.position = Vector2(INFO_X, DIVIDER_Y + 24)
+	_empty_label.size = Vector2(FRAME_SIZE.x - INFO_X - 12, 50)
+	_empty_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_frame.add_child(_empty_label)
+
+	var footer := BackpackUi.ink_label("FooterHint", "R / Esc: fechar   I: mochila",
+		UiTheme.FONT_SIZE_SMALL, Palette.WOOD_MID)
+	footer.position = Vector2(14, FRAME_SIZE.y - 18)
+	footer.size = Vector2(FRAME_SIZE.x - 28, 10)
+	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_frame.add_child(footer)
 
 
 func _rebuild() -> void:
@@ -128,80 +232,62 @@ func _rebuild() -> void:
 	var souls: Array[SoulData] = []
 	if _inventory != null:
 		souls = _inventory.get_souls()
+	if _selected >= souls.size():
+		_selected = maxi(souls.size() - 1, 0)
 	for index in capacity:
 		var soul: SoulData = souls[index] if index < souls.size() else null
-		_list.add_child(_create_row(index, soul))
+		_list.add_child(_create_slot(index, soul))
 	_capacity_label.text = "%d/%d" % [souls.size(), capacity]
+	_show_card(souls[_selected] if _selected < souls.size() else null)
 
 
-func _create_row(index: int, soul: SoulData) -> Control:
-	var row := HBoxContainer.new()
-	row.name = "Slot_%d" % (index + 1)
-	row.add_theme_constant_override("separation", 4)
-	row.custom_minimum_size = Vector2(0, ROW_HEIGHT)
-
-	var slot_label := Label.new()
-	slot_label.name = "SlotLabel"
-	slot_label.text = "%d." % (index + 1)
-	slot_label.custom_minimum_size = Vector2(12, 0)
-	slot_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	slot_label.add_theme_font_size_override("font_size", UiTheme.FONT_SIZE_SMALL)
-	slot_label.add_theme_color_override("font_color", Palette.TEXT_DIM)
-	row.add_child(slot_label)
-
+func _create_slot(index: int, soul: SoulData) -> Control:
+	var slot := BackpackUi.make_slot("Slot_%d" % (index + 1), SLOT_SIZE)
+	slot.set("highlighted", soul != null and index == _selected)
 	var name_label := Label.new()
 	name_label.name = "NameLabel"
-	name_label.add_theme_font_size_override("font_size", UiTheme.FONT_SIZE_BODY)
-	name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	if soul == null:
-		name_label.text = ""
-		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(name_label)
-		var empty_label := Label.new()
-		empty_label.name = "EmptyLabel"
-		empty_label.text = "vazio"
-		empty_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		empty_label.add_theme_font_size_override("font_size", UiTheme.FONT_SIZE_SMALL)
-		empty_label.add_theme_color_override("font_color", Palette.TEXT_DIM)
-		row.add_child(empty_label)
-		return row
-
-	# expand_mode ignora o tamanho nativo da textura (32x32): a linha respeita
-	# ROW_HEIGHT e os 5 espacos cabem dentro do painel.
-	var icon := TextureRect.new()
-	icon.name = "Icon"
-	icon.texture = _ruby_texture
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.custom_minimum_size = Vector2(12, 12)
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(icon)
-
-	var sprite := TextureRect.new()
-	sprite.name = "Sprite"
-	sprite.texture = soul.sprite
-	sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	sprite.custom_minimum_size = Vector2(16, 16)
-	sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	sprite.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(sprite)
-
-	name_label.text = soul.display_name
-	name_label.add_theme_color_override("font_color", Palette.TEXT_LIGHT)
-	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(name_label)
-
-	var element_label := Label.new()
-	element_label.name = "ElementLabel"
-	element_label.text = soul.get_element_name()
-	element_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	element_label.add_theme_font_size_override("font_size", UiTheme.FONT_SIZE_SMALL)
-	element_label.add_theme_color_override("font_color", Palette.TEXT_GOLD)
-	row.add_child(element_label)
-	return row
+	name_label.visible = false
+	name_label.text = soul.display_name if soul != null else ""
+	slot.add_child(name_label)
+	if soul != null:
+		var sprite := TextureRect.new()
+		sprite.name = "Sprite"
+		sprite.texture = soul.sprite
+		sprite.position = Vector2(2, 2)
+		sprite.size = Vector2(32, 32)
+		sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		slot.add_child(sprite)
+		slot.tooltip_text = "%s (%s)" % [soul.display_name, soul.get_element_name()]
+		slot.gui_input.connect(_on_slot_input.bind(index))
+	return slot
 
 
-func _load_ruby_texture() -> Texture2D:
-	if ResourceLoader.exists(RUBY_TEXTURE_PATH):
-		return load(RUBY_TEXTURE_PATH) as Texture2D
-	return null
+func _on_slot_input(event: InputEvent, index: int) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		select_slot(index)
+
+
+func _show_card(soul: SoulData) -> void:
+	var has_soul: bool = soul != null
+	_empty_label.visible = not has_soul
+	for node: Control in [_name_label, _element_label, _stats_label, _description, _portrait]:
+		node.visible = has_soul
+	if not has_soul:
+		return
+	var monster: MonsterData = MonsterCatalog.get_monster(soul.monster_id)
+	_name_label.text = soul.display_name
+	_element_label.text = soul.get_element_name()
+	_element_label.add_theme_color_override("font_color",
+		MonsterSelectionScript.ELEMENT_COLORS.get(monster.element, Palette.TEXT_DIM) if monster != null
+		else Palette.TEXT_DIM)
+	if monster != null:
+		_stats_label.text = "HP %d   ATQ %d   DEF %d   VEL %d" % [
+			monster.base_hp, monster.base_attack, monster.base_defense, monster.base_speed]
+		_description.text = monster.description
+	var texture: Texture2D = MonsterSelectionScript.portrait_for(monster) if monster != null else soul.sprite
+	_portrait.texture = texture
+	# Retrato 1:1 (sem esticar), com os pes na faixa de grama da janela.
+	var tex_size: Vector2 = texture.get_size() if texture != null else Vector2.ZERO
+	_portrait.size = tex_size
+	_portrait.position = Vector2(floor((PORTRAIT_BOX.x - tex_size.x) / 2.0),
+		PORTRAIT_BOX.y - 5 - tex_size.y)

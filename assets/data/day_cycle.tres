@@ -12,5 +12,5 @@ night_start_minute = 1200
 pass_out_penalty_percent = 10
 pass_out_penalty_max = 1000
 tint_minutes = PackedInt32Array(360, 450, 1020, 1140, 1230, 1320)
-tint_colors = PackedColorArray(0.86, 0.82, 0.92, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0.86, 0.74, 1, 0.66, 0.66, 0.86, 1, 0.42, 0.44, 0.66, 1)
+tint_colors = PackedColorArray(0.86, 0.82, 0.92, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0.86, 0.74, 1, 0.48, 0.5, 0.74, 1, 0.22, 0.25, 0.44, 1)
 indoor_tint = Color(1, 1, 1, 1)

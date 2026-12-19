@@ -1,38 +1,89 @@
 class_name Inventory
 extends Node
-## Inventario do jogador: armazena quantidades de itens por id.
+## Inventario do jogador (mochila) e dos baus: espacos fixos com pilhas.
 ##
-## Independente da agricultura: recebe ids/quantidades genericos e avisa a
-## interface pelo sinal "changed". O catalogo (nomes, icones, precos) fica em
-## item_data.gd; novas categorias de itens so precisam existir no catalogo.
+## Cada espaco guarda um item e uma quantidade (ate MAX_STACK). Ao adicionar,
+## completa primeiro as pilhas do mesmo item e depois ocupa espacos vazios; o
+## que nao cabe fica de fora (add_item devolve quanto entrou). Ao remover, tira
+## das ultimas pilhas primeiro. Independente da agricultura: recebe ids e
+## quantidades genericos e avisa a interface pelo sinal "changed". O catalogo
+## (nomes, icones, precos) fica em item_data.gd.
 
 const ItemData = preload("res://scripts/inventory/item_data.gd")
 
-## Emitido sempre que a quantidade de algum item muda (ou o inventario e' limpo).
+## Espacos da mochila (3 fileiras de 10).
+const DEFAULT_CAPACITY: int = 30
+## Quantidade maxima de um mesmo item num espaco.
+const MAX_STACK: int = 99
+
+## Emitido sempre que algum espaco muda (ou o inventario e' limpo).
 signal changed
 
-var _counts: Dictionary = {}     # StringName -> int (somente quantidades > 0)
+## Quantidade de espacos. Mudar a capacidade esvazia o inventario.
+@export var capacity: int = DEFAULT_CAPACITY:
+	set(value):
+		capacity = maxi(1, value)
+		_slots.clear()
+		_slots.resize(capacity)
+
+## Espacos: null (vazio) ou {"id": StringName, "count": int}.
+var _slots: Array = []
 
 
-## Adiciona itens e devolve quantos foram adicionados (0 se invalido).
+func _init() -> void:
+	_slots.resize(capacity)
+
+
+## Adiciona itens e devolve quantos entraram (0 se invalido ou sem espaco).
+## Com a mochila quase cheia pode entrar so' parte da quantidade pedida.
 func add_item(item_id: StringName, amount: int = 1) -> int:
 	if amount <= 0 or not ItemData.has_item(item_id):
 		push_warning("Inventario: item invalido (%s x%d)." % [item_id, amount])
 		return 0
-	_counts[item_id] = get_count(item_id) + amount
-	changed.emit()
-	return amount
+	var left: int = amount
+	for index in _slots.size():
+		var slot = _slots[index]
+		if left > 0 and slot != null and slot["id"] == item_id and int(slot["count"]) < MAX_STACK:
+			var put: int = mini(left, MAX_STACK - int(slot["count"]))
+			slot["count"] = int(slot["count"]) + put
+			left -= put
+	for index in _slots.size():
+		if left > 0 and _slots[index] == null:
+			var put: int = mini(left, MAX_STACK)
+			_slots[index] = {"id": item_id, "count": put}
+			left -= put
+	var added: int = amount - left
+	if added > 0:
+		changed.emit()
+	return added
+
+
+## Quantos itens deste tipo ainda cabem (pilhas incompletas + espacos vazios).
+func space_for(item_id: StringName) -> int:
+	if not ItemData.has_item(item_id):
+		return 0
+	var room := 0
+	for slot in _slots:
+		if slot == null:
+			room += MAX_STACK
+		elif slot["id"] == item_id:
+			room += MAX_STACK - int(slot["count"])
+	return room
 
 
 ## Remove itens. Devolve false (sem alteracoes) se nao houver estoque suficiente.
 func remove_item(item_id: StringName, amount: int = 1) -> bool:
 	if not can_remove(item_id, amount):
 		return false
-	var remaining: int = get_count(item_id) - amount
-	if remaining > 0:
-		_counts[item_id] = remaining
-	else:
-		_counts.erase(item_id)
+	var left: int = amount
+	for index in range(_slots.size() - 1, -1, -1):
+		var slot = _slots[index]
+		if left > 0 and slot != null and slot["id"] == item_id:
+			var take: int = mini(left, int(slot["count"]))
+			slot["count"] = int(slot["count"]) - take
+			left -= take
+			if int(slot["count"]) <= 0:
+				_slots[index] = null
 	changed.emit()
 	return true
 
@@ -41,15 +92,21 @@ func can_remove(item_id: StringName, amount: int) -> bool:
 	return amount > 0 and get_count(item_id) >= amount
 
 
+## Total de um item somando todas as pilhas.
 func get_count(item_id: StringName) -> int:
-	return int(_counts.get(item_id, 0))
+	var total := 0
+	for slot in _slots:
+		if slot != null and slot["id"] == item_id:
+			total += int(slot["count"])
+	return total
 
 
 func has_item(item_id: StringName) -> bool:
 	return get_count(item_id) > 0
 
 
-## Itens armazenados na ordem do catalogo: [{"id": StringName, "count": int}].
+## Totais por item na ordem do catalogo: [{"id": StringName, "count": int}].
+## Usado pela venda e pelo bau, que trabalham com o total de cada item.
 func get_items() -> Array[Dictionary]:
 	var items: Array[Dictionary] = []
 	for item_id: StringName in ItemData.item_ids():
@@ -59,15 +116,45 @@ func get_items() -> Array[Dictionary]:
 	return items
 
 
+## Copia dos espacos, na ordem: null ou {"id", "count"} (segura para modificar).
+func get_slots() -> Array:
+	var copy: Array = []
+	for slot in _slots:
+		copy.append(null if slot == null else (slot as Dictionary).duplicate())
+	return copy
+
+
+## Espaco especifico (null se vazio ou indice invalido).
+func get_slot(index: int):
+	if index < 0 or index >= _slots.size() or _slots[index] == null:
+		return null
+	return (_slots[index] as Dictionary).duplicate()
+
+
+## Quantidade de espacos ocupados.
+func get_used_slots() -> int:
+	var used := 0
+	for slot in _slots:
+		if slot != null:
+			used += 1
+	return used
+
+
+func is_full() -> bool:
+	return get_used_slots() >= capacity
+
+
 func get_total_items() -> int:
 	var total := 0
-	for count: int in _counts.values():
-		total += count
+	for slot in _slots:
+		if slot != null:
+			total += int(slot["count"])
 	return total
 
 
 func clear() -> void:
-	if _counts.is_empty():
+	if get_used_slots() == 0:
 		return
-	_counts.clear()
+	for index in _slots.size():
+		_slots[index] = null
 	changed.emit()

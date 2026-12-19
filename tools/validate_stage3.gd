@@ -642,7 +642,7 @@ func _check_inventory_ui() -> void:
 	_check(_inventory_panel.get_slot_count() == 1, "adicionar item cria espaco na interface")
 	_check(_inventory_panel.get_displayed_count(ItemData.CARROT) == 4,
 		"quantidade exibida na interface = 4")
-	var icon := _inventory_panel.get_node_or_null("Frame/ItemsGrid/Slot_carrot/Icon") as TextureRect
+	var icon := _inventory_panel.get_node_or_null("Frame/ItemsGrid/Slot_1/Icon") as TextureRect
 	_check(icon != null and icon.texture != null, "icone da cenoura exibido no espaco")
 	_check(not empty_label.visible, "aviso some quando ha itens")
 	_inventory.remove_item(ItemData.CARROT, 1)

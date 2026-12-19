@@ -86,7 +86,8 @@ func take(item_id: StringName, amount: int = 1) -> int:
 func _move(from: Inventory, to: Inventory, item_id: StringName, amount: int) -> int:
 	if from == null or to == null:
 		return 0
-	amount = mini(amount, from.get_count(item_id))
+	# So' move o que cabe no destino (espacos com pilhas de ate' 99).
+	amount = mini(mini(amount, from.get_count(item_id)), to.space_for(item_id))
 	if amount <= 0 or not from.remove_item(item_id, amount):
 		return 0
 	to.add_item(item_id, amount)

@@ -32,6 +32,8 @@ var _inventory: Inventory
 var _economy: Economy
 var _soul_inventory: SoulInventory
 var _last_reward: Dictionary = {}
+## Dia mostrado no resumo da mochila (vem de show_clock).
+var _day := 1
 ## Painel do bau da cabana (montado por codigo em _ready).
 var _chest_panel: Control
 
@@ -43,6 +45,8 @@ func _ready() -> void:
 	_monster_selection.visible = false
 	_soul_panel.visible = false
 	_monster_selection.connect(&"monster_confirmed", _on_monster_confirmed)
+	_inventory_panel.connect(&"tab_requested", _on_tab_requested)
+	_soul_panel.connect(&"tab_requested", _on_tab_requested)
 	_chest_panel = ChestPanelScript.new()
 	_chest_panel.name = "ChestPanel"
 	add_child(_chest_panel)
@@ -102,6 +106,9 @@ func is_chest_panel_open() -> bool:
 ## Relogio da HUD (main.gd chama a cada passo do DayClock).
 func show_clock(day: int, time_text: String, night: bool) -> void:
 	_hud.show_clock(day, time_text, night)
+	if day != _day:
+		_day = day
+		_refresh_summary()
 
 
 func get_hud() -> Control:
@@ -151,7 +158,24 @@ func is_panel_open() -> bool:
 func toggle_inventory() -> void:
 	if not _inventory_panel.is_open():
 		_soul_panel.close()
+		_refresh_summary()
 	_inventory_panel.toggle()
+
+
+## Abas da mochila: troca entre a mochila e os monstros capturados.
+func _on_tab_requested(tab: StringName) -> void:
+	if tab == &"monsters":
+		open_soul_panel()
+	elif not _inventory_panel.is_open():
+		toggle_inventory()
+
+
+## Resumo da parte de baixo da mochila (dia, moedas e monstros).
+func _refresh_summary() -> void:
+	if _economy == null or _soul_inventory == null:
+		return
+	_inventory_panel.set_summary(_day, _economy.get_coins(),
+		"%d/%d" % [_soul_inventory.count(), _soul_inventory.get_capacity()])
 
 
 ## Painel de rubis de almas (tecla R).
@@ -236,7 +260,11 @@ func _input(event: InputEvent) -> void:
 		if event.is_action_pressed(CANCEL_ACTION) or event.is_action_pressed(TOGGLE_SOULS_ACTION):
 			close_soul_panel()
 			get_viewport().set_input_as_handled()
-		elif event.is_action_pressed(INTERACT_ACTION) or event.is_action_pressed(TOGGLE_INVENTORY_ACTION):
+		elif event.is_action_pressed(TOGGLE_INVENTORY_ACTION):
+			# Como as abas: I troca direto para a mochila.
+			toggle_inventory()
+			get_viewport().set_input_as_handled()
+		elif event.is_action_pressed(INTERACT_ACTION):
 			get_viewport().set_input_as_handled()
 		return
 	if _inventory_panel.is_open() and event.is_action_pressed(CANCEL_ACTION):
@@ -254,6 +282,7 @@ func _input(event: InputEvent) -> void:
 
 func _on_coins_changed(coins: int) -> void:
 	_hud.show_coins(coins)
+	_refresh_summary()
 
 
 func _on_souls_changed() -> void:
@@ -264,6 +293,7 @@ func _refresh_souls() -> void:
 	if _soul_inventory == null:
 		return
 	_hud.show_souls(_soul_inventory.count(), _soul_inventory.get_capacity())
+	_refresh_summary()
 
 
 func _on_monster_confirmed(monster_id: StringName) -> void:

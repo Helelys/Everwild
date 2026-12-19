@@ -75,12 +75,12 @@ const UI_SCRIPT_SNIPPETS := {
 	],
 	"res://scripts/combat/battle_test.gd": ["UiTheme.style_button(", "UiTheme.shared()"],
 	"res://scripts/ui/game_ui.gd": ["UiTheme.shared()", "panel.theme = shared"],
-	"res://scripts/ui/inventory_panel.gd": ["UiTheme.style_slot_count(", "UiTheme.SLOT_MARGIN"],
+	"res://scripts/ui/inventory_panel.gd": ["UiTheme.style_slot_count(", "UiTheme.SLOT_MARGIN", "BackpackUi.build_frame("],
 	"res://scripts/ui/sell_panel.gd": [
 		"preload(\"res://scripts/art/palette.gd\")", "UiTheme.style_button(",
 	],
 	"res://scripts/ui/soul_inventory_panel.gd": [
-		"preload(\"res://scripts/art/palette.gd\")", "UiTheme.style_button(",
+		"preload(\"res://scripts/art/palette.gd\")", "BackpackUi.build_frame(",
 	],
 	"res://scripts/ui/monster_selection.gd": [
 		"preload(\"res://scripts/art/palette.gd\")", "UiTheme.style_button(", "UiTheme.card_box(",
