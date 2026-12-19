@@ -105,9 +105,12 @@ const ANIM_LAYOUT := {
 	# Varkhan (arte de referencia do usuario): quadro 96x96 com os pes na
 	# linha 88, entao o ponto sobe mais 8 px. A frente ja' olha para o jogador.
 	MonsterCatalog.VARKHAN_ID: {"scale": 1.0, "position": Vector2(120.0, 22.0)},
-	MonsterCatalog.NERITH_ID: {"scale": 1.0, "position": Vector2(120.0, 30.0)},
-	MonsterCatalog.SYLVARN_ID: {"scale": 1.0, "position": Vector2(120.0, 30.0)},
-	MonsterCatalog.KAEDRON_ID: {"scale": 1.0, "position": Vector2(120.0, 30.0)},
+	# Nerith (arte de referencia): quadro 128x128 (o jato d'agua do ataque cabe),
+	# pes na linha 120 -> sobe 24 px.
+	MonsterCatalog.NERITH_ID: {"scale": 1.0, "position": Vector2(120.0, 6.0)},
+	# Sylvarn e Kaedron (arte de referencia): quadros 128 e 96, como Nerith e Varkhan.
+	MonsterCatalog.SYLVARN_ID: {"scale": 1.0, "position": Vector2(120.0, 6.0)},
+	MonsterCatalog.KAEDRON_ID: {"scale": 1.0, "position": Vector2(120.0, 22.0)},
 	MonsterCatalog.THALASSOR_ID: {"scale": 1.0, "position": Vector2(120.0, 30.0)},
 	MonsterCatalog.NYMBRYALIS_ID: {"scale": 1.0, "position": Vector2(120.0, 30.0)},
 	MonsterCatalog.ZARVETH_ID: {"scale": 1.0, "position": Vector2(120.0, 30.0)},
@@ -123,9 +126,6 @@ const ANIM_LAYOUT := {
 ## quando estao do lado do jogador). Do lado do adversario elas sao espelhadas
 ## com flip_h (PX-09 permite) para olharem para o jogador.
 const FACES_RIGHT := {
-	MonsterCatalog.NERITH_ID: true,
-	MonsterCatalog.SYLVARN_ID: true,
-	MonsterCatalog.KAEDRON_ID: true,
 	MonsterCatalog.THALASSOR_ID: true,
 	MonsterCatalog.NYMBRYALIS_ID: true,
 	MonsterCatalog.ZARVETH_ID: true,
@@ -141,6 +141,9 @@ const FACES_RIGHT := {
 ## SpriteFrames em vez do ANIM_SETS, com os mesmos nomes de animacao.
 const BACK_ANIM_SETS := {
 	MonsterCatalog.VARKHAN_ID: "res://art/varkhan/varkhan_back_frames.tres",
+	MonsterCatalog.NERITH_ID: "res://art/nerith/nerith_back_frames.tres",
+	MonsterCatalog.SYLVARN_ID: "res://art/sylvarn/sylvarn_back_frames.tres",
+	MonsterCatalog.KAEDRON_ID: "res://art/kaedron/kaedron_back_frames.tres",
 }
 const ELEMENT_COLORS := {
 	MonsterData.Element.FIRE: Palette.ELEM_FIRE,

@@ -2,7 +2,7 @@ extends RefCounted
 ## Arte procedural definitiva do Varkhan (96x96, 5 animacoes, 30 quadros).
 ##
 ## Este modulo e' so' desenho + dados: nada aqui le' ou grava arquivos (quem grava
-## e' tools/generate_varkhan.gd; quem confere e' tools/audit_varkhan_core.gd).
+## e' tools/generate_ref_creatures.gd; quem confere e' tools/audit_varkhan_core.gd).
 ## Deterministico por construcao: Image + set_pixel com formas geometricas, sem
 ## RNG e sem antialias.
 ##

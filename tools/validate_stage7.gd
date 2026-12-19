@@ -20,7 +20,7 @@ const FOREST_SCENE_PATH := "res://scenes/world/regions/forest.tscn"
 const EXPECTED_MONSTER_COUNT := 14
 const EXPECTED_STARTER_COUNT := 4
 const EXPECTED_WILD_COUNT := 10
-const EXPECTED_DUAL_COUNT := 4
+const EXPECTED_DUAL_COUNT := 3
 const EXPECTED_DAY_ENTRIES := 7
 const EXPECTED_NIGHT_ENTRIES := 6
 const EXPECTED_PATCH_CELLS := 70
@@ -41,9 +41,9 @@ const DAY_CHANCE := 1.0
 ## Elemento combinado esperado das criaturas duais. Nymbryalis saiu da lista na
 ## correcao de catalogo pos-Lote 2: virou criatura de elemento unico (Agua).
 ## Na correcao pos-Lote 4 o Draeven trocou o secundario Agua por Normal
-## (continua dual, Fogo / Normal).
+## (continua dual, Fogo / Normal). Em 2026-12-19 a Nerith virou so' Agua
+## (agua-viva, pedido do usuario).
 const DUAL_ELEMENTS := {
-	MonsterCatalog.NERITH_ID: "Água / Grama",
 	MonsterCatalog.ELARION_ID: "Água / Fogo",
 	MonsterCatalog.MYRTHALIS_ID: "Água / Grama",
 	MonsterCatalog.DRAEVEN_ID: "Fogo / Normal",
@@ -313,7 +313,7 @@ func _check_catalog() -> void:
 	var draeven: MonsterData = MonsterCatalog.get_monster(MonsterCatalog.DRAEVEN_ID)
 	var ravok: MonsterData = MonsterCatalog.get_monster(MonsterCatalog.RAVOK_ID)
 	var myrthalis: MonsterData = MonsterCatalog.get_monster(MonsterCatalog.MYRTHALIS_ID)
-	_check(nerith.has_element(MonsterData.Element.WATER) and nerith.has_element(MonsterData.Element.GRASS)
+	_check(nerith.has_element(MonsterData.Element.WATER) and not nerith.has_element(MonsterData.Element.GRASS)
 		and not nerith.has_element(MonsterData.Element.FIRE)
 		and varkhan.has_element(MonsterData.Element.FIRE) and not varkhan.has_element(MonsterData.Element.WATER)
 		and draeven.has_element(MonsterData.Element.FIRE) and draeven.has_element(MonsterData.Element.NORMAL)
@@ -325,7 +325,7 @@ func _check_catalog() -> void:
 		and ravok.element == MonsterData.Element.NORMAL and ravok.has_element(MonsterData.Element.NORMAL)
 		and not ravok.is_dual_element() and not ravok.has_secondary_element
 		and not ravok.has_element(MonsterData.Element.FIRE) and ravok.get_elements().size() == 1
-		and nerith.get_elements().size() == 2 and varkhan.get_elements().size() == 1
+		and nerith.get_elements().size() == 1 and varkhan.get_elements().size() == 1
 		and draeven.get_elements().size() == 2,
 		"has_element/get_elements respeitam o elemento secundario (Ravok Normal, sem secundario)")
 	var copy: BattleMonster = BattleMonster.from_monster_data(draeven)

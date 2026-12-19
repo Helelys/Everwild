@@ -4,7 +4,7 @@ extends SceneTree
 ## (8 colunas x 5 linhas de quadros 80x80) e SpriteFrames em res://art/<id>/.
 ## O desenho vive em tools/lot1_v5_art.gd, lot2_v5_art.gd, lot3_v5_art.gd e
 ## tools/chibi_anim.gd. Ids depois de `--` limitam a geracao a essas criaturas. Uso (igual ao
-## generate_varkhan.gd: o .tres so' sai depois do PNG importado):
+## generate_ref_creatures.gd: o .tres so' sai depois do PNG importado):
 ##   godot --headless --path . --script res://tools/generate_v5_lot1.gd
 ##   godot --headless --path . --import
 ##   godot --headless --path . --script res://tools/generate_v5_lot1.gd
@@ -12,11 +12,18 @@ extends SceneTree
 const Anim := preload("res://tools/chibi_anim.gd")
 
 
+const RefArt := preload("res://tools/ref_creature_anim.gd")
+
+
 func _initialize() -> void:
 	var pending: Array[String] = []
 	var only: PackedStringArray = OS.get_cmdline_user_args()
 	for id: StringName in Anim.IDS:
 		if not only.is_empty() and not only.has(String(id)):
+			continue
+		# Criaturas refeitas a partir da arte de referencia do usuario saem de
+		# tools/generate_ref_creatures.gd; gravar a folha V5 apagaria a arte nova.
+		if RefArt.CREATURES.has(id):
 			continue
 		var sheet_path: String = Anim.sheet_path(id)
 		var image: Image = Anim.sheet(id)

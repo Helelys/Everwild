@@ -189,10 +189,10 @@ func _check_catalog() -> void:
 		and sylvarn.base_hp == 24 and sylvarn.base_attack == 6 and sylvarn.base_defense == 8 and sylvarn.base_speed == 5,
 		"Sylvarn (sylvarn): Grama, 24/6/8/5")
 	_check(nerith != null and nerith.display_name == "Nerith"
-		and nerith.element == MonsterData.Element.WATER and nerith.get_element_name() == "Água / Grama"
-		and nerith.is_dual_element() and nerith.secondary_element == MonsterData.Element.GRASS
+		and nerith.element == MonsterData.Element.WATER and nerith.get_element_name() == "Água"
+		and not nerith.is_dual_element() and not nerith.has_secondary_element
 		and nerith.base_hp == 22 and nerith.base_attack == 6 and nerith.base_defense == 6 and nerith.base_speed == 8,
-		"Nerith (nerith): Água / Grama, 22/6/6/8")
+		"Nerith (nerith): Água, 22/6/6/8")
 	_check(kaedron != null and kaedron.display_name == "Kaedron"
 		and kaedron.element == MonsterData.Element.NORMAL and kaedron.get_element_name() == "Normal"
 		and not kaedron.is_dual_element()

@@ -19,10 +19,13 @@ const CARD_NODE_PREFIX := "Option_"
 ## real (1:1, sem esticar). Quem nao esta aqui usa monster.sprite em 64x64.
 const PORTRAITS := {
 	&"varkhan": "res://art/varkhan/varkhan_portrait.png",
+	&"nerith": "res://art/nerith/nerith_portrait.png",
+	&"sylvarn": "res://art/sylvarn/sylvarn_portrait.png",
+	&"kaedron": "res://art/kaedron/kaedron_portrait.png",
 }
 ## Altura da area da imagem em todos os cartoes (a do maior retrato), para os
 ## nomes ficarem na mesma linha; o icone 32x32 continua ampliado 2x.
-const SPRITE_BOX_HEIGHT := 71.0
+const SPRITE_BOX_HEIGHT := 78.0
 const Palette := preload("res://scripts/art/palette.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const ELEMENT_COLORS := {

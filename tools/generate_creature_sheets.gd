@@ -2,7 +2,7 @@ extends SceneTree
 ## Gera a arte definitiva do Lote 1 da Reforma Visual V2: Nerith, Sylvarn,
 ## Kaedron e Thalassor (folhas 96x96, SpriteFrames e previas em tools/_preview/).
 ##
-## Mesmo contrato de tools/generate_varkhan.gd: o desenho vive em
+## Mesmo contrato de tools/generate_ref_creatures.gd: o desenho vive em
 ## tools/<id>_art.gd (so' dados + pixels); aqui so' ha' gravacao. Os arquivos vao
 ## para res://art/<id>/ (fora de res://assets/), entao a auditoria V1 continua
 ## vendo 36 PNGs / 251 cores e o Varkhan (art/varkhan/, 32x32 do catalogo)
