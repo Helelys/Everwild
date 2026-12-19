@@ -1,0 +1,294 @@
+class_name BattleManager
+extends RefCounted
+## Logica pura do combate por turnos (sem cenas nem interface).
+##
+## Recebe copias BattleMonster (nunca MonsterData), decide a ordem inicial pela
+## velocidade, alterna os turnos e resolve as acoes Atacar/Defender. A cena de
+## batalha (battle_scene.gd) apenas chama os metodos e exibe o estado; o
+## adversario escolhe a acao por BattleAI. Reutilizavel nos encontros futuros.
+##
+## Regras desta etapa:
+## - quem tem maior velocidade comeca; empate de velocidade: o jogador comeca;
+## - dano base = max(1, ataque do atacante - defesa do defensor);
+## - Defender reduz em 50% o proximo ataque recebido (arredondado para baixo,
+##   minimo 1) e e' consumido nesse ataque; defender de novo nao acumula;
+## - com HP 0 a batalha termina na hora (vitoria ou derrota) e nenhuma acao e'
+##   aceita depois; nao ha recompensas, itens nem alteracoes de estado do jogo.
+
+## Emitido quando o turno passa para o outro monstro.
+signal turn_changed(actor: BattleMonster)
+## Emitido uma unica vez quando a batalha termina.
+signal battle_finished(outcome: int)
+
+const ACTION_ATTACK: StringName = &"attack"
+const ACTION_DEFEND: StringName = &"defend"
+const SIDE_PLAYER: StringName = &"player"
+const SIDE_OPPONENT: StringName = &"opponent"
+
+## Reducao do proximo dano recebido quando o alvo esta se defendendo.
+const DEFEND_DAMAGE_MULTIPLIER: float = 0.5
+## Dano minimo de qualquer ataque (mesmo apos a defesa).
+const MIN_DAMAGE: int = 1
+
+enum Outcome { ONGOING, PLAYER_VICTORY, PLAYER_DEFEAT }
+
+var _player: BattleMonster
+var _opponent: BattleMonster
+var _current_side: StringName = &""
+var _outcome: Outcome = Outcome.ONGOING
+var _turn_count: int = 0
+var _log: Array[String] = []
+
+
+## Dano base do ataque: max(1, ataque - defesa).
+static func base_damage(attack: int, defense: int) -> int:
+	return maxi(MIN_DAMAGE, attack - defense)
+
+
+## Dano apos o efeito de Defender: 50% do dano base, arredondado para baixo
+## (nunca menor que 1).
+static func defended_damage(damage: int) -> int:
+	return maxi(MIN_DAMAGE, int(floor(float(damage) * DEFEND_DAMAGE_MULTIPLIER)))
+
+
+## Dano final de um ataque (considera se o defensor esta se defendendo).
+static func attack_damage(attacker: BattleMonster, defender: BattleMonster) -> int:
+	if attacker == null or defender == null:
+		return 0
+	var damage: int = base_damage(attacker.attack, defender.defense)
+	if defender.defending:
+		return defended_damage(damage)
+	return damage
+
+
+## Inicia a batalha com as copias de trabalho. Devolve false se invalido.
+func start(player: BattleMonster, opponent: BattleMonster) -> bool:
+	if player == null or opponent == null:
+		return false
+	if player.is_defeated() or opponent.is_defeated():
+		return false
+	_player = player
+	_opponent = opponent
+	_player.defending = false
+	_player.last_action = &""
+	_opponent.defending = false
+	_opponent.last_action = &""
+	_outcome = Outcome.ONGOING
+	_turn_count = 0
+	_log.clear()
+	_add_message("Batalha iniciada: %s (jogador) x %s (adversario)." % [_player.display_name, _opponent.display_name])
+	if _player.speed >= _opponent.speed:
+		_current_side = SIDE_PLAYER
+		if _player.speed == _opponent.speed:
+			_add_message("Empate de velocidade (%d): %s comeca." % [_player.speed, _player.display_name])
+		else:
+			_add_message("%s comeca (velocidade %d contra %d)." % [_player.display_name, _player.speed, _opponent.speed])
+	else:
+		_current_side = SIDE_OPPONENT
+		_add_message("%s comeca (velocidade %d contra %d)." % [_opponent.display_name, _opponent.speed, _player.speed])
+	turn_changed.emit(_get_side_monster(_current_side))
+	return true
+
+
+func has_started() -> bool:
+	return _player != null and _opponent != null
+
+
+func get_player() -> BattleMonster:
+	return _player
+
+
+func get_opponent() -> BattleMonster:
+	return _opponent
+
+
+## Monstro de um lado (&"player" ou &"opponent"), ou null.
+func get_monster(side: StringName) -> BattleMonster:
+	return _get_side_monster(side)
+
+
+func get_current_side() -> StringName:
+	return _current_side
+
+
+## Monstro cujo turno esta ativo (depois do fim, o vencedor da ultima acao).
+func get_current_actor() -> BattleMonster:
+	return _get_side_monster(_current_side)
+
+
+func get_outcome() -> Outcome:
+	return _outcome
+
+
+func is_finished() -> bool:
+	return _outcome != Outcome.ONGOING
+
+
+## True se o lado informado pode agir agora (batalha ativa e turno dele).
+func can_act(side: StringName) -> bool:
+	if _outcome != Outcome.ONGOING or _current_side != side:
+		return false
+	var monster: BattleMonster = _get_side_monster(side)
+	return monster != null and not monster.is_defeated()
+
+
+func is_player_turn() -> bool:
+	return can_act(SIDE_PLAYER)
+
+
+func is_enemy_turn() -> bool:
+	return can_act(SIDE_OPPONENT)
+
+
+## Acoes ja resolvidas (atacou ou defendeu) desde o inicio da batalha.
+func get_turn_count() -> int:
+	return _turn_count
+
+
+## Copia do historico de mensagens da batalha.
+func get_log() -> Array[String]:
+	return _log.duplicate()
+
+
+func get_winner() -> BattleMonster:
+	if _outcome == Outcome.PLAYER_VICTORY:
+		return _player
+	if _outcome == Outcome.PLAYER_DEFEAT:
+		return _opponent
+	return null
+
+
+func get_winner_side() -> StringName:
+	if _outcome == Outcome.PLAYER_VICTORY:
+		return SIDE_PLAYER
+	if _outcome == Outcome.PLAYER_DEFEAT:
+		return SIDE_OPPONENT
+	return &""
+
+
+## Turno do jogador: ataque basico. Bloqueado fora do turno ou apos o fim.
+func player_attack() -> Dictionary:
+	return perform_action(SIDE_PLAYER, ACTION_ATTACK)
+
+
+## Turno do jogador: defesa (reduz o proximo dano recebido em 50%).
+func player_defend() -> Dictionary:
+	return perform_action(SIDE_PLAYER, ACTION_DEFEND)
+
+
+## Turno automatico do adversario (acao escolhida por BattleAI).
+func enemy_take_turn() -> Dictionary:
+	if _outcome != Outcome.ONGOING:
+		return _fail(SIDE_OPPONENT, &"", &"battle_over", "A batalha ja terminou.")
+	if _current_side != SIDE_OPPONENT:
+		return _fail(SIDE_OPPONENT, &"", &"not_your_turn", "Nao e' o turno do adversario.")
+	var action: StringName = BattleAI.choose_action(_opponent, _player)
+	return perform_action(SIDE_OPPONENT, action)
+
+
+## Resolve uma acao do lado informado. So aceita o lado do turno atual.
+## Devolve um dicionario com o resultado (performed, action, damage, messages...).
+func perform_action(side: StringName, action: StringName) -> Dictionary:
+	if _outcome != Outcome.ONGOING:
+		return _fail(side, action, &"battle_over", "A batalha ja terminou.")
+	if side != SIDE_PLAYER and side != SIDE_OPPONENT:
+		return _fail(side, action, &"invalid_side", "Lado invalido.")
+	if side != _current_side:
+		return _fail(side, action, &"not_your_turn", "Nao e' o turno deste monstro.")
+	if action != ACTION_ATTACK and action != ACTION_DEFEND:
+		return _fail(side, action, &"invalid_action", "Acao invalida.")
+	var actor: BattleMonster = _get_side_monster(side)
+	var target: BattleMonster = _get_side_monster(_other_side(side))
+	if actor == null or target == null or actor.is_defeated() or target.is_defeated():
+		return _fail(side, action, &"invalid_state", "Estado da batalha invalido.")
+
+	var messages: Array[String] = []
+	var damage: int = 0
+	var defended: bool = false
+	var target_hp_before: int = target.hp
+	var actor_had_defense: bool = actor.defending
+	if action == ACTION_ATTACK:
+		damage = attack_damage(actor, target)
+		# O efeito de Defender do alvo e' consumido por este unico ataque.
+		defended = target.consume_defense()
+		target.take_damage(damage)
+		if defended:
+			messages.append("%s estava se defendendo: dano reduzido em 50%%." % target.display_name)
+		messages.append("%s ataca %s e causa %d de dano!" % [actor.display_name, target.display_name, damage])
+	else:
+		# Defender apenas ativa o efeito (nao cura e nao acumula).
+		actor.start_defending()
+		if actor_had_defense:
+			messages.append("%s continua se defendendo (o efeito nao acumula)." % actor.display_name)
+		else:
+			messages.append("%s esta se defendendo: o proximo dano recebido sera reduzido em 50%%." % actor.display_name)
+
+	if target.is_defeated():
+		# Fim imediato: o turno nao passa para o derrotado.
+		_outcome = Outcome.PLAYER_VICTORY if side == SIDE_PLAYER else Outcome.PLAYER_DEFEAT
+		messages.append("%s foi derrotado!" % target.display_name)
+		if _outcome == Outcome.PLAYER_VICTORY:
+			messages.append("Vitoria! %s venceu a batalha." % actor.display_name)
+		else:
+			messages.append("Derrota... %s venceu a batalha." % actor.display_name)
+	else:
+		_current_side = _other_side(side)
+
+	_turn_count += 1
+	actor.last_action = action
+	for text: String in messages:
+		_add_message(text)
+
+	var result := {
+		"performed": true,
+		"side": side,
+		"action": action,
+		"actor": actor,
+		"target": target,
+		"damage": damage,
+		"defended": defended,
+		"target_hp_before": target_hp_before,
+		"target_hp_after": target.hp,
+		"messages": messages,
+		"battle_over": is_finished(),
+		"outcome": _outcome,
+		"next_side": _current_side,
+		"turn_count": _turn_count,
+	}
+	if is_finished():
+		battle_finished.emit(_outcome)
+	else:
+		turn_changed.emit(_get_side_monster(_current_side))
+	return result
+
+
+func _other_side(side: StringName) -> StringName:
+	return SIDE_OPPONENT if side == SIDE_PLAYER else SIDE_PLAYER
+
+
+func _get_side_monster(side: StringName) -> BattleMonster:
+	if side == SIDE_PLAYER:
+		return _player
+	if side == SIDE_OPPONENT:
+		return _opponent
+	return null
+
+
+func _add_message(text: String) -> void:
+	_log.append(text)
+
+
+func _fail(side: StringName, action: StringName, reason: StringName, text: String) -> Dictionary:
+	return {
+		"performed": false,
+		"side": side,
+		"action": action,
+		"reason": reason,
+		"message": text,
+		"damage": 0,
+		"messages": [] as Array[String],
+		"battle_over": is_finished(),
+		"outcome": _outcome,
+		"next_side": _current_side,
+		"turn_count": _turn_count,
+	}

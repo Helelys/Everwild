@@ -1,0 +1,10 @@
+=== Integridade da correcao de catalogo pos-Lote 2 ===
+referencia: docs/art_v2/logs/catalog_fix_hashes_before.txt (sem .import/.uid e sem tools/_preview)
+caminhos: antes=628 depois=628 iguais=622 alterados=6
+
+ALTERADO assets\monsters\caldrak.tres
+ALTERADO assets\monsters\nymbryalis.tres
+ALTERADO assets\monsters\zarveth.tres
+ALTERADO docs\art_v2\README.md
+ALTERADO tools\generate_resources.gd
+ALTERADO tools\validate_stage7.gd

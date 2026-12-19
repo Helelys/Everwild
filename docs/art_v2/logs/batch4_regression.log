@@ -1,0 +1,1132 @@
+=== validate_stage1: OK=61 FALHA=0 exit=0 ===
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+=== Validacao da Etapa 1 ===
+[ OK ] cena principal carregada
+[ OK ] DemoWorld presente em main.tscn
+[ OK ] nos Ground, Decor e Entities existem
+[ OK ] mapa com 60x42 tiles (recorte: [P: (0, 0), S: (60, 42)])
+[ OK ] todos os 2520 tiles do chao pintados
+[ OK ] decoracoes espalhadas pelo mapa (133)
+[ OK ] Entities com Y-sort ativado
+[ OK ] cercado de arvores nas bordas (534 arvores)
+[ OK ] pedras e arbustos espalhados (49)
+[ OK ] Player instanciado em Entities
+[ OK ] Sprite e Camera2D presentes no Player
+[ OK ] script player.gd aplicado ao Player
+[ OK ] posicao inicial do Player ((408.0, 362.0))
+[ OK ] limites da camera = mapa (L:0 T:0 R:960 B:672)
+[ OK ] zoom da camera = 2x
+[ OK ] suavizacao da camera ativada
+[ OK ] SpriteFrames atribuido ao Sprite
+[ OK ] 8 animacoes no SpriteFrames (encontradas: 8)
+[ OK ] animacao idle_down com 2 quadros
+[ OK ] animacao idle_left com 2 quadros
+[ OK ] animacao idle_right com 2 quadros
+[ OK ] animacao idle_up com 2 quadros
+[ OK ] animacao walk_down com 4 quadros
+[ OK ] animacao walk_left com 4 quadros
+[ OK ] animacao walk_right com 4 quadros
+[ OK ] animacao walk_up com 4 quadros
+[ OK ] caminhada mais rapida que idle (walk 8 fps / idle 2 fps)
+[ OK ] inicia em idle_down tocando
+[ OK ] quadros usam AtlasTexture da folha de sprites
+[ OK ] aceleracao progressiva (velocidade apos 2 quadros: 30.0)
+[ OK ] direita -> walk_right tocando
+[ OK ] velocidade limitada a MAX_SPEED (84.00)
+[ OK ] Player se deslocou para a direita (21.9 px)
+[ OK ] soltar controles volta para idle_right (atual: idle_right)
+[ OK ] atrito zera a velocidade (0.000)
+[ OK ] esquerda -> walk_left (atual: walk_left)
+[ OK ] diagonais normalizadas, sem ganho de velocidade (["move_left"] -> 84.00)
+[ OK ] parado -> idle_left (atual: idle_left)
+[ OK ] cima -> walk_up (atual: walk_up)
+[ OK ] diagonais normalizadas, sem ganho de velocidade (["move_up"] -> 84.00)
+[ OK ] parado -> idle_up (atual: idle_up)
+[ OK ] baixo -> walk_down (atual: walk_down)
+[ OK ] diagonais normalizadas, sem ganho de velocidade (["move_down"] -> 84.00)
+[ OK ] parado -> idle_down (atual: idle_down)
+[ OK ] diagonal (direita+baixo), eixo vertical vence (atual: walk_down)
+[ OK ] diagonais normalizadas, sem ganho de velocidade (["move_right", "move_down"] -> 84.00)
+[ OK ] parado -> idle_down (atual: idle_down)
+[ OK ] diagonal (esquerda+cima), eixo vertical vence (atual: walk_up)
+[ OK ] diagonais normalizadas, sem ganho de velocidade (["move_left", "move_up"] -> 84.00)
+[ OK ] parado -> idle_up (atual: idle_up)
+[ OK ] diagonal (direita+cima), eixo vertical vence (atual: walk_up)
+[ OK ] diagonais normalizadas, sem ganho de velocidade (["move_right", "move_up"] -> 84.00)
+[ OK ] parado -> idle_up (atual: idle_up)
+[ OK ] pedra de referencia encontrada perto do tile (16, 20)
+[ OK ] move_and_slide detectou colisao com a pedra
+[ OK ] Player permanece bloqueado ao empurrar a pedra
+[ OK ] Player encosta na pedra sem atravessar (player y=339.0, esperado~339.0)
+[ OK ] Player se afasta da pedra apos soltar a direcao bloqueada
+[ OK ] Camera2D ativa no viewport
+[ OK ] camera segue o Player suavemente (centro=(599.8289, 300.028), player=(600.0, 300.0))
+[ OK ] camera para no limite do mapa no canto superior esquerdo (centro=(160.0, 90.0), esperado~(160.0, 90.0), viewport=(640.0, 360.0))
+---
+TODAS AS VERIFICACOES PASSARAM
+=== validate_stage2: OK=69 FALHA=0 exit=0 ===
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+=== Validacao da Etapa 2 (agricultura) ===
+[ OK ] cena principal carregada
+[ OK ] DemoWorld presente em main.tscn
+[ OK ] FarmingField presente em DemoWorld
+[ OK ] FarmingField desenhado antes de Entities (abaixo das props/jogador)
+[ OK ] indicador de selecao (Cursor) com textura
+[ OK ] indicador comeca oculto
+[ OK ] 12 lotes no canteiro (encontrados: 12)
+[ OK ] lotes posicionados nas celulas da grade 4x3 a partir de (33, 25)
+[ OK ] lotes com 3 quadros de solo/cultura, sem colisao (caminhaveis) e visual inicial
+[ OK ] Player encontrado no cenario
+[ OK ] acao 'interact' registrada no InputMap
+[ OK ] acao 'interact' vinculada a tecla E
+[ OK ] InputMap reconhece a tecla E como 'interact'
+[ OK ] longe do canteiro: nada selecionado e indicador oculto
+[ OK ] lote acima, olhando para baixo: lote selecionado
+[ OK ] lote acima, olhando para baixo: indicador posicionado sobre o lote
+[ OK ] lote a direita, olhando para a esquerda: lote selecionado
+[ OK ] lote a direita, olhando para a esquerda: indicador posicionado sobre o lote
+[ OK ] lote a esquerda, olhando para a direita: lote selecionado
+[ OK ] lote a esquerda, olhando para a direita: indicador posicionado sobre o lote
+[ OK ] lote abaixo, olhando para cima: lote selecionado
+[ OK ] lote abaixo, olhando para cima: indicador posicionado sobre o lote
+[ OK ] olhando para o lado oposto ao canteiro: selecao some
+[ OK ] posicionado acima do lote: selecionado
+[ OK ] lote comeca nao cultivado (terra intacta, sem cultura)
+[ OK ] E em solo intacto cultiva o lote
+[ OK ] solo cultivado usa o quadro de terra arada seca
+[ OK ] E em solo cultivado planta a semente
+[ OK ] cultura plantada visivel (quadro de semente)
+[ OK ] E na cultura plantada rega o lote (solo molhado)
+[ OK ] E com o solo molhado nao repete acao
+[ OK ] meio do estagio: ainda e' semente
+[ OK ] semente cresce para o estagio 'em crescimento'
+[ OK ] solo seca ao concluir o estagio (precisa regar de novo)
+[ OK ] cultura usa o quadro de crescimento
+[ OK ] colheita bloqueada antes da maturidade ("A cultura ainda nao esta madura.")
+[ OK ] E na cultura seca rega novamente
+[ OK ] cultura amadurece apos o segundo estagio regado
+[ OK ] visual de cultura madura (cenoura)
+[ OK ] E colhe a cultura madura e deixa o lote preparado
+[ OK ] apos a colheita: cultura some, terra arada seca
+[ OK ] lote colhido zera o crescimento
+[ OK ] colheita exibe o feedback visual do item sobre o lote
+[ OK ] lote colhido pode ser replantado
+[ OK ] feedback da colheita desaparece sozinho
+[ OK ] plantar bloqueado em solo nao cultivado ("Prepare o solo antes de plantar.")
+[ OK ] regar bloqueado em solo nao cultivado ("Prepare o solo antes de regar.")
+[ OK ] colher bloqueado em solo nao cultivado
+[ OK ] prepare() cultiva o solo e reporta a acao
+[ OK ] preparar duas vezes e' bloqueado
+[ OK ] plant() planta no solo cultivado
+[ OK ] cultura desconhecida e' rejeitada sem alterar o lote
+[ OK ] plantar em lote ja ocupado e' bloqueado
+[ OK ] colher antes da maturidade e' bloqueado
+[ OK ] water() rega o lote plantado
+[ OK ] regar duas vezes seguidas e' bloqueado
+[ OK ] crescimento consome a agua e avanca de estagio
+[ OK ] crescimento para enquanto o solo esta seco
+[ OK ] meio do segundo estagio: ainda nao madura
+[ OK ] segundo estagio concluido: cultura madura
+[ OK ] harvest() colhe a cultura madura
+[ OK ] colheita devolve o item (cenoura x1)
+[ OK ] lote volta a ficar preparado (reutilizavel)
+[ OK ] lote colhido aceita novo plantio
+[ OK ] cultura sem agua nao cresce (60 s simulados)
+[ OK ] _process avanca o crescimento em tempo real (0.20 s)
+[ OK ] lote selecionado antes de caminhar sobre ele
+[ OK ] jogador caminha sobre o lote preparado/plantado (y 396.1 -> 451.4, lote y=408.0)
+[ OK ] lote vizinho permanece intacto (estado independente por lote)
+---
+TODAS AS VERIFICACOES PASSARAM
+=== validate_stage3: OK=139 FALHA=0 exit=0 ===
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+=== Validacao da Etapa 3 (movimentacao, inventario, economia) ===
+[ OK ] cena principal carregada
+[ OK ] DemoWorld presente em main.tscn
+[ OK ] FarmingField e Entities presentes em DemoWorld
+[ OK ] FarmingField desenhado antes de Entities
+[ OK ] 12 lotes no canteiro (encontrados: 12)
+[ OK ] nenhum lote tem corpo de colisao (todos caminhaveis)
+[ OK ] Player e animator encontrados
+[ OK ] caixa de vendas (SellBox) presente em Entities
+[ OK ] caixa de vendas na celula (38, 26) (pos (616.0, 429.0))
+[ OK ] caixa de vendas com sprite proprio
+[ OK ] caixa de vendas no grupo sell_boxes
+[ OK ] caixa de vendas e' obstaculo solido na camada World
+[ OK ] indicador E oculto com o jogador longe da caixa
+[ OK ] Inventory, Economy e GameUI presentes em main.tscn
+[ OK ] HUD, InventoryPanel e SellPanel presentes em GameUI
+[ OK ] HUD inicia mostrando o saldo configurado (0)
+[ OK ] paineis de UI comecam fechados
+--- Parte 1: movimentacao e interacao nos canteiros ---
+[ OK ] acao 'toggle_inventory' registrada no InputMap
+[ OK ] acao 'toggle_inventory' vinculada a tecla I
+[ OK ] InputMap reconhece a tecla I como 'toggle_inventory'
+[ OK ] Esc mapeado em 'ui_cancel'
+[ OK ] 9 lotes da grade 3x3 preparados
+[ OK ] jogador caminha sobre os terrenos preparados e atravessa a grade 3x3 (y 392.0 -> 461.3)
+[ OK ] nenhuma colisao ao caminhar sobre os lotes preparados
+[ OK ] 9 lotes da grade plantados (cenouras visiveis)
+[ OK ] jogador atravessa a plantacao 3x3 (x 520.0 -> 589.3)
+[ OK ] plantacoes nao funcionam como obstaculos (nenhuma colisao)
+[ OK ] todos os 9 lotes da grade 3x3 podem ser selecionados
+[ OK ] indicador acompanha o lote selecionado em toda a grade
+[ OK ] lote central selecionado olhando para cima a partir do lote abaixo
+[ OK ] de pe no lote central, olhando para baixo: seleciona o lote a frente
+[ OK ] sem lote a frente: o lote sob os pes vira alvo (borda da grade)
+[ OK ] corredor abaixo da grade olhando para fora: sem alvo
+[ OK ] todos os 9 lotes da grade 3x3 podem ser regados com E
+[ OK ] lote central utilizado normalmente (regado, solo molhado, cultura visivel)
+[ OK ] sem obstaculo: lote a frente selecionado
+[ OK ] obstaculo solido bloqueia a interacao atraves dele
+[ OK ] removido o obstaculo: o lote a frente volta a ser selecionado
+[ OK ] pedra de referencia encontrada perto de (16, 20)
+[ OK ] pedra continua bloqueando (colisao detectada)
+[ OK ] jogador para na pedra sem atravessar (y=339.0)
+[ OK ] arvore de referencia encontrada perto de (36, 20)
+[ OK ] arvore continua bloqueando (colisao detectada)
+[ OK ] jogador para no tronco sem atravessar (y=338.0, arvore y=330.0)
+--- Parte 2: inventario e economia (unidade) ---
+[ OK ] inventario comeca vazio
+[ OK ] adicionar cenouras (3)
+[ OK ] sinal changed emitido ao adicionar
+[ OK ] get_items lista a cenoura com quantidade 3
+[ OK ] remover cenouras (2 -> resta 1)
+[ OK ] impede remover mais do que existe (estoque intacto)
+[ OK ] impede remover quantidade zero ou negativa
+Godot_v4.8-stable_win64_console.exe : WARNING: Inventario: item invalido 
+(carrot x0).
+No C:\Users\Tallys\Documents\code\03. Jogos\02. 
+Jogo\tools\_preview\run_regression_batch4.ps1:17 caractere:11
++     $r = (& $godot --headless --path . --script "res://tools/validate ...
++           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARNING: Invent...do (carrot x0 
+   ).:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   at: push_warning (core/variant/variant_utility.cpp:1034)
+   GDScript backtrace (most recent call first):
+       [0] add_item (res://scripts/inventory/inventory.gd:20)
+       [1] _check_inventory_unit (res://tools/validate_stage3.gd:419)
+       [2] _run (res://tools/validate_stage3.gd:89)
+       [3] _check_props_collision (res://tools/validate_stage3.gd:398)
+       [4] _wait_physics (res://tools/validate_stage3.gd:122)
+[ OK ] impede adicionar quantidade zero
+WARNING: Inventario: item invalido (ruby x2).
+   at: push_warning (core/variant/variant_utility.cpp:1034)
+   GDScript backtrace (most recent call first):
+       [0] add_item (res://scripts/inventory/inventory.gd:20)
+       [1] _check_inventory_unit (res://tools/validate_stage3.gd:421)
+       [2] _run (res://tools/validate_stage3.gd:89)
+       [3] _check_props_collision (res://tools/validate_stage3.gd:398)
+       [4] _wait_physics (res://tools/validate_stage3.gd:122)
+[ OK ] item fora do catalogo e' rejeitado
+[ OK ] can_remove confere o estoque
+[ OK ] clear esvazia o inventario
+[ OK ] carteira inicia com saldo configuravel (30)
+[ OK ] saldo inicial negativo e' tratado como zero
+[ OK ] carteira adiciona moedas
+[ OK ] carteira remove moedas
+[ OK ] carteira impede saldo negativo
+[ OK ] carteira rejeita valores invalidos
+[ OK ] can_afford confere o saldo
+[ OK ] economia inicia com saldo configurado (35)
+[ OK ] adicionar moedas atualiza saldo e notifica (sinal coins_changed)
+[ OK ] remover moedas atualiza o saldo
+[ OK ] economia impede saldo negativo
+[ OK ] remocao negativa rejeitada
+[ OK ] preco unitario da cenoura configuravel = 20 moedas
+[ OK ] vender 1 cenoura: -1 estoque e +20 moedas
+[ OK ] vender varias cenouras (3): -3 estoque e +60 moedas
+[ OK ] venda sem estoque suficiente e' bloqueada sem alterar nada
+[ OK ] quantidade zero rejeitada
+[ OK ] quantidade negativa rejeitada
+[ OK ] item sem preco nao pode ser vendido
+[ OK ] vender todas as cenouras restantes
+[ OK ] vender sem estoque e' bloqueado (saldo intacto)
+--- Parte 3: integracao (fluxo completo) e interface ---
+[ OK ] lote do fluxo selecionado (de pe na grade olhando para baixo)
+[ OK ] lote do fluxo comeca intacto
+[ OK ] fluxo 1/9: E prepara o terreno
+[ OK ] fluxo 2/9: E planta a cenoura
+[ OK ] fluxo 3/9: E rega
+[ OK ] fluxo 4/9: crescimento avanca e consome a agua
+[ OK ] fluxo 4b/9: E rega novamente
+[ OK ] fluxo 4c/9: cenoura madura
+[ OK ] fluxo 5/9: E colhe a cenoura
+[ OK ] fluxo 6/9: cenoura entrou no inventario (+1)
+[ OK ] feedback visual da colheita criado
+[ OK ] jogador ao lado da caixa de vendas
+[ OK ] indicador E visivel perto da caixa
+[ OK ] fluxo 7/9: E na caixa abre a interface de venda
+[ OK ] interface lista a cenoura
+[ OK ] valor unitario exibido no painel (20 moedas cada)
+[ OK ] quantidade disponivel exibida no painel
+[ OK ] icone do produto exibido no painel
+[ OK ] fluxo 8/9: venda confirmada (+20 moedas)
+[ OK ] fluxo 9/9: inventario atualizado (-1)
+[ OK ] fluxo 10/10: saldo aumentou exatamente 20 moedas
+[ OK ] mensagem de venda exibida no painel
+[ OK ] HUD mostra o saldo atualizado
+[ OK ] E com a venda aberta nao fecha nem reabre o painel
+[ OK ] Esc fecha a interface de venda
+[ OK ] painel de venda reabre com E
+[ OK ] quantidade selecionada comeca em 1
+[ OK ] nome do produto exibido no painel
+[ OK ] seletor exibe quantidade 1
+[ OK ] botao - desabilitado na quantidade minima
+[ OK ] botao + habilitado com estoque
+[ OK ] botao + aumenta a quantidade (3)
+[ OK ] botao + desabilitado ao atingir o estoque
+[ OK ] botao - diminui a quantidade (2)
+[ OK ] quantidade limitada ao estoque disponivel
+[ OK ] quantidade minima = 1
+[ OK ] botao Vender presente
+[ OK ] botao Vender vende a quantidade escolhida (2 -> +40 moedas)
+[ OK ] quantidade reiniciada para 1 apos a venda
+[ OK ] botao Vender tudo presente
+[ OK ] Vender tudo vende todas as unidades (+60 moedas)
+[ OK ] sem estoque: produto sai da lista
+[ OK ] lista vazia mostra aviso
+[ OK ] HUD acompanha o saldo apos as vendas
+[ OK ] Esc fecha o painel de venda
+[ OK ] olhando para o canteiro (de costas para a caixa): caixa nao reage
+[ OK ] indicador E some quando o jogador nao esta olhando para a caixa
+[ OK ] painel de inventario comeca fechado
+[ OK ] tecla I abre o inventario
+[ OK ] inventario vazio: nenhum espaco exibido
+[ OK ] aviso 'Nenhum item' visivel com inventario vazio
+[ OK ] adicionar item cria espaco na interface
+[ OK ] quantidade exibida na interface = 4
+[ OK ] icone da cenoura exibido no espaco
+[ OK ] aviso some quando ha itens
+[ OK ] interface atualiza apos remocao (3)
+[ OK ] remocao de item nao altera o saldo exibido no HUD
+[ OK ] jogador continua se movendo com o inventario aberto (y 392.0 -> 408.1)
+[ OK ] tecla I fecha o inventario
+[ OK ] Esc tambem fecha o inventario
+[ OK ] remover todo o estoque esvazia a interface e mostra o aviso
+[ OK ] caixa de vendas bloqueia o jogador (colisao detectada)
+[ OK ] jogador para na frente da caixa sem atravessar (x=606.0, caixa x=616.0)
+---
+TODAS AS VERIFICACOES PASSARAM
+=== validate_stage4: OK=196 FALHA=0 exit=0 ===
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+=== Validacao da Etapa 4 (floresta e exploracao) ===
+[ OK ] cena principal carregada
+[ OK ] RegionManager (no Regions) presente em main.tscn
+[ OK ] fazenda (DemoWorld) presente em main.tscn e usa RegionBase
+[ OK ] jogador encontrado pelo RegionManager
+[ OK ] Sprite e Camera2D presentes no Player
+[ OK ] Inventory, Economy e GameUI presentes em main.tscn
+--- Parte 1: catalogo de regioes e carregamento da fazenda ---
+[ OK ] catalogo com 2 regioes (encontradas: 2)
+[ OK ] regiao 'farm' no catalogo (nome/cena)
+[ OK ] regiao 'forest' no catalogo (nome/cena)
+[ OK ] jogo inicia na regiao 'farm' (atual: farm)
+[ OK ] jogo inicia no spawn 'default' da fazenda
+[ OK ] fazenda pre-carregada e' adotada pelo manager
+[ OK ] RegionManager conhece o jogador
+[ OK ] floresta ainda nao carregada no inicio (carregamento sob demanda)
+[ OK ] region_id da fazenda preenchido
+[ OK ] fazenda e' a cena demo_world.tscn
+[ OK ] Ground e Entities presentes na fazenda
+[ OK ] mapa da fazenda com 60x42 tiles (recorte: [P: (0, 0), S: (60, 42)])
+[ OK ] area do mapa da fazenda = 960x672 px ([P: (0.0, 0.0), S: (960.0, 672.0)])
+[ OK ] Entities da fazenda com Y-sort ativado
+[ OK ] jogador em Entities da fazenda (Y-sort)
+[ OK ] jogador no ponto inicial da fazenda ((408.0, 362.0))
+[ OK ] camera ativa com zoom 2x na fazenda
+[ OK ] limites da camera da fazenda = mapa (L:0 T:0 R:960 B:672)
+[ OK ] FarmingField presente na fazenda
+[ OK ] 12 lotes de plantio preservados no canteiro (encontrados: 12)
+[ OK ] caixa de vendas preservada na fazenda
+[ OK ] spawns default e from_forest na fazenda
+[ OK ] spawn default em (408.0, 362.0)
+[ OK ] spawn from_forest em (872.0, 344.0)
+[ OK ] spawn default olhando para baixo
+[ OK ] spawn from_forest olhando para a esquerda
+[ OK ] has_spawn recusa ponto desconhecido
+[ OK ] spawn desconhecido cai no default da fazenda
+[ OK ] porteira de saida (ExitToForest) presente em Entities da fazenda
+[ OK ] porteira da fazenda no grupo region_exits
+[ OK ] porteira da fazenda aponta para forest/from_farm
+[ OK ] porteira da fazenda na posicao esperada ((920.0, 368.0))
+[ OK ] porteira da fazenda e' obstaculo solido na camada World
+[ OK ] porteira da fazenda com textura propria (gate.png)
+[ OK ] indicador E da porteira oculto com o jogador longe
+[ OK ] borda externa da fazenda cercada de arvores (200/200)
+--- Parte 2: estado inicial e transicao fazenda -> floresta ---
+[ OK ] lotes de referencia (34,25) e (35,25) encontrados
+[ OK ] lote de referencia 1 esta maduro antes da viagem
+[ OK ] lote de referencia 2 esta plantado e regado antes da viagem
+[ OK ] estado de teste: inventario com 3 cenouras
+[ OK ] estado de teste: economia com 40 moedas
+[ OK ] porteira sem interacao e sem prompt com o jogador longe
+[ OK ] E longe da porteira nao troca de regiao
+[ OK ] porteira da fazenda exige olhar na direcao dela (de costas: sem interacao)
+[ OK ] indicador E da porteira oculto quando o jogador olha para o lado oposto
+[ OK ] E de costas para a porteira nao troca de regiao
+[ OK ] porteira da fazenda interage em alcance e olhando para ela
+[ OK ] indicador E visivel diante da porteira da fazenda
+[ OK ] transicao fazenda -> floresta pela porteira (regiao atual: forest)
+[ OK ] ponto de entrada usado: from_farm
+[ OK ] floresta instanciada pelo manager
+[ OK ] floresta e' a cena independente forest.tscn
+[ OK ] region_id da floresta preenchido
+[ OK ] floresta e' um no separado da fazenda
+[ OK ] jogador reparentado para Entities da floresta (Y-sort)
+[ OK ] jogador posicionado no spawn from_farm da floresta ((104.0, 568.0))
+[ OK ] velocidade do jogador zerada na chegada
+[ OK ] jogador olhando para dentro da floresta na chegada
+[ OK ] camera continua ativa apos a troca de regiao
+[ OK ] limites da camera = mapa da floresta (L:0 T:0 R:1440 B:1120)
+[ OK ] zoom da camera preservado (2x)
+[ OK ] camera enquadrada na chegada a floresta (centro=(160.0, 568.0), esperado~(160.0, 568.0))
+[ OK ] fazenda oculta durante a exploracao
+[ OK ] processamento da fazenda pausado (estado preservado)
+[ OK ] colisoes da fazenda desativadas na floresta
+[ OK ] inventario preservado na entrada da floresta (3 cenouras)
+[ OK ] dinheiro preservado na entrada da floresta (40 moedas)
+[ OK ] plantacao preservada na entrada da floresta (lote maduro)
+--- Parte 3: floresta (mapa, visual, colisoes, camera, limites) ---
+[ OK ] nos Ground, Decor, Shadows e Entities presentes na floresta
+[ OK ] mapa da floresta com 90x70 tiles (recorte: [P: (0, 0), S: (90, 70)])
+[ OK ] todos os 6300 tiles do chao da floresta pintados
+[ OK ] area do mapa da floresta = 1440x1120 px ([P: (0.0, 0.0), S: (1440.0, 1120.0)])
+[ OK ] Entities da floresta com Y-sort ativado
+[ OK ] Entities desenhada acima de chao, decoracoes e sombras
+[ OK ] arvore grande (TreeBig) e' obstaculo solido na camada World
+[ OK ] spawns default e from_farm na floresta
+[ OK ] spawn from_farm da floresta em (104.0, 568.0)
+[ OK ] spawn from_farm olhando para a direita
+[ OK ] porteira de volta (ExitToFarm) presente em Entities da floresta
+[ OK ] porteira da floresta aponta para farm/from_forest
+[ OK ] porteira da floresta na posicao esperada ((40.0, 576.0))
+[ OK ] porteira da floresta no grupo region_exits
+[ OK ] porteira da floresta e' obstaculo solido na camada World
+[ OK ] porteira da floresta com textura propria (gate_forest.png)
+[ OK ] indicador E da porteira da floresta oculto no spawn
+[ OK ] arvores frondosas da floresta (797 TreeBig)
+[ OK ] pinheiros (474 Pine)
+[ OK ] arvores menores misturadas (252 Tree)
+[ OK ] arbustos variados (78 comuns + 96 da floresta)
+[ OK ] pedras variadas (44 comuns + 59 com musgo)
+[ OK ] variedades exclusivas da floresta presentes (bush_forest e rock_mossy)
+[ OK ] caminhos de terra sinuosos pintados (292 tiles de terra)
+[ OK ] grama da floresta predominante (2986 tiles)
+[ OK ] manchas de musgo no chao (1692 tiles)
+[ OK ] manchas de folhagem seca no chao (1330 tiles)
+[ OK ] todos os tiles do chao usam o atlas proprio da floresta
+[ OK ] decoracoes da floresta espalhadas (337)
+[ OK ] sombras de copa projetadas no chao (572)
+[ OK ] clareira grande aberta para circulacao (sem obstaculos em raio de 6.0 tiles)
+[ OK ] clareira media (norte) aberta para circulacao (sem obstaculos em raio de 4.0 tiles)
+[ OK ] clareira pequena (sudeste) aberta para circulacao (sem obstaculos em raio de 2.5 tiles)
+[ OK ] clareira escondida (sudoeste) aberta para circulacao (sem obstaculos em raio de 1.5 tiles)
+[ OK ] clareira de entrada aberta para circulacao (sem obstaculos em raio de 2.0 tiles)
+[ OK ] clareiras com pelo menos tres tamanhos diferentes
+[ OK ] borda da floresta selada por arvores (624 celulas, 0 vazias)
+[ OK ] corredor de entrada da floresta livre de props
+[ OK ] camera segue o jogador na floresta (centro=(551.7954, 488.0366), jogador=(552.0, 488.0))
+[ OK ] camera respeita o limite oeste da floresta (centro=(160.0, 567.9635), esperado~(160.0, 568.0))
+[ OK ] arvore isolada encontrada para o teste de colisao
+[ OK ] jogador caminhou ate encostar em arvore da floresta
+[ OK ] movimento detectou colisao com arvore da floresta
+[ OK ] jogador permanece bloqueado ao empurrar arvore da floresta
+[ OK ] jogador nao atravessa arvore da floresta (player y=36.0, obstaculo y=28.0)
+[ OK ] pedra isolada encontrada para o teste de colisao
+[ OK ] jogador caminhou ate encostar em pedra da floresta
+[ OK ] movimento detectou colisao com pedra da floresta
+[ OK ] jogador permanece bloqueado ao empurrar pedra da floresta
+[ OK ] jogador nao atravessa pedra da floresta (player y=69.0, obstaculo y=62.0)
+[ OK ] movimento detectou colisao com a porteira da floresta
+[ OK ] jogador permanece bloqueado ao empurrar a porteira
+[ OK ] jogador nao atravessa a porteira (x=60.0, porteira=40.0)
+[ OK ] encostar na porteira nao troca de regiao sozinho
+[ OK ] celula de entrada da floresta e' alcancavel
+[ OK ] clareira grande alcancavel a pe a partir da entrada ((34, 30))
+[ OK ] clareira media alcancavel a pe a partir da entrada ((58, 15))
+[ OK ] clareira pequena alcancavel a pe a partir da entrada ((64, 52))
+[ OK ] clareira escondida alcancavel a pe a partir da entrada ((20, 48))
+[ OK ] corredor em frente a porteira alcancavel a pe
+[ OK ] areas abertas exploraveis conectadas (4440 celulas alcancaveis)
+[ OK ] muro da floresta impede alcancar a borda do mapa (0 celulas da borda alcancadas)
+[ OK ] caminhos de terra sao alcancaveis a pe (288 celulas de terra)
+--- Parte 4: retorno para a fazenda e persistencia ---
+[ OK ] porteira da floresta exige olhar na direcao dela (de costas: sem interacao)
+[ OK ] E de costas na porteira da floresta nao troca de regiao
+[ OK ] indicador E visivel diante da porteira da floresta
+[ OK ] transicao floresta -> fazenda pela porteira (regiao atual: farm)
+[ OK ] ponto de entrada usado no retorno: from_forest
+[ OK ] jogador reparentado de volta para Entities da fazenda (Y-sort)
+[ OK ] jogador posicionado proximo a saida da fazenda ((872.0, 344.0))
+[ OK ] jogador olhando para dentro da fazenda no retorno
+[ OK ] fazenda reativada (visivel e processando)
+[ OK ] floresta desativada e preservada em memoria
+[ OK ] colisoes da fazenda restauradas
+[ OK ] colisoes da floresta desativadas no retorno
+[ OK ] limites da camera restaurados para a fazenda (L:0 T:0 R:960 B:672)
+[ OK ] camera ativa com zoom 2x de volta na fazenda
+[ OK ] camera enquadrada na fazenda apos o retorno (centro=(800.0, 344.0), esperado~(800.0, 344.0))
+[ OK ] camera da fazenda respeita o limite leste (centro=(800.0, 353.9625))
+[ OK ] inventario preservado apos ida e volta (3 cenouras)
+[ OK ] dinheiro preservado apos ida e volta (40 moedas)
+[ OK ] HUD mostra o saldo preservado (40 moedas)
+[ OK ] lote maduro continua sendo a mesma instancia
+[ OK ] plantacao madura preservada (estado MATURE)
+[ OK ] visual da plantacao madura preservado
+[ OK ] segundo lote preservado (plantado e regado)
+[ OK ] solo molhado do segundo lote preservado
+[ OK ] canteiro volta a selecionar o lote apos o retorno
+[ OK ] colheita funciona apos voltar da floresta (lote preparado)
+[ OK ] colheita apos o retorno entrega o item ao inventario (+1 cenoura)
+[ OK ] caixa de vendas ainda abre o painel de venda apos o retorno
+[ OK ] painel de venda fecha com Esc apos o retorno
+[ OK ] segunda entrada na floresta funciona
+[ OK ] cena da floresta reaproveitada (sem recarregar a regiao)
+[ OK ] jogador reposicionado no spawn da floresta na segunda entrada
+[ OK ] jogador volta ao Y-sort da floresta na segunda entrada
+[ OK ] segundo retorno para a fazenda funciona
+[ OK ] estado da fazenda preservado entre visitas (lote preparado apos colheita)
+--- Parte 5: encontros (arquitetura) e API do RegionManager ---
+[ OK ] cada regiao possui configuracao de encontros (arquitetura preparada)
+[ OK ] configuracoes de encontros independentes entre fazenda e floresta
+[ OK ] configuracao de encontros vinculada ao id da regiao
+[ OK ] fazenda sem monstros configurados
+[ OK ] listas de dia/noite vazias na fazenda
+[ OK ] floresta com listas de monstros de dia (7) e de noite (6)
+[ OK ] monstros de dia da floresta: 7 criaturas selvagens
+[ OK ] monstros de noite da floresta: 6 criaturas selvagens
+[ OK ] ids das listas existem no catalogo e pesos sao positivos
+[ OK ] pesos de dia/noite somam 100 na floresta
+[ OK ] get_entries devolve copia (lista original preservada)
+[ OK ] nenhum encontro/combate instanciado nas regioes (somente dados nesta etapa)
+[ OK ] sprites de monstros ausentes do mundo (sem spawns nesta etapa)
+Godot_v4.8-stable_win64_console.exe : WARNING: RegionManager: regiao 
+desconhecida 'nao_existe'.
+No C:\Users\Tallys\Documents\code\03. Jogos\02. 
+Jogo\tools\_preview\run_regression_batch4.ps1:17 caractere:11
++     $r = (& $godot --headless --path . --script "res://tools/validate ...
++           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARNING: Region...a 'nao_existe 
+   '.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   at: push_warning (core/variant/variant_utility.cpp:1034)
+   GDScript backtrace (most recent call first):
+       [0] change_region (res://scripts/world/region_manager.gd:105)
+       [1] _check_manager_api (res://tools/validate_stage4.gd:886)
+       [2] _run (res://tools/validate_stage4.gd:128)
+       [3] _check_second_roundtrip (res://tools/validate_stage4.gd:798)
+       [4] _wait_physics (res://tools/validate_stage4.gd:154)
+[ OK ] troca para regiao inexistente e' recusada
+[ OK ] regiao atual mantida apos pedido invalido
+[ OK ] troca direta pelo RegionManager funciona
+[ OK ] spawn desconhecido cai no ponto 'default' da regiao
+[ OK ] jogador posicionado no spawn default da floresta
+[ OK ] retorno para a fazenda pelo RegionManager
+[ OK ] spawn default registrado no retorno
+[ OK ] jogador reposicionado no ponto inicial da fazenda ((408.0, 362.0))
+[ OK ] jogador de volta ao Y-sort da fazenda
+[ OK ] limites da camera da fazenda aplicados novamente
+[ OK ] camera enquadrada no ponto inicial da fazenda (centro=(408.0, 362.0), esperado~(408.0, 362.0))
+---
+TODAS AS VERIFICACOES PASSARAM
+=== validate_stage5: OK=91 FALHA=0 exit=0 ===
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+=== Validacao da Etapa 5 (monstros e selecao inicial) ===
+[ OK ] catalogo com 14 monstros cadastrados
+[ OK ] selecao inicial oferece 4 monstros
+[ OK ] ids do catalogo sao unicos
+[ OK ] os 4 iniciais abrem a ordem do catalogo
+[ OK ] starter_monsters devolve os 4 recursos
+[ OK ] wild_ids/wild_monsters devolvem as 10 criaturas selvagens
+[ OK ] id desconhecido nao existe no catalogo
+[ OK ] get_monster desconhecido devolve null
+[ OK ] monstros com id valido, nome unico, descricao, sprite e atributos positivos
+[ OK ] get_all devolve os 14 monstros
+[ OK ] Varkhan (varkhan): Fogo, 20/9/4/7
+[ OK ] Sylvarn (sylvarn): Grama, 24/6/8/5
+[ OK ] Nerith (nerith): Água / Grama, 22/6/6/8
+[ OK ] Kaedron (kaedron): Normal, 26/7/6/4
+[ OK ] element_name() traduz os elementos
+[ OK ] clear_selection zera a escolha
+[ OK ] GameState aceita monstro do catalogo
+[ OK ] escolha confirmada fica disponivel por id e por recurso
+[ OK ] clear_selection prepara uma nova partida
+--- Parte 1: nova partida abre a selecao inicial ---
+[ OK ] cena principal carregada
+[ OK ] Regions, Inventory, Economy e GameUI presentes em main.tscn
+[ OK ] jogador encontrado pelo RegionManager
+[ OK ] tela de selecao de monstro presente em game_ui.tscn
+[ OK ] nova partida comeca sem monstro confirmado
+[ OK ] GameState sem escolha antes da confirmacao
+[ OK ] selecao inicial aberta automaticamente em uma nova partida
+[ OK ] jogador bloqueado enquanto a selecao esta aberta
+[ OK ] inventario e venda fechados durante a selecao
+--- Parte 2: cartoes, destaque e navegacao ---
+[ OK ] selecao mostra 4 opcoes
+[ OK ] opcoes na ordem do catalogo (varkhan, nerith, sylvarn, kaedron)
+[ OK ] 4 cartoes instanciados no painel de opcoes
+[ OK ] cada cartao mostra sprite, nome, elemento, descricao e os 4 atributos
+[ OK ] primeiro monstro (Varkhan) destacado ao abrir
+[ OK ] apenas o cartao selecionado tem estilo de destaque
+[ OK ] mensagem indica o monstro selecionado
+[ OK ] select_option aceita monstro da lista
+[ OK ] destaque vai para Nerith (nerith)
+[ OK ] estilo de destaque acompanha a selecao
+[ OK ] select_option ignora id fora da selecao
+[ OK ] selecao permanece apos tentativa invalida
+[ OK ] hover destaca o cartao sob o mouse
+[ OK ] sair com o mouse devolve o estilo normal
+[ OK ] clique no cartao seleciona o monstro
+[ OK ] clique move o destaque visual
+--- Parte 3: bloqueio do mundo durante a selecao ---
+[ OK ] atalho de inventario bloqueado durante a selecao
+[ OK ] tecla de confirmar (ui_accept) pede confirmacao
+[ OK ] Esc cancela a pergunta sem fechar a selecao
+[ OK ] jogador nao se move enquanto a selecao esta aberta
+--- Parte 4: confirmacao em dois passos ---
+[ OK ] botoes 'Escolher', 'Sim, iniciar' e 'Voltar' presentes
+[ OK ] estado inicial: apenas 'Escolher' visivel e habilitado
+[ OK ] clicar em 'Escolher' pede confirmacao
+[ OK ] confirmacao mostra 'Sim, iniciar' e 'Voltar'
+[ OK ] mensagem pergunta se confirma o monstro selecionado
+[ OK ] pergunta ainda nao confirma a escolha
+[ OK ] 'Voltar' cancela a confirmacao
+[ OK ] destaque mantido apos voltar
+[ OK ] escolher outro cartao cancela a pergunta pendente
+[ OK ] novo cartao fica selecionado
+[ OK ] confirmar registra a escolha em GameState
+[ OK ] GameState guarda Varkhan (varkhan)
+[ OK ] sinal monster_selected emitido uma vez com o id escolhido
+[ OK ] selecao fecha ao confirmar
+[ OK ] jogador liberado ao confirmar
+[ OK ] main expoe o monstro escolhido
+[ OK ] selecao fechada nao aceita nova confirmacao
+--- Parte 5: jogo liberado apos confirmar ---
+[ OK ] inventario abre normalmente apos a selecao
+[ OK ] Esc fecha o inventario (UI da Etapa 3 intacta)
+[ OK ] jogador volta a se mover apos confirmar
+--- Parte 6: troca de regiao e listas de encontros ---
+[ OK ] fazenda e floresta no catalogo de regioes
+[ OK ] transicao fazenda -> floresta
+[ OK ] floresta ativa apos a transicao
+[ OK ] trocar de regiao nao reabre a selecao inicial
+[ OK ] escolha permanece em GameState apos trocar de regiao
+[ OK ] jogador continua livre na floresta
+[ OK ] instancias das duas regioes disponiveis
+[ OK ] fazenda sem monstros configurados (dia e noite vazios)
+[ OK ] configuracao de encontros da floresta vinculada a regiao
+[ OK ] floresta de dia: 7 criaturas selvagens
+[ OK ] floresta de noite: 6 criaturas selvagens
+[ OK ] has_monster() respeita o periodo (dia)
+[ OK ] ids das entradas existem no catalogo e pesos sao positivos
+[ OK ] pesos de dia e de noite somam 100 na floresta
+[ OK ] nenhum encontro/combate instanciado nas regioes
+[ OK ] nenhum sprite de monstro no mundo (sem spawns nesta etapa)
+[ OK ] transicao floresta -> fazenda
+[ OK ] retorno a fazenda mantem a selecao fechada
+[ OK ] escolha permanece em GameState no retorno a fazenda
+--- Parte 7: estado permanece em uma nova carga da cena ---
+[ OK ] GameState mantem a escolha entre cargas da cena
+[ OK ] com escolha confirmada, a selecao nao reabre ao carregar a cena
+[ OK ] jogador ja comeca liberado quando a escolha esta confirmada
+[ OK ] main devolve o monstro escolhido em GameState
+---
+TODAS AS VERIFICACOES PASSARAM
+=== validate_stage6: OK=194 FALHA=0 exit=0 ===
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+=== Validacao da Etapa 6 (combate por turnos) ===
+[ OK ] catalogo carrega os 14 monstros
+[ OK ] monstros do catalogo com sprite e atributos carregados
+[ OK ] GameState sem monstro antes da escolha
+[ OK ] GameState registra a escolha (Varkhan)
+[ OK ] GameState devolve o monstro escolhido do catalogo
+[ OK ] atributos reais de Varkhan usados como base (20/9/4/7)
+[ OK ] BattleMonster cria copias independentes
+[ OK ] copia mantem id, nome, elemento e sprite do catalogo
+[ OK ] copia comeca com HP cheio, atributos copiados e sem defesa ativa
+[ OK ] monstro cheio nao esta derrotado (ratio 1.0)
+[ OK ] from_monster_data(null) devolve null
+[ OK ] alterar uma copia nao contamina o catalogo nem outra copia
+[ OK ] dano zera o HP sem ficar negativo e monstro fica derrotado
+[ OK ] dano negativo e' ignorado
+[ OK ] ratio de HP zerado e' 0.0
+[ OK ] consume_defense devolve o efeito uma unica vez
+[ OK ] efeito de defesa ja consumido nao repete
+[ OK ] start rejeita monstro ausente
+[ OK ] start rejeita adversario ausente
+[ OK ] start rejeita monstro ja derrotado
+[ OK ] batalha inicia com monstro de GameState e adversario do catalogo
+[ OK ] lados da batalha: Varkhan (jogador) x Kaedron (adversario)
+[ OK ] HP inicial cheio e igual ao maximo (20/20 e 26/26)
+[ OK ] batalha comeca sem efeitos de defesa
+[ OK ] batalha comeca em andamento
+[ OK ] batalha comeca sem turnos e sem vencedor
+[ OK ] maior velocidade comeca: Varkhan (VEL 7) antes de Kaedron (VEL 4)
+[ OK ] log inicial informa os combatentes e quem comeca pela velocidade
+[ OK ] adversario mais rapido (Nerith, VEL 8) comeca a batalha
+[ OK ] jogador nao age fora do seu turno (adversario mais rapido)
+[ OK ] adversario age e devolve o turno ao jogador
+[ OK ] batalha com velocidade empatada inicia
+[ OK ] empate de velocidade e' deterministico (jogador comeca)
+[ OK ] log do empate informa a velocidade igual (5)
+[ OK ] dano base: 9 - 6 = 3 (Varkhan x Kaedron)
+[ OK ] dano base: 9 - 8 = 1 (Varkhan x Sylvarn)
+[ OK ] dano base: 6 - 6 = 1 (empate vira dano minimo)
+[ OK ] dano base: 7 - 4 = 3 (Kaedron x Varkhan)
+[ OK ] dano minimo nunca inferior a 1
+[ OK ] defesa reduz 50% arredondando para baixo
+[ OK ] dano defendido tambem respeita o minimo 1
+[ OK ] attack_damage sem defesa = 3
+[ OK ] attack_damage com defesa = 1 e nao consome o efeito (quem consome e' a resolucao)
+[ OK ] attack_damage com atacante nulo = 0
+[ OK ] ataque do jogador: 3 de dano em Kaedron
+[ OK ] HP do adversario atualizado (26 -> 23) e do jogador intacto
+[ OK ] mensagem informa quem atacou, quem recebeu e o dano causado
+[ OK ] mensagem do ataque entra no historico da batalha
+[ OK ] ataque com ataque igual a defesa causa 1 de dano (26 -> 25)
+[ OK ] Defender e' aceito no turno do jogador e nao causa dano
+[ OK ] Defender ativa o efeito, nao recupera vida e nao fere o adversario
+[ OK ] mensagem informa que o monstro esta se defendendo
+[ OK ] apos Defender o turno passa ao adversario
+[ OK ] ataque contra defensor: 3 de dano base reduzidos para 1 (50%)
+[ OK ] HP do defensor cai de 20 para 19 (defesa nao cura)
+[ OK ] efeito de defesa consumido pelo primeiro ataque recebido
+[ OK ] mensagens do ataque defendido mostram a reducao e o dano final
+[ OK ] jogador volta a atacar no seu turno
+[ OK ] defesa nao persiste: segundo ataque causa 3 de dano (19 -> 16)
+[ OK ] adversario com vida baixa escolhe Defender (sem causar dano)
+[ OK ] jogador continua com defesa ativa apos o turno do adversario
+[ OK ] Defender novamente nao acumula efeitos (mensagem avisa)
+[ OK ] adversario nao repete Defender e o dano reduzido e' apenas 50% (3 -> 1), consumindo o efeito
+[ OK ] jogador nao age em batalha nao iniciada
+[ OK ] jogador age no seu turno
+[ OK ] turno passa ao adversario apos a acao do jogador
+[ OK ] sinal turn_changed emitido para o adversario
+[ OK ] acoes do jogador bloqueadas no turno do adversario
+[ OK ] tentativas fora do turno nao alteram a batalha
+[ OK ] adversario age e o turno volta ao jogador
+[ OK ] turnos alternam um a um (2 acoes executadas)
+[ OK ] turno automatico do adversario bloqueado no turno do jogador
+[ OK ] acoes e lados invalidos sao recusados sem gastar turno
+[ OK ] jogador volta a agir e Defender tambem passa o turno
+[ OK ] battle_finished nao e' emitido com a batalha em andamento
+[ OK ] IA prioriza Atacar com vida cheia
+[ OK ] IA e' deterministica (mesmo estado, mesma acao)
+[ OK ] IA acima do limite de vida continua atacando (10/26)
+[ OK ] IA com vida baixa escolhe Defender (9/26)
+[ OK ] IA nao repete Defender enquanto o efeito esta ativo
+[ OK ] IA nao repete Defender em turnos seguidos (alterna com ataque)
+[ OK ] IA nao escolhe acao para monstro derrotado
+[ OK ] IA nao escolhe acao sem combatentes
+[ OK ] adversario com vida cheia ataca automaticamente (Varkhan 20 -> 17)
+[ OK ] adversario com vida baixa (9/26) defende automaticamente sem causar dano
+[ OK ] ataque do jogador contra adversario defendendo causa dano reduzido e consome a defesa
+[ OK ] cada acao (jogador ou adversario) conta um turno
+[ OK ] vitoria: ataque que zera o HP do adversario encerra a batalha
+[ OK ] vitoria do jogador: adversario em HP 0 e vencedor registrado
+[ OK ] battle_finished emitido uma vez com PLAYER_VICTORY
+[ OK ] mensagens informam a derrota do adversario e a vitoria do jogador
+[ OK ] apos o fim nenhum lado pode agir
+[ OK ] acoes apos o fim sao bloqueadas (battle_over)
+[ OK ] acoes tardias nao alteram nada nem reemitem battle_finished
+[ OK ] derrota: ataque do adversario que zera o HP do jogador encerra a batalha
+[ OK ] derrota do jogador: HP 0 e adversario vencedor
+[ OK ] battle_finished emitido uma vez com PLAYER_DEFEAT
+[ OK ] mensagens informam a derrota do jogador
+[ OK ] apos a derrota nenhuma acao e' aceita e o HP permanece 0
+[ OK ] derrota encerra os turnos imediatamente
+[ OK ] dados originais do catalogo (recursos, nomes e atributos) permanecem intactos
+[ OK ] catalogo continua com os mesmos monstros cadastrados
+--- Parte 8: cena de batalha (interface, cliques e resultado) ---
+[ OK ] battle_scene.tscn carregada
+[ OK ] cena de batalha inicia ao carregar
+[ OK ] monstro do jogador vem de GameState (Varkhan)
+[ OK ] adversario controlado do catalogo (Kaedron)
+[ OK ] area superior e inferior com sprite, nome, elemento, barra e HP
+[ OK ] area de mensagens e area de acoes presentes
+[ OK ] sprites dos monstros usam os assets do catalogo
+[ OK ] nomes e elementos exibidos nas duas areas
+[ OK ] barras de vida comecam cheias (26/26 e 20/20)
+[ OK ] valores de HP atual e maximo exibidos
+[ OK ] botoes Atacar e Defender visiveis e habilitados no turno do jogador
+[ OK ] resultado e retorno ocultos durante a batalha
+[ OK ] rotulo de turno indica o jogador
+[ OK ] mensagens iniciais da batalha exibidas
+[ OK ] clicar em Atacar executa o ataque uma unica vez (26 -> 23)
+[ OK ] durante a resolucao os botoes ficam desabilitados
+[ OK ] cliques repetidos durante a resolucao sao ignorados
+[ OK ] barra e valor de HP do adversario atualizados apos o ataque
+[ OK ] turno passa ao adversario apos o ataque do jogador
+[ OK ] rotulo indica o turno do adversario
+[ OK ] adversario executa o turno automaticamente
+[ OK ] turno volta ao jogador com o dano do adversario aplicado (20 -> 17)
+[ OK ] barra e valor de HP do jogador atualizados
+[ OK ] botoes reabilitados no turno do jogador
+[ OK ] mensagens do turno informam os dois ataques e os danos
+[ OK ] rotulo volta a indicar o jogador
+[ OK ] botao Defender ativa a defesa no turno do jogador
+[ OK ] botoes continuam bloqueados durante a defesa e o turno do adversario
+[ OK ] mensagem informa que o monstro esta se defendendo
+[ OK ] defesa reduz o ataque seguinte em 50% (3 -> 1; HP 17 -> 16)
+[ OK ] efeito de defesa consumido no unico ataque recebido
+[ OK ] barra e valor de HP refletem o dano reduzido
+[ OK ] mensagem informa a reducao do dano pela defesa
+[ OK ] botoes reabilitados apos o turno do adversario
+[ OK ] golpe que zera o HP encerra a batalha imediatamente na vitoria
+[ OK ] adversario derrotado com HP 0 e sem turno pendente
+[ OK ] acoes bloqueadas apos o fim da batalha
+[ OK ] opcao de retornar aparece ao fim da batalha
+[ OK ] mensagem de vitoria exibida na interface
+[ OK ] barra e valor de HP do adversario zerados
+[ OK ] rotulo indica batalha encerrada
+[ OK ] mensagens informam a derrota do adversario e a vitoria
+[ OK ] cliques apos o fim nao executam novas acoes
+[ OK ] botao Voltar emite return_requested com o resultado
+[ OK ] batalha fecha ao clicar em Voltar
+[ OK ] segunda batalha usa Sylvarn (GameState) x Nerith (adversario configurado)
+[ OK ] adversario mais rapido comeca a batalha na interface
+[ OK ] botoes bloqueados antes do primeiro turno do jogador
+[ OK ] clique antes do turno do jogador e' ignorado
+[ OK ] adversario age sozinho no inicio (Sylvarn 24 -> 23) e devolve o turno
+[ OK ] interface atualizada e acoes liberadas no turno do jogador
+[ OK ] ataque do jogador passa o turno ao adversario com o jogador em 1 de HP
+[ OK ] derrota: ataque do adversario zera o HP do jogador e encerra a batalha
+[ OK ] derrota encerra os turnos imediatamente (jogador em HP 0)
+[ OK ] mensagem de derrota exibida na interface
+[ OK ] acoes bloqueadas e opcao de retorno disponivel na derrota
+[ OK ] rotulo indica batalha encerrada na derrota
+[ OK ] cliques apos a derrota nao executam acoes
+[ OK ] sem escolha em GameState a batalha nao inicia
+[ OK ] acoes bloqueadas quando a batalha nao pode iniciar
+[ OK ] aviso explica que falta a escolha inicial
+--- Parte 9: acesso temporario de teste (battle_test.tscn) ---
+[ OK ] battle_test.tscn carregada (acesso temporario de teste)
+[ OK ] cena de teste registra escolha controlada so quando nao ha escolha
+[ OK ] hub do teste mostra monstro do jogador e adversario
+[ OK ] botao Iniciar batalha disponivel no teste
+[ OK ] cena de teste abre a batalha isolada
+[ OK ] batalha de teste usa o monstro de GameState e o adversario controlado
+[ OK ] batalha de teste chega ao resultado
+[ OK ] batalha de teste oferece a opcao de retornar
+[ OK ] Voltar encerra a batalha de teste
+[ OK ] hub do teste reaparece apos a batalha
+[ OK ] cena de teste respeita escolha ja confirmada em GameState
+[ OK ] hub do teste mostra a escolha real (Nerith)
+--- Parte 10: inventario, dinheiro e fazenda intactos ---
+[ OK ] cena principal carregada para o teste de estado
+[ OK ] cena principal do jogo continua sendo main.tscn
+[ OK ] Inventory, Economy e Regions presentes em main.tscn
+[ OK ] main carrega com escolha confirmada (sem selecao aberta)
+[ OK ] nenhuma cena/canal de batalha permanente na interface principal
+[ OK ] FarmingField presente na fazenda
+[ OK ] lotes de referencia da fazenda encontrados
+[ OK ] batalha usa o monstro confirmado em GameState (Nerith)
+[ OK ] batalha completa terminou com derrota em 20 turnos
+[ OK ] inventario inalterado apos a batalha (3 cenouras, nenhum item novo)
+[ OK ] nenhum rubi ou alma concedido pela batalha
+[ OK ] dinheiro inalterado apos a batalha (45 moedas, sem recompensa)
+[ OK ] batalha nao altera inventario nem carteira (sem sinais de mudanca)
+[ OK ] estado da fazenda inalterado (todos os lotes)
+[ OK ] lotes de referencia preservados (plantado/regado e preparado)
+[ OK ] interface principal segue intacta apos a batalha
+[ OK ] jogador livre e escolha em GameState preservada
+[ OK ] dados originais do catalogo (recursos, nomes e atributos) permanecem intactos
+[ OK ] catalogo continua com os mesmos monstros cadastrados
+---
+TODAS AS VERIFICACOES PASSARAM
+=== validate_stage7: OK=136 FALHA=0 exit=0 ===
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+=== Validacao da Etapa 7 (catalogo, capim alto, almas e recompensas) ===
+[ OK ] catalogo carrega os 14 monstros (4 iniciais + 10 selvagens)
+[ OK ] 4 iniciais na ordem esperada (Varkhan, Nerith, Sylvarn, Kaedron)
+[ OK ] iniciais e selvagens sao disjuntos e cobrem o catalogo
+[ OK ] 14 criaturas com nome unico, sprite, descricao e id consistente no catalogo
+[ OK ] chance de alma positiva e limitada a 95% em todas as criaturas
+[ OK ] atributos minimos respeitados (Draeven 28/10/5/7, Verdaryn 22/7/4/5)
+[ OK ] chances de alma do catalogo (Draeven 30, Thalassor/Verdaryn 60, Nerith 40, Zarveth 55)
+[ OK ] 4 criaturas duais (Nerith, Elarion, Myrthalis, Draeven) e 10 de elemento unico
+[ OK ] nomes de elemento unico e combinado (ex.: 'Fogo / Água')
+[ OK ] has_element/get_elements respeitam o elemento secundario
+[ OK ] copia de batalha mantem elemento secundario e atributos de Draeven
+[ OK ] floresta tem configuracao de encontros valida
+[ OK ] floresta com 7 criaturas de dia e 6 de noite cadastradas
+[ OK ] pesos da floresta somam 100 no dia e 100 na noite
+[ OK ] todas as entradas sao monstros do catalogo e as 10 selvagens aparecem entre dia e noite
+[ OK ] monstros iniciais nunca aparecem nos encontros da floresta
+[ OK ] criaturas exclusivas de periodo (Draeven/Nymbryalis a noite, Verdaryn/Elarion de dia)
+[ OK ] fazenda continua sem criaturas configuradas
+[ OK ] regiao desconhecida devolve configuracao nula
+[ OK ] SoulData copia id, nome, elementos duais, sprite e chance do catalogo
+[ OK ] matches() identifica apenas o dono da alma
+[ OK ] SoulData.from_monster_data recusa dados invalidos
+[ OK ] alma e' copia leve dos dados (nao muda com o recurso original)
+[ OK ] bau de almas comeca vazio com 5 espacos
+[ OK ] bau vazio: lista, ids e espacos nulos
+[ OK ] add_soul guarda a alma e emite changed
+[ OK ] alma repetida e' recusada sem alterar o bau
+[ OK ] id invalido e' recusado sem alterar o bau
+[ OK ] get_soul/get_monster_ids devolvem a alma guardada (Verdaryn, Grama)
+[ OK ] get_soul devolve null para espacos vazios ou indices invalidos
+[ OK ] get_souls devolve uma copia da lista
+[ OK ] bau cheio com 5 almas na ordem de entrada
+[ OK ] bau cheio recusa novas almas
+[ OK ] remove_soul libera o espaco e emite changed
+[ OK ] remove_soul de alma ausente nao altera o bau
+[ OK ] clear esvazia o bau e emite changed
+[ OK ] clear com o bau vazio nao emite changed
+[ OK ] chances de alma base (Draeven 30, Thalassor 60, Zarveth 55) e constantes do balanceamento
+[ OK ] cada nivel acima do 1 soma +5 pontos percentuais
+[ OK ] chance limitada a 95% e monstro nulo devolve 0
+[ OK ] XP de batalha = soma dos atributos / 4 (Draeven 12, Thalassor 9, Zarveth 10)
+[ OK ] get_last_result comeca vazio
+[ OK ] sorteio >= chance: sem queda (no_drop), bau intacto e resultado guardado
+[ OK ] sorteio < chance: rubi com a alma guardado (found)
+[ OK ] alma repetida: duplicate sem consumir espaco
+[ OK ] bau cheio: o rubi nao cabe (full) e nada e' alterado
+[ OK ] id desconhecido: invalid sem recompensa
+[ OK ] bonus de nivel entra no sorteio (roll 34: nivel 1 falha, nivel 2 acha)
+[ OK ] sem bau informado a recompensa vai para o bau de GameState
+[ OK ] mesma semente repete exatamente os mesmos sorteios e resultados
+[ OK ] sementes diferentes geram sorteios diferentes
+[ OK ] progresso inicial: nivel 1, 0 XP e 30 XP para o proximo nivel
+[ OK ] 10 XP nao sobem de nivel
+[ OK ] 30 XP sobem para o nivel 2 (60 para o proximo)
+[ OK ] XP excedente fica no nivel novo (75 XP -> nivel 3 com 15)
+[ OK ] nivel maximo 6 com XP zerada e sem proximo nivel
+[ OK ] no nivel maximo nao acumula mais XP
+[ OK ] XP zero ou negativa e' ignorada
+[ OK ] GameState expoe sempre o mesmo bau de almas da partida
+[ OK ] GameState.clear_souls esvazia o bau compartilhado
+--- Parte 6: floresta, capim alto e regras do GrassEncounter ---
+[ OK ] forest.tscn carregada para a validacao do capim alto
+[ OK ] floresta instanciada com RegionBase na raiz
+[ OK ] no GrassEncounters (GrassEncounter) na raiz da floresta
+[ OK ] capim alto aponta para a regiao 'forest'
+[ OK ] floresta sem encontros fixos (grupo 'encounters' vazio)
+[ OK ] nenhum sprite de criatura espalhado pelo mapa da floresta
+[ OK ] capim alto usa a configuracao dia/noite da floresta
+[ OK ] capim alto com exatamente 70 celulas registradas
+[ OK ] 5 manchas de capim alto nos centros esperados (>= 8 celulas cada, 70 no total)
+[ OK ] is_in_patch_cell/is_in_patch_at reconhecem as manchas de capim
+[ OK ] camada Decor da floresta presente
+[ OK ] cada celula de capim alto tem o tile de capim fechado (linha 2, colunas 8..15) no Decor
+[ OK ] capim alto aparece so' nas 70 celulas das manchas (tiles de capim no Decor: 70)
+[ OK ] sorteio diurno segue os pesos da floresta (Verdaryn 22 ... Myrthalis 8)
+[ OK ] sorteio noturno segue os pesos da floresta (Nymbryalis 24 ... Caldrak 12)
+[ OK ] cada criatura configurada no periodo sai em algum sorteio (nada fora da lista)
+[ OK ] ajustes padrao do capim (chance 18%, passo 0.4 s, protecao 5 s, tile 16)
+[ OK ] roll_encounter sorteia um monstro da lista, emite o sinal e marca a espera
+[ OK ] um encontro pendente bloqueia novo sorteio
+[ OK ] cancel_pending libera o capim sem conceder protecao
+[ OK ] capim bloqueado nao sorteia encontro
+[ OK ] com chance zero o sorteio nunca dispara
+[ OK ] chance maxima sempre dispara quando o sorteio roda
+[ OK ] notify_battle_finished libera o capim e inicia a protecao pos-batalha
+[ OK ] durante a protecao pos-batalha o capim nao sorteia
+[ OK ] com a protecao zerada o capim volta a sortear
+[ OK ] mesma semente repete exatamente a mesma sequencia de encontros
+[ OK ] sementes diferentes mudam a sequencia sorteada
+[ OK ] sequencia noturna so' sorteia criaturas da lista da noite
+[ OK ] capim alto nao dispara com o jogador parado
+[ OK ] capim alto nao dispara com o jogador andando fora do capim
+[ OK ] capim bloqueado (set_blocked) nao dispara encontro
+[ OK ] caminhar dentro do capim dispara um encontro (sinal encounter_triggered)
+[ OK ] com encontro pendente o capim nao dispara outro
+[ OK ] protecao pos-batalha impede novos encontros logo depois da batalha
+[ OK ] sem protecao o capim volta a disparar ao caminhar no capim
+[ OK ] fazenda sem criaturas configuradas (lista de encontros vazia)
+[ OK ] regiao sem criaturas configuradas nunca sorteia monstro
+[ OK ] capim de regiao sem encontros configurados nunca dispara
+[ OK ] fixture removida: nenhum jogador falso sobrando na arvore
+--- Parte 7: cena principal (HUD, painel de almas, capim e batalha selvagem) ---
+[ OK ] cena principal carregada para o fluxo da Etapa 7
+[ OK ] Regions e GameUI presentes em main.tscn
+[ OK ] jogador, HUD e painel de almas resolvidos na cena principal
+[ OK ] jogo abre na fazenda com controle liberado (selecao inicial ja' confirmada)
+[ OK ] HUD e painel de almas em 0/5 (5 espacos vazios, sem mensagem)
+[ OK ] painel de almas fechado ao iniciar a partida
+[ OK ] atalho de almas (R) abre o painel de almas
+[ OK ] painel aberto lista os 5 espacos vazios
+[ OK ] atalho de almas (R) fecha o painel de almas
+[ OK ] troca de regiao para a floresta
+[ OK ] floresta passa a ser a regiao ativa da partida
+[ OK ] capim alto da floresta conectado a cena principal
+[ OK ] capim alto abre a batalha selvagem WildBattle por cima do mapa
+[ OK ] jogador bloqueado durante a batalha e capim com encontro pendente
+[ OK ] selvagem sorteado pertence a lista diurna da floresta (myrthalis)
+[ OK ] batalha selvagem iniciou com Kaedron contra o selvagem sorteado
+[ OK ] semente de sorteio encontrada para garantir o rubi (chance 45%)
+[ OK ] Kaedron venceu o selvagem atacando (12 golpes)
+[ OK ] voltar da batalha fecha a WildBattle e devolve o controle ao jogador
+[ OK ] vitoria contra selvagem rende XP de batalha (+9 XP)
+[ OK ] vitoria rende o rubi com a alma do selvagem derrotado
+[ OK ] recompensa da vitoria registrada como rubi encontrado (found)
+[ OK ] HUD e painel de almas atualizados para 1/5
+[ OK ] primeiro espaco do painel mostra a alma de Myrthalis
+[ OK ] painel de almas e HUD avisam que o rubi foi encontrado
+[ OK ] capim guarda o ultimo monstro sorteado (myrthalis)
+[ OK ] capim alto dispara um novo encontro depois da vitoria
+[ OK ] segunda batalha selvagem iniciou com o jogador no controle do turno
+[ OK ] jogador perde a segunda batalha apenas defendendo (25 turnos)
+[ OK ] voltar depois da derrota fecha a WildBattle e libera o jogador
+[ OK ] derrota nao rende XP nem rubi de alma
+[ OK ] derrota nao troca a recompensa exibida no painel nem no HUD
+[ OK ] fim da batalha (derrota) devolve o capim com protecao pos-batalha
+[ OK ] catalogo da Etapa 7 intacto depois do fluxo (elementos, almas e atributos)
+[ OK ] catalogo continua com as 14 criaturas cadastradas
+[ OK ] bau de almas termina a validacao com o rubi unico da vitoria (1/5)
+---
+TODAS AS VERIFICACOES PASSARAM
+=== validate_v1: OK=129 FALHA=0 exit=0 ===
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+=== Validacao da Etapa V1 ===
+--- Parte 1: paleta central (scripts/art/palette.gd) ---
+[ OK ] CATEGORY_ORDER tem as 13 categorias esperadas
+[ OK ] categoria 'Contorno': 1 tokens obrigatorios presentes
+[ OK ] categoria 'Grama e vegetação': 60 tokens obrigatorios presentes
+[ OK ] categoria 'Terra e madeira': 32 tokens obrigatorios presentes
+[ OK ] categoria 'Colheita': 3 tokens obrigatorios presentes
+[ OK ] categoria 'Pedra': 9 tokens obrigatorios presentes
+[ OK ] categoria 'Água': 2 tokens obrigatorios presentes
+[ OK ] categoria 'Fogo': 1 tokens obrigatorios presentes
+[ OK ] categoria 'Destaques': 13 tokens obrigatorios presentes
+[ OK ] categoria 'Interface': 13 tokens obrigatorios presentes
+[ OK ] categoria 'Texto': 6 tokens obrigatorios presentes
+[ OK ] categoria 'Estados de interação': 15 tokens obrigatorios presentes
+[ OK ] categoria 'Efeitos visuais': 2 tokens obrigatorios presentes
+[ OK ] categoria 'Personagem': 16 tokens obrigatorios presentes
+[ OK ] nenhum token fora do contrato (173 tokens)
+[ OK ] todos os 173 tokens sao Color validas (alpha 1, exceto CURSOR_GLOW, UI_SCRIM)
+[ OK ] 22 aliases apontam para canonicas com o mesmo valor
+[ OK ] 10 grupos de valor repetido (1 canonica + aliases documentados)
+[ OK ] nenhuma duplicata de valor fora de ALIASES
+[ OK ] 173 tokens no total (canonicos + aliases)
+[ OK ] 151 cores canonicas distintas
+[ OK ] GRASS_BASE preserva 57964a
+[ OK ] INK_DARK preserva 2b1f1a
+[ OK ] C_OUTLINE/UI_FRAME_DARK sao aliases de INK_DARK
+[ OK ] TEXT_GOLD/CURSOR_BRIGHT sao aliases de GOLD_BRIGHT
+[ OK ] BUTTON_* saem da rampa de madeira
+[ OK ] C_STRAW* sao aliases da rampa de ouro
+[ OK ] C_BOOT e' alias de BARK_BROWN
+[ OK ] tokens promovidos de 5.8 preservam o hex original
+[ OK ] TEXT_DISABLED e ELEM_* existem com o valor esperado
+[ OK ] CURSOR_GLOW preserva o preenchimento translucido do cursor
+[ OK ] SHADOW_CANOPY_TINT preserva a tinta da sombra de copa
+--- Parte 2: tema compartilhado (scripts/ui/ui_theme.gd) ---
+[ OK ] build_theme() devolve um Theme
+[ OK ] shared() devolve a mesma instancia de Theme
+[ OK ] default_font_size = 8
+[ OK ] Button usa corpo 8 px
+[ OK ] Button normal usa TEXT_LIGHT
+[ OK ] Button hover/pressed usa TEXT_GOLD
+[ OK ] Button desabilitado usa TEXT_DISABLED
+[ OK ] normal: BUTTON_NORMAL + borda BUTTON_BORDER de 1 px
+[ OK ] hover/pressed usam BUTTON_HOVER/BUTTON_PRESSED
+[ OK ] disabled usa BUTTON_DISABLED
+[ OK ] foco invisivel (StyleBoxEmpty)
+[ OK ] Label padrao: 8 px TEXT_LIGHT
+[ OK ] Label padrao sem contorno (cor = TEXT_OUTLINE)
+[ OK ] PanelContainer usa panel.png em 9-patch
+[ OK ] margens do 9-patch = 8 px
+[ OK ] Panel usa o mesmo 9-patch
+[ OK ] ProgressBar: fundo HP_BG + borda HP_BORDER
+[ OK ] ProgressBar: preenchimento cheio = HP_HIGH
+[ OK ] make_button_box padrao: canto reto, borda 1 px, margens 2/1
+[ OK ] make_button_box arredondado: canto 2 px (legado das telas atuais)
+[ OK ] style_button: foco invisivel
+[ OK ] style_button: tamanho 9 aplicado
+[ OK ] style_button: cores de texto dos estados
+[ OK ] style_button: normal = BUTTON_NORMAL com o raio pedido
+[ OK ] style_button: focus = StyleBoxEmpty
+[ OK ] card_box selecionado: CARD_BG_SELECTED + borda 2 px GOLD
+[ OK ] card_box hover: CARD_BG_HOVER + borda CARD_BORDER
+[ OK ] card_box normal: CARD_BG
+[ OK ] faixas da barra de vida (UI-09)
+[ OK ] hp_fill segue a faixa de vida
+[ OK ] hp_background: HP_BG + HP_BORDER + canto 2
+[ OK ] style_slot_count: 7 px, TEXT_GOLD, contorno legado 2 px
+--- Parte 3: tipografia ---
+[ OK ] tamanhos 10/9/8/7 definidos
+[ OK ] hierarquia de tamanhos decrescente (titulo > secao > corpo > pequeno)
+[ OK ] contornos: 0 sobre painel, 1 sobre o mundo, 2 legado
+[ OK ] papel title: 10 px, TEXT_GOLD, contorno 1 px
+[ OK ] papel section: 9 px, TEXT_GOLD, sem contorno
+[ OK ] papel body: 8 px, TEXT_LIGHT, sem contorno
+[ OK ] papel small: 7 px, TEXT_DIM, sem contorno
+[ OK ] papel hud: 8 px, TEXT_GOLD, contorno 1 px (texto sobre o mundo)
+[ OK ] papel desconhecido devolve null
+[ OK ] fonte: embutida do engine (nenhum arquivo de fonte no projeto nesta etapa)
+--- Parte 4: pipeline procedural (tools/generate_pixel_art.gd) ---
+[ OK ] generate_pixel_art.gd carrega como GDScript
+[ OK ] gerador consome scripts/art/palette.gd via preload
+[ OK ] gerador nao redeclara tokens de cor
+[ OK ] MONSTER_ART mantem as 14 criaturas
+[ OK ] rampas de MONSTER_ART intactas (9 cores por criatura)
+[ OK ] gerador sem literais Color(...) inline
+[ OK ] gerador sem constantes de cor proprias (fora de MONSTER_ART)
+[ OK ] MONSTER_ART com 126 literais de cor (14 x 9)
+[ OK ] 24 preenchimentos transparentes Color(0, 0, 0, 0) preservados
+[ OK ] palette.gd sem literais fora de const
+[ OK ] palette.gd declara as 151 cores canonicas
+--- Parte 5: scripts de UI usam Palette/UiTheme ---
+[ OK ] battle_scene.gd sem literais Color(...)
+[ OK ] battle_scene.gd importa ui_theme.gd
+[ OK ] battle_scene.gd usa os helpers/tokens esperados
+[ OK ] battle_test.gd sem literais Color(...)
+[ OK ] battle_test.gd importa ui_theme.gd
+[ OK ] battle_test.gd usa os helpers/tokens esperados
+[ OK ] game_ui.gd sem literais Color(...)
+[ OK ] game_ui.gd importa ui_theme.gd
+[ OK ] game_ui.gd usa os helpers/tokens esperados
+[ OK ] inventory_panel.gd sem literais Color(...)
+[ OK ] inventory_panel.gd importa ui_theme.gd
+[ OK ] inventory_panel.gd usa os helpers/tokens esperados
+[ OK ] sell_panel.gd sem literais Color(...)
+[ OK ] sell_panel.gd importa ui_theme.gd
+[ OK ] sell_panel.gd usa os helpers/tokens esperados
+[ OK ] soul_inventory_panel.gd sem literais Color(...)
+[ OK ] soul_inventory_panel.gd importa ui_theme.gd
+[ OK ] soul_inventory_panel.gd usa os helpers/tokens esperados
+[ OK ] monster_selection.gd sem literais Color(...)
+[ OK ] monster_selection.gd importa ui_theme.gd
+[ OK ] monster_selection.gd usa os helpers/tokens esperados
+[ OK ] gerador importa palette.gd
+--- Parte 6: tema aplicado em tempo de execucao (game_ui.tscn) ---
+[ OK ] game_ui.tscn carrega
+[ OK ] HUD recebe o tema compartilhado
+[ OK ] InventoryPanel recebe o tema compartilhado
+[ OK ] SellPanel recebe o tema compartilhado
+[ OK ] MonsterSelection recebe o tema compartilhado
+[ OK ] SoulInventoryPanel recebe o tema compartilhado
+[ OK ] tema aplicado tem corpo padrao 8 px
+--- Parte 7: auditoria de paleta (tools/audit_palette.gd) ---
+[ OK ] audit_palette: FAIL=0 (falhas: 0)
+[ OK ] criterio (a): 0 literais inline no gerador
+[ OK ] criterio (c): 0 literais Color(...) em scripts .gd
+[ OK ] criterio (d): toda cor de PNG coberta por token ou MONSTER_ART
+[ OK ] criterio (e): duplicatas apenas como aliases documentados
+[ OK ] criterio (f): 48 hexes de ART_GUIDELINES 5.8 promovidos a token
+[ OK ] criterio (g): palette.gd so declara constantes
+[ OK ] criterio (h): literais de cena tem token equivalente
+[ OK ] 0 cores de PNG sem classificacao
+[ OK ] 36 PNGs analisados em assets/**
+[ OK ] criterio (b): baseline de 251 cores sem regressao (alerta: alvo 128 — D-16)
+[ OK ] corte de cores: 131 em ambiente/personagem/UI + 120 nas criaturas
+[ OK ] relatorio resumido e detalhado gerados
+[ OK ] modos de saida distinguidos no relatorio
+[ OK ] exit_code = 0 com FAIL=0
+---
+TODAS AS VERIFICACOES PASSARAM

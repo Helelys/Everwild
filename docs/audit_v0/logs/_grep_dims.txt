@@ -1,0 +1,37 @@
+﻿232: const MAP_WIDTH := 60
+233: const MAP_HEIGHT := 42
+245: const GRASS_VARIANTS := 4             # linha 0, colunas 0..3
+285: const FOREST_WIDTH := 90
+286: const FOREST_HEIGHT := 70
+332: const FOREST_GRASS_PATCHES: Array[Dictionary] = [
+340: const FOREST_DENSE_GRASS_VARIANTS := 8
+371: const DECOR_CHANCE_PATH_SIDE := 0.18
+372: const DECOR_CHANCE_OPEN := 0.07
+440: for column in GRASS_VARIANTS:
+555: for y in MAP_HEIGHT:
+556: for x in MAP_WIDTH:
+563: return Vector2i(_cell_hash(cell) % GRASS_VARIANTS, 0)
+703: for y in MAP_HEIGHT:
+704: for x in MAP_WIDTH:
+706: var ring: int = mini(mini(x, MAP_WIDTH - 1 - x), mini(y, MAP_HEIGHT - 1 - y))
+796: _rng.randi_range(RANDOM_PROP_MARGIN, MAP_WIDTH - 1 - RANDOM_PROP_MARGIN),
+797: _rng.randi_range(RANDOM_PROP_MARGIN, MAP_HEIGHT - 1 - RANDOM_PROP_MARGIN))
+805: for y in range(BORDER_RINGS, MAP_HEIGHT - BORDER_RINGS):
+806: for x in range(BORDER_RINGS, MAP_WIDTH - BORDER_RINGS):
+817: var chance := DECOR_CHANCE_PATH_SIDE if near_path else DECOR_CHANCE_OPEN
+848: if cell.x < 0 or cell.y < 0 or cell.x >= MAP_WIDTH or cell.y >= MAP_HEIGHT:
+928: _place_forest_grass_encounter(root, _paint_forest_grass_patches(decor))
+974: return cell.x >= 0 and cell.y >= 0 and cell.x < FOREST_WIDTH and cell.y < FOREST_HEIGHT
+1010: for y in FOREST_HEIGHT:
+1011: for x in FOREST_WIDTH:
+1101: for y in FOREST_HEIGHT:
+1102: for x in FOREST_WIDTH:
+1104: var ring := mini(mini(x, FOREST_WIDTH - 1 - x), mini(y, FOREST_HEIGHT - 1 - y))
+1119: for y in FOREST_HEIGHT:
+1120: for x in FOREST_WIDTH:
+1212: for y in FOREST_HEIGHT:
+1213: for x in FOREST_WIDTH:
+1257: for patch: Dictionary in FOREST_GRASS_PATCHES:
+1282: func _paint_forest_grass_patches(decor: TileMapLayer) -> PackedVector2Array:
+1286: var variant: int = _forest_hash(cell.x, cell.y, 109) % FOREST_DENSE_GRASS_VARIANTS
+1289: print("Floresta: %d celulas de capim alto em %d manchas." % [packed.size(), FOREST_GRASS_PATCHES.size()])

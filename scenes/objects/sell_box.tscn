@@ -1,0 +1,33 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/objects/sell_box.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/objects/sell_box.png" id="2_texture"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_box"]
+radius = 5.0
+
+[node name="SellBox" type="StaticBody2D" groups=["sell_boxes"]]
+collision_mask = 0
+script = ExtResource("1_script")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("2_texture")
+offset = Vector2(0, -10)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -4)
+shape = SubResource("CircleShape2D_box")
+
+[node name="Prompt" type="Label" parent="."]
+visible = false
+offset_left = -20.0
+offset_top = -44.0
+offset_right = 20.0
+offset_bottom = -30.0
+theme_override_colors/font_color = Color(1, 0.902, 0.502, 1)
+theme_override_colors/font_outline_color = Color(0.168627, 0.121569, 0.101961, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 8
+text = "E"
+horizontal_alignment = 1
+vertical_alignment = 1

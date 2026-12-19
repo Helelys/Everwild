@@ -1,0 +1,102 @@
+extends Control
+## HUD discreto: moedas do jogador, rubis de almas, lembrete das teclas e um
+## aviso temporario de recompensa (Etapa 7).
+##
+## Visual (reforma da HUD, 2026-12-19): cada bloco e' uma plaquinha
+## (scripts/ui/hud_plate.gd) - pergaminho para moedas e almas, madeira escura
+## para o aviso e a dica de teclas. O aviso cresce na largura do texto e fica
+## centrado no alto da tela.
+
+## Tempo (segundos) que o aviso de recompensa fica na tela.
+const NOTICE_DURATION: float = 3.5
+## Folga horizontal (px) entre o texto do aviso e a borda da plaquinha.
+const NOTICE_PADDING: int = 12
+## Largura minima e maxima da plaquinha do aviso.
+const NOTICE_MIN_WIDTH: int = 80
+const NOTICE_MAX_WIDTH: int = 400
+
+@onready var _coins_label: Label = $WalletPanel/CoinsLabel
+@onready var _souls_label: Label = $SoulsPanel/SoulsLabel
+@onready var _notice_label: Label = $NoticeLabel
+@onready var _notice_plate: Control = $NoticePlate
+
+var _notice_remaining: float = 0.0
+
+
+func _ready() -> void:
+	_coins_label.text = "0"
+	_souls_label.text = "0/%d" % SoulInventory.CAPACITY
+	_notice_label.text = ""
+	_set_notice_visible(false)
+	set_process(false)
+
+
+func _process(delta: float) -> void:
+	if _notice_remaining <= 0.0:
+		return
+	_notice_remaining = maxf(0.0, _notice_remaining - delta)
+	if _notice_remaining <= 0.0:
+		_set_notice_visible(false)
+		_notice_label.text = ""
+		set_process(false)
+
+
+## Atualiza o saldo exibido (chamado por game_ui.gd ao ouvir coins_changed).
+func show_coins(coins: int) -> void:
+	if _coins_label != null:
+		_coins_label.text = str(maxi(0, coins))
+
+
+func get_displayed_coins() -> String:
+	return _coins_label.text if _coins_label != null else ""
+
+
+## Atualiza o contador de almas ("2/5").
+func show_souls(count: int, capacity: int) -> void:
+	if _souls_label != null:
+		_souls_label.text = "%d/%d" % [maxi(0, count), maxi(1, capacity)]
+
+
+func get_displayed_souls() -> String:
+	return _souls_label.text if _souls_label != null else ""
+
+
+## Exibe um aviso temporario (recompensa de batalha, por exemplo).
+func show_notice(text: String, seconds: float = NOTICE_DURATION) -> void:
+	if _notice_label == null:
+		return
+	_notice_label.text = text
+	_layout_notice()
+	_set_notice_visible(not text.is_empty())
+	_notice_remaining = maxf(0.0, seconds)
+	set_process(not _notice_label.text.is_empty())
+
+
+func get_notice_text() -> String:
+	if _notice_label == null or not _notice_label.visible:
+		return ""
+	return _notice_label.text
+
+
+func _set_notice_visible(value: bool) -> void:
+	_notice_label.visible = value
+	if _notice_plate != null:
+		_notice_plate.visible = value
+
+
+## Ajusta a plaquinha (e o rotulo) a largura do texto, centrados na tela.
+func _layout_notice() -> void:
+	if _notice_plate == null:
+		return
+	var font: Font = _notice_label.get_theme_font(&"font")
+	var font_size: int = _notice_label.get_theme_font_size(&"font_size")
+	var text_width: int = 0
+	if font != null:
+		text_width = int(ceil(font.get_string_size(_notice_label.text, HORIZONTAL_ALIGNMENT_LEFT,
+			-1, font_size).x))
+	var width: int = clampi(text_width + NOTICE_PADDING * 2, NOTICE_MIN_WIDTH, NOTICE_MAX_WIDTH)
+	var left: int = int((size.x - float(width)) * 0.5)
+	_notice_plate.position = Vector2(left, _notice_plate.position.y)
+	_notice_plate.size = Vector2(width, _notice_plate.size.y)
+	_notice_label.position = Vector2(left, _notice_label.position.y)
+	_notice_label.size = Vector2(width, _notice_label.size.y)

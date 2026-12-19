@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/monsters/monster_data.gd" id="1_iis8x"]
+[ext_resource type="Texture2D" path="res://assets/monsters/nymbryalis.png" id="2_fkh45"]
+
+[resource]
+script = ExtResource("1_iis8x")
+id = &"nymbryalis"
+display_name = "Nymbryalis"
+element = 2
+secondary_element = 2
+description = "Caranguejo elemental de agua, pequeno, robusto e agitado. Grandes patas laterais e pincas expressivas."
+sprite = ExtResource("2_fkh45")
+base_hp = 20
+base_attack = 6
+base_defense = 4
+base_speed = 9
+soul_chance = 40

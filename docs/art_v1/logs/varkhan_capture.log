@@ -1,0 +1,12 @@
+﻿Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 25.8.1.250617 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 580 2048SP
+
+=== Capturas da animacao do Varkhan (batalha) ===
+Captura: varkhan_1_entrance.png
+Captura: varkhan_2_idle.png
+Captura: varkhan_3_attack.png
+Captura: varkhan_4_hit.png
+Captura: varkhan_5_defeat.png
+Resultado: 2 | turnos=4 | HP jogador=0/20
+Animacao final: defeat quadro=5/5 tocando=false visivel=true
+Tira ampliada: varkhan_states_zoom.png (2400x252)

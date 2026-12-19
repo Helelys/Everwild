@@ -1,0 +1,177 @@
+extends Node2D
+## Controlador do canteiro.
+##
+## Seleciona o lote que o jogador esta encarando (de acordo com a direcao
+## olhada) dentro do alcance de interacao, mostra o indicador de selecao e
+## repassa a tecla de interacao (acao "interact", tecla E) ao lote escolhido.
+##
+## Os lotes nao bloqueiam a movimentacao: o jogador caminha sobre eles. Quando
+## nao existe lote na direcao olhada, o lote sob os pes do jogador vira o alvo
+## (garante acesso a qualquer canteiro, inclusive o centro de uma grade 3x3).
+## Arvores, pedras, arbustos e a caixa de vendas bloqueiam a interacao: a linha
+## de visao ate o lote e' conferida por raycast na camada fisica World.
+
+## Emitido quando uma colheita e' concluida pela tecla de interacao. O mundo
+## escuta este sinal para guardar o item no inventario, sem duplicar a logica
+## de colheita (que continua toda em plot.gd).
+signal harvested(item_id: StringName, amount: int)
+
+const TILE_SIZE: int = 16
+const INTERACT_ACTION: StringName = &"interact"
+## Alcance (pixels) do centro do lote em relacao aos pes do jogador, na direcao olhada.
+const REACH_DEPTH: float = 24.0
+## Tolerancia lateral (pixels) para considerar o lote "a frente" (alinhado).
+const REACH_SIDE: float = 12.0
+## Camada fisica "World": arvores, pedras, arbustos e caixa de vendas.
+const OBSTACLE_MASK: int = 1
+## Feedback visual da colheita: sprite do item subindo e sumindo sobre o lote.
+const HARVEST_FEEDBACK_TEXTURE_PATH := "res://assets/farming/harvest_carrot.png"
+const HARVEST_FEEDBACK_DURATION: float = 0.7
+const HARVEST_FEEDBACK_RISE: float = 10.0
+const HARVEST_FEEDBACK_OFFSET := Vector2(0, -6)
+
+@onready var _cursor: Sprite2D = $Cursor
+
+var _player: Node2D
+var _animator: Node
+var _plots: Dictionary = {}       # Vector2i (celula) -> lote
+var _target_plot: Node2D
+
+
+func _ready() -> void:
+	# Roda depois do movimento do jogador (prioridade padrao 0), para que o
+	# indicador acompanhe a posicao atual no mesmo quadro fisico.
+	process_physics_priority = 10
+	for child in get_children():
+		if child.has_method("interact"):
+			_plots[_cell_of(child as Node2D)] = child
+	if _player == null:
+		bind_player(get_parent().find_child("Player", true, false) as Node2D)
+	_update_selection()
+
+
+## Liga o controlador a um jogador (usado tambem pelos testes).
+func bind_player(player: Node2D) -> void:
+	_player = player
+	_animator = player.get_node_or_null("Sprite") if player != null else null
+	_target_plot = null
+	_update_selection()
+
+
+func _physics_process(_delta: float) -> void:
+	# A selecao consulta o espaco fisico (raycast): atualizada no passo fisico.
+	_update_selection()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not event.is_action_pressed(INTERACT_ACTION):
+		return
+	_update_selection()
+	if _target_plot == null:
+		return
+	var result: Dictionary = _target_plot.interact()
+	if result.get("performed", false):
+		if result.get("action", &"") == &"harvest":
+			_spawn_harvest_feedback(_target_plot)
+			harvested.emit(result.get("item", &""), int(result.get("amount", 0)))
+		get_viewport().set_input_as_handled()
+
+
+## Mostra o item colhido subindo e desaparecendo sobre o lote.
+func _spawn_harvest_feedback(plot: Node2D) -> void:
+	var texture: Texture2D = load(HARVEST_FEEDBACK_TEXTURE_PATH)
+	if texture == null:
+		return
+	var feedback := Sprite2D.new()
+	feedback.name = "HarvestFeedback"
+	feedback.texture = texture
+	add_child(feedback)
+	feedback.global_position = plot.global_position + HARVEST_FEEDBACK_OFFSET
+	var tween := feedback.create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(feedback, "position:y", feedback.position.y - HARVEST_FEEDBACK_RISE, HARVEST_FEEDBACK_DURATION)
+	tween.tween_property(feedback, "modulate:a", 0.0, HARVEST_FEEDBACK_DURATION)
+	tween.finished.connect(feedback.queue_free)
+
+
+## Lote atualmente selecionado (a frente do jogador, ou sob os pes) ou null.
+func get_target_plot() -> Node2D:
+	return _target_plot
+
+
+func get_plot_at(cell: Vector2i) -> Node2D:
+	return _plots.get(cell, null)
+
+
+func _update_selection() -> void:
+	var plot := _select_plot()
+	if plot == _target_plot:
+		return
+	_target_plot = plot
+	if _cursor != null:
+		_cursor.visible = plot != null
+		if plot != null:
+			_cursor.global_position = plot.global_position
+
+
+func _select_plot() -> Node2D:
+	if _player == null or not is_instance_valid(_player):
+		return null
+	var origin: Vector2 = _player.global_position
+	var facing: Vector2 = _facing_vector()
+	# 1) Lotes na direcao olhada, do mais perto para o mais longe.
+	var candidates: Array[Dictionary] = []
+	for plot: Node2D in _plots.values():
+		var delta: Vector2 = plot.global_position - origin
+		if _faces_plot(facing, delta):
+			candidates.append({"plot": plot, "distance": absf(delta.x) + absf(delta.y)})
+	candidates.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["distance"] < b["distance"])
+	for candidate in candidates:
+		var candidate_plot: Node2D = candidate["plot"]
+		if _has_line_of_sight(candidate_plot.global_position):
+			return candidate_plot
+	if not candidates.is_empty():
+		# Havia lote a frente, mas um obstaculo solido impediu a interacao.
+		return null
+	# 2) Sem lote na direcao olhada: usa o lote sob os pes do jogador. Garante
+	# acesso a qualquer canteiro, inclusive o centro de uma grade 3x3.
+	return _plots.get(_cell_of(_player), null)
+
+
+func _has_line_of_sight(target_position: Vector2) -> bool:
+	# Nao permite interagir atraves de arvores, pedras, arbustos ou da caixa.
+	if _player == null or not is_instance_valid(_player):
+		return false
+	var query := PhysicsRayQueryParameters2D.create(_player.global_position, target_position, OBSTACLE_MASK)
+	query.collide_with_areas = false
+	query.hit_from_inside = false
+	if _player is CollisionObject2D:
+		query.exclude = [(_player as CollisionObject2D).get_rid()]
+	return get_world_2d().direct_space_state.intersect_ray(query).is_empty()
+
+
+func _facing_vector() -> Vector2:
+	var facing: String = "down"
+	if _animator != null and _animator.has_method("get_facing"):
+		facing = _animator.get_facing()
+	match facing:
+		"up":
+			return Vector2.UP
+		"left":
+			return Vector2.LEFT
+		"right":
+			return Vector2.RIGHT
+	return Vector2.DOWN
+
+
+func _faces_plot(facing: Vector2, delta: Vector2) -> bool:
+	# O lote precisa estar no sentido olhado, dentro do alcance e alinhado
+	# lateralmente com o jogador.
+	var along: float = delta.dot(facing)
+	var side: float = absf(delta.cross(facing))
+	return along > 0.0 and along <= REACH_DEPTH and side <= REACH_SIDE
+
+
+func _cell_of(node: Node2D) -> Vector2i:
+	var position: Vector2 = node.global_position
+	return Vector2i(floori(position.x / TILE_SIZE), floori(position.y / TILE_SIZE))

@@ -1,0 +1,49 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 25.8.1.250617 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 580 2048SP
+
+=== Capturas do Lote 1 (batalha) ===
+Captura: nerith_1_entrance.png
+Captura: nerith_2_idle.png
+Captura: nerith_3_attack.png
+Captura: nerith_4_hit.png
+Captura: nerith_5_defeat.png
+Nerith (jogador): resultado=2 turnos=4 | final=defeat quadro=5/5 tocando=false visivel=true
+Captura: nerith_enemy_idle.png
+Captura: nerith_enemy_defeat.png
+Nerith (adversario): final=defeat quadro=5/5 tocando=false visivel=true
+Captura: sylvarn_1_entrance.png
+Captura: sylvarn_2_idle.png
+Captura: sylvarn_3_attack.png
+Captura: sylvarn_4_hit.png
+Captura: sylvarn_5_defeat.png
+Sylvarn (jogador): resultado=2 turnos=4 | final=defeat quadro=5/5 tocando=false visivel=true
+Captura: sylvarn_enemy_idle.png
+Captura: sylvarn_enemy_defeat.png
+Sylvarn (adversario): final=defeat quadro=5/5 tocando=false visivel=true
+Captura: kaedron_1_entrance.png
+Captura: kaedron_2_idle.png
+Captura: kaedron_3_attack.png
+Captura: kaedron_4_hit.png
+Captura: kaedron_5_defeat.png
+Kaedron (jogador): resultado=2 turnos=4 | final=defeat quadro=5/5 tocando=false visivel=true
+Captura: kaedron_enemy_idle.png
+Captura: kaedron_enemy_defeat.png
+Kaedron (adversario): final=defeat quadro=5/5 tocando=false visivel=true
+Captura: thalassor_1_entrance.png
+Captura: thalassor_2_idle.png
+Captura: thalassor_3_attack.png
+Captura: thalassor_4_hit.png
+Captura: thalassor_5_defeat.png
+Thalassor (jogador): resultado=2 turnos=4 | final=defeat quadro=6/6 tocando=false visivel=true
+Captura: thalassor_enemy_idle.png
+Captura: thalassor_enemy_defeat.png
+Thalassor (adversario): final=defeat quadro=6/6 tocando=false visivel=true
+Paineis: nerith_battle_states.png (1216x126)
+Paineis: sylvarn_battle_states.png (1216x126)
+Paineis: kaedron_battle_states.png (1216x126)
+Paineis: thalassor_battle_states.png (1216x126)
+Paineis: batch1_battle_states.png (1216x516)
+Paineis: batch1_battle_lineup.png (964x508)
+Paineis: batch1_attack_defeat_battle.png (964x1020)
+Paineis: batch1_enemy_panels.png (972x126)
+Capturas do Lote 1 concluidas.

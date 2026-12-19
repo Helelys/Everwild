@@ -1,0 +1,46 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 25.8.1.250617 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 580 2048SP
+
+=== Capturas do Lote 3 (batalha) ===
+Captura: b3_verdaryn_1_entrance.png
+Captura: b3_verdaryn_2_idle.png
+Captura: b3_verdaryn_3_attack.png
+Captura: b3_verdaryn_4_hit.png
+Captura: b3_verdaryn_5_defeat.png
+Verdaryn (jogador): resultado=2 turnos=5 | encaixe=0.7600@(120.0, 30.0) | final=defeat quadro=6/6 tocando=false visivel=true
+Captura: b3_verdaryn_enemy_idle.png
+Captura: b3_verdaryn_enemy_defeat.png
+Verdaryn (adversario): encaixe=0.7600@(120.0, 30.0) | final=defeat quadro=6/6 tocando=false visivel=true
+Captura: b3_elarion_1_entrance.png
+Captura: b3_elarion_2_idle.png
+Captura: b3_elarion_3_attack.png
+Captura: b3_elarion_4_hit.png
+Captura: b3_elarion_5_defeat.png
+Elarion (jogador): resultado=2 turnos=5 | encaixe=0.7200@(120.0, 33.0) | final=defeat quadro=6/6 tocando=false visivel=true
+Captura: b3_elarion_enemy_idle.png
+Captura: b3_elarion_enemy_defeat.png
+Elarion (adversario): encaixe=0.7200@(120.0, 33.0) | final=defeat quadro=6/6 tocando=false visivel=true
+Captura: b3_morvane_1_entrance.png
+Captura: b3_morvane_2_idle.png
+Captura: b3_morvane_3_attack.png
+Captura: b3_morvane_4_hit.png
+Captura: b3_morvane_5_defeat.png
+Morvane (jogador): resultado=2 turnos=5 | encaixe=0.8200@(120.0, 28.0) | final=defeat quadro=6/6 tocando=false visivel=true
+Captura: b3_morvane_enemy_idle.png
+Captura: b3_morvane_enemy_defeat.png
+Morvane (adversario): encaixe=0.8200@(120.0, 28.0) | final=defeat quadro=6/6 tocando=false visivel=true
+Captura: b3_pair_morvane_elarion_idle.png
+Captura: b3_pair_morvane_elarion_attack.png
+Par Morvane x Elarion: jogador=0.8200@(120.0, 28.0) adversario=0.7200@(120.0, 33.0)
+Captura: b3_pair_elarion_thalassor_idle.png
+Captura: b3_pair_elarion_thalassor_attack.png
+Par Elarion x thalassor: jogador=0.7200@(120.0, 33.0) adversario=0.7200@(120.0, 34.0)
+Paineis: verdaryn_b3_battle_states.png (1216x126)
+Paineis: elarion_b3_battle_states.png (1216x126)
+Paineis: morvane_b3_battle_states.png (1216x126)
+Paineis: b3_battle_states.png (1216x386)
+Paineis: b3_battle_lineup.png (1448x252)
+Paineis: b3_attack_defeat_battle.png (964x764)
+Paineis: b3_enemy_panels.png (728x126)
+Paineis: b3_pair_panels.png (484x256)
+Capturas do Lote 3 concluidas.

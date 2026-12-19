@@ -1,0 +1,141 @@
+﻿Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+=== Validacao da Etapa V1 ===
+--- Parte 1: paleta central (scripts/art/palette.gd) ---
+[ OK ] CATEGORY_ORDER tem as 13 categorias esperadas
+[ OK ] categoria 'Contorno': 1 tokens obrigatorios presentes
+[ OK ] categoria 'Grama e vegetação': 60 tokens obrigatorios presentes
+[ OK ] categoria 'Terra e madeira': 32 tokens obrigatorios presentes
+[ OK ] categoria 'Colheita': 3 tokens obrigatorios presentes
+[ OK ] categoria 'Pedra': 9 tokens obrigatorios presentes
+[ OK ] categoria 'Água': 2 tokens obrigatorios presentes
+[ OK ] categoria 'Fogo': 1 tokens obrigatorios presentes
+[ OK ] categoria 'Destaques': 13 tokens obrigatorios presentes
+[ OK ] categoria 'Interface': 13 tokens obrigatorios presentes
+[ OK ] categoria 'Texto': 6 tokens obrigatorios presentes
+[ OK ] categoria 'Estados de interação': 15 tokens obrigatorios presentes
+[ OK ] categoria 'Efeitos visuais': 2 tokens obrigatorios presentes
+[ OK ] categoria 'Personagem': 16 tokens obrigatorios presentes
+[ OK ] nenhum token fora do contrato (173 tokens)
+[ OK ] todos os 173 tokens sao Color validas (alpha 1, exceto CURSOR_GLOW, UI_SCRIM)
+[ OK ] 22 aliases apontam para canonicas com o mesmo valor
+[ OK ] 10 grupos de valor repetido (1 canonica + aliases documentados)
+[ OK ] nenhuma duplicata de valor fora de ALIASES
+[ OK ] 173 tokens no total (canonicos + aliases)
+[ OK ] 151 cores canonicas distintas
+[ OK ] GRASS_BASE preserva 57964a
+[ OK ] INK_DARK preserva 2b1f1a
+[ OK ] C_OUTLINE/UI_FRAME_DARK sao aliases de INK_DARK
+[ OK ] TEXT_GOLD/CURSOR_BRIGHT sao aliases de GOLD_BRIGHT
+[ OK ] BUTTON_* saem da rampa de madeira
+[ OK ] C_STRAW* sao aliases da rampa de ouro
+[ OK ] C_BOOT e' alias de BARK_BROWN
+[ OK ] tokens promovidos de 5.8 preservam o hex original
+[ OK ] TEXT_DISABLED e ELEM_* existem com o valor esperado
+[ OK ] CURSOR_GLOW preserva o preenchimento translucido do cursor
+[ OK ] SHADOW_CANOPY_TINT preserva a tinta da sombra de copa
+--- Parte 2: tema compartilhado (scripts/ui/ui_theme.gd) ---
+[ OK ] build_theme() devolve um Theme
+[ OK ] shared() devolve a mesma instancia de Theme
+[ OK ] default_font_size = 8
+[ OK ] Button usa corpo 8 px
+[ OK ] Button normal usa TEXT_LIGHT
+[ OK ] Button hover/pressed usa TEXT_GOLD
+[ OK ] Button desabilitado usa TEXT_DISABLED
+[ OK ] normal: BUTTON_NORMAL + borda BUTTON_BORDER de 1 px
+[ OK ] hover/pressed usam BUTTON_HOVER/BUTTON_PRESSED
+[ OK ] disabled usa BUTTON_DISABLED
+[ OK ] foco invisivel (StyleBoxEmpty)
+[ OK ] Label padrao: 8 px TEXT_LIGHT
+[ OK ] Label padrao sem contorno (cor = TEXT_OUTLINE)
+[ OK ] PanelContainer usa panel.png em 9-patch
+[ OK ] margens do 9-patch = 8 px
+[ OK ] Panel usa o mesmo 9-patch
+[ OK ] ProgressBar: fundo HP_BG + borda HP_BORDER
+[ OK ] ProgressBar: preenchimento cheio = HP_HIGH
+[ OK ] make_button_box padrao: canto reto, borda 1 px, margens 2/1
+[ OK ] make_button_box arredondado: canto 2 px (legado das telas atuais)
+[ OK ] style_button: foco invisivel
+[ OK ] style_button: tamanho 9 aplicado
+[ OK ] style_button: cores de texto dos estados
+[ OK ] style_button: normal = BUTTON_NORMAL com o raio pedido
+[ OK ] style_button: focus = StyleBoxEmpty
+[ OK ] card_box selecionado: CARD_BG_SELECTED + borda 2 px GOLD
+[ OK ] card_box hover: CARD_BG_HOVER + borda CARD_BORDER
+[ OK ] card_box normal: CARD_BG
+[ OK ] faixas da barra de vida (UI-09)
+[ OK ] hp_fill segue a faixa de vida
+[ OK ] hp_background: HP_BG + HP_BORDER + canto 2
+[ OK ] style_slot_count: 7 px, TEXT_GOLD, contorno legado 2 px
+--- Parte 3: tipografia ---
+[ OK ] tamanhos 10/9/8/7 definidos
+[ OK ] hierarquia de tamanhos decrescente (titulo > secao > corpo > pequeno)
+[ OK ] contornos: 0 sobre painel, 1 sobre o mundo, 2 legado
+[ OK ] papel title: 10 px, TEXT_GOLD, contorno 1 px
+[ OK ] papel section: 9 px, TEXT_GOLD, sem contorno
+[ OK ] papel body: 8 px, TEXT_LIGHT, sem contorno
+[ OK ] papel small: 7 px, TEXT_DIM, sem contorno
+[ OK ] papel hud: 8 px, TEXT_GOLD, contorno 1 px (texto sobre o mundo)
+[ OK ] papel desconhecido devolve null
+[ OK ] fonte: embutida do engine (nenhum arquivo de fonte no projeto nesta etapa)
+--- Parte 4: pipeline procedural (tools/generate_pixel_art.gd) ---
+[ OK ] generate_pixel_art.gd carrega como GDScript
+[ OK ] gerador consome scripts/art/palette.gd via preload
+[ OK ] gerador nao redeclara tokens de cor
+[ OK ] MONSTER_ART mantem as 14 criaturas
+[ OK ] rampas de MONSTER_ART intactas (9 cores por criatura)
+[ OK ] gerador sem literais Color(...) inline
+[ OK ] gerador sem constantes de cor proprias (fora de MONSTER_ART)
+[ OK ] MONSTER_ART com 126 literais de cor (14 x 9)
+[ OK ] 24 preenchimentos transparentes Color(0, 0, 0, 0) preservados
+[ OK ] palette.gd sem literais fora de const
+[ OK ] palette.gd declara as 151 cores canonicas
+--- Parte 5: scripts de UI usam Palette/UiTheme ---
+[ OK ] battle_scene.gd sem literais Color(...)
+[ OK ] battle_scene.gd importa ui_theme.gd
+[ OK ] battle_scene.gd usa os helpers/tokens esperados
+[ OK ] battle_test.gd sem literais Color(...)
+[ OK ] battle_test.gd importa ui_theme.gd
+[ OK ] battle_test.gd usa os helpers/tokens esperados
+[ OK ] game_ui.gd sem literais Color(...)
+[ OK ] game_ui.gd importa ui_theme.gd
+[ OK ] game_ui.gd usa os helpers/tokens esperados
+[ OK ] inventory_panel.gd sem literais Color(...)
+[ OK ] inventory_panel.gd importa ui_theme.gd
+[ OK ] inventory_panel.gd usa os helpers/tokens esperados
+[ OK ] sell_panel.gd sem literais Color(...)
+[ OK ] sell_panel.gd importa ui_theme.gd
+[ OK ] sell_panel.gd usa os helpers/tokens esperados
+[ OK ] soul_inventory_panel.gd sem literais Color(...)
+[ OK ] soul_inventory_panel.gd importa ui_theme.gd
+[ OK ] soul_inventory_panel.gd usa os helpers/tokens esperados
+[ OK ] monster_selection.gd sem literais Color(...)
+[ OK ] monster_selection.gd importa ui_theme.gd
+[ OK ] monster_selection.gd usa os helpers/tokens esperados
+[ OK ] gerador importa palette.gd
+--- Parte 6: tema aplicado em tempo de execucao (game_ui.tscn) ---
+[ OK ] game_ui.tscn carrega
+[ OK ] HUD recebe o tema compartilhado
+[ OK ] InventoryPanel recebe o tema compartilhado
+[ OK ] SellPanel recebe o tema compartilhado
+[ OK ] MonsterSelection recebe o tema compartilhado
+[ OK ] SoulInventoryPanel recebe o tema compartilhado
+[ OK ] tema aplicado tem corpo padrao 8 px
+--- Parte 7: auditoria de paleta (tools/audit_palette.gd) ---
+[ OK ] audit_palette: FAIL=0 (falhas: 0)
+[ OK ] criterio (a): 0 literais inline no gerador
+[ OK ] criterio (c): 0 literais Color(...) em scripts .gd
+[ OK ] criterio (d): toda cor de PNG coberta por token ou MONSTER_ART
+[ OK ] criterio (e): duplicatas apenas como aliases documentados
+[ OK ] criterio (f): 48 hexes de ART_GUIDELINES 5.8 promovidos a token
+[ OK ] criterio (g): palette.gd so declara constantes
+[ OK ] criterio (h): literais de cena tem token equivalente
+[ OK ] 0 cores de PNG sem classificacao
+[ OK ] 36 PNGs analisados em assets/**
+[ OK ] criterio (b): baseline de 251 cores sem regressao (alerta: alvo 128 — D-16)
+[ OK ] corte de cores: 131 em ambiente/personagem/UI + 120 nas criaturas
+[ OK ] relatorio resumido e detalhado gerados
+[ OK ] modos de saida distinguidos no relatorio
+[ OK ] exit_code = 0 com FAIL=0
+---
+TODAS AS VERIFICACOES PASSARAM

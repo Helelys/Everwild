@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/objects/chest.gd" id="1_acra8"]
+[ext_resource type="Texture2D" path="res://assets/objects/chest.png" id="2_pev8c"]
+[ext_resource type="Script" path="res://scripts/inventory/inventory.gd" id="3_nj372"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_5vikd"]
+size = Vector2(12, 6)
+
+[node name="Chest" type="StaticBody2D" unique_id=450844940 groups=["chests"]]
+collision_mask = 0
+script = ExtResource("1_acra8")
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=168897687]
+texture = ExtResource("2_pev8c")
+offset = Vector2(0, -8)
+hframes = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2083046238]
+position = Vector2(0, -3)
+shape = SubResource("RectangleShape2D_5vikd")
+
+[node name="Prompt" type="Label" parent="." unique_id=1887553605]
+visible = false
+offset_left = -20.0
+offset_top = -34.0
+offset_right = 20.0
+offset_bottom = -20.0
+theme_override_font_sizes/font_size = 8
+theme_override_colors/font_color = Color(1, 0.9019608, 0.5019608, 1)
+theme_override_colors/font_outline_color = Color(0.16862746, 0.12156863, 0.101960786, 1)
+theme_override_constants/outline_size = 2
+text = "E"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Storage" type="Node" parent="." unique_id=2037594588]
+script = ExtResource("3_nj372")

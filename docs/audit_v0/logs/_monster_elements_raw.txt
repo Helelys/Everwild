@@ -1,0 +1,18 @@
+﻿47: const STARTER_IDS := [VARKHAN_ID, NERITH_ID, SYLVARN_ID, KAEDRON_ID]
+50: const WILD_IDS := [THALASSOR_ID, NYMBRYALIS_ID, ZARVETH_ID, CALDRAK_ID, VERDARYN_ID,
+57: static func monster_ids() -> Array[StringName]:
+58: var ids: Array[StringName] = []
+65: static func starter_ids() -> Array[StringName]:
+66: var ids: Array[StringName] = []
+81: return _cache[monster_id] as MonsterData
+82: var data := load(MONSTER_PATHS[monster_id]) as MonsterData
+84: push_error("MonsterCatalog: falha ao carregar '%s'." % MONSTER_PATHS[monster_id])
+86: _cache[monster_id] = data
+91: static func get_all() -> Array[MonsterData]:
+92: var result: Array[MonsterData] = []
+101: static func starter_monsters() -> Array[MonsterData]:
+102: var result: Array[MonsterData] = []
+111: static func wild_ids() -> Array[StringName]:
+112: var ids: Array[StringName] = []
+119: static func wild_monsters() -> Array[MonsterData]:
+120: var result: Array[MonsterData] = []

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/monsters/monster_data.gd" id="1_ws13u"]
+[ext_resource type="Texture2D" path="res://assets/monsters/elarion.png" id="2_ragl1"]
+
+[resource]
+script = ExtResource("1_ws13u")
+id = &"elarion"
+display_name = "Elarion"
+element = 2
+has_secondary_element = true
+secondary_element = 0
+description = "Gota de luz com aureola dourada. Dizem que nasce onde o sol beija o rio."
+sprite = ExtResource("2_ragl1")
+base_hp = 24
+base_attack = 7
+base_defense = 5
+base_speed = 6
+soul_chance = 45

@@ -1,0 +1,223 @@
+﻿Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+=== Validacao da Etapa 4 (floresta e exploracao) ===
+[ OK ] cena principal carregada
+[ OK ] RegionManager (no Regions) presente em main.tscn
+[ OK ] fazenda (DemoWorld) presente em main.tscn e usa RegionBase
+[ OK ] jogador encontrado pelo RegionManager
+[ OK ] Sprite e Camera2D presentes no Player
+[ OK ] Inventory, Economy e GameUI presentes em main.tscn
+--- Parte 1: catalogo de regioes e carregamento da fazenda ---
+[ OK ] catalogo com 2 regioes (encontradas: 2)
+[ OK ] regiao 'farm' no catalogo (nome/cena)
+[ OK ] regiao 'forest' no catalogo (nome/cena)
+[ OK ] jogo inicia na regiao 'farm' (atual: farm)
+[ OK ] jogo inicia no spawn 'default' da fazenda
+[ OK ] fazenda pre-carregada e' adotada pelo manager
+[ OK ] RegionManager conhece o jogador
+[ OK ] floresta ainda nao carregada no inicio (carregamento sob demanda)
+[ OK ] region_id da fazenda preenchido
+[ OK ] fazenda e' a cena demo_world.tscn
+[ OK ] Ground e Entities presentes na fazenda
+[ OK ] mapa da fazenda com 60x42 tiles (recorte: [P: (0, 0), S: (60, 42)])
+[ OK ] area do mapa da fazenda = 960x672 px ([P: (0.0, 0.0), S: (960.0, 672.0)])
+[ OK ] Entities da fazenda com Y-sort ativado
+[ OK ] jogador em Entities da fazenda (Y-sort)
+[ OK ] jogador no ponto inicial da fazenda ((408.0, 362.0))
+[ OK ] camera ativa com zoom 2x na fazenda
+[ OK ] limites da camera da fazenda = mapa (L:0 T:0 R:960 B:672)
+[ OK ] FarmingField presente na fazenda
+[ OK ] 12 lotes de plantio preservados no canteiro (encontrados: 12)
+[ OK ] caixa de vendas preservada na fazenda
+[ OK ] spawns default e from_forest na fazenda
+[ OK ] spawn default em (408.0, 362.0)
+[ OK ] spawn from_forest em (872.0, 344.0)
+[ OK ] spawn default olhando para baixo
+[ OK ] spawn from_forest olhando para a esquerda
+[ OK ] has_spawn recusa ponto desconhecido
+[ OK ] spawn desconhecido cai no default da fazenda
+[ OK ] porteira de saida (ExitToForest) presente em Entities da fazenda
+[ OK ] porteira da fazenda no grupo region_exits
+[ OK ] porteira da fazenda aponta para forest/from_farm
+[ OK ] porteira da fazenda na posicao esperada ((920.0, 368.0))
+[ OK ] porteira da fazenda e' obstaculo solido na camada World
+[ OK ] porteira da fazenda com textura propria (gate.png)
+[ OK ] indicador E da porteira oculto com o jogador longe
+[ OK ] borda externa da fazenda cercada de arvores (200/200)
+--- Parte 2: estado inicial e transicao fazenda -> floresta ---
+[ OK ] lotes de referencia (34,25) e (35,25) encontrados
+[ OK ] lote de referencia 1 esta maduro antes da viagem
+[ OK ] lote de referencia 2 esta plantado e regado antes da viagem
+[ OK ] estado de teste: inventario com 3 cenouras
+[ OK ] estado de teste: economia com 40 moedas
+[ OK ] porteira sem interacao e sem prompt com o jogador longe
+[ OK ] E longe da porteira nao troca de regiao
+[ OK ] porteira da fazenda exige olhar na direcao dela (de costas: sem interacao)
+[ OK ] indicador E da porteira oculto quando o jogador olha para o lado oposto
+[ OK ] E de costas para a porteira nao troca de regiao
+[ OK ] porteira da fazenda interage em alcance e olhando para ela
+[ OK ] indicador E visivel diante da porteira da fazenda
+[ OK ] transicao fazenda -> floresta pela porteira (regiao atual: forest)
+[ OK ] ponto de entrada usado: from_farm
+[ OK ] floresta instanciada pelo manager
+[ OK ] floresta e' a cena independente forest.tscn
+[ OK ] region_id da floresta preenchido
+[ OK ] floresta e' um no separado da fazenda
+[ OK ] jogador reparentado para Entities da floresta (Y-sort)
+[ OK ] jogador posicionado no spawn from_farm da floresta ((104.0, 568.0))
+[ OK ] velocidade do jogador zerada na chegada
+[ OK ] jogador olhando para dentro da floresta na chegada
+[ OK ] camera continua ativa apos a troca de regiao
+[ OK ] limites da camera = mapa da floresta (L:0 T:0 R:1440 B:1120)
+[ OK ] zoom da camera preservado (2x)
+[ OK ] camera enquadrada na chegada a floresta (centro=(160.0, 568.0), esperado~(160.0, 568.0))
+[ OK ] fazenda oculta durante a exploracao
+[ OK ] processamento da fazenda pausado (estado preservado)
+[ OK ] colisoes da fazenda desativadas na floresta
+[ OK ] inventario preservado na entrada da floresta (3 cenouras)
+[ OK ] dinheiro preservado na entrada da floresta (40 moedas)
+[ OK ] plantacao preservada na entrada da floresta (lote maduro)
+--- Parte 3: floresta (mapa, visual, colisoes, camera, limites) ---
+[ OK ] nos Ground, Decor, Shadows e Entities presentes na floresta
+[ OK ] mapa da floresta com 90x70 tiles (recorte: [P: (0, 0), S: (90, 70)])
+[ OK ] todos os 6300 tiles do chao da floresta pintados
+[ OK ] area do mapa da floresta = 1440x1120 px ([P: (0.0, 0.0), S: (1440.0, 1120.0)])
+[ OK ] Entities da floresta com Y-sort ativado
+[ OK ] Entities desenhada acima de chao, decoracoes e sombras
+[ OK ] arvore grande (TreeBig) e' obstaculo solido na camada World
+[ OK ] spawns default e from_farm na floresta
+[ OK ] spawn from_farm da floresta em (104.0, 568.0)
+[ OK ] spawn from_farm olhando para a direita
+[ OK ] porteira de volta (ExitToFarm) presente em Entities da floresta
+[ OK ] porteira da floresta aponta para farm/from_forest
+[ OK ] porteira da floresta na posicao esperada ((40.0, 576.0))
+[ OK ] porteira da floresta no grupo region_exits
+[ OK ] porteira da floresta e' obstaculo solido na camada World
+[ OK ] porteira da floresta com textura propria (gate_forest.png)
+[ OK ] indicador E da porteira da floresta oculto no spawn
+[ OK ] arvores frondosas da floresta (797 TreeBig)
+[ OK ] pinheiros (474 Pine)
+[ OK ] arvores menores misturadas (252 Tree)
+[ OK ] arbustos variados (78 comuns + 96 da floresta)
+[ OK ] pedras variadas (44 comuns + 59 com musgo)
+[ OK ] variedades exclusivas da floresta presentes (bush_forest e rock_mossy)
+[ OK ] caminhos de terra sinuosos pintados (292 tiles de terra)
+[ OK ] grama da floresta predominante (2986 tiles)
+[ OK ] manchas de musgo no chao (1692 tiles)
+[ OK ] manchas de folhagem seca no chao (1330 tiles)
+[ OK ] todos os tiles do chao usam o atlas proprio da floresta
+[ OK ] decoracoes da floresta espalhadas (337)
+[ OK ] sombras de copa projetadas no chao (572)
+[ OK ] clareira grande aberta para circulacao (sem obstaculos em raio de 6.0 tiles)
+[ OK ] clareira media (norte) aberta para circulacao (sem obstaculos em raio de 4.0 tiles)
+[ OK ] clareira pequena (sudeste) aberta para circulacao (sem obstaculos em raio de 2.5 tiles)
+[ OK ] clareira escondida (sudoeste) aberta para circulacao (sem obstaculos em raio de 1.5 tiles)
+[ OK ] clareira de entrada aberta para circulacao (sem obstaculos em raio de 2.0 tiles)
+[ OK ] clareiras com pelo menos tres tamanhos diferentes
+[ OK ] borda da floresta selada por arvores (624 celulas, 0 vazias)
+[ OK ] corredor de entrada da floresta livre de props
+[ OK ] camera segue o jogador na floresta (centro=(551.7954, 488.0366), jogador=(552.0, 488.0))
+[ OK ] camera respeita o limite oeste da floresta (centro=(160.0, 567.9635), esperado~(160.0, 568.0))
+[ OK ] arvore isolada encontrada para o teste de colisao
+[ OK ] jogador caminhou ate encostar em arvore da floresta
+[ OK ] movimento detectou colisao com arvore da floresta
+[ OK ] jogador permanece bloqueado ao empurrar arvore da floresta
+[ OK ] jogador nao atravessa arvore da floresta (player y=36.0, obstaculo y=28.0)
+[ OK ] pedra isolada encontrada para o teste de colisao
+[ OK ] jogador caminhou ate encostar em pedra da floresta
+[ OK ] movimento detectou colisao com pedra da floresta
+[ OK ] jogador permanece bloqueado ao empurrar pedra da floresta
+[ OK ] jogador nao atravessa pedra da floresta (player y=69.0, obstaculo y=62.0)
+[ OK ] movimento detectou colisao com a porteira da floresta
+[ OK ] jogador permanece bloqueado ao empurrar a porteira
+[ OK ] jogador nao atravessa a porteira (x=60.0, porteira=40.0)
+[ OK ] encostar na porteira nao troca de regiao sozinho
+[ OK ] celula de entrada da floresta e' alcancavel
+[ OK ] clareira grande alcancavel a pe a partir da entrada ((34, 30))
+[ OK ] clareira media alcancavel a pe a partir da entrada ((58, 15))
+[ OK ] clareira pequena alcancavel a pe a partir da entrada ((64, 52))
+[ OK ] clareira escondida alcancavel a pe a partir da entrada ((20, 48))
+[ OK ] corredor em frente a porteira alcancavel a pe
+[ OK ] areas abertas exploraveis conectadas (4440 celulas alcancaveis)
+[ OK ] muro da floresta impede alcancar a borda do mapa (0 celulas da borda alcancadas)
+[ OK ] caminhos de terra sao alcancaveis a pe (288 celulas de terra)
+--- Parte 4: retorno para a fazenda e persistencia ---
+[ OK ] porteira da floresta exige olhar na direcao dela (de costas: sem interacao)
+[ OK ] E de costas na porteira da floresta nao troca de regiao
+[ OK ] indicador E visivel diante da porteira da floresta
+[ OK ] transicao floresta -> fazenda pela porteira (regiao atual: farm)
+[ OK ] ponto de entrada usado no retorno: from_forest
+[ OK ] jogador reparentado de volta para Entities da fazenda (Y-sort)
+[ OK ] jogador posicionado proximo a saida da fazenda ((872.0, 344.0))
+[ OK ] jogador olhando para dentro da fazenda no retorno
+[ OK ] fazenda reativada (visivel e processando)
+[ OK ] floresta desativada e preservada em memoria
+[ OK ] colisoes da fazenda restauradas
+[ OK ] colisoes da floresta desativadas no retorno
+[ OK ] limites da camera restaurados para a fazenda (L:0 T:0 R:960 B:672)
+[ OK ] camera ativa com zoom 2x de volta na fazenda
+[ OK ] camera enquadrada na fazenda apos o retorno (centro=(800.0, 344.0), esperado~(800.0, 344.0))
+[ OK ] camera da fazenda respeita o limite leste (centro=(800.0, 353.9625))
+[ OK ] inventario preservado apos ida e volta (3 cenouras)
+[ OK ] dinheiro preservado apos ida e volta (40 moedas)
+[ OK ] HUD mostra o saldo preservado (40 moedas)
+[ OK ] lote maduro continua sendo a mesma instancia
+[ OK ] plantacao madura preservada (estado MATURE)
+[ OK ] visual da plantacao madura preservado
+[ OK ] segundo lote preservado (plantado e regado)
+[ OK ] solo molhado do segundo lote preservado
+[ OK ] canteiro volta a selecionar o lote apos o retorno
+[ OK ] colheita funciona apos voltar da floresta (lote preparado)
+[ OK ] colheita apos o retorno entrega o item ao inventario (+1 cenoura)
+[ OK ] caixa de vendas ainda abre o painel de venda apos o retorno
+[ OK ] painel de venda fecha com Esc apos o retorno
+[ OK ] segunda entrada na floresta funciona
+[ OK ] cena da floresta reaproveitada (sem recarregar a regiao)
+[ OK ] jogador reposicionado no spawn da floresta na segunda entrada
+[ OK ] jogador volta ao Y-sort da floresta na segunda entrada
+[ OK ] segundo retorno para a fazenda funciona
+[ OK ] estado da fazenda preservado entre visitas (lote preparado apos colheita)
+--- Parte 5: encontros (arquitetura) e API do RegionManager ---
+[ OK ] cada regiao possui configuracao de encontros (arquitetura preparada)
+[ OK ] configuracoes de encontros independentes entre fazenda e floresta
+[ OK ] configuracao de encontros vinculada ao id da regiao
+[ OK ] fazenda sem monstros configurados
+[ OK ] listas de dia/noite vazias na fazenda
+[ OK ] floresta com listas de monstros de dia (7) e de noite (6)
+[ OK ] monstros de dia da floresta: 7 criaturas selvagens
+[ OK ] monstros de noite da floresta: 6 criaturas selvagens
+[ OK ] ids das listas existem no catalogo e pesos sao positivos
+[ OK ] pesos de dia/noite somam 100 na floresta
+[ OK ] get_entries devolve copia (lista original preservada)
+[ OK ] nenhum encontro/combate instanciado nas regioes (somente dados nesta etapa)
+[ OK ] sprites de monstros ausentes do mundo (sem spawns nesta etapa)
+Godot_v4.8-stable_win64_console.exe : WARNING: RegionManager: regiao 
+desconhecida 'nao_existe'.
+No linha:1 caractere:173
++ ...  in 1..7) { & $g --headless --path . --script "res://tools/validate_s 
+...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARNING: Region...a 'nao_existe 
+   '.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   at: push_warning (core/variant/variant_utility.cpp:1034)
+   GDScript backtrace (most recent call first):
+       [0] change_region (res://scripts/world/region_manager.gd:105)
+       [1] _check_manager_api (res://tools/validate_stage4.gd:886)
+       [2] _run (res://tools/validate_stage4.gd:128)
+       [3] _check_second_roundtrip (res://tools/validate_stage4.gd:798)
+       [4] _wait_physics (res://tools/validate_stage4.gd:154)
+[ OK ] troca para regiao inexistente e' recusada
+[ OK ] regiao atual mantida apos pedido invalido
+[ OK ] troca direta pelo RegionManager funciona
+[ OK ] spawn desconhecido cai no ponto 'default' da regiao
+[ OK ] jogador posicionado no spawn default da floresta
+[ OK ] retorno para a fazenda pelo RegionManager
+[ OK ] spawn default registrado no retorno
+[ OK ] jogador reposicionado no ponto inicial da fazenda ((408.0, 362.0))
+[ OK ] jogador de volta ao Y-sort da fazenda
+[ OK ] limites da camera da fazenda aplicados novamente
+[ OK ] camera enquadrada no ponto inicial da fazenda (centro=(408.0, 362.0), esperado~(408.0, 362.0))
+---
+TODAS AS VERIFICACOES PASSARAM

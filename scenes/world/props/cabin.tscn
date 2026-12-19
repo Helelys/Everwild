@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/objects/cabin.png" id="1_epr5r"]
+[ext_resource type="PackedScene" path="res://scenes/world/door.tscn" id="2_ry81d"]
+[ext_resource type="Script" path="res://scripts/world/region_exit.gd" id="3_gh2in"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_y0lch"]
+size = Vector2(88, 40)
+
+[node name="Cabin" type="StaticBody2D" unique_id=869143261]
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=51059876]
+texture = ExtResource("1_epr5r")
+offset = Vector2(0, -44)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1048919637]
+position = Vector2(0, -20)
+shape = SubResource("RectangleShape2D_y0lch")
+
+[node name="Door" type="StaticBody2D" parent="." unique_id=1559313309 groups=["region_exits"] instance=ExtResource("2_ry81d")]
+position = Vector2(0, 2)
+collision_layer = 0
+collision_mask = 0
+script = ExtResource("3_gh2in")
+target_region = &"cabin"
+target_spawn = &"from_farm"

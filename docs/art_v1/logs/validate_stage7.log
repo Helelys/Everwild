@@ -1,0 +1,143 @@
+﻿Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+=== Validacao da Etapa 7 (catalogo, capim alto, almas e recompensas) ===
+[ OK ] catalogo carrega os 14 monstros (4 iniciais + 10 selvagens)
+[ OK ] 4 iniciais na ordem esperada (Varkhan, Nerith, Sylvarn, Kaedron)
+[ OK ] iniciais e selvagens sao disjuntos e cobrem o catalogo
+[ OK ] 14 criaturas com nome unico, sprite, descricao e id consistente no catalogo
+[ OK ] chance de alma positiva e limitada a 95% em todas as criaturas
+[ OK ] atributos minimos respeitados (Draeven 28/10/5/7, Verdaryn 22/7/4/5)
+[ OK ] chances de alma do catalogo (Draeven 30, Thalassor/Verdaryn 60, Nerith 40, Zarveth 55)
+[ OK ] 5 criaturas duais (Nerith, Nymbryalis, Elarion, Myrthalis, Draeven) e 9 de elemento unico
+[ OK ] nomes de elemento unico e combinado (ex.: 'Fogo / Água')
+[ OK ] has_element/get_elements respeitam o elemento secundario
+[ OK ] copia de batalha mantem elemento secundario e atributos de Draeven
+[ OK ] floresta tem configuracao de encontros valida
+[ OK ] floresta com 7 criaturas de dia e 6 de noite cadastradas
+[ OK ] pesos da floresta somam 100 no dia e 100 na noite
+[ OK ] todas as entradas sao monstros do catalogo e as 10 selvagens aparecem entre dia e noite
+[ OK ] monstros iniciais nunca aparecem nos encontros da floresta
+[ OK ] criaturas exclusivas de periodo (Draeven/Nymbryalis a noite, Verdaryn/Elarion de dia)
+[ OK ] fazenda continua sem criaturas configuradas
+[ OK ] regiao desconhecida devolve configuracao nula
+[ OK ] SoulData copia id, nome, elementos duais, sprite e chance do catalogo
+[ OK ] matches() identifica apenas o dono da alma
+[ OK ] SoulData.from_monster_data recusa dados invalidos
+[ OK ] alma e' copia leve dos dados (nao muda com o recurso original)
+[ OK ] bau de almas comeca vazio com 5 espacos
+[ OK ] bau vazio: lista, ids e espacos nulos
+[ OK ] add_soul guarda a alma e emite changed
+[ OK ] alma repetida e' recusada sem alterar o bau
+[ OK ] id invalido e' recusado sem alterar o bau
+[ OK ] get_soul/get_monster_ids devolvem a alma guardada (Verdaryn, Grama)
+[ OK ] get_soul devolve null para espacos vazios ou indices invalidos
+[ OK ] get_souls devolve uma copia da lista
+[ OK ] bau cheio com 5 almas na ordem de entrada
+[ OK ] bau cheio recusa novas almas
+[ OK ] remove_soul libera o espaco e emite changed
+[ OK ] remove_soul de alma ausente nao altera o bau
+[ OK ] clear esvazia o bau e emite changed
+[ OK ] clear com o bau vazio nao emite changed
+[ OK ] chances de alma base (Draeven 30, Thalassor 60, Zarveth 55) e constantes do balanceamento
+[ OK ] cada nivel acima do 1 soma +5 pontos percentuais
+[ OK ] chance limitada a 95% e monstro nulo devolve 0
+[ OK ] XP de batalha = soma dos atributos / 4 (Draeven 12, Thalassor 9, Zarveth 10)
+[ OK ] get_last_result comeca vazio
+[ OK ] sorteio >= chance: sem queda (no_drop), bau intacto e resultado guardado
+[ OK ] sorteio < chance: rubi com a alma guardado (found)
+[ OK ] alma repetida: duplicate sem consumir espaco
+[ OK ] bau cheio: o rubi nao cabe (full) e nada e' alterado
+[ OK ] id desconhecido: invalid sem recompensa
+[ OK ] bonus de nivel entra no sorteio (roll 34: nivel 1 falha, nivel 2 acha)
+[ OK ] sem bau informado a recompensa vai para o bau de GameState
+[ OK ] mesma semente repete exatamente os mesmos sorteios e resultados
+[ OK ] sementes diferentes geram sorteios diferentes
+[ OK ] progresso inicial: nivel 1, 0 XP e 30 XP para o proximo nivel
+[ OK ] 10 XP nao sobem de nivel
+[ OK ] 30 XP sobem para o nivel 2 (60 para o proximo)
+[ OK ] XP excedente fica no nivel novo (75 XP -> nivel 3 com 15)
+[ OK ] nivel maximo 6 com XP zerada e sem proximo nivel
+[ OK ] no nivel maximo nao acumula mais XP
+[ OK ] XP zero ou negativa e' ignorada
+[ OK ] GameState expoe sempre o mesmo bau de almas da partida
+[ OK ] GameState.clear_souls esvazia o bau compartilhado
+--- Parte 6: floresta, capim alto e regras do GrassEncounter ---
+[ OK ] forest.tscn carregada para a validacao do capim alto
+[ OK ] floresta instanciada com RegionBase na raiz
+[ OK ] no GrassEncounters (GrassEncounter) na raiz da floresta
+[ OK ] capim alto aponta para a regiao 'forest'
+[ OK ] floresta sem encontros fixos (grupo 'encounters' vazio)
+[ OK ] nenhum sprite de criatura espalhado pelo mapa da floresta
+[ OK ] capim alto usa a configuracao dia/noite da floresta
+[ OK ] capim alto com exatamente 70 celulas registradas
+[ OK ] 5 manchas de capim alto nos centros esperados (>= 8 celulas cada, 70 no total)
+[ OK ] is_in_patch_cell/is_in_patch_at reconhecem as manchas de capim
+[ OK ] camada Decor da floresta presente
+[ OK ] cada celula de capim alto tem o tile de capim fechado (linha 2, colunas 8..15) no Decor
+[ OK ] capim alto aparece so' nas 70 celulas das manchas (tiles de capim no Decor: 70)
+[ OK ] sorteio diurno segue os pesos da floresta (Verdaryn 22 ... Myrthalis 8)
+[ OK ] sorteio noturno segue os pesos da floresta (Nymbryalis 24 ... Caldrak 12)
+[ OK ] cada criatura configurada no periodo sai em algum sorteio (nada fora da lista)
+[ OK ] ajustes padrao do capim (chance 18%, passo 0.4 s, protecao 5 s, tile 16)
+[ OK ] roll_encounter sorteia um monstro da lista, emite o sinal e marca a espera
+[ OK ] um encontro pendente bloqueia novo sorteio
+[ OK ] cancel_pending libera o capim sem conceder protecao
+[ OK ] capim bloqueado nao sorteia encontro
+[ OK ] com chance zero o sorteio nunca dispara
+[ OK ] chance maxima sempre dispara quando o sorteio roda
+[ OK ] notify_battle_finished libera o capim e inicia a protecao pos-batalha
+[ OK ] durante a protecao pos-batalha o capim nao sorteia
+[ OK ] com a protecao zerada o capim volta a sortear
+[ OK ] mesma semente repete exatamente a mesma sequencia de encontros
+[ OK ] sementes diferentes mudam a sequencia sorteada
+[ OK ] sequencia noturna so' sorteia criaturas da lista da noite
+[ OK ] capim alto nao dispara com o jogador parado
+[ OK ] capim alto nao dispara com o jogador andando fora do capim
+[ OK ] capim bloqueado (set_blocked) nao dispara encontro
+[ OK ] caminhar dentro do capim dispara um encontro (sinal encounter_triggered)
+[ OK ] com encontro pendente o capim nao dispara outro
+[ OK ] protecao pos-batalha impede novos encontros logo depois da batalha
+[ OK ] sem protecao o capim volta a disparar ao caminhar no capim
+[ OK ] fazenda sem criaturas configuradas (lista de encontros vazia)
+[ OK ] regiao sem criaturas configuradas nunca sorteia monstro
+[ OK ] capim de regiao sem encontros configurados nunca dispara
+[ OK ] fixture removida: nenhum jogador falso sobrando na arvore
+--- Parte 7: cena principal (HUD, painel de almas, capim e batalha selvagem) ---
+[ OK ] cena principal carregada para o fluxo da Etapa 7
+[ OK ] Regions e GameUI presentes em main.tscn
+[ OK ] jogador, HUD e painel de almas resolvidos na cena principal
+[ OK ] jogo abre na fazenda com controle liberado (selecao inicial ja' confirmada)
+[ OK ] HUD e painel de almas em 0/5 (5 espacos vazios, sem mensagem)
+[ OK ] painel de almas fechado ao iniciar a partida
+[ OK ] atalho de almas (R) abre o painel de almas
+[ OK ] painel aberto lista os 5 espacos vazios
+[ OK ] atalho de almas (R) fecha o painel de almas
+[ OK ] troca de regiao para a floresta
+[ OK ] floresta passa a ser a regiao ativa da partida
+[ OK ] capim alto da floresta conectado a cena principal
+[ OK ] capim alto abre a batalha selvagem WildBattle por cima do mapa
+[ OK ] jogador bloqueado durante a batalha e capim com encontro pendente
+[ OK ] selvagem sorteado pertence a lista diurna da floresta (myrthalis)
+[ OK ] batalha selvagem iniciou com Kaedron contra o selvagem sorteado
+[ OK ] semente de sorteio encontrada para garantir o rubi (chance 45%)
+[ OK ] Kaedron venceu o selvagem atacando (12 golpes)
+[ OK ] voltar da batalha fecha a WildBattle e devolve o controle ao jogador
+[ OK ] vitoria contra selvagem rende XP de batalha (+9 XP)
+[ OK ] vitoria rende o rubi com a alma do selvagem derrotado
+[ OK ] recompensa da vitoria registrada como rubi encontrado (found)
+[ OK ] HUD e painel de almas atualizados para 1/5
+[ OK ] primeiro espaco do painel mostra a alma de Myrthalis
+[ OK ] painel de almas e HUD avisam que o rubi foi encontrado
+[ OK ] capim guarda o ultimo monstro sorteado (myrthalis)
+[ OK ] capim alto dispara um novo encontro depois da vitoria
+[ OK ] segunda batalha selvagem iniciou com o jogador no controle do turno
+[ OK ] jogador perde a segunda batalha apenas defendendo (25 turnos)
+[ OK ] voltar depois da derrota fecha a WildBattle e libera o jogador
+[ OK ] derrota nao rende XP nem rubi de alma
+[ OK ] derrota nao troca a recompensa exibida no painel nem no HUD
+[ OK ] fim da batalha (derrota) devolve o capim com protecao pos-batalha
+[ OK ] catalogo da Etapa 7 intacto depois do fluxo (elementos, almas e atributos)
+[ OK ] catalogo continua com as 14 criaturas cadastradas
+[ OK ] bau de almas termina a validacao com o rubi unico da vitoria (1/5)
+---
+TODAS AS VERIFICACOES PASSARAM

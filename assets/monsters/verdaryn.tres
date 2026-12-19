@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/monsters/monster_data.gd" id="1_b2ncj"]
+[ext_resource type="Texture2D" path="res://assets/monsters/verdaryn.png" id="2_ifjxp"]
+
+[resource]
+script = ExtResource("1_b2ncj")
+id = &"verdaryn"
+display_name = "Verdaryn"
+element = 1
+secondary_element = 1
+description = "Guardiao folhoso das clareiras. Onde passa, o mato cresce mais verde."
+sprite = ExtResource("2_ifjxp")
+base_hp = 22
+base_attack = 7
+base_defense = 4
+base_speed = 5

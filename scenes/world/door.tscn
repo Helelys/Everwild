@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/region_exit.gd" id="1_qatcg"]
+
+[node name="Door" type="StaticBody2D" unique_id=1559313309 groups=["region_exits"]]
+collision_layer = 0
+collision_mask = 0
+script = ExtResource("1_qatcg")
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1114414457]
+
+[node name="Prompt" type="Label" parent="." unique_id=967692912]
+visible = false
+offset_left = -20.0
+offset_top = -40.0
+offset_right = 20.0
+offset_bottom = -26.0
+theme_override_font_sizes/font_size = 8
+theme_override_colors/font_color = Color(1, 0.9019608, 0.5019608, 1)
+theme_override_colors/font_outline_color = Color(0.16862746, 0.12156863, 0.101960786, 1)
+theme_override_constants/outline_size = 2
+text = "E"
+horizontal_alignment = 1
+vertical_alignment = 1

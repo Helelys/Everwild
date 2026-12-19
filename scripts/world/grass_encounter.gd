@@ -1,0 +1,275 @@
+class_name GrassEncounter
+extends Node2D
+## Capim alto da floresta: encontra criaturas selvagens aleatorias (Etapa 7).
+##
+## O no guarda as celulas das manchas de capim alto (patch_cells, em tiles) e
+## observa o jogador: enquanto ele caminha dentro de uma mancha, a cada
+## `check_interval` segundos existe `encounter_chance` de disparar um encontro.
+## O monstro e' sorteado por peso na lista dia/noite da regiao
+## (RegionCatalog.get_encounter_config + EncounterConfig), entao o capim nunca
+## cria encontros fora da configuracao de encontros da regiao.
+##
+## Regras de seguranca:
+## - nunca dispara com o jogador parado, fora do capim ou durante a protecao
+##   pos-batalha (post_encounter_protection);
+## - nunca dispara mais de um encontro por vez (battle_pending) e ignora tudo
+##   enquanto `blocked` estiver ativo (paineis abertos, batalha em andamento);
+## - o no apenas emite o sinal: quem abre a batalha e' a cena principal, que
+##   depois chama notify_battle_finished() para liberar um novo encontro.
+
+## Emitido quando um encontro e' sorteado; o id sempre existe no catalogo.
+signal encounter_triggered(monster_id: StringName)
+
+## Regiao dona do capim (usada para buscar a configuracao de encontros).
+@export var region_id: StringName = &"forest"
+## Celulas (em coordenadas de tile) que formam as manchas de capim alto.
+@export var patch_cells: PackedVector2Array = PackedVector2Array()
+## Tamanho do tile em pixels (mesmo das regioes: 16).
+@export var tile_size: int = 16
+## Chance de encontro a cada verificacao enquanto o jogador caminha no capim.
+@export_range(0.0, 1.0, 0.01) var encounter_chance: float = 0.18
+## Intervalo minimo entre verificacoes (segundos) - o "passo" no capim.
+@export var check_interval: float = 0.4
+## Tempo (segundos) sem encontros depois de terminar uma batalha.
+@export var post_encounter_protection: float = 5.0
+## True quando a regiao esta no periodo noturno (usa a lista da noite).
+@export var night: bool = false
+## Semente do sorteio; 0 sorteia uma semente nova a cada partida.
+@export var rng_seed: int = 0
+## Franja de folhas desenhada POR CIMA das entidades (este no vem depois de
+## Entities na arvore): os pes de quem anda no capim "afundam" nas folhas.
+## So' visual; nao muda colisao nem encontros.
+@export var draw_front_fringe: bool = true
+
+const Palette := preload("res://scripts/art/palette.gd")
+## Folhas da franja em volta dos pes: [x relativo ao jogador, altura, inclinacao].
+const FRINGE_BLADES: Array = [[-7, 5, -1], [-5, 7, 0], [-3, 4, 1], [-1, 6, 0], [1, 5, -1],
+	[3, 7, 0], [5, 4, 1], [7, 6, 1]]
+
+var _cells: Dictionary = {}
+var _rng := RandomNumberGenerator.new()
+var _timer: float = 0.0
+var _protection: float = 0.0
+var _blocked: bool = false
+var _battle_pending: bool = false
+var _config: EncounterConfig
+var _player: Node2D
+var _last_monster_id: StringName = &""
+## Pe' do jogador (local) quando ele esta' no capim; Vector2.INF = fora.
+var _fringe_at: Vector2 = Vector2.INF
+
+
+func _ready() -> void:
+	add_to_group(&"grass_encounters")
+	_rebuild_cells()
+	set_rng_seed(rng_seed)
+	_config = RegionCatalog.get_encounter_config(region_id)
+	set_process(true)
+
+
+func _process(delta: float) -> void:
+	_update_fringe()
+	if _protection > 0.0:
+		_protection = maxf(0.0, _protection - delta)
+	if _blocked or _battle_pending or _config == null:
+		_timer = 0.0
+		return
+	if _config.total_weight(night) <= 0:
+		return
+	if not _player_is_walking_in_patch():
+		_timer = 0.0
+		return
+	_timer += delta
+	if _timer < check_interval:
+		return
+	_timer = 0.0
+	if _protection > 0.0:
+		return
+	roll_encounter()
+
+
+## Sorteia (ou nao) um encontro agora. Devolve o id sorteado ou &"".
+## E' o unico ponto que emite encounter_triggered.
+func roll_encounter() -> StringName:
+	if _blocked or _battle_pending or _protection > 0.0:
+		return &""
+	if _config == null or _config.total_weight(night) <= 0:
+		return &""
+	if _rng.randf() >= encounter_chance:
+		return &""
+	var monster_id: StringName = pick_monster(_rng.randf())
+	if monster_id.is_empty():
+		return &""
+	_battle_pending = true
+	_last_monster_id = monster_id
+	encounter_triggered.emit(monster_id)
+	return monster_id
+
+
+## Sorteio ponderado deterministico: `roll` em [0, 1) escolhe a entrada da
+## lista do periodo atual. Devolve &"" se nenhuma entrada valida existir.
+func pick_monster(roll: float) -> StringName:
+	if _config == null:
+		return &""
+	var entries: Array[Dictionary] = _config.get_entries(night)
+	var total: int = _config.total_weight(night)
+	if entries.is_empty() or total <= 0:
+		return &""
+	var target: float = clampf(roll, 0.0, 0.999999) * float(total)
+	var accumulated: float = 0.0
+	var last_valid: StringName = &""
+	for entry: Dictionary in entries:
+		var weight: int = maxi(0, int(entry.get("weight", 0)))
+		if weight <= 0:
+			continue
+		var monster_id: StringName = StringName(entry.get("monster_id", &""))
+		if not MonsterCatalog.has_monster(monster_id):
+			continue
+		last_valid = monster_id
+		accumulated += float(weight)
+		if target < accumulated:
+			return monster_id
+	return last_valid
+
+
+## Chamado pela cena principal depois de fechar a batalha (vitoria ou fuga):
+## libera o proximo encontro e inicia a protecao pos-batalha.
+func notify_battle_finished() -> void:
+	_battle_pending = false
+	_timer = 0.0
+	_protection = maxf(0.0, post_encounter_protection)
+
+
+## Cancela um encontro emitido que nao virou batalha (ex.: painel aberto):
+## libera o proximo sorteio sem conceder protecao pos-batalha.
+func cancel_pending() -> void:
+	_battle_pending = false
+	_timer = 0.0
+
+
+## Bloqueia/libera os encontros (paineis abertos, batalha em andamento).
+func set_blocked(value: bool) -> void:
+	_blocked = value
+	if value:
+		_timer = 0.0
+
+
+func is_blocked() -> bool:
+	return _blocked
+
+
+## True enquanto um encontro disparado ainda nao foi encerrado.
+func is_battle_pending() -> bool:
+	return _battle_pending
+
+
+## Segundos restantes de protecao pos-batalha (0 quando livre).
+func get_protection_remaining() -> float:
+	return _protection
+
+
+## Ultimo monstro sorteado (&"" antes do primeiro encontro).
+func get_last_monster_id() -> StringName:
+	return _last_monster_id
+
+
+## Configuracao de encontros da regiao (null enquanto nao resolvida).
+func get_config() -> EncounterConfig:
+	return _config
+
+
+## True quando a celula informada faz parte de uma mancha de capim alto.
+func is_in_patch_cell(cell: Vector2i) -> bool:
+	return _cells.has(cell)
+
+
+## True quando a posicao global cai dentro de uma mancha de capim alto.
+func is_in_patch_at(world_position: Vector2) -> bool:
+	var size: float = float(maxi(1, tile_size))
+	var cell := Vector2i(int(floor(world_position.x / size)), int(floor(world_position.y / size)))
+	return _cells.has(cell)
+
+
+## Quantidade de celulas de capim alto registradas.
+func get_patch_cell_count() -> int:
+	return _cells.size()
+
+
+## Lista das celulas (em tiles), na ordem em que foram registradas.
+func get_patch_cells() -> PackedVector2Array:
+	var result := PackedVector2Array()
+	for cell: Vector2i in _cells.keys():
+		result.append(Vector2(cell.x, cell.y))
+	return result
+
+
+## Recomeca o sorteio com uma semente fixa (0 = aleatoria) e limpa o estado.
+func set_rng_seed(seed_value: int) -> void:
+	if seed_value != 0:
+		_rng.seed = seed_value
+	else:
+		_rng.randomize()
+	_timer = 0.0
+	_protection = 0.0
+	_battle_pending = false
+	_last_monster_id = &""
+
+
+## Troca o periodo do dia (dia/noite) e reinicia o intervalo do passo.
+func set_night(value: bool) -> void:
+	night = value
+	_timer = 0.0
+
+
+## Substitui as celulas do capim (usado pela geracao do mapa e por testes).
+func set_patch_cells(cells: PackedVector2Array) -> void:
+	patch_cells = cells
+	_rebuild_cells()
+	_timer = 0.0
+
+
+func _rebuild_cells() -> void:
+	_cells.clear()
+	for point: Vector2 in patch_cells:
+		_cells[Vector2i(int(round(point.x)), int(round(point.y)))] = true
+
+
+## Acompanha o pe' do jogador: so' redesenha quando ele entra, sai ou anda no capim.
+func _update_fringe() -> void:
+	var at: Vector2 = Vector2.INF
+	if draw_front_fringe:
+		if _player == null or not is_instance_valid(_player):
+			_player = get_tree().get_first_node_in_group(&"player") as Node2D
+		if _player != null and is_in_patch_at(_player.global_position):
+			at = to_local(_player.global_position).round()
+	if at != _fringe_at:
+		_fringe_at = at
+		queue_redraw()
+
+
+## Franja da frente: folhas na altura dos pes de quem esta' no capim, por cima
+## do sprite, em pixel art (retangulos de 1 px, rampa LEAF_* do tile do capim).
+func _draw() -> void:
+	if _fringe_at == Vector2.INF:
+		return
+	for b: Array in FRINGE_BLADES:
+		var x: float = _fringe_at.x + float(b[0])
+		var h: int = int(b[1])
+		var lean: int = int(b[2])
+		for j in h:
+			var dx: float = float(lean) if j >= h - 2 else 0.0
+			var y: float = _fringe_at.y + 1.0 - float(j)
+			draw_rect(Rect2(x + dx, y, 1, 1), Palette.LEAF_LIGHT)
+			if j < h - 3:
+				draw_rect(Rect2(x + dx + 1.0, y, 1, 1), Palette.LEAF_MID)
+		draw_rect(Rect2(x + float(lean), _fringe_at.y + 2.0 - float(h), 1, 1), Palette.LEAF_HIGHLIGHT)
+
+
+func _player_is_walking_in_patch() -> bool:
+	if _player == null or not is_instance_valid(_player):
+		_player = get_tree().get_first_node_in_group(&"player") as Node2D
+	if _player == null:
+		return false
+	if _player is CharacterBody2D and (_player as CharacterBody2D).velocity.length() < 1.0:
+		return false
+	return is_in_patch_at(_player.global_position)

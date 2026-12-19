@@ -1,0 +1,74 @@
+﻿Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+=== Validacao da Etapa 2 (agricultura) ===
+[ OK ] cena principal carregada
+[ OK ] DemoWorld presente em main.tscn
+[ OK ] FarmingField presente em DemoWorld
+[ OK ] FarmingField desenhado antes de Entities (abaixo das props/jogador)
+[ OK ] indicador de selecao (Cursor) com textura
+[ OK ] indicador comeca oculto
+[ OK ] 12 lotes no canteiro (encontrados: 12)
+[ OK ] lotes posicionados nas celulas da grade 4x3 a partir de (33, 25)
+[ OK ] lotes com 3 quadros de solo/cultura, sem colisao (caminhaveis) e visual inicial
+[ OK ] Player encontrado no cenario
+[ OK ] acao 'interact' registrada no InputMap
+[ OK ] acao 'interact' vinculada a tecla E
+[ OK ] InputMap reconhece a tecla E como 'interact'
+[ OK ] longe do canteiro: nada selecionado e indicador oculto
+[ OK ] lote acima, olhando para baixo: lote selecionado
+[ OK ] lote acima, olhando para baixo: indicador posicionado sobre o lote
+[ OK ] lote a direita, olhando para a esquerda: lote selecionado
+[ OK ] lote a direita, olhando para a esquerda: indicador posicionado sobre o lote
+[ OK ] lote a esquerda, olhando para a direita: lote selecionado
+[ OK ] lote a esquerda, olhando para a direita: indicador posicionado sobre o lote
+[ OK ] lote abaixo, olhando para cima: lote selecionado
+[ OK ] lote abaixo, olhando para cima: indicador posicionado sobre o lote
+[ OK ] olhando para o lado oposto ao canteiro: selecao some
+[ OK ] posicionado acima do lote: selecionado
+[ OK ] lote comeca nao cultivado (terra intacta, sem cultura)
+[ OK ] E em solo intacto cultiva o lote
+[ OK ] solo cultivado usa o quadro de terra arada seca
+[ OK ] E em solo cultivado planta a semente
+[ OK ] cultura plantada visivel (quadro de semente)
+[ OK ] E na cultura plantada rega o lote (solo molhado)
+[ OK ] E com o solo molhado nao repete acao
+[ OK ] meio do estagio: ainda e' semente
+[ OK ] semente cresce para o estagio 'em crescimento'
+[ OK ] solo seca ao concluir o estagio (precisa regar de novo)
+[ OK ] cultura usa o quadro de crescimento
+[ OK ] colheita bloqueada antes da maturidade ("A cultura ainda nao esta madura.")
+[ OK ] E na cultura seca rega novamente
+[ OK ] cultura amadurece apos o segundo estagio regado
+[ OK ] visual de cultura madura (cenoura)
+[ OK ] E colhe a cultura madura e deixa o lote preparado
+[ OK ] apos a colheita: cultura some, terra arada seca
+[ OK ] lote colhido zera o crescimento
+[ OK ] colheita exibe o feedback visual do item sobre o lote
+[ OK ] lote colhido pode ser replantado
+[ OK ] feedback da colheita desaparece sozinho
+[ OK ] plantar bloqueado em solo nao cultivado ("Prepare o solo antes de plantar.")
+[ OK ] regar bloqueado em solo nao cultivado ("Prepare o solo antes de regar.")
+[ OK ] colher bloqueado em solo nao cultivado
+[ OK ] prepare() cultiva o solo e reporta a acao
+[ OK ] preparar duas vezes e' bloqueado
+[ OK ] plant() planta no solo cultivado
+[ OK ] cultura desconhecida e' rejeitada sem alterar o lote
+[ OK ] plantar em lote ja ocupado e' bloqueado
+[ OK ] colher antes da maturidade e' bloqueado
+[ OK ] water() rega o lote plantado
+[ OK ] regar duas vezes seguidas e' bloqueado
+[ OK ] crescimento consome a agua e avanca de estagio
+[ OK ] crescimento para enquanto o solo esta seco
+[ OK ] meio do segundo estagio: ainda nao madura
+[ OK ] segundo estagio concluido: cultura madura
+[ OK ] harvest() colhe a cultura madura
+[ OK ] colheita devolve o item (cenoura x1)
+[ OK ] lote volta a ficar preparado (reutilizavel)
+[ OK ] lote colhido aceita novo plantio
+[ OK ] cultura sem agua nao cresce (60 s simulados)
+[ OK ] _process avanca o crescimento em tempo real (0.20 s)
+[ OK ] lote selecionado antes de caminhar sobre ele
+[ OK ] jogador caminha sobre o lote preparado/plantado (y 396.1 -> 451.4, lote y=408.0)
+[ OK ] lote vizinho permanece intacto (estado independente por lote)
+---
+TODAS AS VERIFICACOES PASSARAM

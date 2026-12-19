@@ -1,0 +1,172 @@
+﻿Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+=== Validacao da Etapa 3 (movimentacao, inventario, economia) ===
+[ OK ] cena principal carregada
+[ OK ] DemoWorld presente em main.tscn
+[ OK ] FarmingField e Entities presentes em DemoWorld
+[ OK ] FarmingField desenhado antes de Entities
+[ OK ] 12 lotes no canteiro (encontrados: 12)
+[ OK ] nenhum lote tem corpo de colisao (todos caminhaveis)
+[ OK ] Player e animator encontrados
+[ OK ] caixa de vendas (SellBox) presente em Entities
+[ OK ] caixa de vendas na celula (38, 26) (pos (616.0, 429.0))
+[ OK ] caixa de vendas com sprite proprio
+[ OK ] caixa de vendas no grupo sell_boxes
+[ OK ] caixa de vendas e' obstaculo solido na camada World
+[ OK ] indicador E oculto com o jogador longe da caixa
+[ OK ] Inventory, Economy e GameUI presentes em main.tscn
+[ OK ] HUD, InventoryPanel e SellPanel presentes em GameUI
+[ OK ] HUD inicia mostrando o saldo configurado (0)
+[ OK ] paineis de UI comecam fechados
+--- Parte 1: movimentacao e interacao nos canteiros ---
+[ OK ] acao 'toggle_inventory' registrada no InputMap
+[ OK ] acao 'toggle_inventory' vinculada a tecla I
+[ OK ] InputMap reconhece a tecla I como 'toggle_inventory'
+[ OK ] Esc mapeado em 'ui_cancel'
+[ OK ] 9 lotes da grade 3x3 preparados
+[ OK ] jogador caminha sobre os terrenos preparados e atravessa a grade 3x3 (y 392.0 -> 461.3)
+[ OK ] nenhuma colisao ao caminhar sobre os lotes preparados
+[ OK ] 9 lotes da grade plantados (cenouras visiveis)
+[ OK ] jogador atravessa a plantacao 3x3 (x 520.0 -> 589.3)
+[ OK ] plantacoes nao funcionam como obstaculos (nenhuma colisao)
+[ OK ] todos os 9 lotes da grade 3x3 podem ser selecionados
+[ OK ] indicador acompanha o lote selecionado em toda a grade
+[ OK ] lote central selecionado olhando para cima a partir do lote abaixo
+[ OK ] de pe no lote central, olhando para baixo: seleciona o lote a frente
+[ OK ] sem lote a frente: o lote sob os pes vira alvo (borda da grade)
+[ OK ] corredor abaixo da grade olhando para fora: sem alvo
+[ OK ] todos os 9 lotes da grade 3x3 podem ser regados com E
+[ OK ] lote central utilizado normalmente (regado, solo molhado, cultura visivel)
+[ OK ] sem obstaculo: lote a frente selecionado
+[ OK ] obstaculo solido bloqueia a interacao atraves dele
+[ OK ] removido o obstaculo: o lote a frente volta a ser selecionado
+[ OK ] pedra de referencia encontrada perto de (16, 20)
+[ OK ] pedra continua bloqueando (colisao detectada)
+[ OK ] jogador para na pedra sem atravessar (y=339.0)
+[ OK ] arvore de referencia encontrada perto de (36, 20)
+[ OK ] arvore continua bloqueando (colisao detectada)
+[ OK ] jogador para no tronco sem atravessar (y=338.0, arvore y=330.0)
+--- Parte 2: inventario e economia (unidade) ---
+[ OK ] inventario comeca vazio
+[ OK ] adicionar cenouras (3)
+[ OK ] sinal changed emitido ao adicionar
+[ OK ] get_items lista a cenoura com quantidade 3
+[ OK ] remover cenouras (2 -> resta 1)
+[ OK ] impede remover mais do que existe (estoque intacto)
+[ OK ] impede remover quantidade zero ou negativa
+Godot_v4.8-stable_win64_console.exe : WARNING: Inventario: item invalido 
+(carrot x0).
+No linha:1 caractere:173
++ ...  in 1..7) { & $g --headless --path . --script "res://tools/validate_s 
+...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARNING: Invent...do (carrot x0 
+   ).:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   at: push_warning (core/variant/variant_utility.cpp:1034)
+   GDScript backtrace (most recent call first):
+       [0] add_item (res://scripts/inventory/inventory.gd:20)
+       [1] _check_inventory_unit (res://tools/validate_stage3.gd:419)
+       [2] _run (res://tools/validate_stage3.gd:89)
+       [3] _check_props_collision (res://tools/validate_stage3.gd:398)
+       [4] _wait_physics (res://tools/validate_stage3.gd:122)
+[ OK ] impede adicionar quantidade zero
+WARNING: Inventario: item invalido (ruby x2).
+   at: push_warning (core/variant/variant_utility.cpp:1034)
+   GDScript backtrace (most recent call first):
+       [0] add_item (res://scripts/inventory/inventory.gd:20)
+       [1] _check_inventory_unit (res://tools/validate_stage3.gd:421)
+       [2] _run (res://tools/validate_stage3.gd:89)
+       [3] _check_props_collision (res://tools/validate_stage3.gd:398)
+       [4] _wait_physics (res://tools/validate_stage3.gd:122)
+[ OK ] item fora do catalogo e' rejeitado
+[ OK ] can_remove confere o estoque
+[ OK ] clear esvazia o inventario
+[ OK ] carteira inicia com saldo configuravel (30)
+[ OK ] saldo inicial negativo e' tratado como zero
+[ OK ] carteira adiciona moedas
+[ OK ] carteira remove moedas
+[ OK ] carteira impede saldo negativo
+[ OK ] carteira rejeita valores invalidos
+[ OK ] can_afford confere o saldo
+[ OK ] economia inicia com saldo configurado (35)
+[ OK ] adicionar moedas atualiza saldo e notifica (sinal coins_changed)
+[ OK ] remover moedas atualiza o saldo
+[ OK ] economia impede saldo negativo
+[ OK ] remocao negativa rejeitada
+[ OK ] preco unitario da cenoura configuravel = 20 moedas
+[ OK ] vender 1 cenoura: -1 estoque e +20 moedas
+[ OK ] vender varias cenouras (3): -3 estoque e +60 moedas
+[ OK ] venda sem estoque suficiente e' bloqueada sem alterar nada
+[ OK ] quantidade zero rejeitada
+[ OK ] quantidade negativa rejeitada
+[ OK ] item sem preco nao pode ser vendido
+[ OK ] vender todas as cenouras restantes
+[ OK ] vender sem estoque e' bloqueado (saldo intacto)
+--- Parte 3: integracao (fluxo completo) e interface ---
+[ OK ] lote do fluxo selecionado (de pe na grade olhando para baixo)
+[ OK ] lote do fluxo comeca intacto
+[ OK ] fluxo 1/9: E prepara o terreno
+[ OK ] fluxo 2/9: E planta a cenoura
+[ OK ] fluxo 3/9: E rega
+[ OK ] fluxo 4/9: crescimento avanca e consome a agua
+[ OK ] fluxo 4b/9: E rega novamente
+[ OK ] fluxo 4c/9: cenoura madura
+[ OK ] fluxo 5/9: E colhe a cenoura
+[ OK ] fluxo 6/9: cenoura entrou no inventario (+1)
+[ OK ] feedback visual da colheita criado
+[ OK ] jogador ao lado da caixa de vendas
+[ OK ] indicador E visivel perto da caixa
+[ OK ] fluxo 7/9: E na caixa abre a interface de venda
+[ OK ] interface lista a cenoura
+[ OK ] valor unitario exibido no painel (20 moedas cada)
+[ OK ] quantidade disponivel exibida no painel
+[ OK ] icone do produto exibido no painel
+[ OK ] fluxo 8/9: venda confirmada (+20 moedas)
+[ OK ] fluxo 9/9: inventario atualizado (-1)
+[ OK ] fluxo 10/10: saldo aumentou exatamente 20 moedas
+[ OK ] mensagem de venda exibida no painel
+[ OK ] HUD mostra o saldo atualizado
+[ OK ] E com a venda aberta nao fecha nem reabre o painel
+[ OK ] Esc fecha a interface de venda
+[ OK ] painel de venda reabre com E
+[ OK ] quantidade selecionada comeca em 1
+[ OK ] nome do produto exibido no painel
+[ OK ] seletor exibe quantidade 1
+[ OK ] botao - desabilitado na quantidade minima
+[ OK ] botao + habilitado com estoque
+[ OK ] botao + aumenta a quantidade (3)
+[ OK ] botao + desabilitado ao atingir o estoque
+[ OK ] botao - diminui a quantidade (2)
+[ OK ] quantidade limitada ao estoque disponivel
+[ OK ] quantidade minima = 1
+[ OK ] botao Vender presente
+[ OK ] botao Vender vende a quantidade escolhida (2 -> +40 moedas)
+[ OK ] quantidade reiniciada para 1 apos a venda
+[ OK ] botao Vender tudo presente
+[ OK ] Vender tudo vende todas as unidades (+60 moedas)
+[ OK ] sem estoque: produto sai da lista
+[ OK ] lista vazia mostra aviso
+[ OK ] HUD acompanha o saldo apos as vendas
+[ OK ] Esc fecha o painel de venda
+[ OK ] olhando para o canteiro (de costas para a caixa): caixa nao reage
+[ OK ] indicador E some quando o jogador nao esta olhando para a caixa
+[ OK ] painel de inventario comeca fechado
+[ OK ] tecla I abre o inventario
+[ OK ] inventario vazio: nenhum espaco exibido
+[ OK ] aviso 'Nenhum item' visivel com inventario vazio
+[ OK ] adicionar item cria espaco na interface
+[ OK ] quantidade exibida na interface = 4
+[ OK ] icone da cenoura exibido no espaco
+[ OK ] aviso some quando ha itens
+[ OK ] interface atualiza apos remocao (3)
+[ OK ] remocao de item nao altera o saldo exibido no HUD
+[ OK ] jogador continua se movendo com o inventario aberto (y 392.0 -> 408.1)
+[ OK ] tecla I fecha o inventario
+[ OK ] Esc tambem fecha o inventario
+[ OK ] remover todo o estoque esvazia a interface e mostra o aviso
+[ OK ] caixa de vendas bloqueia o jogador (colisao detectada)
+[ OK ] jogador para na frente da caixa sem atravessar (x=606.0, caixa x=616.0)
+---
+TODAS AS VERIFICACOES PASSARAM

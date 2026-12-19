@@ -1,0 +1,67 @@
+=== Varkhan 96x96 animado - verificacao de integridade (pos-integracao) ===
+Data: 2026-12-18
+Metodo: SHA256 dos 17 entregaveis da V1 (logs/integrity_v1.txt) recalculado agora, mais a
+        conferencia contra docs/audit_v0/manifest_before.txt (342 entradas).
+
+Entregaveis da V1 alterados: 2
+  MOD scripts/combat/battle_scene.gd      (consts ANIM_*, _setup_anims, _play_entrance,
+                                           _play_action_anims, _on_anim_finished, _refresh_side/
+                                           _clear_side com o AnimatedSprite2D do Varkhan)
+  MOD docs/art_v1/README.md               (secao "Varkhan animado (sprite 96x96)" + notas)
+  IGUAIS: ART_GUIDELINES.md, docs/ART_AUDIT.md, scripts/art/palette.gd, scripts/combat/battle_test.gd,
+          scripts/ui/game_ui.gd, scripts/ui/inventory_panel.gd, scripts/ui/monster_selection.gd,
+          scripts/ui/sell_panel.gd, scripts/ui/soul_inventory_panel.gd, scripts/ui/ui_theme.gd,
+          tools/audit_palette.gd, tools/audit_palette_core.gd, tools/capture_art.gd,
+          tools/generate_pixel_art.gd, tools/validate_v1.gd
+
+Arquivos do manifesto (docs/audit_v0/manifest_before.txt) alterados desde a V1: 2
+  MOD scenes/combat/battle_scene.tscn     (ext_resource do SpriteFrames + EnemyPanel/EnemyAnim e
+                                           PlayerPanel/PlayerAnim; load_steps=4)
+  MOD scripts/combat/battle_scene.gd      (mesmo diff acima)
+Arquivos do manifesto ausentes: 0
+PNGs de assets/** (36 no manifesto) com SHA256 diferente: 0
+
+Validadores e auditoria (logs/varkhan_regression.log, logs/varkhan_audit_summary.log):
+  validate_stage1..7 = 61+69+139+196+91+194+136 = 886 [ OK ], 0 falhas  (baseline V1: 886)
+  validate_v1 = 129 [ OK ], 0 falhas                                    (baseline V1: 129)
+  audit_palette -- --summary = FAIL=0 | ALERTAS=1 (D-16, 251 cores em 36 PNGs)  (baseline V1)
+  boot headless da cena principal (--quit-after 120): apenas o banner do engine, sem erros
+  Cenas .tscn (contagem informativa): 44 literais em 9 arquivos, igual a V1 (os novos nodes nao
+  adicionam cor literal).
+
+Arquivos novos desta entrega (fora de tools/_preview/, que e' rascunho):
+  art/varkhan/varkhan_sheet.png                  folha 8x5 de quadros 96x96 (30 quadros usados)
+  art/varkhan/varkhan_sheet.png.import           artefato de import (--import)
+  art/varkhan/varkhan_frames.tres                SpriteFrames: 30 AtlasTexture, 5 animacoes
+  tools/varkhan_art.gd (+ .uid)                  compositor + rampas de cor (17 cores da PAL)
+  tools/generate_varkhan.gd (+ .uid)             gera a folha e o .tres
+  tools/capture_varkhan.gd (+ .uid)              5 capturas da animacao em jogo (precisa de janela)
+  docs/art_v1/captures/varkhan_1_entrance.png .. varkhan_5_defeat.png (+ .png.import)
+  docs/art_v1/logs/varkhan_generate.log
+  docs/art_v1/logs/varkhan_capture.log
+  docs/art_v1/logs/varkhan_audit_summary.log
+  docs/art_v1/logs/varkhan_audit_detail.log
+  docs/art_v1/logs/varkhan_regression.log
+  docs/art_v1/logs/integrity_varkhan.txt         (este arquivo)
+
+Observacao (linha informativa da auditoria): "Ferramentas de desenvolvimento (tools/*.gd fora do
+gerador): 58 literais" (V1: 37). Os 21 novos sao os Color(...) de tools/varkhan_art.gd (rampas da PAL).
+Ferramentas nao entram no orcamento de arte e os criterios (a) e (c) continuam em 0 inline / 0 em scripts.
+
+SHA256 dos entregaveis do Varkhan:
+  7738B6AECAF7D5FA507B391802C2151C7DDBC23B086833C429E63E6B315D9174  art/varkhan/varkhan_sheet.png
+  2DA2386453AF7DA47C72DDF49C6F0ACFE5A854515E4C697B15B8B525A266591F  art/varkhan/varkhan_frames.tres
+  BC2ACE8BA91985530E0D049EFD9EC70AB773132E6249321CA3E51819400E849F  tools/varkhan_art.gd
+  4917641B8AA88CB546210DE16342EB76AF11A4D5D7B74B13CCD817730B12F00C  tools/generate_varkhan.gd
+  10A05E11D7B549ED9F63BEA887671DC04F710ECB5857CD16CE518879C415FF68  tools/capture_varkhan.gd
+  FD5C54A5C6C071620FE9B8102856475E690CC55088AFB72A53FB45FC06AFD125  scenes/combat/battle_scene.tscn
+  BB568B8829E8D83522552FB7128763FFCE332DAEC0109DEFD15773DC9E470C55  scripts/combat/battle_scene.gd
+  D23EB7C6493A1133C227019E14B9DEE479C17C3F3F97A323890EF856B30C665A  docs/art_v1/README.md
+  3941D6B8ACB4D9632E19A4E9CC1564E84753160BDFF5DCFB056DEE1E1CD8DE99  docs/art_v1/captures/varkhan_1_entrance.png
+  1568604EE4318973FEDF827EE05E8BD3CF81A411A14587B77F41707E439E74EA  docs/art_v1/captures/varkhan_2_idle.png
+  7D44F2E20CF7BE60954F52A752BB0750C8078136334122C48047D9F6FEACB4C1  docs/art_v1/captures/varkhan_3_attack.png
+  2A73B828D7394025B7B0AF6B8401B91BF0D549B216FDBC15582922BDE53675C8  docs/art_v1/captures/varkhan_4_hit.png
+  2C7585D082E802A01EF31B080BD33767BD1C89FA72A09D50F7E6D8837E292C7C  docs/art_v1/captures/varkhan_5_defeat.png
+
+Resultado: mudanca restrita a' arte/cena do Varkhan; nenhuma regra, dado de catalogo, PNG de
+assets/** ou validador foi alterado (886 + 129 [ OK ], FAIL=0 | ALERTAS=1, identicos a V1).

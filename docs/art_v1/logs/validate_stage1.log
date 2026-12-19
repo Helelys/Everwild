@@ -1,0 +1,66 @@
+﻿Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+=== Validacao da Etapa 1 ===
+[ OK ] cena principal carregada
+[ OK ] DemoWorld presente em main.tscn
+[ OK ] nos Ground, Decor e Entities existem
+[ OK ] mapa com 60x42 tiles (recorte: [P: (0, 0), S: (60, 42)])
+[ OK ] todos os 2520 tiles do chao pintados
+[ OK ] decoracoes espalhadas pelo mapa (133)
+[ OK ] Entities com Y-sort ativado
+[ OK ] cercado de arvores nas bordas (534 arvores)
+[ OK ] pedras e arbustos espalhados (49)
+[ OK ] Player instanciado em Entities
+[ OK ] Sprite e Camera2D presentes no Player
+[ OK ] script player.gd aplicado ao Player
+[ OK ] posicao inicial do Player ((408.0, 362.0))
+[ OK ] limites da camera = mapa (L:0 T:0 R:960 B:672)
+[ OK ] zoom da camera = 2x
+[ OK ] suavizacao da camera ativada
+[ OK ] SpriteFrames atribuido ao Sprite
+[ OK ] 8 animacoes no SpriteFrames (encontradas: 8)
+[ OK ] animacao idle_down com 2 quadros
+[ OK ] animacao idle_left com 2 quadros
+[ OK ] animacao idle_right com 2 quadros
+[ OK ] animacao idle_up com 2 quadros
+[ OK ] animacao walk_down com 4 quadros
+[ OK ] animacao walk_left com 4 quadros
+[ OK ] animacao walk_right com 4 quadros
+[ OK ] animacao walk_up com 4 quadros
+[ OK ] caminhada mais rapida que idle (walk 8 fps / idle 2 fps)
+[ OK ] inicia em idle_down tocando
+[ OK ] quadros usam AtlasTexture da folha de sprites
+[ OK ] aceleracao progressiva (velocidade apos 2 quadros: 30.0)
+[ OK ] direita -> walk_right tocando
+[ OK ] velocidade limitada a MAX_SPEED (84.00)
+[ OK ] Player se deslocou para a direita (21.9 px)
+[ OK ] soltar controles volta para idle_right (atual: idle_right)
+[ OK ] atrito zera a velocidade (0.000)
+[ OK ] esquerda -> walk_left (atual: walk_left)
+[ OK ] diagonais normalizadas, sem ganho de velocidade (["move_left"] -> 84.00)
+[ OK ] parado -> idle_left (atual: idle_left)
+[ OK ] cima -> walk_up (atual: walk_up)
+[ OK ] diagonais normalizadas, sem ganho de velocidade (["move_up"] -> 84.00)
+[ OK ] parado -> idle_up (atual: idle_up)
+[ OK ] baixo -> walk_down (atual: walk_down)
+[ OK ] diagonais normalizadas, sem ganho de velocidade (["move_down"] -> 84.00)
+[ OK ] parado -> idle_down (atual: idle_down)
+[ OK ] diagonal (direita+baixo), eixo vertical vence (atual: walk_down)
+[ OK ] diagonais normalizadas, sem ganho de velocidade (["move_right", "move_down"] -> 84.00)
+[ OK ] parado -> idle_down (atual: idle_down)
+[ OK ] diagonal (esquerda+cima), eixo vertical vence (atual: walk_up)
+[ OK ] diagonais normalizadas, sem ganho de velocidade (["move_left", "move_up"] -> 84.00)
+[ OK ] parado -> idle_up (atual: idle_up)
+[ OK ] diagonal (direita+cima), eixo vertical vence (atual: walk_up)
+[ OK ] diagonais normalizadas, sem ganho de velocidade (["move_right", "move_up"] -> 84.00)
+[ OK ] parado -> idle_up (atual: idle_up)
+[ OK ] pedra de referencia encontrada perto do tile (16, 20)
+[ OK ] move_and_slide detectou colisao com a pedra
+[ OK ] Player permanece bloqueado ao empurrar a pedra
+[ OK ] Player encosta na pedra sem atravessar (player y=339.0, esperado~339.0)
+[ OK ] Player se afasta da pedra apos soltar a direcao bloqueada
+[ OK ] Camera2D ativa no viewport
+[ OK ] camera segue o Player suavemente (centro=(599.8289, 300.028), player=(600.0, 300.0))
+[ OK ] camera para no limite do mapa no canto superior esquerdo (centro=(160.0, 90.0), esperado~(160.0, 90.0), viewport=(640.0, 360.0))
+---
+TODAS AS VERIFICACOES PASSARAM

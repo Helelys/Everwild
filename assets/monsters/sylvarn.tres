@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/monsters/monster_data.gd" id="1_6824d"]
+[ext_resource type="Texture2D" path="res://assets/monsters/sylvarn.png" id="2_h0qd6"]
+
+[resource]
+script = ExtResource("1_6824d")
+id = &"sylvarn"
+display_name = "Sylvarn"
+element = 1
+secondary_element = 1
+description = "Criaturinha broto que nasceu num canteiro. Calma, adora sol e chuva."
+sprite = ExtResource("2_h0qd6")
+base_hp = 24
+base_attack = 6
+base_defense = 8
+base_speed = 5
+soul_chance = 45

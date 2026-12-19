@@ -1,0 +1,72 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/sell_panel.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/ui/panel.png" id="2_panel"]
+
+[node name="SellPanel" type="Control"]
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_script")
+
+[node name="Frame" type="NinePatchRect" parent="."]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -150.0
+offset_top = -68.0
+offset_right = 150.0
+offset_bottom = 68.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_panel")
+patch_margin_left = 8
+patch_margin_top = 8
+patch_margin_right = 8
+patch_margin_bottom = 8
+
+[node name="Title" type="Label" parent="Frame"]
+offset_left = 12.0
+offset_top = 8.0
+offset_right = 288.0
+offset_bottom = 22.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.902, 0.502, 1)
+theme_override_colors/font_outline_color = Color(0.168627, 0.121569, 0.101961, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 9
+text = "Caixa de Vendas"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ProductsList" type="VBoxContainer" parent="Frame"]
+offset_left = 14.0
+offset_top = 26.0
+offset_right = 286.0
+offset_bottom = 94.0
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="MessageLabel" type="Label" parent="Frame"]
+offset_left = 14.0
+offset_top = 96.0
+offset_right = 218.0
+offset_bottom = 108.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.902, 0.502, 1)
+theme_override_font_sizes/font_size = 7
+text = ""
+vertical_alignment = 1
+
+[node name="CloseButton" type="Button" parent="Frame"]
+offset_left = 228.0
+offset_top = 110.0
+offset_right = 286.0
+offset_bottom = 126.0
+focus_mode = 0
+theme_override_font_sizes/font_size = 7
+text = "Fechar"

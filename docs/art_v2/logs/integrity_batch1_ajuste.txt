@@ -1,0 +1,181 @@
+=== Reforma Visual V2 - Lote 1 - AJUSTE (encaixe de escala na batalha + Sylvarn besouro-Hercules) ===
+Data: 2026-12-18
+Metodo: SHA256 conferido contra quatro referencias:
+  (A) estado imediatamente anterior ao ajuste - docs/art_v2/logs/batch1_ajuste_hashes_before.txt (20 caminhos)
+  (B) entrega do Lote 1 - hashes dos entregaveis em docs/art_v2/logs/integrity_batch1.txt (117 caminhos)
+  (C) manifesto V0 - docs/audit_v0/manifest_before.txt (342 entradas)
+  (D) copias byte a byte do estado anterior em tools/_preview/backup_batch1_ajuste/
+
+(A) vs estado anterior ao ajuste: alterados=4 iguais=16
+  MOD art/sylvarn/sylvarn_sheet.png
+  MOD scripts/combat/battle_scene.gd
+  MOD tools/present_batch1.gd
+  MOD tools/sylvarn_art.gd
+  (esperados: arte do Sylvarn + script da batalha (A=3 no 1o relatorio) e, depois,
+   o aviso de legado no topo de tools/present_batch1.gd (A=4); o resto segue identico)
+
+(D) copias em backup_batch1_ajuste/: diferentes=3 iguais=14
+  MOD art/sylvarn/sylvarn_sheet.png
+  MOD scripts/combat/battle_scene.gd
+  MOD tools/sylvarn_art.gd
+  IGUAIS: art/kaedron/kaedron_frames.tres, art/kaedron/kaedron_sheet.png, art/kaedron/kaedron_sheet.png.import, art/nerith/nerith_frames.tres, art/nerith/nerith_sheet.png, art/nerith/nerith_sheet.png.import, art/sylvarn/sylvarn_frames.tres, art/sylvarn/sylvarn_sheet.png.import, art/thalassor/thalassor_frames.tres, art/thalassor/thalassor_sheet.png, art/thalassor/thalassor_sheet.png.import, art/varkhan/varkhan_frames.tres, art/varkhan/varkhan_sheet.png, art/varkhan/varkhan_sheet.png.import
+  (as folhas/SpriteFrames de Nerith, Kaedron, Thalassor e Varkhan e o sylvarn_frames.tres
+   continuam byte a byte iguais aos do Lote 1)
+
+(B) vs entrega do Lote 1: alterados=5 ausentes=0
+  MOD art/sylvarn/sylvarn_sheet.png
+  MOD docs/art_v2/README.md
+  MOD scripts/combat/battle_scene.gd
+  MOD tools/present_batch1.gd
+  MOD tools/sylvarn_art.gd
+
+(C) manifesto V0: alterados=19 ausentes=0 PNGs de assets/** diferentes=0
+  MOD assets/characters/player/player_frames.tres
+  MOD assets/environment/ground_tileset.tres
+  MOD scenes/combat/battle_scene.tscn
+  MOD scripts/combat/battle_scene.gd
+  MOD scripts/combat/battle_test.gd
+  MOD scripts/ui/game_ui.gd
+  MOD scripts/ui/inventory_panel.gd
+  MOD scripts/ui/monster_selection.gd
+  MOD scripts/ui/sell_panel.gd
+  MOD scripts/ui/soul_inventory_panel.gd
+  MOD tools/_preview/stage6_01_battle_initial.png
+  MOD tools/_preview/stage6_02_player_turn.png
+  MOD tools/_preview/stage6_03_after_attack_round.png
+  MOD tools/_preview/stage6_04_player_defending.png
+  MOD tools/_preview/stage6_05_after_defend_round.png
+  MOD tools/_preview/stage6_06_battle_victory.png
+  MOD tools/_preview/stage6_07_battle_defeat.png
+  MOD tools/_preview/stage6_08_battle_test_hub.png
+  MOD tools/generate_pixel_art.gd
+  Arquivos novos desde a V0 (fora de .godot/ e tools/_preview/): 723
+
+Observacao (fora do escopo da arte, encontrada na regressao deste ajuste):
+  em 14:56 - depois da entrega do Lote 1 e antes deste ajuste - o editor do Godot
+  regravou scenes/main.tscn, assets/environment/ground_tileset.tres e
+  assets/characters/player/player_frames.tres e deixou o no DemoWorld de scenes/main.tscn
+  deslocado (position = Vector2(38, -15)); project.godot foi regravado com conteudo
+  identico ao do manifesto. O deslocamento quebrava 39 verificacoes das etapas 1, 2, 3, 4
+  e 6 - exatamente as que comparam posicoes absolutas no mundo (ex.: Rock_023 a 36,9 px do
+  ponto esperado, com tolerancia de 6 px). A linha do deslocamento foi removida (copia do
+  arquivo como estava em tools/_preview/backup_batch1_ajuste/main_tscn_atual.bak, para
+  reaplicar em um comando) e as etapas 1-7 voltaram a 886 [ OK ] / 0 falhas.
+  SHA256 de scenes/main.tscn agora:
+  3C1CBE3E2F0F0F03E2747BEFAFC7BA88CB02143ABFDDC85D8BED9F159E5079CD  scenes/main.tscn
+  = hash do manifesto V0: a unica alteracao real era mesmo essa linha; o arquivo voltou
+  a ficar byte a byte igual ao baseline.
+
+Validadores e auditoria (logs desta rodada em docs/art_v2/logs/):
+  === validate_stage1: OK=61 FALHA=0 exit=0 ===
+  === validate_stage2: OK=69 FALHA=0 exit=0 ===
+  === validate_stage3: OK=139 FALHA=0 exit=0 ===
+  === validate_stage4: OK=196 FALHA=0 exit=0 ===
+  === validate_stage5: OK=91 FALHA=0 exit=0 ===
+  === validate_stage6: OK=194 FALHA=0 exit=0 ===
+  === validate_stage7: OK=136 FALHA=0 exit=0 ===
+  === validate_v1: OK=129 FALHA=0 exit=0 ===
+  audit_palette -- --summary: FAIL=0 | ALERTAS=1
+  boot headless (--quit-after 120): apenas o banner do engine (70 bytes)
+  fit_check.gd (5 criaturas no painel 240x126): Estouros: 0
+  check_anim_layout.gd: FALHAS=0
+  derrota na batalha real (capture_batch1_ajuste.log): 8 linhas 'defeat ... tocando=false'
+  determinismo (batch1_ajuste_determinism.log): 10 de 10 folhas/SpriteFrames identicos em 2 execucoes
+
+SHA256 dos entregaveis do ajuste:
+  3AF0BA5C63E951AF13B8033BAA66DF4F2F92764BACAFBCE970C1035A86DD27BF  art/kaedron/kaedron_frames.tres
+  4D389273B0082E693119D9EF771F4B0D6CE116F23C17131117ACB95648A10930  art/kaedron/kaedron_sheet.png
+  CA06294E06095F9B601580D3507D1B24D642C9B7A8F2B90FDD3AC9407313B043  art/nerith/nerith_frames.tres
+  FF27D00536CF7E86BD9B40FF6062A46549AC20187F38A73F4D09966AD1A85FE7  art/nerith/nerith_sheet.png
+  E16001697C08191A63206DFF8FF9777D0288FAE02512CCC38264A4DFFDE74DC9  art/sylvarn/sylvarn_frames.tres
+  F5CFEC115F0127EF437FCFBE13BEE4EB0F7A498F72D220E632A9CDFB08B673FE  art/sylvarn/sylvarn_sheet.png
+  B95E5819AAEA22C6BB58559D5DBFF3C8A89DCFE3DCED4B6D7134BEC973E9E7C2  art/thalassor/thalassor_frames.tres
+  D9338625097255CCBF0904C0BC4EBB92F57C0FEFC8526A469D9ED0D58293B709  art/thalassor/thalassor_sheet.png
+  57394A35988C074F3D173879A493350DACECB04B48226C31718A65AAD30025F4  docs/art_v2/captures/kaedron_v2_1_entrance.png
+  D8B51A159F98B284777617A9C632AF37B11016B101ED9876D546373DF5E1E455  docs/art_v2/captures/kaedron_v2_2_idle.png
+  1A4978C7BE7585A58FB295F96F298000F9D12CA216BA07F08D47CB26F3E3EA40  docs/art_v2/captures/kaedron_v2_3_attack.png
+  97B6117CCF3826FE362D3B99E14614E1086125945C23B7AB05BDAB636261EDB9  docs/art_v2/captures/kaedron_v2_4_hit.png
+  F7C9B254E49B72580690447647CB7C57838E8D644A8DFBE11B4B6FD487B9B84E  docs/art_v2/captures/kaedron_v2_5_defeat.png
+  E5ABB639D04892BE5498527F5F67E4754C8F6F1ACB405B0E86D43EBB3331B929  docs/art_v2/captures/kaedron_v2_enemy_defeat.png
+  3B459ABD906743457D56DF11DCAB8AB9C5BD2C14334C824B4D4946D8155AF850  docs/art_v2/captures/kaedron_v2_enemy_idle.png
+  D1A4558645FBF2DD485AA23481B4F35C3B073E04904964D7BF281839CF7D0CF3  docs/art_v2/captures/nerith_v2_1_entrance.png
+  B50899C9E6A36BD1774B5962FF8A87B280C8271994F0A06CE75ECBB5681ACD21  docs/art_v2/captures/nerith_v2_2_idle.png
+  CC0A3926C68FD0892710FAE988CEC6190D4B10247BD81F666B00FF4B42E65D8A  docs/art_v2/captures/nerith_v2_3_attack.png
+  6C91A5F98B8F1FD229AE034F2F1CA23E9407FA70D4CA4500E865B149528AC560  docs/art_v2/captures/nerith_v2_4_hit.png
+  465B1C28157BC733361BB820F8A21F583E14C0A91BB3BCC63FA51A62C86606D0  docs/art_v2/captures/nerith_v2_5_defeat.png
+  4B05846B07D2DBB0DA205E82D23497D3B9CDDB2E748F047348BBE041B6A4561A  docs/art_v2/captures/nerith_v2_enemy_defeat.png
+  D168502643A6D3E04D93C005A55C7973B21F8896E979E19C0B00E0CE2B03BF96  docs/art_v2/captures/nerith_v2_enemy_idle.png
+  50FF1ECD5D11CF429377288E96712DBF430ABBCE25280204D80AFB390936E7B8  docs/art_v2/captures/pair_v2_nerith_kaedron_attack.png
+  37A468F874608A20CE6E85310ED41FA7DABF0404FC66B64E0576C3823EF8A693  docs/art_v2/captures/pair_v2_nerith_kaedron_idle.png
+  CB43DAF9103A7389E8A53C903E3D3470AD3C1C8AF9EC7EF0D5E3833A41AC5C55  docs/art_v2/captures/pair_v2_thalassor_sylvarn_attack.png
+  8DAB40B518B0473B6AFA5BA633F38F39A5E48B8C35E25DC7B4F71F9DDBAFD884  docs/art_v2/captures/pair_v2_thalassor_sylvarn_idle.png
+  2E793FB5B152EB0305D07B884F43EB884A4F5AE9DD376521C28DDA04FB4EC21E  docs/art_v2/captures/sylvarn_v2_1_entrance.png
+  86D3CC5240FE6CF8D37A9F32CA9810D53EFDEA05221E6CF0BC0362AB47E2EFC3  docs/art_v2/captures/sylvarn_v2_2_idle.png
+  77337DF7A33EF681CEBDF99663F0C634753A838FAB3FD148FF8DE9697BE6ADE4  docs/art_v2/captures/sylvarn_v2_3_attack.png
+  D7FAAC81D53E19BFA53EDEFFB30396093329BED2E4E091C72711612F6CE88E9D  docs/art_v2/captures/sylvarn_v2_4_hit.png
+  8EBB544D69822795819025CABB121E025B2F5B16717D3DDF98BA956A3CD99633  docs/art_v2/captures/sylvarn_v2_5_defeat.png
+  BCA706C8FAB4842DBDD41AD851A97494DFD544B4E7C9D3AB521E10A103BEF9C7  docs/art_v2/captures/sylvarn_v2_enemy_defeat.png
+  B8807621E2FEE764485F186609CEB0F9796170099AA5CCA6C562240EAA1B78D6  docs/art_v2/captures/sylvarn_v2_enemy_idle.png
+  09D1D1487400547DE200BDA1771A40CEF1A92DB44BAAE226D0AB3C46A8C89583  docs/art_v2/captures/thalassor_v2_1_entrance.png
+  597FFC8F8E4F5235B9C0F9C453C1D8F01BE53A1BE31E472B76DBEFEB4EA11402  docs/art_v2/captures/thalassor_v2_2_idle.png
+  561F01AE4CE8A7E91458D2A6018C235380D9F4E02D52709E6D3FD40AC3CDAFB4  docs/art_v2/captures/thalassor_v2_3_attack.png
+  E3CF5DB97B0C204FBB14402B34F677C6B506146976BBA920D398B71144020753  docs/art_v2/captures/thalassor_v2_4_hit.png
+  2D5E201B2AFBCF3A064D735377441A8E12CBD6CAEB722CC1E2BA8DD9E203CB3C  docs/art_v2/captures/thalassor_v2_5_defeat.png
+  47C31358950EB6FBF8E6C1C852A43B6AC7F3A94BC0F3E3D1334DCC3110C52300  docs/art_v2/captures/thalassor_v2_enemy_defeat.png
+  4D0DEBA052F697EF0AAF0644A6C61F73185A962985E77E9E682E386DA33416C3  docs/art_v2/captures/thalassor_v2_enemy_idle.png
+  19076C5972E8C9F97C30298C1A1D61909DAEB13ADC95232971186CD4890ECD39  docs/art_v2/logs/batch1_ajuste_audit_detail.log
+  C916CBA529AC022F85C0896B09841FAD8E2113AC21DF6B6AF1FE80F133EE6FB2  docs/art_v2/logs/batch1_ajuste_audit_summary.log
+  BA9380B4CC8D5971E15B40BF016E1B772202438F113ECA933D4EDEEF723FC0EA  docs/art_v2/logs/batch1_ajuste_boot.log
+  AFDEEA5D63416A895C5F4B6E1A7C780D582045246F1C0FA64C141206724803AC  docs/art_v2/logs/batch1_ajuste_capture.log
+  66717FDD8B3B64472625B2CECE58342B18E00DCF171BB1264F4C05AA25D7D1BA  docs/art_v2/logs/batch1_ajuste_checks.log
+  61CDBE433D537B40A35D20F56F51C22EE202F6FE47DA4CBB110527A7EE789061  docs/art_v2/logs/batch1_ajuste_determinism.log
+  D6DE64DEBAA3B64166249F0727D2CAEDF4D724EAB286A4DA01414970841D53CF  docs/art_v2/logs/batch1_ajuste_generate.log
+  8100A5F29F9E092F5E7909E244C4C9DAB2DB84BED6E11C29D5337B58DC537510  docs/art_v2/logs/batch1_ajuste_hashes_before.txt
+  A2F69E2CC27B20CF1688AE7E5BF1ADA6EDFBB4CC7B8C754F66C82541C3BE355D  docs/art_v2/logs/batch1_ajuste_present.log
+  F6EF9DEE0CC5AA66F4E481D5BD1C365E1874E81192CDB8C4D43B47B1A1FE48FD  docs/art_v2/logs/batch1_ajuste_regression.log
+  BF706DFC102F00419861221CAACACB1547F3037987E8694925E1B328FCE70616  docs/art_v2/presentation/batch1_v2_attack_defeat_battle.png
+  BEBD87A40B16228A417758B5B852679CD321FFC2C853B284BD43B4F8AC38329E  docs/art_v2/presentation/batch1_v2_battle_lineup.png
+  EDBF362A2D6B9A80B5BA41718D2D869D40AD4C1A7D7F3C4A623BE6BC94505E28  docs/art_v2/presentation/batch1_v2_battle_scale_old_vs_new.png
+  7581A047B447ABD2E04499B2E4FC0A1DE126DB69505567F1979613A2BDFE508F  docs/art_v2/presentation/batch1_v2_battle_states.png
+  AB3EE29B2B37C367974D092C6A6FFDF4C19B60DFBE2C6BEE07AB9DC8663BDBD9  docs/art_v2/presentation/batch1_v2_enemy_panels.png
+  7C6BC702D69C7B9FB2B5FCC9EC103EC3C5784B099C8E1DFD7A7AE446A6530E29  docs/art_v2/presentation/batch1_v2_lineup.png
+  F95CBA2CBD153E07FF334503939045609E8165AEB1F861E1CDE205311B22F71A  docs/art_v2/presentation/batch1_v2_lineup_with_varkhan.png
+  F6A31AF2178B3A4AA20E530AFB67CAA3F11B61898F603134BA3C6B3678BC7888  docs/art_v2/presentation/batch1_v2_pair_panels.png
+  0ADABA1742163122AFB75DFACFDB7FEC06ED6F7D621184C4F7FE616BB256D7B9  docs/art_v2/presentation/kaedron_v2_battle_states.png
+  424F6935103F5309E76262907D44CC885A8563221115766F5B92936039404FA2  docs/art_v2/presentation/nerith_v2_battle_states.png
+  DAF522A069DA10343A967C6EA5B9050BD3A427695BB98C90D1EC70BE7F2F03CF  docs/art_v2/presentation/sylvarn_v2_battle_states.png
+  6323C935402A99D695EA966F3202D458CA814E0AA7B7BCD0C79BD8E70E9ADA6E  docs/art_v2/presentation/sylvarn_v2_idle.png
+  DA3DBFBC1E72CFC4EB0B9BAB75741D3BCE395B25C4D1D4AC327474DB9253AFB7  docs/art_v2/presentation/sylvarn_v2_old_vs_new.png
+  B3B53AD28F6E7F60637E606CCC59A37177AB3BA092023E7468AA171F9A7C3ABF  docs/art_v2/presentation/sylvarn_v2_states.png
+  FC717331B7BF038B24062B01901EB5CB79C77FFA0CFAE4DF0B442F6AC37687C4  docs/art_v2/presentation/thalassor_v2_battle_states.png
+  07AB45A05505226FD83772011777CF1A1753AD0C61702E01F6B2C131E9A05583  docs/art_v2/README.md
+  31E518D22146EEDDB50013A67AAC485ABF2566AB12973C192C161EBB650931DC  docs/art_v2/reference/sylvarn_art_ajuste.txt
+  F5CFEC115F0127EF437FCFBE13BEE4EB0F7A498F72D220E632A9CDFB08B673FE  docs/art_v2/reference/sylvarn_sheet_ajuste.png
+  FD5C54A5C6C071620FE9B8102856475E690CC55088AFB72A53FB45FC06AFD125  scenes/combat/battle_scene.tscn
+  3C1CBE3E2F0F0F03E2747BEFAFC7BA88CB02143ABFDDC85D8BED9F159E5079CD  scenes/main.tscn
+  D53569D192120A92E79E090B798799EC4D20E0DDF2C1986B04CFC1281631C9ED  scripts/combat/battle_scene.gd
+  B3921450C94A238D71461994E1BEEF2320B9E311AAEE26F5403F5A896FB915A4  tools/audit_palette.gd
+  ACD9BE46E18EEE931C9F088F5D32C8D767AD35A1731F3E81909E5D64D0DA0653  tools/audit_palette_core.gd
+  DC07F048C344F815124CE38FBB41DD9ABA77240936F49B5D07B8178F960FB97E  tools/audit_v0_capture.gd
+  8AF4C5AC55D593FA033908ECAFD2BED0A69144C628F164DCCE96C05CF45E8573  tools/capture_art.gd
+  2A95557C5BC1D33A7F4052F9B7964C8744DD1472D1A9153AF7C85C4BAED02E40  tools/capture_batch1.gd
+  78EFAE915B8E14DB8CB8814E5FBE28DDF208F4C9DB83BDD8E4C024D0625FF74C  tools/capture_batch1_ajuste.gd
+  10A05E11D7B549ED9F63BEA887671DC04F710ECB5857CD16CE518879C415FF68  tools/capture_varkhan.gd
+  CC874DDCBD8C3129C6968EE0B3473B6D083CF32B21713DB9B5AF23DBEFF632B9  tools/creature_canvas.gd
+  A7A3D205573E3564DA08FA3EF93B1A6293AEFD6E435E845798A9360DA90670BF  tools/generate_creature_sheets.gd
+  4917641B8AA88CB546210DE16342EB76AF11A4D5D7B74B13CCD817730B12F00C  tools/generate_varkhan.gd
+  1DFCF9CBFE8A684C53E2CBB01DA5816CADF737AD82885EC84EA2EE390A4D523B  tools/kaedron_art.gd
+  425A67867564601EBAC4E5FF5E6B27CB6DBE8920D4E1D109A76636A25399933A  tools/nerith_art.gd
+  27186FF2D37EE212A95703874A41B42826F9BFA8092062EC798DA439E787AECD  tools/present_batch1.gd
+  858E347D1E00B2D133516D9FA9FFFE2A56660AF4D97C7449F482A651B7539F10  tools/present_batch1_ajuste.gd
+  31E518D22146EEDDB50013A67AAC485ABF2566AB12973C192C161EBB650931DC  tools/sylvarn_art.gd
+  1E5961DC67CE0531ADD766F1BBDED95AF3821437969CCED32389FDE9805FFC93  tools/thalassor_art.gd
+  519E5A3EE6338D72B8684375978A933BFB0ED214FA30F96EA9E0FBC601F3995F  tools/validate_v1.gd
+  BC2ACE8BA91985530E0D049EFD9EC70AB773132E6249321CA3E51819400E849F  tools/varkhan_art.gd
+
+Resultado: o ajuste mexe so na arte do Sylvarn (folha + compositor), no encaixe de
+escala/posicao dos AnimatedSprite2D em scripts/combat/battle_scene.gd, no aviso de legado
+no topo de tools/present_batch1.gd (so comentario; as imagens do Lote 1 nao mudaram), na
+remocao da linha acidental de scenes/main.tscn e nos documentos/imagens desta entrega;
+nenhuma regra, catalogo, PNG de assets/**, validador, Varkhan ou outra criatura foi
+alterado, e o Lote 2 nao foi iniciado.

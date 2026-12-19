@@ -1,0 +1,21 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/game_ui.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="2_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/inventory_panel.tscn" id="3_inventory"]
+[ext_resource type="PackedScene" path="res://scenes/ui/sell_panel.tscn" id="4_sell"]
+[ext_resource type="PackedScene" path="res://scenes/ui/monster_selection.tscn" id="5_selection"]
+[ext_resource type="PackedScene" path="res://scenes/ui/soul_panel.tscn" id="6_souls"]
+
+[node name="GameUI" type="CanvasLayer"]
+script = ExtResource("1_script")
+
+[node name="HUD" parent="." instance=ExtResource("2_hud")]
+
+[node name="InventoryPanel" parent="." instance=ExtResource("3_inventory")]
+
+[node name="SellPanel" parent="." instance=ExtResource("4_sell")]
+
+[node name="MonsterSelection" parent="." instance=ExtResource("5_selection")]
+
+[node name="SoulInventoryPanel" parent="." instance=ExtResource("6_souls")]

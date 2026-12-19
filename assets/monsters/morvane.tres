@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/monsters/monster_data.gd" id="1_6dsmu"]
+[ext_resource type="Texture2D" path="res://assets/monsters/morvane.png" id="2_1egvd"]
+
+[resource]
+script = ExtResource("1_6dsmu")
+id = &"morvane"
+display_name = "Morvane"
+description = "Fera de chifres e couro grosso que ronda a mata durante a noite."
+sprite = ExtResource("2_1egvd")
+base_hp = 26
+base_attack = 9
+base_defense = 5
+base_speed = 4
+soul_chance = 40

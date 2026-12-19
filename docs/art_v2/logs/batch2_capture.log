@@ -1,0 +1,46 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 25.8.1.250617 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 580 2048SP
+
+=== Capturas do Lote 2 (batalha) ===
+Captura: b2_nymbryalis_1_entrance.png
+Captura: b2_nymbryalis_2_idle.png
+Captura: b2_nymbryalis_3_attack.png
+Captura: b2_nymbryalis_4_hit.png
+Captura: b2_nymbryalis_5_defeat.png
+Nymbryalis (jogador): resultado=2 turnos=4 | encaixe=0.6000@(120.0, 38.0) | final=defeat quadro=5/5 tocando=false visivel=true
+Captura: b2_nymbryalis_enemy_idle.png
+Captura: b2_nymbryalis_enemy_defeat.png
+Nymbryalis (adversario): encaixe=0.6000@(120.0, 38.0) | final=defeat quadro=5/5 tocando=false visivel=true
+Captura: b2_zarveth_1_entrance.png
+Captura: b2_zarveth_2_idle.png
+Captura: b2_zarveth_3_attack.png
+Captura: b2_zarveth_4_hit.png
+Captura: b2_zarveth_5_defeat.png
+Zarveth (jogador): resultado=2 turnos=4 | encaixe=0.7200@(120.0, 36.0) | final=defeat quadro=6/6 tocando=false visivel=true
+Captura: b2_zarveth_enemy_idle.png
+Captura: b2_zarveth_enemy_defeat.png
+Zarveth (adversario): encaixe=0.7200@(120.0, 36.0) | final=defeat quadro=6/6 tocando=false visivel=true
+Captura: b2_caldrak_1_entrance.png
+Captura: b2_caldrak_2_idle.png
+Captura: b2_caldrak_3_attack.png
+Captura: b2_caldrak_4_hit.png
+Captura: b2_caldrak_5_defeat.png
+Caldrak (jogador): resultado=2 turnos=4 | encaixe=0.7800@(120.0, 30.5) | final=defeat quadro=6/6 tocando=false visivel=true
+Captura: b2_caldrak_enemy_idle.png
+Captura: b2_caldrak_enemy_defeat.png
+Caldrak (adversario): encaixe=0.7800@(120.0, 30.5) | final=defeat quadro=6/6 tocando=false visivel=true
+Captura: b2_pair_caldrak_nymbryalis_idle.png
+Captura: b2_pair_caldrak_nymbryalis_attack.png
+Par Caldrak x Nymbryalis: jogador=0.7800@(120.0, 30.5) adversario=0.6000@(120.0, 38.0)
+Captura: b2_pair_zarveth_thalassor_idle.png
+Captura: b2_pair_zarveth_thalassor_attack.png
+Par Zarveth x thalassor: jogador=0.7200@(120.0, 36.0) adversario=0.7200@(120.0, 34.0)
+Paineis: nymbryalis_b2_battle_states.png (1216x126)
+Paineis: zarveth_b2_battle_states.png (1216x126)
+Paineis: caldrak_b2_battle_states.png (1216x126)
+Paineis: b2_battle_states.png (1216x386)
+Paineis: b2_battle_lineup.png (1448x252)
+Paineis: b2_attack_defeat_battle.png (964x764)
+Paineis: b2_enemy_panels.png (728x126)
+Paineis: b2_pair_panels.png (484x256)
+Capturas do Lote 2 concluidas.

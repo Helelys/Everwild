@@ -1,0 +1,322 @@
+extends SceneTree
+## Gera a cabana da fazenda em duas fases (as texturas precisam ser
+## importadas entre elas):
+##   godot --headless --path . --script res://tools/generate_cabin.gd -- art
+##   godot --headless --path . --import
+##   godot --headless --path . --script res://tools/generate_cabin.gd -- scenes
+## "art": PNGs de tools/cabin_art.gd. "scenes": tileset do interior, cenas da
+## porta, cabana, cama, mesa, bau e do interior, e aplica a cabana na fazenda
+## (tools/cabin_layout.gd), sem mexer no resto do mapa.
+
+const CabinArt := preload("res://tools/cabin_art.gd")
+const CabinLayout := preload("res://tools/cabin_layout.gd")
+const Palette := preload("res://scripts/art/palette.gd")
+
+const CABIN_PNG := "res://assets/objects/cabin.png"
+const BED_PNG := "res://assets/objects/bed.png"
+const TABLE_PNG := "res://assets/objects/table.png"
+const CHEST_PNG := "res://assets/objects/chest.png"
+const RUG_PNG := "res://assets/objects/rug.png"
+const ATLAS_PNG := "res://assets/environment/cabin_atlas.png"
+
+const TILESET_PATH := "res://assets/environment/cabin_tileset.tres"
+const DOOR_SCENE := "res://scenes/world/door.tscn"
+const BED_SCENE := "res://scenes/world/props/bed.tscn"
+const TABLE_SCENE := "res://scenes/world/props/table.tscn"
+const CHEST_SCENE := "res://scenes/objects/chest.tscn"
+const FARM_SCENE := "res://scenes/world/demo_world.tscn"
+
+const REGION_EXIT_SCRIPT := "res://scripts/world/region_exit.gd"
+const REGION_BASE_SCRIPT := "res://scripts/world/region_base.gd"
+const CHEST_SCRIPT := "res://scripts/objects/chest.gd"
+const INVENTORY_SCRIPT := "res://scripts/inventory/inventory.gd"
+
+var _failures := 0
+
+
+func _initialize() -> void:
+	var phase: String = OS.get_cmdline_user_args()[0] if not OS.get_cmdline_user_args().is_empty() else ""
+	match phase:
+		"art":
+			_build_art()
+		"scenes":
+			_build_tileset()
+			_build_door()
+			_build_furniture()
+			_build_chest()
+			_build_cabin()
+			_build_interior()
+			_apply_to_farm()
+		_:
+			push_error("Use -- art ou -- scenes")
+			_failures += 1
+	quit(1 if _failures > 0 else 0)
+
+
+func _build_art() -> void:
+	_save_png(CabinArt.cabin(), CABIN_PNG)
+	_save_png(CabinArt.bed(), BED_PNG)
+	_save_png(CabinArt.table(), TABLE_PNG)
+	_save_png(CabinArt.chest(), CHEST_PNG)
+	_save_png(CabinArt.rug(), RUG_PNG)
+	_save_png(CabinArt.interior_atlas(), ATLAS_PNG)
+
+
+func _save_png(img: Image, path: String) -> void:
+	var err := img.save_png(ProjectSettings.globalize_path(path))
+	print("%s: %s" % [path, error_string(err)])
+	if err != OK:
+		_failures += 1
+
+
+func _save_scene(root: Node, path: String) -> void:
+	var packed := PackedScene.new()
+	var err := packed.pack(root)
+	if err == OK:
+		err = ResourceSaver.save(packed, path)
+	print("%s: %s" % [path, error_string(err)])
+	if err != OK:
+		_failures += 1
+	root.free()
+
+
+func _own(node: Node, root: Node) -> void:
+	if node != root:
+		node.owner = root
+	for child in node.get_children():
+		if child.owner == null:
+			_own(child, root)
+
+
+# ---------------------------------------------------------------- recursos
+
+func _build_tileset() -> void:
+	var tileset := TileSet.new()
+	tileset.tile_size = Vector2i(CabinArt.TILE, CabinArt.TILE)
+	var atlas := TileSetAtlasSource.new()
+	atlas.texture = load(ATLAS_PNG)
+	atlas.texture_region_size = Vector2i(CabinArt.TILE, CabinArt.TILE)
+	for column in CabinArt.ATLAS_COLUMNS:
+		atlas.create_tile(Vector2i(column, 0))
+	tileset.add_source(atlas, 0)
+	var err := ResourceSaver.save(tileset, TILESET_PATH)
+	print("%s: %s" % [TILESET_PATH, error_string(err)])
+	if err != OK:
+		_failures += 1
+
+
+## Rotulo "E" acima de um objeto interativo (mesmo visual da porteira).
+func _prompt(top: float) -> Label:
+	var prompt := Label.new()
+	prompt.name = "Prompt"
+	prompt.visible = false
+	prompt.offset_left = -20.0
+	prompt.offset_top = top
+	prompt.offset_right = 20.0
+	prompt.offset_bottom = top + 14.0
+	prompt.add_theme_color_override("font_color", Palette.TEXT_GOLD)
+	prompt.add_theme_color_override("font_outline_color", Palette.TEXT_OUTLINE)
+	prompt.add_theme_constant_override("outline_size", 2)
+	prompt.add_theme_font_size_override("font_size", 8)
+	prompt.text = "E"
+	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	prompt.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	return prompt
+
+
+func _rect_shape(size: Vector2, position: Vector2) -> CollisionShape2D:
+	var shape := RectangleShape2D.new()
+	shape.size = size
+	var node := CollisionShape2D.new()
+	node.name = "CollisionShape2D"
+	node.shape = shape
+	node.position = position
+	return node
+
+
+## Porta: passagem entre regioes sem colisao propria (region_exit.gd).
+func _build_door() -> void:
+	var root := StaticBody2D.new()
+	root.name = "Door"
+	root.collision_layer = 0
+	root.collision_mask = 0
+	root.set_script(load(REGION_EXIT_SCRIPT))
+	root.add_to_group(&"region_exits", true)
+	var sprite := Sprite2D.new()
+	sprite.name = "Sprite"
+	root.add_child(sprite)
+	root.add_child(_prompt(-40.0))
+	_own(root, root)
+	_save_scene(root, DOOR_SCENE)
+
+
+func _prop(name: String, texture_path: String, shape_size: Vector2, shape_pos: Vector2) -> StaticBody2D:
+	var root := StaticBody2D.new()
+	root.name = name
+	root.collision_mask = 0
+	var sprite := Sprite2D.new()
+	sprite.name = "Sprite"
+	sprite.texture = load(texture_path)
+	sprite.offset = Vector2(0, -sprite.texture.get_height() * 0.5)
+	root.add_child(sprite)
+	root.add_child(_rect_shape(shape_size, shape_pos))
+	return root
+
+
+func _build_furniture() -> void:
+	var bed := _prop("Bed", BED_PNG, Vector2(14, 28), Vector2(0, -14))
+	_own(bed, bed)
+	_save_scene(bed, BED_SCENE)
+	var table := _prop("Table", TABLE_PNG, Vector2(30, 12), Vector2(0, -6))
+	_own(table, table)
+	_save_scene(table, TABLE_SCENE)
+
+
+func _build_chest() -> void:
+	var root := StaticBody2D.new()
+	root.name = "Chest"
+	root.collision_mask = 0
+	root.set_script(load(CHEST_SCRIPT))
+	root.add_to_group(&"chests", true)
+	var sprite := Sprite2D.new()
+	sprite.name = "Sprite"
+	sprite.texture = load(CHEST_PNG)
+	sprite.hframes = 2
+	sprite.offset = Vector2(0, -8)
+	root.add_child(sprite)
+	root.add_child(_rect_shape(Vector2(12, 6), Vector2(0, -3)))
+	root.add_child(_prompt(-34.0))
+	var storage := Node.new()
+	storage.name = "Storage"
+	storage.set_script(load(INVENTORY_SCRIPT))
+	root.add_child(storage)
+	_own(root, root)
+	_save_scene(root, CHEST_SCENE)
+
+
+func _build_cabin() -> void:
+	var root := _prop("Cabin", CABIN_PNG, Vector2(88, 40), Vector2(0, -20))
+	var door := (load(DOOR_SCENE) as PackedScene).instantiate() as Node2D
+	door.name = "Door"
+	door.position = Vector2(0, 2)
+	door.set("target_region", CabinLayout.CABIN_REGION)
+	door.set("target_spawn", CabinLayout.FROM_FARM_SPAWN_ID)
+	root.add_child(door)
+	for child in root.get_children():
+		child.owner = root
+	_save_scene(root, CabinLayout.CABIN_SCENE_PATH)
+
+
+# ---------------------------------------------------------------- interior
+
+func _build_interior() -> void:
+	var root := Node2D.new()
+	root.name = "CabinInterior"
+	root.set_script(load(REGION_BASE_SCRIPT))
+	root.set("region_id", CabinLayout.CABIN_REGION)
+	var ground := TileMapLayer.new()
+	ground.name = "Ground"
+	ground.tile_set = load(TILESET_PATH)
+	root.add_child(ground)
+	_paint_interior(ground)
+	var floor_decor := Node2D.new()
+	floor_decor.name = "FloorDecor"
+	root.add_child(floor_decor)
+	var rug := Sprite2D.new()
+	rug.name = "Rug"
+	rug.texture = load(RUG_PNG)
+	rug.position = CabinLayout.RUG_POSITION
+	floor_decor.add_child(rug)
+	var entities := Node2D.new()
+	entities.name = "Entities"
+	entities.y_sort_enabled = true
+	root.add_child(entities)
+	_instance(entities, BED_SCENE, "Bed", CabinLayout.BED_POSITION)
+	_instance(entities, TABLE_SCENE, "Table", CabinLayout.TABLE_POSITION)
+	_instance(entities, CHEST_SCENE, "Chest", CabinLayout.CHEST_POSITION)
+	var exit := _instance(entities, DOOR_SCENE, "ExitToFarm", CabinLayout.INTERIOR_EXIT)
+	exit.set("target_region", CabinLayout.FARM_REGION)
+	exit.set("target_spawn", CabinLayout.FROM_CABIN_SPAWN_ID)
+	root.add_child(_walls())
+	var spawns := Node2D.new()
+	spawns.name = "Spawns"
+	root.add_child(spawns)
+	for id in [&"default", CabinLayout.FROM_FARM_SPAWN_ID]:
+		var marker := Marker2D.new()
+		marker.name = String(id)
+		marker.position = CabinLayout.INTERIOR_SPAWN
+		marker.rotation = CabinLayout.INTERIOR_SPAWN_FACING
+		spawns.add_child(marker)
+	for child in root.get_children():
+		_own_local(child, root)
+	_save_scene(root, CabinLayout.INTERIOR_SCENE_PATH)
+
+
+func _own_local(node: Node, root: Node) -> void:
+	node.owner = root
+	if not node.scene_file_path.is_empty():
+		return
+	for child in node.get_children():
+		_own_local(child, root)
+
+
+func _instance(parent: Node, path: String, node_name: String, position: Vector2) -> Node2D:
+	var node := (load(path) as PackedScene).instantiate() as Node2D
+	node.name = node_name
+	node.position = position
+	parent.add_child(node)
+	return node
+
+
+func _paint_interior(ground: TileMapLayer) -> void:
+	var room := CabinLayout.ROOM_RECT
+	for y in CabinLayout.INTERIOR_SIZE.y:
+		for x in CabinLayout.INTERIOR_SIZE.x:
+			var cell := Vector2i(x, y)
+			var column := CabinArt.TILE_VOID
+			if room.has_point(cell):
+				var edge := x == room.position.x or x == room.end.x - 1 \
+					or y == room.position.y or y == room.end.y - 1
+				if CabinLayout.DOOR_CELLS.has(cell):
+					column = CabinArt.TILE_DOOR
+				elif edge:
+					column = CabinArt.TILE_BEAM
+				elif y == room.position.y + 1:
+					column = CabinArt.TILE_WALL_WINDOW if CabinLayout.WINDOW_COLUMNS.has(x) else CabinArt.TILE_WALL
+				else:
+					column = CabinArt.TILE_FLOOR_A if (x + y * 3) % 5 != 0 else CabinArt.TILE_FLOOR_B
+			ground.set_cell(cell, 0, Vector2i(column, 0))
+
+
+## Colisao das paredes: topo (viga + parede), laterais e base.
+func _walls() -> StaticBody2D:
+	var walls := StaticBody2D.new()
+	walls.name = "Walls"
+	walls.collision_mask = 0
+	var room := CabinLayout.ROOM_RECT
+	var t := CabinArt.TILE
+	var left := room.position.x * t
+	var right := room.end.x * t
+	var top := room.position.y * t
+	var bottom := room.end.y * t
+	var width := right - left
+	var specs := [
+		[Vector2(width, 2 * t), Vector2(left + width * 0.5, top + t)],
+		[Vector2(t, bottom - top), Vector2(left + t * 0.5, (top + bottom) * 0.5)],
+		[Vector2(t, bottom - top), Vector2(right - t * 0.5, (top + bottom) * 0.5)],
+		[Vector2(width, t), Vector2(left + width * 0.5, bottom - t * 0.5)],
+	]
+	for i in specs.size():
+		var shape := _rect_shape(specs[i][0], specs[i][1])
+		shape.name = "Wall%d" % i
+		walls.add_child(shape)
+	return walls
+
+
+# ---------------------------------------------------------------- fazenda
+
+func _apply_to_farm() -> void:
+	var packed := load(FARM_SCENE) as PackedScene
+	var root := packed.instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE) as Node2D
+	CabinLayout.apply_to_farm(root)
+	_save_scene(root, FARM_SCENE)

@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/objects/bed.png" id="1_8txnl"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_elom5"]
+size = Vector2(14, 28)
+
+[node name="Bed" type="StaticBody2D" unique_id=1467217043]
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=837813507]
+texture = ExtResource("1_8txnl")
+offset = Vector2(0, -16)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1543608977]
+position = Vector2(0, -14)
+shape = SubResource("RectangleShape2D_elom5")

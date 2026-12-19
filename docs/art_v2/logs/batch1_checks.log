@@ -1,0 +1,31 @@
+=== Conferencias headless do Lote 1 (rascunhos em tools/_preview/) ===
+
+--- check_batch1_paths.gd: SpriteFrames por criatura, fallback do PNG 32x32, derrota e retorno ao idle ---
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[ OK ] sem animacao: PlayerAnim oculto (Morvane)
+[ OK ] sem animacao: EnemyAnim oculto (Zarveth)
+[ OK ] sem animacao: PNG 32x32 do jogador visivel
+[ OK ] sem animacao: PNG 32x32 do adversario visivel
+[ OK ] varkhan: SpriteFrames com 5 animacoes e quadros esperados
+[ OK ] nerith: SpriteFrames com 5 animacoes e quadros esperados
+[ OK ] sylvarn: SpriteFrames com 5 animacoes e quadros esperados
+[ OK ] kaedron: SpriteFrames com 5 animacoes e quadros esperados
+[ OK ] thalassor: SpriteFrames com 5 animacoes e quadros esperados
+[ OK ] Nerith x Morvane: PlayerAnim com o SpriteFrames da Nerith
+[ OK ] Nerith x Morvane: Morvane segue no PNG 32x32
+[ OK ] Nerith x Morvane: PNG do jogador segue no TextureRect (transparente)
+[ OK ] Sylvarn x Kaedron: painel do jogador usa sylvarn_frames
+[ OK ] Sylvarn x Kaedron: painel adversario usa kaedron_frames
+[ OK ] SpriteFrames independentes por painel
+[ OK ] Thalassor derrotado: defeat parado no ultimo quadro (6/6)
+[ OK ] Kaedron ataca: animacao attack disparada
+[ OK ] depois da acao volta para idle
+FALHAS=0
+
+--- check_enemy_defeat.gd (Varkhan como adversario, inalterado) ---
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Estado inicial: turno jogador=true | anim=entrance visivel=true
+Apos atacar: anim=defeat quadro=0 tocando=true visivel=true | acabou=true HP adversario=0
+No fim: anim=defeat quadro=5/5 tocando=false visivel=true

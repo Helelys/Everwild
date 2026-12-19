@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/monsters/monster_data.gd" id="1_flbkb"]
+[ext_resource type="Texture2D" path="res://assets/monsters/nerith.png" id="2_umbox"]
+
+[resource]
+script = ExtResource("1_flbkb")
+id = &"nerith"
+display_name = "Nerith"
+element = 2
+has_secondary_element = true
+secondary_element = 1
+description = "Espirito da lagoa que brota entre aguas e raizes. Curiosa, vive salpicando por onde passa."
+sprite = ExtResource("2_umbox")
+base_hp = 22
+base_attack = 6
+base_defense = 6
+base_speed = 8
+soul_chance = 40

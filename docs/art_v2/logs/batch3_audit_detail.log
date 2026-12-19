@@ -1,0 +1,156 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+=== Auditoria de paleta — FarmRPG (Etapa V1) ===
+Ferramenta: tools/audit_palette.gd (somente leitura: nenhum arquivo e' alterado)
+Godot: 4.8-stable (official) | gerado em 2026-12-18T19:25:25
+Modo: detalhado
+
+--- 1. Tokens centralizados (scripts/art/palette.gd) ---
+Tokens: 173 (151 canonicos + 22 aliases) em 13 categorias
+  Contorno                   1 (1 canonicos)
+  Grama e vegetação         60 (60 canonicos)
+  Terra e madeira           32 (32 canonicos)
+  Colheita                   3 (3 canonicos)
+  Pedra                      9 (9 canonicos)
+  Água                       2 (2 canonicos)
+  Fogo                       1 (1 canonicos)
+  Destaques                 13 (11 canonicos)
+  Interface                 13 (8 canonicos)
+  Texto                      6 (4 canonicos)
+  Estados de interação      15 (8 canonicos)
+  Efeitos visuais            2 (2 canonicos)
+  Personagem                16 (10 canonicos)
+Grupos de valor repetido (1 canonica + aliases documentados): 10
+  #2b1f1a -> INK_DARK + BUTTON_BORDER, CARD_BORDER, C_EYE, C_OUTLINE, HP_BG, TEXT_OUTLINE, UI_FRAME_DARK
+  #96703f -> WOOD_LIGHT + BUTTON_HOVER
+  #7a5432 -> WOOD_MID + BUTTON_NORMAL, UI_FRAME
+  #5b3c22 -> WOOD_SHADE + BUTTON_PRESSED, UI_FRAME_SHADE
+  #6b4527 -> BARK_BROWN + C_BOOT
+  #ffe680 -> GOLD_BRIGHT + CARD_BORDER_SELECTED, CURSOR_BRIGHT, TEXT_GOLD
+  #d9ae4c -> GOLD + C_STRAW, UI_GOLD
+  #b18533 -> GOLD_SHADE + C_STRAW_DARK, UI_FRAME_LIGHT
+  #f0d072 -> GOLD_LIGHT + C_STRAW_LIGHT
+  #d9a83e -> GOLD_AMBER + CURSOR_DARK
+Duplicatas nao documentadas: 0
+
+--- 2. Excecoes historicas (ART_GUIDELINES 5.8) ---
+Hexes legados: 48 | com token: 48 | ausentes: 0
+  #3f7a35 -> STEM_GREEN
+  #57a04b -> LEAF_LIGHT
+  #e87ba6 -> FLOWER_PINK
+  #ffd95e -> FLOWER_PINK_CENTER
+  #f5d75c -> FLOWER_YELLOW
+  #e08a2c -> FLOWER_YELLOW_CENTER
+  #f5f2e6 -> PETAL_WHITE
+  #f2cf5b -> FLOWER_WHITE_CENTER
+  #6fb35a -> TALL_GRASS_LIGHT
+  #4f9146 -> TALL_GRASS_MID
+  #3f7a38 -> TALL_GRASS_DARK
+  #99948c -> PEBBLE_TILE_MID
+  #b9b4ab -> PEBBLE_TILE_LIGHT
+  #736e67 -> PEBBLE_TILE_DARK
+  #7a5432 -> BUTTON_NORMAL, UI_FRAME, WOOD_MID
+  #96703f -> BUTTON_HOVER, WOOD_LIGHT
+  #5b3c22 -> BUTTON_PRESSED, UI_FRAME_SHADE, WOOD_SHADE
+  #46301c -> WOOD_DEEP
+  #5a4630 -> WOOD_MOSS_MID
+  #75603f -> WOOD_MOSS_LIGHT
+  #42331f -> WOOD_MOSS_SHADE
+  #2f2416 -> WOOD_MOSS_DEEP
+  #a9c7d6 -> WET_GLINT
+  #9a8442 -> LITTER_LEAF_GOLD
+  #b06a38 -> LITTER_LEAF_RUST
+  #7d5f30 -> LITTER_LEAF_BROWN
+  #e9e2cf -> MUSHROOM_STEM
+  #b9ad94 -> MUSHROOM_STEM_SHADE
+  #c8403c -> BERRY
+  #e86a5c -> MUSHROOM_CAP_LIGHT
+  #6b4527 -> BARK_BROWN, C_BOOT
+  #8a5a34 -> MUSHROOM_CAP_BROWN
+  #ab7748 -> MUSHROOM_CAP_BROWN_LIGHT
+  #3f7a46 -> FOREST_BLADE_LIGHT
+  #2f6238 -> FOREST_BLADE_MID
+  #27522f -> FOREST_BLADE_DARK
+  #4a8a50 -> FOREST_BLADE_HIGHLIGHT
+  #244a2c -> SHADOW_CANOPY
+  #0f2a24 -> PINE_OUTLINE
+  #7f8fe0 -> BLUEBELL_MID
+  #aebbf5 -> BLUEBELL_LIGHT
+  #5c6bb8 -> BLUEBELL_DARK
+  #8f9ce8 -> BUSH_BERRY_LIGHT
+  #c8324a -> RUBY_BODY
+  #ff6b7a -> RUBY_LIGHT
+  #ffd0d8 -> RUBY_HIGHLIGHT
+  #7e1c36 -> RUBY_SHADE
+  #6b4a2f -> TRUNK
+
+--- 3. Literais de cor por area ---
+Gerador (tools/generate_pixel_art.gd): 0 inline | 0 em const | 126 em MONSTER_ART (linhas 65-164 — rampas das criaturas, V2) | 24 transparentes
+Modulo de tokens (scripts/art/palette.gd): 151 declaracoes const | 0 literais inline
+Scripts (res://scripts/**, exceto palette.gd): 0 literais Color(...) | ui_theme.gd: 0
+Cenas (.tscn): 44 literais em 9 arquivos | sem token: 0 (informativo na V1; migracao para o tema na V4)
+  scenes/combat/battle_scene.tscn                  12 literais
+  scenes/combat/battle_test.tscn                    5 literais
+  scenes/objects/sell_box.tscn                      2 literais
+  scenes/ui/hud.tscn                                8 literais
+  scenes/ui/inventory_panel.tscn                    4 literais
+  scenes/ui/monster_selection.tscn                  4 literais
+  scenes/ui/sell_panel.tscn                         3 literais
+  scenes/ui/soul_panel.tscn                         4 literais
+  scenes/world/region_exit.tscn                     2 literais
+Ferramentas de desenvolvimento (tools/*.gd fora do gerador): 229 literais (fora do orcamento de arte)
+project.godot: 1 literal (clear color do engine)
+
+--- 4. Paleta dos PNGs (assets/**) ---
+Arquivos: 36 | cores unicas: 251 | orcamento: 128 (EXCEDIDO)
+Cobertura: 133 por tokens | 118 por MONSTER_ART | 0 sem classificacao
+Corte: 131 cores em ambiente/personagem/UI + 120 cores nas 14 criaturas (MONSTER_ART)
+  assets/characters/player/player_sheet.png            15 cores
+  assets/environment/forest_atlas.png                  38 cores
+  assets/environment/props/bush.png                     5 cores
+  assets/environment/props/bush_forest.png              7 cores
+  assets/environment/props/canopy_shadow.png            1 cores
+  assets/environment/props/pine.png                     9 cores
+  assets/environment/props/rock.png                     4 cores
+  assets/environment/props/rock_mossy.png               7 cores
+  assets/environment/props/tree.png                     8 cores
+  assets/environment/props/tree_big.png                 9 cores
+  assets/environment/tileset_atlas.png                 25 cores
+  assets/farming/crop_stages.png                       12 cores
+  assets/farming/harvest_carrot.png                     7 cores
+  assets/farming/plot_cursor.png                        3 cores
+  assets/farming/plot_tiles.png                        15 cores
+  assets/monsters/caldrak.png                           8 cores
+  assets/monsters/draeven.png                           9 cores
+  assets/monsters/elarion.png                           9 cores
+  assets/monsters/kaedron.png                           9 cores
+  assets/monsters/morvane.png                           9 cores
+  assets/monsters/myrthalis.png                         9 cores
+  assets/monsters/nerith.png                            8 cores
+  assets/monsters/nymbryalis.png                        9 cores
+  assets/monsters/ravok.png                             8 cores
+  assets/monsters/sylvarn.png                           9 cores
+  assets/monsters/thalassor.png                         9 cores
+  assets/monsters/varkhan.png                           8 cores
+  assets/monsters/verdaryn.png                          9 cores
+  assets/monsters/zarveth.png                           9 cores
+  assets/objects/gate.png                               9 cores
+  assets/objects/gate_forest.png                       11 cores
+  assets/objects/sell_box.png                          15 cores
+  assets/ui/coin.png                                    4 cores
+  assets/ui/panel.png                                   7 cores
+  assets/ui/ruby.png                                    5 cores
+  assets/ui/slot.png                                    4 cores
+Cores de MONSTER_ART que coincidem com tokens: 3 (7cc8ff, 9be07a, e0b84a)
+
+--- 5. Criterios V1 ---
+[  OK  ] (a) gerador sem literais de cor inline (fora de MONSTER_ART) — 0 inline, 0 em const, 126 em MONSTER_ART, 24 transparentes
+[ALERTA] (b) orcamento de cores: sem regressao sobre o baseline V1 (alvo PAL-01 <= 128) — 251 cores unicas em 36 PNGs (baseline V1: 251; alvo PAL-01: 128; faltam 123)
+[  OK  ] (c) scripts .gd sem Color(...) literal (fora de palette.gd) — 0 em scripts de jogo, 0 em ui_theme.gd
+[  OK  ] (d) toda cor de PNG coberta por token ou MONSTER_ART — 133 por tokens, 118 por MONSTER_ART, 0 sem classificacao
+[  OK  ] (e) duplicatas de valor apenas como aliases documentados — 10 grupos repetidos, 0 nao documentados
+[  OK  ] (f) hexes de ART_GUIDELINES 5.8 promovidos a token — 48 de 48 hexes com token
+[  OK  ] (g) palette.gd declara cores apenas em constantes — 151 declaracoes const, 0 literais inline
+[  OK  ] (h) literais de cena (.tscn) tem token equivalente (informativo na V1; zero e' exigido na V4) — 44 literais em 9 cenas, 0 sem token
+
+FAIL=0 | ALERTAS=1

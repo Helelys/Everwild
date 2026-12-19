@@ -1,0 +1,77 @@
+﻿262: func _initialize() -> void:
+291: func _build_character_sheet() -> void:
+303: func _draw_frame(direction: int, pose: Dictionary) -> Image:
+325: func _draw_front_or_back(img: Image, is_front: bool, body_dy: int, leg_phase: int, arm_swing: int) -> void:
+381: func _draw_profile(img: Image, body_dy: int, leg_phase: int, arm_swing: int) -> void:
+423: func _draw_hat(img: Image, vy: int, is_profile: bool) -> void:
+445: func _draw_leg(img: Image, x: int, width: int, top: int, length: int, shaded: bool) -> void:
+454: func _draw_arm(img: Image, x: int, top: int) -> void:
+461: func _build_tree() -> void:
+494: func _build_rock() -> void:
+508: func _build_bush() -> void:
+525: func _build_tileset_atlas() -> void:
+551: func _blit_tile(atlas: Image, tile: Image, cell: Vector2i) -> void:
+555: func _grass_tile(variant: int) -> Image:
+574: func _dirt_tile(mask: int, seed: int, grass_base: Color = GRASS_BASE,
+603: func _fringe(img: Image, side: int, seed: int, grass_base: Color = GRASS_BASE,
+619: func _plot_side(img: Image, side: int, i: int, d: int, color: Color) -> void:
+631: func _dirt_corner_tile(corner: int, grass_base: Color = GRASS_BASE,
+654: func _flower_tile(variant: int) -> Image:
+680: func _flower_head(img: Image, cx: int, cy: int, petal: Color, center: Color) -> void:
+689: func _tall_grass_tile(variant: int) -> Image:
+713: func _pebble_tile(variant: int) -> Image:
+735: func _twig_tile() -> Image:
+758: func _build_plot_tiles() -> void:
+769: func _plot_unprepared_tile() -> Image:
+795: func _plot_tilled_tile(base: Color, ridge: Color, furrow: Color, wet: bool) -> Image:
+822: func _build_crop_stages() -> void:
+833: func _crop_stage_seed() -> Image:
+847: func _crop_stage_growing() -> Image:
+865: func _crop_stage_mature() -> Image:
+890: func _leaf_blob(img: Image, x: int, y: int, width: int, height: int, color: Color, highlight: Color) -> void:
+895: func _build_plot_cursor() -> void:
+909: func _draw_cursor_corner(img: Image, x: int, y: int, dx: int, dy: int) -> void:
+917: func _build_harvest_carrot() -> void:
+941: func _build_sell_box() -> void:
+982: func _build_ui_panel() -> void:
+1015: func _build_ui_slot() -> void:
+1029: func _build_ui_coin() -> void:
+1043: func _build_ui_ruby() -> void:
+1073: func _build_forest_atlas() -> void:
+1109: func _forest_grass_tile(variant: int) -> Image:
+1127: func _forest_moss_tile(variant: int) -> Image:
+1147: func _forest_litter_tile(variant: int) -> Image:
+1166: func _fern_tile(variant: int) -> Image:
+1202: func _mushroom_tile(variant: int) -> Image:
+1235: func _forest_tall_grass_tile(variant: int) -> Image:
+1259: func _forest_dense_grass_tile(variant: int) -> Image:
+1292: func _bluebell_tile() -> Image:
+1315: func _leaf_pile_tile() -> Image:
+1334: func _build_tree_big() -> void:
+1378: func _build_pine() -> void:
+1394: func _pine_tier(img: Image, apex_y: int, base_y: int, half_width: int, seed: int) -> void:
+1423: func _build_bush_forest() -> void:
+1446: func _build_rock_mossy() -> void:
+1468: func _build_canopy_shadow() -> void:
+1487: func _build_gates() -> void:
+1492: func _build_gate(path: String, mossy: bool, preview_name: String) -> void:
+1550: func _vine(img: Image, x: int, y: int, length: int, color: Color) -> void:
+1557: func _build_monsters() -> void:
+1565: func _draw_monster(art: Dictionary) -> Image:
+1588: func _draw_monster_tail(img: Image, art: Dictionary) -> void:
+1618: func _draw_monster_ears(img: Image, art: Dictionary) -> void:
+1654: func _draw_monster_crest(img: Image, art: Dictionary) -> void:
+1730: func _draw_body_round(img: Image, art: Dictionary) -> void:
+1748: func _draw_body_drop(img: Image, art: Dictionary) -> void:
+1782: func _draw_body_serpent(img: Image, art: Dictionary) -> void:
+1810: func _draw_body_moth(img: Image, art: Dictionary) -> void:
+1838: func _draw_monster_face(img: Image, art: Dictionary) -> void:
+1861: func _save_png(img: Image, res_path: String) -> void:
+1871: func _save_preview(img: Image, file_name: String, scale: int) -> void:
+1881: func _new_tile() -> Image:
+1885: func _plot(img: Image, x: int, y: int, color: Color) -> void:
+1891: func _rect(img: Image, x: int, y: int, width: int, height: int, color: Color) -> void:
+1897: func _frame(img: Image, color: Color) -> void:
+1908: func _ellipse(img: Image, cx: float, cy: float, rx: float, ry: float, color: Color) -> void:
+1921: func _add_outline(img: Image, color: Color) -> void:
+1944: func _hash(x: int, y: int, seed: int) -> int:

@@ -1,0 +1,15 @@
+# Godot 4+ specific ignores
+.godot/
+
+# Arte gerada apenas para conferência visual
+tools/_preview/
+
+# Claude Code Game Studios (arquivos locais e de sessao)
+.claude/settings.local.json
+CLAUDE.local.md
+project.local.yaml
+production/session-logs/
+production/session-state/
+.scratch/
+.claude/agent-memory/
+.claude/worktrees/

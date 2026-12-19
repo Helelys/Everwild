@@ -1,0 +1,39 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+=== Auditoria de paleta — FarmRPG (Etapa V1) ===
+Ferramenta: tools/audit_palette.gd (somente leitura: nenhum arquivo e' alterado)
+Godot: 4.8-stable (official) | gerado em 2026-12-18T16:05:44
+Modo: resumido
+
+--- 1. Tokens centralizados (scripts/art/palette.gd) ---
+Tokens: 173 (151 canonicos + 22 aliases) em 13 categorias
+Grupos de valor repetido (1 canonica + aliases documentados): 10
+Duplicatas nao documentadas: 0
+
+--- 2. Excecoes historicas (ART_GUIDELINES 5.8) ---
+Hexes legados: 48 | com token: 48 | ausentes: 0
+
+--- 3. Literais de cor por area ---
+Gerador (tools/generate_pixel_art.gd): 0 inline | 0 em const | 126 em MONSTER_ART (linhas 65-164 — rampas das criaturas, V2) | 24 transparentes
+Modulo de tokens (scripts/art/palette.gd): 151 declaracoes const | 0 literais inline
+Scripts (res://scripts/**, exceto palette.gd): 0 literais Color(...) | ui_theme.gd: 0
+Cenas (.tscn): 44 literais em 9 arquivos | sem token: 0 (informativo na V1; migracao para o tema na V4)
+Ferramentas de desenvolvimento (tools/*.gd fora do gerador): 131 literais (fora do orcamento de arte)
+project.godot: 1 literal (clear color do engine)
+
+--- 4. Paleta dos PNGs (assets/**) ---
+Arquivos: 36 | cores unicas: 251 | orcamento: 128 (EXCEDIDO)
+Cobertura: 133 por tokens | 118 por MONSTER_ART | 0 sem classificacao
+Corte: 131 cores em ambiente/personagem/UI + 120 cores nas 14 criaturas (MONSTER_ART)
+
+--- 5. Criterios V1 ---
+[  OK  ] (a) gerador sem literais de cor inline (fora de MONSTER_ART) — 0 inline, 0 em const, 126 em MONSTER_ART, 24 transparentes
+[ALERTA] (b) orcamento de cores: sem regressao sobre o baseline V1 (alvo PAL-01 <= 128) — 251 cores unicas em 36 PNGs (baseline V1: 251; alvo PAL-01: 128; faltam 123)
+[  OK  ] (c) scripts .gd sem Color(...) literal (fora de palette.gd) — 0 em scripts de jogo, 0 em ui_theme.gd
+[  OK  ] (d) toda cor de PNG coberta por token ou MONSTER_ART — 133 por tokens, 118 por MONSTER_ART, 0 sem classificacao
+[  OK  ] (e) duplicatas de valor apenas como aliases documentados — 10 grupos repetidos, 0 nao documentados
+[  OK  ] (f) hexes de ART_GUIDELINES 5.8 promovidos a token — 48 de 48 hexes com token
+[  OK  ] (g) palette.gd declara cores apenas em constantes — 151 declaracoes const, 0 literais inline
+[  OK  ] (h) literais de cena (.tscn) tem token equivalente (informativo na V1; zero e' exigido na V4) — 44 literais em 9 cenas, 0 sem token
+
+FAIL=0 | ALERTAS=1

@@ -1,0 +1,203 @@
+=== Reforma Visual V2 - LOTE 4 (Ravok, Myrthalis e Draeven) ===
+Data: 2026-12-18
+Metodo: SHA256 conferido contra tres referencias:
+  (A) estado imediatamente anterior ao Lote 4 - docs/art_v2/logs/batch4_hashes_before.txt (864 caminhos)
+  (B) entrega do Lote 3 - hashes dos entregaveis em docs/art_v2/logs/integrity_batch3.txt (97 caminhos)
+  (C) manifesto V0 - docs/audit_v0/manifest_before.txt (342 entradas)
+
+(A) vs estado anterior ao Lote 4: alterados=11 iguais=851 ausentes=2
+  MOD docs/art_v2/README.md
+  MOD scripts/combat/battle_scene.gd
+  MOD tools/_preview/check_anim_layout.gd
+  MOD tools/_preview/check_batch1_paths.gd
+  MOD tools/_preview/check_batch2_paths.gd
+  MOD tools/_preview/check_batch3_paths.gd
+  MOD tools/_preview/fit_check.gd
+  MOD tools/capture_batch1.gd
+  MOD tools/capture_batch1_ajuste.gd
+  MOD tools/capture_batch2.gd
+  MOD tools/capture_batch3.gd
+  AUSENTE tools/_preview/_imp_after.txt
+  AUSENTE tools/_preview/_imp_before.txt
+  (esperados: scripts/combat/battle_scene.gd (ANIM_SETS + ANIM_LAYOUT do Lote 4) e
+   docs/art_v2/README.md; os validadores/capturas dos lotes anteriores
+   (tools/_preview/check_batch1_paths.gd, check_batch2_paths.gd, check_batch3_paths.gd,
+   check_anim_layout.gd, fit_check.gd, tools/capture_batch1.gd, capture_batch1_ajuste.gd,
+   capture_batch2.gd, capture_batch3.gd), que passaram a usar a ficha sintetica
+   NO_ANIM_ID (copia do Draeven) como adversario do caminho antigo; e os arquivos
+   .import/.uid gerados pelo editor para as folhas do Lote 4. Os dois AUSENTES sao
+   rascunhos temporarios que existiam na coleta dos hashes e foram apagados na
+   limpeza: tools/_preview/_imp_before.txt e tools/_preview/_imp_after.txt)
+
+(B) vs entrega do Lote 3: alterados=6 ausentes=0
+  MOD docs/art_v2/README.md
+  MOD scripts/combat/battle_scene.gd
+  MOD tools/capture_batch1.gd
+  MOD tools/capture_batch1_ajuste.gd
+  MOD tools/capture_batch2.gd
+  MOD tools/capture_batch3.gd
+
+(C) manifesto V0: alterados=24 ausentes=0 PNGs de assets/** diferentes=0
+  MOD assets/characters/player/player_frames.tres
+  MOD assets/environment/ground_tileset.tres
+  MOD assets/monsters/caldrak.tres
+  MOD assets/monsters/nymbryalis.tres
+  MOD assets/monsters/zarveth.tres
+  MOD scenes/combat/battle_scene.tscn
+  MOD scripts/combat/battle_scene.gd
+  MOD scripts/combat/battle_test.gd
+  MOD scripts/ui/game_ui.gd
+  MOD scripts/ui/inventory_panel.gd
+  MOD scripts/ui/monster_selection.gd
+  MOD scripts/ui/sell_panel.gd
+  MOD scripts/ui/soul_inventory_panel.gd
+  MOD tools/_preview/stage6_01_battle_initial.png
+  MOD tools/_preview/stage6_02_player_turn.png
+  MOD tools/_preview/stage6_03_after_attack_round.png
+  MOD tools/_preview/stage6_04_player_defending.png
+  MOD tools/_preview/stage6_05_after_defend_round.png
+  MOD tools/_preview/stage6_06_battle_victory.png
+  MOD tools/_preview/stage6_07_battle_defeat.png
+  MOD tools/_preview/stage6_08_battle_test_hub.png
+  MOD tools/generate_pixel_art.gd
+  MOD tools/generate_resources.gd
+  MOD tools/validate_stage7.gd
+  Arquivos novos desde a V0 (fora de .godot/ e tools/_preview/): 1165
+
+Cenario (incidente do editor): SHA256 de scenes/main.tscn:
+  3C1CBE3E2F0F0F03E2747BEFAFC7BA88CB02143ABFDDC85D8BED9F159E5079CD  scenes/main.tscn
+  = hash do manifesto V0 (nenhum resave do editor nesta rodada)
+
+Validadores e auditoria (logs desta rodada em docs/art_v2/logs/):
+  === validate_stage1: OK=61 FALHA=0 exit=0 ===
+  === validate_stage2: OK=69 FALHA=0 exit=0 ===
+  === validate_stage3: OK=139 FALHA=0 exit=0 ===
+  === validate_stage4: OK=196 FALHA=0 exit=0 ===
+  === validate_stage5: OK=91 FALHA=0 exit=0 ===
+  === validate_stage6: OK=194 FALHA=0 exit=0 ===
+  === validate_stage7: OK=136 FALHA=0 exit=0 ===
+  === validate_v1: OK=129 FALHA=0 exit=0 ===
+  audit_palette -- --summary: FAIL=0 | ALERTAS=1
+  boot headless (--quit-after 120): apenas o banner do engine (70 bytes)
+  fit_check.gd (14 criaturas no painel 240x126): Estouros: 0
+  check_anim_layout.gd: FALHAS=0
+  determinismo (batch4_determinism.log): 6 de 6 folhas/SpriteFrames identicos em 2 execucoes
+
+SHA256 dos entregaveis do Lote 4:
+  AD136465B4E582CBFADF89C4B20A878D603F0F41B4F7A7E8B0C75E871D7BC0FB  art/draeven/draeven_frames.tres
+  7BDD393053981838646BEC1197D727A2020929EEB562F25737703436769D354E  art/draeven/draeven_sheet.png
+  7DFCBCA3877E483089DF71400FF192046BBAA2CE79529026BCD43610E3B41829  art/myrthalis/myrthalis_frames.tres
+  C9BBAC82F14C2748F1B70F0B203A52D5B3E2B4239855AAE393A350FF01A2DDC2  art/myrthalis/myrthalis_sheet.png
+  4EB128ECA1BC7F5E9EE36380227E69E989E95F9BD71ED9CE855E2A4247C5B3E1  art/ravok/ravok_frames.tres
+  9D0CD11ABED08D0D60FF05B4317EA0829F219050D199EEC5C3B7A2087E9E690B  art/ravok/ravok_sheet.png
+  8590BC49B6B39239C69DFAEE50F70BF335E7B3A2945C045AEA509D23B2B11C3B  docs/art_v2/captures/b4_draeven_1_entrance.png
+  DEDAF0672CE8356517C7DB0CAF218104DB14EA61BF9C682FF95B4F0AE609591A  docs/art_v2/captures/b4_draeven_2_idle.png
+  2EBF4B7E328A83AA5D5BBC7651DD34043B8371F07A8B0CD8A6A46B6972F8C28E  docs/art_v2/captures/b4_draeven_3_attack.png
+  2F8155B85EA8E885082198ABA9F8592421150236360D8A0A3F0D2B0CDF703F2A  docs/art_v2/captures/b4_draeven_4_hit.png
+  2CE022D70935E920C6726C549F9FC080D93F613022647744DFF832947235D0F8  docs/art_v2/captures/b4_draeven_5_defeat.png
+  FE2288A7F8EE6F0783505DC3936D26F9F35C476E7EAACA9E281951CF0520B282  docs/art_v2/captures/b4_draeven_enemy_defeat.png
+  C0E0B33AD3DF49A17037218DE3EE56C76EE7E9DF51762FB5A6CC79DBD642C64C  docs/art_v2/captures/b4_draeven_enemy_idle.png
+  54532A10FA0143BEE61EB3A4F1F5BB4595C6FF5B4EE775A3A91354DFB46C737E  docs/art_v2/captures/b4_myrthalis_1_entrance.png
+  065EB49CE59E4F8BBBBA698D1A00D48CA713166253CAFA9383A27086458BF5AD  docs/art_v2/captures/b4_myrthalis_2_idle.png
+  C7CA752A7D208295D4D67A9D211D648808D11C0AB84F93534707459353BAD86E  docs/art_v2/captures/b4_myrthalis_3_attack.png
+  278E3348D91C1731B73C5D1B3A96EAF8FB72EEFF309233299E6D2F944E65FD05  docs/art_v2/captures/b4_myrthalis_4_hit.png
+  B37658C26130FC6DA40E3FD922F980E3C05576CD0CD026ED8E94114E91C5871E  docs/art_v2/captures/b4_myrthalis_5_defeat.png
+  7B952A6E4E910B1BD4EC7D4D8378B5DBFB76769339C8A41685C2173FBF8AD99F  docs/art_v2/captures/b4_myrthalis_enemy_defeat.png
+  070887FCFF2225C6617EF3A2EE033B9E477C42AD7B5ABDC98C7121B316DD4583  docs/art_v2/captures/b4_myrthalis_enemy_idle.png
+  35C4DF82BD724146657DA570D3A9CCBCB8A8D7A15F9EED1E39575CEA90F8E2B0  docs/art_v2/captures/b4_pair_draeven_myrthalis_attack.png
+  CD96025840D762E20EDB5D720481EDAB5C27E909F22329CFDE2FB6239DABE7EB  docs/art_v2/captures/b4_pair_draeven_myrthalis_idle.png
+  C35F57FD2238E01F9A401BD137E37A65E44A0EAB9A0B81C0C281456DFF7F7CDC  docs/art_v2/captures/b4_pair_ravok_caldrak_attack.png
+  5278195E073B6EA03CEB49DD8C88AD7FAD5E55FE6662E3A74ADC8C56232FFEBC  docs/art_v2/captures/b4_pair_ravok_caldrak_idle.png
+  0D1A7FA0DA9876934ED426E7E072597286EC7A8059BEDDB7FAE831BD3944CAC5  docs/art_v2/captures/b4_ravok_1_entrance.png
+  75F2F1FF80BEA5DF3F070EF895C5FC4239B402827C3590FFB8769978A9B40E96  docs/art_v2/captures/b4_ravok_2_idle.png
+  BC5A87D6DF563DE8B019A94A2A8353101DFC4B2E5CFADC69E8B2709437C710BA  docs/art_v2/captures/b4_ravok_3_attack.png
+  0C2939F1D1BE972F1CA4922BECD2C396755A266D03104535DB7F5B11AA0DF357  docs/art_v2/captures/b4_ravok_4_hit.png
+  CA2CF53F28E2461CA102C0705A288A6BE5F8B329B874FA0B11EF7EBCA37A358A  docs/art_v2/captures/b4_ravok_5_defeat.png
+  391643BD91F045B431FE8173C0E488E81172D87FFB69569E265870F7B97DC461  docs/art_v2/captures/b4_ravok_enemy_defeat.png
+  8356E90DA38CDB9CED61647B81B3610688F725676A0B71B3D0D355EBFBF7D063  docs/art_v2/captures/b4_ravok_enemy_idle.png
+  C00CBB7907E1FA1C4BE7EEC081600BE5A70E3458C2A712A35FE57E6DDC248275  docs/art_v2/logs/batch4_audit_detail.log
+  6A16249C9F86AFF6B0B96AF86AC7B84F5810A920DB4F765595BBB9C393390BE7  docs/art_v2/logs/batch4_audit_summary.log
+  BA9380B4CC8D5971E15B40BF016E1B772202438F113ECA933D4EDEEF723FC0EA  docs/art_v2/logs/batch4_boot.log
+  94F855124E1E13BF9A157A870E9BB29291A90F07110A2078E24C08E953A7D41A  docs/art_v2/logs/batch4_capture.log
+  B615EB863B9B7421DDD2DE4CA281B0D83D4271F4B979BA38441323A166823F66  docs/art_v2/logs/batch4_checks.log
+  47C023463F8D62795C68341A1EC83809F46C21A3A9F4BA9980AEDC6F3D43B269  docs/art_v2/logs/batch4_determinism.log
+  1E5C72582E4F45958CF0153200F01F2C6B126A99BCC637902702F4EE72F86F15  docs/art_v2/logs/batch4_generate.log
+  B217720E1DE8305F5DA0B35A90CB8937EE29F96A7AFBC3C0D8AFC9FD72EFBB24  docs/art_v2/logs/batch4_hashes_before.txt
+  58C453EB5F699DFDDA0BDF7B469E235EE0089C0B66A763037D6A26D98CBD5CCE  docs/art_v2/logs/batch4_present.log
+  6F5E99EABCD4CDA3FE42B49E0D40A90FBF0FF0EF8D544212F79F6598297435E5  docs/art_v2/logs/batch4_regression.log
+  2D4384D42296271A94AA781547618EB3BE2FCCA7D7CF17E3750EBE45B68AE033  docs/art_v2/presentation/b4_attack_defeat_art.png
+  428382F85ECE2B5A49EB04960F748670A71D864E51E7E0979CA2DB74C99AFC5F  docs/art_v2/presentation/b4_attack_defeat_battle.png
+  D20E11C053D67D98CA825BE22F76A7B8481A7B0241AB368296CFF95B2389F121  docs/art_v2/presentation/b4_attack_strips.png
+  073A30CE32DA4536C796F51295D15FBDCF60DDAB4A3FB412621441F9682D3F78  docs/art_v2/presentation/b4_battle_lineup.png
+  16BF74A789A0376E688E04D545C2ED8C4AFEC357122D6F083FC236A4697A70AB  docs/art_v2/presentation/b4_battle_states.png
+  0A09F491327385CF50722BFCB11CB6AFAC7C5A96CB9466C02F19FE3E801A3C19  docs/art_v2/presentation/b4_defeat_strips.png
+  11267D817BCB41DCB537D45BBD9AB7ACDC056151D18761822B67590A5EED9FBE  docs/art_v2/presentation/b4_enemy_panels.png
+  5F7799E47B47FA795508B8045C18FF116F92C70DD4EF25E768F386EF357B6699  docs/art_v2/presentation/b4_lineup.png
+  8D128D466E8A30D65BA77516BD192A897339F9C3792449A314FF17457B97FA98  docs/art_v2/presentation/b4_lineup_cast.png
+  CD66620E483BD98451CD69BDD61BFE74BFAF1732A8C6C2320B8290288B94DC18  docs/art_v2/presentation/b4_pair_panels.png
+  188C191D2F65A7E003C87F360C80D6B2836638BF3E00950E8AEA5AA4B2D0B73D  docs/art_v2/presentation/b4_real_scale_lineup.png
+  DF97460CBEE8407058D15D17159B98503DB6C50BBE93410B8A65564EAFEF99AD  docs/art_v2/presentation/b4_silhouettes.png
+  4E91B6181DC64229888ED17ACF31A722AE5F805ED82631C8FF1954176666E30B  docs/art_v2/presentation/b4_silhouettes_cast.png
+  500DA4C91E081BCC9DE7B541B579CF2A0B64DBD1FB07E81FC8CB772B8C229D5D  docs/art_v2/presentation/b4_zoom2x_lineup.png
+  677EE7B3710E5A0465D29EE2AEB702DA1CD0499A81AEE79E1EC462C39F7EEEB4  docs/art_v2/presentation/draeven_b4_battle_states.png
+  4CA496A0E9B695C4BEE3FC662D8CAA3447D476529579678080A4D71060A3A8EF  docs/art_v2/presentation/draeven_b4_idle.png
+  942F86F0549F5BBCB250A070451A9A1997F97CA85EAFB287670DA8DEC990EF9C  docs/art_v2/presentation/draeven_b4_states.png
+  821E84457A8154F8184EBB21F3CF31AEB823AB3277D4E74E9CC5C82FD47AE264  docs/art_v2/presentation/myrthalis_b4_battle_states.png
+  0F2D3275488D30BCA3C500267B8D47205019AA12FE4D91186E85F8EF4ED8FC54  docs/art_v2/presentation/myrthalis_b4_idle.png
+  D37E7061E9574CD538C2D0FB73BAE34608D6F74DF55F2BE8F9AA06F87084A4F3  docs/art_v2/presentation/myrthalis_b4_states.png
+  F7068096EDBF81DE204ED94ADF5A9E9E5A111990D17622B50C558ED6EA6094EE  docs/art_v2/presentation/ravok_b4_battle_states.png
+  EB09129D578621A95ACFBAA19FAE438A2C24E783E934D460E2BB862E3053C834  docs/art_v2/presentation/ravok_b4_idle.png
+  E97AC6038D28B7CA347116CCEA336C27E18E47726E0161542611DBF8C6BA6AFD  docs/art_v2/presentation/ravok_b4_states.png
+  FC23C4FFEA6F5E2F6885881F6AA3BA6524D348A14CAA1D05401C552B7356743F  docs/art_v2/README.md
+  3C1CBE3E2F0F0F03E2747BEFAFC7BA88CB02143ABFDDC85D8BED9F159E5079CD  scenes/main.tscn
+  493F92B8FBD0108C5F5D84A33F9A3DB4C5C4894F8C8124529E577197A3E92E1B  scripts/combat/battle_scene.gd
+  B3921450C94A238D71461994E1BEEF2320B9E311AAEE26F5403F5A896FB915A4  tools/audit_palette.gd
+  ACD9BE46E18EEE931C9F088F5D32C8D767AD35A1731F3E81909E5D64D0DA0653  tools/audit_palette_core.gd
+  DC07F048C344F815124CE38FBB41DD9ABA77240936F49B5D07B8178F960FB97E  tools/audit_v0_capture.gd
+  50ABB9007B20F233A737BC9529D4B7779D62D85F19002E2661228844CF66C753  tools/caldrak_art.gd
+  8AF4C5AC55D593FA033908ECAFD2BED0A69144C628F164DCCE96C05CF45E8573  tools/capture_art.gd
+  8EAC28A6F08694027A17E087DCEF187D86ABCF1D2A85F69AF01FA7EC20CF3D04  tools/capture_batch1.gd
+  AFA4C1A8D8D19F56CBA7E1FAE2714D4E8940A569C1414DA456E3EEC3C7DF88D1  tools/capture_batch1_ajuste.gd
+  BE10C1594F2CBE0D9F2E7A71A684F0C7BA24032CFCEBACAB42A35BDB4EC40773  tools/capture_batch2.gd
+  BF537DBD95A5A2E8C3528E3FA4282E29DD48B0C9D5809473816645F1EAA56896  tools/capture_batch3.gd
+  8A01BD37B5D809F668E75D865970FCB36A75E2C6E4CE34EB2E99DA165F22C13E  tools/capture_batch4.gd
+  10A05E11D7B549ED9F63BEA887671DC04F710ECB5857CD16CE518879C415FF68  tools/capture_varkhan.gd
+  CC874DDCBD8C3129C6968EE0B3473B6D083CF32B21713DB9B5AF23DBEFF632B9  tools/creature_canvas.gd
+  095DF4A48A8669A0C62DDA8DA0C66EF59A28FE78ED67B296818E6FCDFB73612E  tools/draeven_art.gd
+  AC9A7B7FEF499E49B237E0F1BAF8E1DEE1D39437C27B58A778DE64B31408F222  tools/elarion_art.gd
+  A7A3D205573E3564DA08FA3EF93B1A6293AEFD6E435E845798A9360DA90670BF  tools/generate_creature_sheets.gd
+  F51A6262C47E9EE51C34DC39E94C324EEF981E6B4FD6DE264CA4E98B5155B08E  tools/generate_creature_sheets_batch2.gd
+  A03E5C2EC2142603F3408FE92FDD025F98441C7DB6AEEA8CB0234D19306311C8  tools/generate_creature_sheets_batch3.gd
+  F0E94E468EEBF62C1E4FADDF8E99A7A45B2C863B429889617E9041DEDA8E6DA4  tools/generate_creature_sheets_batch4.gd
+  4917641B8AA88CB546210DE16342EB76AF11A4D5D7B74B13CCD817730B12F00C  tools/generate_varkhan.gd
+  1DFCF9CBFE8A684C53E2CBB01DA5816CADF737AD82885EC84EA2EE390A4D523B  tools/kaedron_art.gd
+  A0ECDE5C8CF560F46102BFE5F0476B4FCAFAB0303B380E517F946B52FFF4C021  tools/morvane_art.gd
+  0B480B7FD966CA25C991276F2B23057B31E5276C0746DF667B6D9B58A75A3CFA  tools/myrthalis_art.gd
+  425A67867564601EBAC4E5FF5E6B27CB6DBE8920D4E1D109A76636A25399933A  tools/nerith_art.gd
+  F4A84E3F12C7FC93D003A2F32B2D504C4407AAAF2D070FACB0226A7506BD9910  tools/nymbryalis_art.gd
+  27186FF2D37EE212A95703874A41B42826F9BFA8092062EC798DA439E787AECD  tools/present_batch1.gd
+  858E347D1E00B2D133516D9FA9FFFE2A56660AF4D97C7449F482A651B7539F10  tools/present_batch1_ajuste.gd
+  5F82534267B925006A24FB6C93A5F7AB8E1D3AD21B9BE91C314DA3BC09BB46DA  tools/present_batch2.gd
+  0F8EED0A706B31A78269BCB9693186B0F26338FAC6DEAD3BAE926DB8F43BC751  tools/present_batch3.gd
+  DD20754891DD404B244395E62B69D4DB169DC293DE346FB0773CE4312C392479  tools/present_batch4.gd
+  441065732BAB234D0993ACA9CCD849D9AD7D12444BD4827E3D405F63F51C21EA  tools/ravok_art.gd
+  31E518D22146EEDDB50013A67AAC485ABF2566AB12973C192C161EBB650931DC  tools/sylvarn_art.gd
+  1E5961DC67CE0531ADD766F1BBDED95AF3821437969CCED32389FDE9805FFC93  tools/thalassor_art.gd
+  519E5A3EE6338D72B8684375978A933BFB0ED214FA30F96EA9E0FBC601F3995F  tools/validate_v1.gd
+  BC2ACE8BA91985530E0D049EFD9EC70AB773132E6249321CA3E51819400E849F  tools/varkhan_art.gd
+  DEA675CE4690EB1AA910FF8CFE4D1AED8E3FEACD5803891BE316A6EF12583F7C  tools/verdaryn_art.gd
+  B2B8825EB0CDAF612B5640AE1831A572DCF3F696BF00FFE8D4DA527247DFD06F  tools/zarveth_art.gd
+
+Resultado: o Lote 4 fecha a Reforma Visual V2. As tres ultimas criaturas do
+catalogo sem animacao (Ravok, Myrthalis e Draeven) ganham folhas 96x96,
+SpriteFrames e compositores proprios em art/ e tools/, e entram em ANIM_SETS
+e ANIM_LAYOUT de scripts/combat/battle_scene.gd (so visual). Com isso os 14
+monstros do catalogo tem SpriteFrames. Como nenhuma ficha do catalogo sobrou
+sem animacao, o caminho antigo (PNG 32x32) passa a ser exercitado por uma copia
+da ficha do Draeven sob o id sintetico NO_ANIM_ID (fora do catalogo e de
+ANIM_SETS) nos validadores e nas capturas dos lotes 1 a 4. Nenhuma regra,
+atributo, PNG de assets/** nem cena foi alterado. O Draeven mantem o desenho
+robo-macaco-aranha dos SpriteFrames, divergente do PNG legado de assets/monsters
+e da descricao de assets/monsters/draeven.tres; as descricoes dos tres .tres
+(e o elemento Fogo do Ravok) tambem divergem da arte nova e NAO foram editadas
+(as tres divergencias estao registradas em docs/art_v2/README.md, secao Lote 4).

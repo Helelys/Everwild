@@ -1,0 +1,46 @@
+﻿39: # `secondary_element` e' opcional (criaturas de dois elementos); `soul_chance`
+43: "id": &"varkhan",
+45: "element": "fire",
+56: "id": &"nerith",
+58: "element": "water",
+59: "secondary_element": "grass",
+70: "id": &"sylvarn",
+72: "element": "grass",
+83: "id": &"kaedron",
+85: "element": "normal",
+96: "id": &"thalassor",
+98: "element": "water",
+109: "id": &"nymbryalis",
+111: "element": "normal",
+112: "secondary_element": "water",
+123: "id": &"zarveth",
+125: "element": "grass",
+136: "id": &"caldrak",
+138: "element": "fire",
+149: "id": &"verdaryn",
+151: "element": "grass",
+162: "id": &"elarion",
+164: "element": "water",
+165: "secondary_element": "fire",
+176: "id": &"morvane",
+178: "element": "normal",
+189: "id": &"ravok",
+191: "element": "fire",
+202: "id": &"myrthalis",
+204: "element": "water",
+205: "secondary_element": "grass",
+216: "id": &"draeven",
+218: "element": "fire",
+219: "secondary_element": "water",
+466: data.id = spec["id"]
+468: data.element = _monster_element(spec["element"])
+469: # Etapa 7: elemento secundario opcional (criaturas de dois elementos).
+470: var secondary: String = String(spec.get("secondary_element", ""))
+471: var secondary_element: MonsterData.Element = _monster_element(secondary)
+472: data.has_secondary_element = not secondary.is_empty() and secondary_element != data.element
+473: data.secondary_element = secondary_element if data.has_secondary_element else data.element
+484: func _monster_element(key: String) -> MonsterData.Element:
+487: return MonsterData.Element.FIRE
+489: return MonsterData.Element.GRASS
+491: return MonsterData.Element.WATER
+492: return MonsterData.Element.NORMAL

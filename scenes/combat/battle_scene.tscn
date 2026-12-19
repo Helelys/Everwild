@@ -1,0 +1,264 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/battle_scene.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/ui/panel.png" id="2_panel"]
+[ext_resource type="SpriteFrames" path="res://art/varkhan/varkhan_frames.tres" id="3_varkhan"]
+[ext_resource type="Script" path="res://scripts/combat/battle_field.gd" id="4_field"]
+
+[node name="BattleScene" type="Control"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.0627451, 0.0901961, 0.0705882, 1)
+
+[node name="Field" type="Control" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("4_field")
+
+[node name="EnemyPanel" type="NinePatchRect" parent="."]
+offset_left = 16.0
+offset_top = 18.0
+offset_right = 232.0
+offset_bottom = 70.0
+mouse_filter = 2
+texture = ExtResource("2_panel")
+patch_margin_left = 8
+patch_margin_top = 8
+patch_margin_right = 8
+patch_margin_bottom = 8
+
+[node name="EnemySprite" type="TextureRect" parent="EnemyPanel"]
+offset_left = 420.0
+offset_top = 46.0
+offset_right = 484.0
+offset_bottom = 110.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="EnemyAnim" type="AnimatedSprite2D" parent="EnemyPanel"]
+visible = false
+position = Vector2(452, 78)
+scale = Vector2(0.666667, 0.666667)
+texture_filter = 1
+sprite_frames = ExtResource("3_varkhan")
+animation = &"idle"
+
+[node name="EnemyName" type="Label" parent="EnemyPanel"]
+offset_left = 10.0
+offset_top = 6.0
+offset_right = 140.0
+offset_bottom = 20.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.960784, 0.901961, 0.784314, 1)
+theme_override_font_sizes/font_size = 10
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="EnemyElement" type="Label" parent="EnemyPanel"]
+offset_left = 130.0
+offset_top = 7.0
+offset_right = 206.0
+offset_bottom = 19.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.721569, 0.666667, 0.564706, 1)
+theme_override_font_sizes/font_size = 7
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="EnemyHpBar" type="ProgressBar" parent="EnemyPanel"]
+offset_left = 10.0
+offset_top = 24.0
+offset_right = 206.0
+offset_bottom = 32.0
+mouse_filter = 2
+max_value = 1.0
+show_percentage = false
+
+[node name="EnemyHpLabel" type="Label" parent="EnemyPanel"]
+offset_left = 10.0
+offset_top = 33.0
+offset_right = 206.0
+offset_bottom = 45.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.902, 0.502, 1)
+theme_override_font_sizes/font_size = 8
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="PlayerPanel" type="NinePatchRect" parent="."]
+offset_left = 392.0
+offset_top = 172.0
+offset_right = 624.0
+offset_bottom = 236.0
+mouse_filter = 2
+texture = ExtResource("2_panel")
+patch_margin_left = 8
+patch_margin_top = 8
+patch_margin_right = 8
+patch_margin_bottom = 8
+
+[node name="PlayerSprite" type="TextureRect" parent="PlayerPanel"]
+offset_left = -274.0
+offset_top = 6.0
+offset_right = -210.0
+offset_bottom = 70.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="PlayerAnim" type="AnimatedSprite2D" parent="PlayerPanel"]
+visible = false
+position = Vector2(-242, 38)
+scale = Vector2(0.666667, 0.666667)
+texture_filter = 1
+sprite_frames = ExtResource("3_varkhan")
+animation = &"idle"
+
+[node name="PlayerName" type="Label" parent="PlayerPanel"]
+offset_left = 10.0
+offset_top = 6.0
+offset_right = 150.0
+offset_bottom = 20.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.960784, 0.901961, 0.784314, 1)
+theme_override_font_sizes/font_size = 10
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="PlayerElement" type="Label" parent="PlayerPanel"]
+offset_left = 140.0
+offset_top = 7.0
+offset_right = 222.0
+offset_bottom = 19.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.721569, 0.666667, 0.564706, 1)
+theme_override_font_sizes/font_size = 7
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="PlayerHpBar" type="ProgressBar" parent="PlayerPanel"]
+offset_left = 10.0
+offset_top = 25.0
+offset_right = 222.0
+offset_bottom = 34.0
+mouse_filter = 2
+max_value = 1.0
+show_percentage = false
+
+[node name="PlayerHpLabel" type="Label" parent="PlayerPanel"]
+offset_left = 10.0
+offset_top = 36.0
+offset_right = 222.0
+offset_bottom = 52.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.902, 0.502, 1)
+theme_override_font_sizes/font_size = 10
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="LogPanel" type="NinePatchRect" parent="."]
+offset_left = 8.0
+offset_top = 268.0
+offset_right = 400.0
+offset_bottom = 352.0
+mouse_filter = 2
+texture = ExtResource("2_panel")
+patch_margin_left = 8
+patch_margin_top = 8
+patch_margin_right = 8
+patch_margin_bottom = 8
+
+[node name="LogTitle" type="Label" parent="LogPanel"]
+visible = false
+offset_left = 12.0
+offset_top = 5.0
+offset_right = 120.0
+offset_bottom = 15.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.902, 0.502, 1)
+theme_override_font_sizes/font_size = 7
+text = "Mensagens"
+vertical_alignment = 1
+[node name="MessageLabel" type="Label" parent="LogPanel"]
+offset_left = 12.0
+offset_top = 8.0
+offset_right = 380.0
+offset_bottom = 58.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.960784, 0.901961, 0.784314, 1)
+theme_override_font_sizes/font_size = 8
+autowrap_mode = 3
+theme_override_constants/line_spacing = -3
+[node name="TurnLabel" type="Label" parent="LogPanel"]
+offset_left = 12.0
+offset_top = 61.0
+offset_right = 380.0
+offset_bottom = 74.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.902, 0.502, 1)
+theme_override_font_sizes/font_size = 8
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="ActionPanel" type="NinePatchRect" parent="."]
+offset_left = 404.0
+offset_top = 268.0
+offset_right = 632.0
+offset_bottom = 352.0
+mouse_filter = 2
+texture = ExtResource("2_panel")
+patch_margin_left = 8
+patch_margin_top = 8
+patch_margin_right = 8
+patch_margin_bottom = 8
+
+[node name="AttackButton" type="Button" parent="ActionPanel"]
+offset_left = 12.0
+offset_top = 10.0
+offset_right = 216.0
+offset_bottom = 38.0
+focus_mode = 0
+text = "Atacar"
+
+[node name="DefendButton" type="Button" parent="ActionPanel"]
+offset_left = 12.0
+offset_top = 44.0
+offset_right = 216.0
+offset_bottom = 72.0
+focus_mode = 0
+text = "Defender"
+
+[node name="ResultLabel" type="Label" parent="ActionPanel"]
+visible = false
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 220.0
+offset_bottom = 34.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.902, 0.502, 1)
+theme_override_font_sizes/font_size = 9
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ReturnButton" type="Button" parent="ActionPanel"]
+visible = false
+offset_left = 62.0
+offset_top = 42.0
+offset_right = 166.0
+offset_bottom = 70.0
+focus_mode = 0
+text = "Voltar"

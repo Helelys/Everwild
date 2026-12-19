@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/monsters/monster_data.gd" id="1_0vwdb"]
+[ext_resource type="Texture2D" path="res://assets/monsters/varkhan.png" id="2_giwbf"]
+
+[resource]
+script = ExtResource("1_0vwdb")
+id = &"varkhan"
+display_name = "Varkhan"
+element = 0
+secondary_element = 0
+description = "Um filhote de brasa que crepita de energia. Adora dormir perto da fornalha."
+sprite = ExtResource("2_giwbf")
+base_hp = 20
+base_attack = 9
+base_defense = 4
+base_speed = 7
+soul_chance = 40

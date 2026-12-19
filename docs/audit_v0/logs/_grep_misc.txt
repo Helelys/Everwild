@@ -1,0 +1,79 @@
+﻿### harvest_carrot
+crop_data.gd:14: "harvest_item": &"carrot",
+crop_data.gd:15: "harvest_amount": 1,
+crop_data.gd:32: static func harvest_item(crop_id: StringName) -> StringName:
+crop_data.gd:33: return _crop(crop_id).get("harvest_item", &"")
+crop_data.gd:36: static func harvest_amount(crop_id: StringName) -> int:
+crop_data.gd:37: return _crop(crop_id).get("harvest_amount", 0)
+farming_field.gd:17: signal harvested(item_id: StringName, amount: int)
+farming_field.gd:28: const HARVEST_FEEDBACK_TEXTURE_PATH := "res://assets/farming/harvest_carrot.png"
+farming_field.gd:29: const HARVEST_FEEDBACK_DURATION: float = 0.7
+farming_field.gd:30: const HARVEST_FEEDBACK_RISE: float = 10.0
+farming_field.gd:31: const HARVEST_FEEDBACK_OFFSET := Vector2(0, -6)
+farming_field.gd:74: if result.get("action", &"") == &"harvest":
+farming_field.gd:75: _spawn_harvest_feedback(_target_plot)
+farming_field.gd:76: harvested.emit(result.get("item", &""), int(result.get("amount", 0)))
+farming_field.gd:81: func _spawn_harvest_feedback(plot: Node2D) -> void:
+farming_field.gd:82: var texture: Texture2D = load(HARVEST_FEEDBACK_TEXTURE_PATH)
+farming_field.gd:86: feedback.name = "HarvestFeedback"
+farming_field.gd:89: feedback.global_position = plot.global_position + HARVEST_FEEDBACK_OFFSET
+farming_field.gd:92: tween.tween_property(feedback, "position:y", feedback.position.y - HARVEST_FEEDBACK_RISE, HARVEST_FEEDBACK_DURATION)
+farming_field.gd:93: tween.tween_property(feedback, "modulate:a", 0.0, HARVEST_FEEDBACK_DURATION)
+plot.gd:67: return harvest()
+plot.gd:114: func harvest() -> Dictionary:
+plot.gd:117: var amount: int = CropData.harvest_amount(crop_id)
+plot.gd:119: var item: StringName = CropData.harvest_item(crop_id)
+plot.gd:127: var result := _ok(&"harvest", "Colheu %s x%d." % [item_name, amount])
+item_data.gd:16: "icon": "res://assets/farming/harvest_carrot.png",
+main.gd:10: ## - a colheita do canteiro chega pelo sinal "harvested" de farming_field.gd e
+main.gd:92: if field != null and field.has_signal("harvested"):
+main.gd:93: var on_harvested := Callable(self, "_on_harvested")
+main.gd:94: if not field.is_connected(&"harvested", on_harvested):
+main.gd:95: field.connect(&"harvested", on_harvested)
+main.gd:109: func _on_harvested(item_id: StringName, amount: int) -> void:
+audit_v0_capture.gd:99: await _capture("v0_06_farm_harvest_feedback.png")
+capture_stage2.gd:82: await _capture("stage2_03_harvested.png")
+generate_pixel_art.gd:16: const HARVEST_CARROT_PATH := "res://assets/farming/harvest_carrot.png"
+generate_pixel_art.gd:271: _build_harvest_carrot()
+generate_pixel_art.gd:917: func _build_harvest_carrot() -> void:
+generate_pixel_art.gd:935: _save_png(img, HARVEST_CARROT_PATH)
+generate_pixel_art.gd:936: _save_preview(img, "harvest_carrot_preview.png", 8)
+validate_stage2.gd:228: var early: Dictionary = plot.harvest()
+validate_stage2.gd:247: var feedback := _field.get_node_or_null("HarvestFeedback") as Sprite2D
+validate_stage2.gd:269: result = plot.harvest()
+validate_stage2.gd:288: result = plot.harvest()
+validate_stage2.gd:313: result = plot.harvest()
+validate_stage2.gd:314: _check(result["performed"] and result["action"] == &"harvest", "harvest() colhe a cultura madura")
+validate_stage3.gd:526: _check(_field.get_node_or_null("HarvestFeedback") != null, "feedback visual da colheita criado")
+### battle _make_box
+
+func _clear_side(sprite: TextureRect, name_label: Label, element_label: Label,
+bar: ProgressBar, hp_label: Label) -> void:
+sprite.texture = null
+name_label.text = ""
+element_label.text = ""
+bar.max_value = 1.0
+bar.value = 0.0
+hp_label.text = ""
+
+
+func _style_button(button: Button, font_size: int) -> void:
+button.focus_mode = Control.FOCUS_NONE
+button.add_theme_font_size_override("font_size", font_size)
+button.add_theme_color_override("font_color", TEXT_LIGHT)
+button.add_theme_color_override("font_hover_color", TEXT_GOLD)
+button.add_theme_color_override("font_pressed_color", TEXT_GOLD)
+button.add_theme_color_override("font_disabled_color", Color("6b6258"))
+button.add_theme_stylebox_override("normal", _make_button_box(BUTTON_NORMAL))
+button.add_theme_stylebox_override("hover", _make_button_box(BUTTON_HOVER))
+button.add_theme_stylebox_override("pressed", _make_button_box(BUTTON_PRESSED))
+button.add_theme_stylebox_override("disabled", _make_button_box(BUTTON_DISABLED))
+button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+
+
+func _make_button_box(color: Color) -> StyleBoxFlat:
+var box := StyleBoxFlat.new()
+box.bg_color = color
+box.border_color = BUTTON_BORDER
+box.set_border_width_all(1)
+box.set_corner_radius_all(2)

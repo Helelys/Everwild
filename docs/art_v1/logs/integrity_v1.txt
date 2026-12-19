@@ -1,0 +1,162 @@
+=== Etapa V1 - verificacao de integridade (pos-V1) ===
+Data: 2026-12-18 09:35:00
+Metodo: SHA256 de cada caminho listado em docs/audit_v0/manifest_before.txt (342 entradas),
+        recalculado no estado final; novos arquivos listados ignorando .godot/.
+
+Arquivos do manifesto alterados: 8
+  MOD scripts/combat/battle_scene.gd
+  MOD scripts/combat/battle_test.gd
+  MOD scripts/ui/game_ui.gd
+  MOD scripts/ui/inventory_panel.gd
+  MOD scripts/ui/monster_selection.gd
+  MOD scripts/ui/sell_panel.gd
+  MOD scripts/ui/soul_inventory_panel.gd
+  MOD tools/generate_pixel_art.gd
+Arquivos do manifesto ausentes: 0
+
+PNGs de assets/** (36 no manifesto) com SHA256 diferente: 0
+
+Arquivos novos (fora de .godot/, ausentes do manifesto, sem contar este arquivo): 119
+  NEW ART_GUIDELINES.md
+  NEW docs/ART_AUDIT.md
+  NEW docs/art_v1/captures/v1_01_monster_selection.png
+  NEW docs/art_v1/captures/v1_01_monster_selection.png.import
+  NEW docs/art_v1/captures/v1_02_farm_overview.png
+  NEW docs/art_v1/captures/v1_02_farm_overview.png.import
+  NEW docs/art_v1/captures/v1_03_player_walk_closeup.png
+  NEW docs/art_v1/captures/v1_03_player_walk_closeup.png.import
+  NEW docs/art_v1/captures/v1_04_player_walk_down_closeup.png
+  NEW docs/art_v1/captures/v1_04_player_walk_down_closeup.png.import
+  NEW docs/art_v1/captures/v1_05_farm_field_states.png
+  NEW docs/art_v1/captures/v1_05_farm_field_states.png.import
+  NEW docs/art_v1/captures/v1_06_farm_harvest_feedback.png
+  NEW docs/art_v1/captures/v1_06_farm_harvest_feedback.png.import
+  NEW docs/art_v1/captures/v1_07_inventory.png
+  NEW docs/art_v1/captures/v1_07_inventory.png.import
+  NEW docs/art_v1/captures/v1_08_sell_panel.png
+  NEW docs/art_v1/captures/v1_08_sell_panel.png.import
+  NEW docs/art_v1/captures/v1_09_forest_overview.png
+  NEW docs/art_v1/captures/v1_09_forest_overview.png.import
+  NEW docs/art_v1/captures/v1_10_forest_high_grass.png
+  NEW docs/art_v1/captures/v1_10_forest_high_grass.png.import
+  NEW docs/art_v1/captures/v1_11_soul_panel.png
+  NEW docs/art_v1/captures/v1_11_soul_panel.png.import
+  NEW docs/art_v1/captures/v1_12_battle_start.png
+  NEW docs/art_v1/captures/v1_12_battle_start.png.import
+  NEW docs/art_v1/captures/v1_13_battle_after_attack.png
+  NEW docs/art_v1/captures/v1_13_battle_after_attack.png.import
+  NEW docs/art_v1/captures/v1_14_monster_catalog.png
+  NEW docs/art_v1/captures/v1_14_monster_catalog.png.import
+  NEW docs/art_v1/logs/audit_palette_detail.log
+  NEW docs/art_v1/logs/audit_palette_summary.log
+  NEW docs/art_v1/logs/boot_main_scene.log
+  NEW docs/art_v1/logs/capture_art.log
+  NEW docs/art_v1/logs/generate_art.log
+  NEW docs/art_v1/logs/validate_stage1.log
+  NEW docs/art_v1/logs/validate_stage2.log
+  NEW docs/art_v1/logs/validate_stage3.log
+  NEW docs/art_v1/logs/validate_stage4.log
+  NEW docs/art_v1/logs/validate_stage5.log
+  NEW docs/art_v1/logs/validate_stage6.log
+  NEW docs/art_v1/logs/validate_stage7.log
+  NEW docs/art_v1/logs/validate_v1.log
+  NEW docs/art_v1/README.md
+  NEW docs/audit_v0/captures/v0_01_monster_selection.png
+  NEW docs/audit_v0/captures/v0_01_monster_selection.png.import
+  NEW docs/audit_v0/captures/v0_02_farm_overview.png
+  NEW docs/audit_v0/captures/v0_02_farm_overview.png.import
+  NEW docs/audit_v0/captures/v0_03_player_walk_closeup.png
+  NEW docs/audit_v0/captures/v0_03_player_walk_closeup.png.import
+  NEW docs/audit_v0/captures/v0_04_player_walk_down_closeup.png
+  NEW docs/audit_v0/captures/v0_04_player_walk_down_closeup.png.import
+  NEW docs/audit_v0/captures/v0_05_farm_field_states.png
+  NEW docs/audit_v0/captures/v0_05_farm_field_states.png.import
+  NEW docs/audit_v0/captures/v0_06_farm_harvest_feedback.png
+  NEW docs/audit_v0/captures/v0_06_farm_harvest_feedback.png.import
+  NEW docs/audit_v0/captures/v0_07_inventory.png
+  NEW docs/audit_v0/captures/v0_07_inventory.png.import
+  NEW docs/audit_v0/captures/v0_08_sell_panel.png
+  NEW docs/audit_v0/captures/v0_08_sell_panel.png.import
+  NEW docs/audit_v0/captures/v0_09_forest_overview.png
+  NEW docs/audit_v0/captures/v0_09_forest_overview.png.import
+  NEW docs/audit_v0/captures/v0_10_forest_high_grass.png
+  NEW docs/audit_v0/captures/v0_10_forest_high_grass.png.import
+  NEW docs/audit_v0/captures/v0_11_soul_panel.png
+  NEW docs/audit_v0/captures/v0_11_soul_panel.png.import
+  NEW docs/audit_v0/captures/v0_12_battle_start.png
+  NEW docs/audit_v0/captures/v0_12_battle_start.png.import
+  NEW docs/audit_v0/captures/v0_13_battle_after_attack.png
+  NEW docs/audit_v0/captures/v0_13_battle_after_attack.png.import
+  NEW docs/audit_v0/captures/v0_14_monster_catalog.png
+  NEW docs/audit_v0/captures/v0_14_monster_catalog.png.import
+  NEW docs/audit_v0/logs/_assets_data_files.txt
+  NEW docs/audit_v0/logs/_assets_raw.txt
+  NEW docs/audit_v0/logs/_captures_list.txt
+  NEW docs/audit_v0/logs/_forest_nodes.txt
+  NEW docs/audit_v0/logs/_gen_art_funcs.txt
+  NEW docs/audit_v0/logs/_grep_dims.txt
+  NEW docs/audit_v0/logs/_grep_elements.txt
+  NEW docs/audit_v0/logs/_grep_fx.txt
+  NEW docs/audit_v0/logs/_grep_misc.txt
+  NEW docs/audit_v0/logs/_grep_shadow.txt
+  NEW docs/audit_v0/logs/_grep_shadow_usage.txt
+  NEW docs/audit_v0/logs/_grep_ui_layout.txt
+  NEW docs/audit_v0/logs/_grep_ui_text.txt
+  NEW docs/audit_v0/logs/_grep_world_areas.txt
+  NEW docs/audit_v0/logs/_monster_elements_raw.txt
+  NEW docs/audit_v0/logs/_player_camera.txt
+  NEW docs/audit_v0/logs/_scene_counts.txt
+  NEW docs/audit_v0/logs/_scenes_list.txt
+  NEW docs/audit_v0/logs/_ui_colors_raw.txt
+  NEW docs/audit_v0/logs/assets_dimensions.txt
+  NEW docs/audit_v0/logs/assets_palette_counts.txt
+  NEW docs/audit_v0/logs/assets_palette_total.txt
+  NEW docs/audit_v0/logs/audit_capture.log
+  NEW docs/audit_v0/logs/boot_main_scene.log
+  NEW docs/audit_v0/logs/integrity_after.txt
+  NEW docs/audit_v0/logs/validate_stage1.log
+  NEW docs/audit_v0/logs/validate_stage2.log
+  NEW docs/audit_v0/logs/validate_stage3.log
+  NEW docs/audit_v0/logs/validate_stage4.log
+  NEW docs/audit_v0/logs/validate_stage5.log
+  NEW docs/audit_v0/logs/validate_stage6.log
+  NEW docs/audit_v0/logs/validate_stage7.log
+  NEW docs/audit_v0/manifest_before.txt
+  NEW scripts/art/palette.gd
+  NEW scripts/art/palette.gd.uid
+  NEW scripts/ui/ui_theme.gd
+  NEW scripts/ui/ui_theme.gd.uid
+  NEW tools/audit_palette.gd
+  NEW tools/audit_palette.gd.uid
+  NEW tools/audit_palette_core.gd
+  NEW tools/audit_palette_core.gd.uid
+  NEW tools/audit_v0_capture.gd
+  NEW tools/audit_v0_capture.gd.uid
+  NEW tools/capture_art.gd
+  NEW tools/capture_art.gd.uid
+  NEW tools/validate_v1.gd
+  NEW tools/validate_v1.gd.uid
+
+SHA256 dos entregaveis da V1:
+  19FE3C61013582A2F24B2E4F149EF0A1138231CB6BF15CEB31D7338B9C5D7118  scripts/art/palette.gd
+  DBB99AC52D93871314640B79E2B20B5F1BE5C98D8956DD0F9AB604EFBF66BD80  scripts/ui/ui_theme.gd
+  B3921450C94A238D71461994E1BEEF2320B9E311AAEE26F5403F5A896FB915A4  tools/audit_palette.gd
+  ACD9BE46E18EEE931C9F088F5D32C8D767AD35A1731F3E81909E5D64D0DA0653  tools/audit_palette_core.gd
+  519E5A3EE6338D72B8684375978A933BFB0ED214FA30F96EA9E0FBC601F3995F  tools/validate_v1.gd
+  8AF4C5AC55D593FA033908ECAFD2BED0A69144C628F164DCCE96C05CF45E8573  tools/capture_art.gd
+  BF96872722B7C482FDBB69A67172778948924CB5B5D0B2535FAAB48FD748550B  tools/generate_pixel_art.gd
+  40766273CB491AA583ACA3211D8B34919F963F1B2B81D8E780AB16D4D28E7652  scripts/ui/game_ui.gd
+  52A87BC318EB5D81F9CE41D9C65646FAD6C81B27232778B29DC3D5A43BBA5D1F  scripts/ui/inventory_panel.gd
+  8FED089CCB95A1E293565F2CE1E8335CE9608D7F8F6C3FC9F0AB2B043E554611  scripts/ui/monster_selection.gd
+  F8BF363476B5BE2508783EBB4C2B14A2F1D765A2DCFC01BFDD69B98DE4EE2804  scripts/ui/sell_panel.gd
+  8BC3D34F27D16DD94E49FF8E6743895F79205EAE68603DEB2A29E7A823768D6C  scripts/ui/soul_inventory_panel.gd
+  B032B645F0AB2D38DAC232359254CCDED51F9EC6CE962B9BFC80AD5CA8C65A68  scripts/combat/battle_scene.gd
+  0906B076934953719CF130ECC9BA6DC03BA51096856374FE5767132104086D94  scripts/combat/battle_test.gd
+  9AD4DE38801307AD399B2C98626708E545F01AA5611034EE04D33B5C0F2D6C76  ART_GUIDELINES.md
+  7BD926D8EC4AD49E6387D497716FD6D2D373CBE2E33EA0B859312DD65564B59A  docs/ART_AUDIT.md
+  FDE74CDC8BD7777E35D949899BEFE16F5289A8F5F597916E63AB6583E9981672  docs/art_v1/README.md
+
+Validadores (docs/art_v1/logs): validate_stage1..7 = 61+69+139+196+91+194+136 = 886 [ OK ], 0 falhas;
+validate_v1 = 129 [ OK ], 0 falhas; audit_palette = FAIL=0, ALERTAS=1 (D-16: 251 cores vs alvo 128).
+Capturas: 12 de 14 byte a byte iguais as v0_*; v1_06 (Tween de colheita, <=1/255) e v1_14 (legenda nova) diferem por fase/texto.
+Resultado: nenhuma mecanica/arte alterada (36 PNGs identicos; scenes/, project.godot, tools/generate_resources.gd e validadores 1-7 intocados).

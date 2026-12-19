@@ -1,0 +1,25 @@
+﻿=== Varkhan 96x96 animado - regressao apos a integracao na cena de batalha ===
+Data: 2026-12-18
+Godot: 4.8-stable (official)
+
+Comandos (pasta do projeto):
+  $godot --headless --path . --script res://tools/validate_stageN.gd   (N = 1..7)
+  $godot --headless --path . --script res://tools/validate_v1.gd
+  $godot --headless --path . --quit-after 120
+
+Validadores (nenhum codigo de teste alterado):
+  validate_stage1 = 61 [ OK ], 0 falhas
+  validate_stage2 = 69 [ OK ], 0 falhas
+  validate_stage3 = 139 [ OK ], 0 falhas
+  validate_stage4 = 196 [ OK ], 0 falhas
+  validate_stage5 = 91 [ OK ], 0 falhas
+  validate_stage6 = 194 [ OK ], 0 falhas
+  validate_stage7 = 136 [ OK ], 0 falhas
+  validate_v1 = 129 [ OK ], 0 falhas
+
+Baseline V1 (docs/art_v1/logs/integrity_v1.txt): validate_stage1..7 = 886 [ OK ]; validate_v1 = 129 [ OK ]; FAIL=0, ALERTAS=1.
+Resultado: contagens identicas ao baseline; 0 falhas.
+
+Boot headless da cena principal (--quit-after 120) - saida completa:
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+

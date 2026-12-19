@@ -1,0 +1,68 @@
+﻿=== Etapa V0 - verificacao de integridade (pos-auditoria) ===
+Data: 2026-12-18 08:40:33
+Metodo: SHA256 de cada caminho listado em docs/audit_v0/manifest_before.txt (342 entradas),
+        recalculado no estado final do repositorio; novos arquivos listados ignorando .godot/.
+
+Arquivos do manifesto alterados: 0
+Arquivos do manifesto ausentes: 0
+
+Arquivos novos (fora de .godot/, ausentes do manifesto): 50
+  NEW ART_GUIDELINES.md
+  NEW docs/ART_AUDIT.md
+  NEW docs/audit_v0/captures/v0_01_monster_selection.png
+  NEW docs/audit_v0/captures/v0_02_farm_overview.png
+  NEW docs/audit_v0/captures/v0_03_player_walk_closeup.png
+  NEW docs/audit_v0/captures/v0_04_player_walk_down_closeup.png
+  NEW docs/audit_v0/captures/v0_05_farm_field_states.png
+  NEW docs/audit_v0/captures/v0_06_farm_harvest_feedback.png
+  NEW docs/audit_v0/captures/v0_07_inventory.png
+  NEW docs/audit_v0/captures/v0_08_sell_panel.png
+  NEW docs/audit_v0/captures/v0_09_forest_overview.png
+  NEW docs/audit_v0/captures/v0_10_forest_high_grass.png
+  NEW docs/audit_v0/captures/v0_11_soul_panel.png
+  NEW docs/audit_v0/captures/v0_12_battle_start.png
+  NEW docs/audit_v0/captures/v0_13_battle_after_attack.png
+  NEW docs/audit_v0/captures/v0_14_monster_catalog.png
+  NEW docs/audit_v0/logs/_assets_data_files.txt
+  NEW docs/audit_v0/logs/_assets_raw.txt
+  NEW docs/audit_v0/logs/_captures_list.txt
+  NEW docs/audit_v0/logs/_forest_nodes.txt
+  NEW docs/audit_v0/logs/_gen_art_funcs.txt
+  NEW docs/audit_v0/logs/_grep_dims.txt
+  NEW docs/audit_v0/logs/_grep_elements.txt
+  NEW docs/audit_v0/logs/_grep_fx.txt
+  NEW docs/audit_v0/logs/_grep_misc.txt
+  NEW docs/audit_v0/logs/_grep_shadow.txt
+  NEW docs/audit_v0/logs/_grep_shadow_usage.txt
+  NEW docs/audit_v0/logs/_grep_ui_layout.txt
+  NEW docs/audit_v0/logs/_grep_ui_text.txt
+  NEW docs/audit_v0/logs/_grep_world_areas.txt
+  NEW docs/audit_v0/logs/_monster_elements_raw.txt
+  NEW docs/audit_v0/logs/_player_camera.txt
+  NEW docs/audit_v0/logs/_scene_counts.txt
+  NEW docs/audit_v0/logs/_scenes_list.txt
+  NEW docs/audit_v0/logs/_ui_colors_raw.txt
+  NEW docs/audit_v0/logs/assets_dimensions.txt
+  NEW docs/audit_v0/logs/assets_palette_counts.txt
+  NEW docs/audit_v0/logs/assets_palette_total.txt
+  NEW docs/audit_v0/logs/audit_capture.log
+  NEW docs/audit_v0/logs/boot_main_scene.log
+  NEW docs/audit_v0/logs/integrity_after.txt
+  NEW docs/audit_v0/logs/validate_stage1.log
+  NEW docs/audit_v0/logs/validate_stage2.log
+  NEW docs/audit_v0/logs/validate_stage3.log
+  NEW docs/audit_v0/logs/validate_stage4.log
+  NEW docs/audit_v0/logs/validate_stage5.log
+  NEW docs/audit_v0/logs/validate_stage6.log
+  NEW docs/audit_v0/logs/validate_stage7.log
+  NEW docs/audit_v0/manifest_before.txt
+  NEW tools/audit_v0_capture.gd
+
+SHA256 dos entregaveis da V0:
+  1A9E91F43673550AD1C95CAC08C79279983A67EFA3CFB90A961F800204E6E0E7  ART_GUIDELINES.md
+  328759F400D54521099A9361C567DBB4352C1EAA7DEA24B9208A667649D0EA2C  docs/ART_AUDIT.md
+  DC07F048C344F815124CE38FBB41DD9ABA77240936F49B5D07B8178F960FB97E  tools/audit_v0_capture.gd
+  680AA2BEA2CA6C76FFED64F3BC77275343839111A2C2DFFA206CD0F59707D418  docs/audit_v0/manifest_before.txt
+
+Validadores (docs/audit_v0/logs/validate_stage1..7.log): 61+69+139+196+91+194+136 = 886 checagens [ OK ], 0 falhas.
+Resultado: NENHUM arquivo funcional (assets/, scenes/, scripts/, project.godot, tools/generate_*.gd, tools/validate_*.gd) foi alterado.

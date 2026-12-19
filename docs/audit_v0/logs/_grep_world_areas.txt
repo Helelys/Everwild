@@ -1,0 +1,58 @@
+﻿17: const PLOT_SCENE_PATH := "res://scenes/farming/plot.tscn"
+18: const FARM_FIELD_SCRIPT_PATH := "res://scripts/farming/farming_field.gd"
+19: const PLOT_CURSOR_TEXTURE_PATH := "res://assets/farming/plot_cursor.png"
+246: const DIRT_CENTER_COLUMN := 4         # linha 0, colunas 4..7
+247: const DIRT_CORNER_COLUMN := 8         # linha 0, colunas 8..11 (TL, TR, BR, BL)
+248: const DIRT_EDGE_ROW := 1              # linha 1, colunas 0..15 (mascara dos vizinhos)
+277: const EXIT_CLEARING := Rect2i(54, 20, 4, 4)
+278: const FARM_EXIT_POSITION := Vector2(57 * TILE_SIZE + 8, 23 * TILE_SIZE)  # base (920, 368)
+279: const FARM_EXIT_TARGET_REGION := &"forest"
+280: const FARM_EXIT_TARGET_SPAWN := &"from_farm"
+281: const FARM_FROM_FOREST_SPAWN_CELL := Vector2i(54, 21)
+282: const FARM_FROM_FOREST_FACING := PI     # olhando para a esquerda (saindo da porteira)
+290: const FOREST_GATE_TARGET_REGION := &"farm"
+310: const FOREST_CLEARINGS: Array[Dictionary] = [
+376: const FARM_ORIGIN := Vector2i(33, 25)
+377: const FARM_COLUMNS := 4
+378: const FARM_ROWS := 3
+379: const FARM_MARGIN := 1                # corredor de grama livre ao redor do canteiro
+443: for column in range(DIRT_CENTER_COLUMN, DIRT_CORNER_COLUMN + 4):
+447: atlas.create_tile(Vector2i(column, DIRT_EDGE_ROW))
+527: _reserve_rect(occupied, EXIT_CLEARING)
+528: _place_farm(root, occupied)
+538: _place_farm_exit(entities, root)
+542: _place_farm_spawns(root)
+575: return Vector2i(mask, DIRT_EDGE_ROW)
+578: return Vector2i(DIRT_CORNER_COLUMN, 0)
+580: return Vector2i(DIRT_CORNER_COLUMN + 1, 0)
+582: return Vector2i(DIRT_CORNER_COLUMN + 2, 0)
+584: return Vector2i(DIRT_CORNER_COLUMN + 3, 0)
+585: return Vector2i(DIRT_CENTER_COLUMN + _cell_hash(cell) % 4, 0)
+603: func _place_farm_exit(entities: Node2D, root: Node2D) -> void:
+608: gate.position = FARM_EXIT_POSITION
+609: gate.set("target_region", FARM_EXIT_TARGET_REGION)
+610: gate.set("target_spawn", FARM_EXIT_TARGET_SPAWN)
+613: print("Saida da fazenda -> %s em %s." % [FARM_EXIT_TARGET_REGION, gate.position])
+616: func _place_farm_spawns(root: Node2D) -> void:
+625: var from_forest := _spawn_marker("from_forest", _cell_center(FARM_FROM_FOREST_SPAWN_CELL), FARM_FROM_FOREST_FACING)
+639: func _place_farm(root: Node2D, occupied: Dictionary) -> void:
+640: # Canteiro (FarmingField): indicador de selecao + grade de lotes de plantio.
+642: field.name = "FarmingField"
+643: field.set_script(load(FARM_FIELD_SCRIPT_PATH))
+657: for row in FARM_ROWS:
+658: for column in FARM_COLUMNS:
+659: var cell := FARM_ORIGIN + Vector2i(column, row)
+672: for y in range(FARM_ORIGIN.y - FARM_MARGIN, FARM_ORIGIN.y + FARM_ROWS + FARM_MARGIN):
+673: for x in range(FARM_ORIGIN.x - FARM_MARGIN, FARM_ORIGIN.x + FARM_COLUMNS + FARM_MARGIN):
+677: print("Canteiro: %d lotes (%dx%d) a partir de %s." % [count, FARM_COLUMNS, FARM_ROWS, FARM_ORIGIN])
+981: func _is_forest_clearing(cell: Vector2i) -> bool:
+984: for clearing in FOREST_CLEARINGS:
+985: var center: Vector2i = clearing["center"]
+986: var radius: float = clearing["radius"]
+996: return _is_forest_clearing(cell)
+1019: if _is_forest_clearing(cell) or FOREST_ENTRY_RECT.has_point(cell):
+1076: # Porteira oeste da floresta: volta para a fazenda (regiao "farm").
+1079: gate.name = "ExitToFarm"
+1224: var open := _is_forest_clearing(cell) or FOREST_ENTRY_RECT.has_point(cell)
+1269: if not _is_forest_clearing(cell):
+1315: for marker_name: String in ["default", "from_farm"]:

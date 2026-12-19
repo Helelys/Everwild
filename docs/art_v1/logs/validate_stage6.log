@@ -1,0 +1,202 @@
+﻿Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+=== Validacao da Etapa 6 (combate por turnos) ===
+[ OK ] catalogo carrega os 14 monstros
+[ OK ] monstros do catalogo com sprite e atributos carregados
+[ OK ] GameState sem monstro antes da escolha
+[ OK ] GameState registra a escolha (Varkhan)
+[ OK ] GameState devolve o monstro escolhido do catalogo
+[ OK ] atributos reais de Varkhan usados como base (20/9/4/7)
+[ OK ] BattleMonster cria copias independentes
+[ OK ] copia mantem id, nome, elemento e sprite do catalogo
+[ OK ] copia comeca com HP cheio, atributos copiados e sem defesa ativa
+[ OK ] monstro cheio nao esta derrotado (ratio 1.0)
+[ OK ] from_monster_data(null) devolve null
+[ OK ] alterar uma copia nao contamina o catalogo nem outra copia
+[ OK ] dano zera o HP sem ficar negativo e monstro fica derrotado
+[ OK ] dano negativo e' ignorado
+[ OK ] ratio de HP zerado e' 0.0
+[ OK ] consume_defense devolve o efeito uma unica vez
+[ OK ] efeito de defesa ja consumido nao repete
+[ OK ] start rejeita monstro ausente
+[ OK ] start rejeita adversario ausente
+[ OK ] start rejeita monstro ja derrotado
+[ OK ] batalha inicia com monstro de GameState e adversario do catalogo
+[ OK ] lados da batalha: Varkhan (jogador) x Kaedron (adversario)
+[ OK ] HP inicial cheio e igual ao maximo (20/20 e 26/26)
+[ OK ] batalha comeca sem efeitos de defesa
+[ OK ] batalha comeca em andamento
+[ OK ] batalha comeca sem turnos e sem vencedor
+[ OK ] maior velocidade comeca: Varkhan (VEL 7) antes de Kaedron (VEL 4)
+[ OK ] log inicial informa os combatentes e quem comeca pela velocidade
+[ OK ] adversario mais rapido (Nerith, VEL 8) comeca a batalha
+[ OK ] jogador nao age fora do seu turno (adversario mais rapido)
+[ OK ] adversario age e devolve o turno ao jogador
+[ OK ] batalha com velocidade empatada inicia
+[ OK ] empate de velocidade e' deterministico (jogador comeca)
+[ OK ] log do empate informa a velocidade igual (5)
+[ OK ] dano base: 9 - 6 = 3 (Varkhan x Kaedron)
+[ OK ] dano base: 9 - 8 = 1 (Varkhan x Sylvarn)
+[ OK ] dano base: 6 - 6 = 1 (empate vira dano minimo)
+[ OK ] dano base: 7 - 4 = 3 (Kaedron x Varkhan)
+[ OK ] dano minimo nunca inferior a 1
+[ OK ] defesa reduz 50% arredondando para baixo
+[ OK ] dano defendido tambem respeita o minimo 1
+[ OK ] attack_damage sem defesa = 3
+[ OK ] attack_damage com defesa = 1 e nao consome o efeito (quem consome e' a resolucao)
+[ OK ] attack_damage com atacante nulo = 0
+[ OK ] ataque do jogador: 3 de dano em Kaedron
+[ OK ] HP do adversario atualizado (26 -> 23) e do jogador intacto
+[ OK ] mensagem informa quem atacou, quem recebeu e o dano causado
+[ OK ] mensagem do ataque entra no historico da batalha
+[ OK ] ataque com ataque igual a defesa causa 1 de dano (26 -> 25)
+[ OK ] Defender e' aceito no turno do jogador e nao causa dano
+[ OK ] Defender ativa o efeito, nao recupera vida e nao fere o adversario
+[ OK ] mensagem informa que o monstro esta se defendendo
+[ OK ] apos Defender o turno passa ao adversario
+[ OK ] ataque contra defensor: 3 de dano base reduzidos para 1 (50%)
+[ OK ] HP do defensor cai de 20 para 19 (defesa nao cura)
+[ OK ] efeito de defesa consumido pelo primeiro ataque recebido
+[ OK ] mensagens do ataque defendido mostram a reducao e o dano final
+[ OK ] jogador volta a atacar no seu turno
+[ OK ] defesa nao persiste: segundo ataque causa 3 de dano (19 -> 16)
+[ OK ] adversario com vida baixa escolhe Defender (sem causar dano)
+[ OK ] jogador continua com defesa ativa apos o turno do adversario
+[ OK ] Defender novamente nao acumula efeitos (mensagem avisa)
+[ OK ] adversario nao repete Defender e o dano reduzido e' apenas 50% (3 -> 1), consumindo o efeito
+[ OK ] jogador nao age em batalha nao iniciada
+[ OK ] jogador age no seu turno
+[ OK ] turno passa ao adversario apos a acao do jogador
+[ OK ] sinal turn_changed emitido para o adversario
+[ OK ] acoes do jogador bloqueadas no turno do adversario
+[ OK ] tentativas fora do turno nao alteram a batalha
+[ OK ] adversario age e o turno volta ao jogador
+[ OK ] turnos alternam um a um (2 acoes executadas)
+[ OK ] turno automatico do adversario bloqueado no turno do jogador
+[ OK ] acoes e lados invalidos sao recusados sem gastar turno
+[ OK ] jogador volta a agir e Defender tambem passa o turno
+[ OK ] battle_finished nao e' emitido com a batalha em andamento
+[ OK ] IA prioriza Atacar com vida cheia
+[ OK ] IA e' deterministica (mesmo estado, mesma acao)
+[ OK ] IA acima do limite de vida continua atacando (10/26)
+[ OK ] IA com vida baixa escolhe Defender (9/26)
+[ OK ] IA nao repete Defender enquanto o efeito esta ativo
+[ OK ] IA nao repete Defender em turnos seguidos (alterna com ataque)
+[ OK ] IA nao escolhe acao para monstro derrotado
+[ OK ] IA nao escolhe acao sem combatentes
+[ OK ] adversario com vida cheia ataca automaticamente (Varkhan 20 -> 17)
+[ OK ] adversario com vida baixa (9/26) defende automaticamente sem causar dano
+[ OK ] ataque do jogador contra adversario defendendo causa dano reduzido e consome a defesa
+[ OK ] cada acao (jogador ou adversario) conta um turno
+[ OK ] vitoria: ataque que zera o HP do adversario encerra a batalha
+[ OK ] vitoria do jogador: adversario em HP 0 e vencedor registrado
+[ OK ] battle_finished emitido uma vez com PLAYER_VICTORY
+[ OK ] mensagens informam a derrota do adversario e a vitoria do jogador
+[ OK ] apos o fim nenhum lado pode agir
+[ OK ] acoes apos o fim sao bloqueadas (battle_over)
+[ OK ] acoes tardias nao alteram nada nem reemitem battle_finished
+[ OK ] derrota: ataque do adversario que zera o HP do jogador encerra a batalha
+[ OK ] derrota do jogador: HP 0 e adversario vencedor
+[ OK ] battle_finished emitido uma vez com PLAYER_DEFEAT
+[ OK ] mensagens informam a derrota do jogador
+[ OK ] apos a derrota nenhuma acao e' aceita e o HP permanece 0
+[ OK ] derrota encerra os turnos imediatamente
+[ OK ] dados originais do catalogo (recursos, nomes e atributos) permanecem intactos
+[ OK ] catalogo continua com os mesmos monstros cadastrados
+--- Parte 8: cena de batalha (interface, cliques e resultado) ---
+[ OK ] battle_scene.tscn carregada
+[ OK ] cena de batalha inicia ao carregar
+[ OK ] monstro do jogador vem de GameState (Varkhan)
+[ OK ] adversario controlado do catalogo (Kaedron)
+[ OK ] area superior e inferior com sprite, nome, elemento, barra e HP
+[ OK ] area de mensagens e area de acoes presentes
+[ OK ] sprites dos monstros usam os assets do catalogo
+[ OK ] nomes e elementos exibidos nas duas areas
+[ OK ] barras de vida comecam cheias (26/26 e 20/20)
+[ OK ] valores de HP atual e maximo exibidos
+[ OK ] botoes Atacar e Defender visiveis e habilitados no turno do jogador
+[ OK ] resultado e retorno ocultos durante a batalha
+[ OK ] rotulo de turno indica o jogador
+[ OK ] mensagens iniciais da batalha exibidas
+[ OK ] clicar em Atacar executa o ataque uma unica vez (26 -> 23)
+[ OK ] durante a resolucao os botoes ficam desabilitados
+[ OK ] cliques repetidos durante a resolucao sao ignorados
+[ OK ] barra e valor de HP do adversario atualizados apos o ataque
+[ OK ] turno passa ao adversario apos o ataque do jogador
+[ OK ] rotulo indica o turno do adversario
+[ OK ] adversario executa o turno automaticamente
+[ OK ] turno volta ao jogador com o dano do adversario aplicado (20 -> 17)
+[ OK ] barra e valor de HP do jogador atualizados
+[ OK ] botoes reabilitados no turno do jogador
+[ OK ] mensagens do turno informam os dois ataques e os danos
+[ OK ] rotulo volta a indicar o jogador
+[ OK ] botao Defender ativa a defesa no turno do jogador
+[ OK ] botoes continuam bloqueados durante a defesa e o turno do adversario
+[ OK ] mensagem informa que o monstro esta se defendendo
+[ OK ] defesa reduz o ataque seguinte em 50% (3 -> 1; HP 17 -> 16)
+[ OK ] efeito de defesa consumido no unico ataque recebido
+[ OK ] barra e valor de HP refletem o dano reduzido
+[ OK ] mensagem informa a reducao do dano pela defesa
+[ OK ] botoes reabilitados apos o turno do adversario
+[ OK ] golpe que zera o HP encerra a batalha imediatamente na vitoria
+[ OK ] adversario derrotado com HP 0 e sem turno pendente
+[ OK ] acoes bloqueadas apos o fim da batalha
+[ OK ] opcao de retornar aparece ao fim da batalha
+[ OK ] mensagem de vitoria exibida na interface
+[ OK ] barra e valor de HP do adversario zerados
+[ OK ] rotulo indica batalha encerrada
+[ OK ] mensagens informam a derrota do adversario e a vitoria
+[ OK ] cliques apos o fim nao executam novas acoes
+[ OK ] botao Voltar emite return_requested com o resultado
+[ OK ] batalha fecha ao clicar em Voltar
+[ OK ] segunda batalha usa Sylvarn (GameState) x Nerith (adversario configurado)
+[ OK ] adversario mais rapido comeca a batalha na interface
+[ OK ] botoes bloqueados antes do primeiro turno do jogador
+[ OK ] clique antes do turno do jogador e' ignorado
+[ OK ] adversario age sozinho no inicio (Sylvarn 24 -> 23) e devolve o turno
+[ OK ] interface atualizada e acoes liberadas no turno do jogador
+[ OK ] ataque do jogador passa o turno ao adversario com o jogador em 1 de HP
+[ OK ] derrota: ataque do adversario zera o HP do jogador e encerra a batalha
+[ OK ] derrota encerra os turnos imediatamente (jogador em HP 0)
+[ OK ] mensagem de derrota exibida na interface
+[ OK ] acoes bloqueadas e opcao de retorno disponivel na derrota
+[ OK ] rotulo indica batalha encerrada na derrota
+[ OK ] cliques apos a derrota nao executam acoes
+[ OK ] sem escolha em GameState a batalha nao inicia
+[ OK ] acoes bloqueadas quando a batalha nao pode iniciar
+[ OK ] aviso explica que falta a escolha inicial
+--- Parte 9: acesso temporario de teste (battle_test.tscn) ---
+[ OK ] battle_test.tscn carregada (acesso temporario de teste)
+[ OK ] cena de teste registra escolha controlada so quando nao ha escolha
+[ OK ] hub do teste mostra monstro do jogador e adversario
+[ OK ] botao Iniciar batalha disponivel no teste
+[ OK ] cena de teste abre a batalha isolada
+[ OK ] batalha de teste usa o monstro de GameState e o adversario controlado
+[ OK ] batalha de teste chega ao resultado
+[ OK ] batalha de teste oferece a opcao de retornar
+[ OK ] Voltar encerra a batalha de teste
+[ OK ] hub do teste reaparece apos a batalha
+[ OK ] cena de teste respeita escolha ja confirmada em GameState
+[ OK ] hub do teste mostra a escolha real (Nerith)
+--- Parte 10: inventario, dinheiro e fazenda intactos ---
+[ OK ] cena principal carregada para o teste de estado
+[ OK ] cena principal do jogo continua sendo main.tscn
+[ OK ] Inventory, Economy e Regions presentes em main.tscn
+[ OK ] main carrega com escolha confirmada (sem selecao aberta)
+[ OK ] nenhuma cena/canal de batalha permanente na interface principal
+[ OK ] FarmingField presente na fazenda
+[ OK ] lotes de referencia da fazenda encontrados
+[ OK ] batalha usa o monstro confirmado em GameState (Nerith)
+[ OK ] batalha completa terminou com derrota em 20 turnos
+[ OK ] inventario inalterado apos a batalha (3 cenouras, nenhum item novo)
+[ OK ] nenhum rubi ou alma concedido pela batalha
+[ OK ] dinheiro inalterado apos a batalha (45 moedas, sem recompensa)
+[ OK ] batalha nao altera inventario nem carteira (sem sinais de mudanca)
+[ OK ] estado da fazenda inalterado (todos os lotes)
+[ OK ] lotes de referencia preservados (plantado/regado e preparado)
+[ OK ] interface principal segue intacta apos a batalha
+[ OK ] jogador livre e escolha em GameState preservada
+[ OK ] dados originais do catalogo (recursos, nomes e atributos) permanecem intactos
+[ OK ] catalogo continua com os mesmos monstros cadastrados
+---
+TODAS AS VERIFICACOES PASSARAM

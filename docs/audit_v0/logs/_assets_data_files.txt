@@ -1,0 +1,17 @@
+﻿assets\characters\player\player_frames.tres
+assets\environment\forest_tileset.tres
+assets\environment\ground_tileset.tres
+assets\monsters\caldrak.tres
+assets\monsters\draeven.tres
+assets\monsters\elarion.tres
+assets\monsters\kaedron.tres
+assets\monsters\morvane.tres
+assets\monsters\myrthalis.tres
+assets\monsters\nerith.tres
+assets\monsters\nymbryalis.tres
+assets\monsters\ravok.tres
+assets\monsters\sylvarn.tres
+assets\monsters\thalassor.tres
+assets\monsters\varkhan.tres
+assets\monsters\verdaryn.tres
+assets\monsters\zarveth.tres

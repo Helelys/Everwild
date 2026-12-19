@@ -1,0 +1,103 @@
+﻿Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+=== Validacao da Etapa 5 (monstros e selecao inicial) ===
+[ OK ] catalogo com 14 monstros cadastrados
+[ OK ] selecao inicial oferece 4 monstros
+[ OK ] ids do catalogo sao unicos
+[ OK ] os 4 iniciais abrem a ordem do catalogo
+[ OK ] starter_monsters devolve os 4 recursos
+[ OK ] wild_ids/wild_monsters devolvem as 10 criaturas selvagens
+[ OK ] id desconhecido nao existe no catalogo
+[ OK ] get_monster desconhecido devolve null
+[ OK ] monstros com id valido, nome unico, descricao, sprite e atributos positivos
+[ OK ] get_all devolve os 14 monstros
+[ OK ] Varkhan (varkhan): Fogo, 20/9/4/7
+[ OK ] Sylvarn (sylvarn): Grama, 24/6/8/5
+[ OK ] Nerith (nerith): Água / Grama, 22/6/6/8
+[ OK ] Kaedron (kaedron): Normal, 26/7/6/4
+[ OK ] element_name() traduz os elementos
+[ OK ] clear_selection zera a escolha
+[ OK ] GameState aceita monstro do catalogo
+[ OK ] escolha confirmada fica disponivel por id e por recurso
+[ OK ] clear_selection prepara uma nova partida
+--- Parte 1: nova partida abre a selecao inicial ---
+[ OK ] cena principal carregada
+[ OK ] Regions, Inventory, Economy e GameUI presentes em main.tscn
+[ OK ] jogador encontrado pelo RegionManager
+[ OK ] tela de selecao de monstro presente em game_ui.tscn
+[ OK ] nova partida comeca sem monstro confirmado
+[ OK ] GameState sem escolha antes da confirmacao
+[ OK ] selecao inicial aberta automaticamente em uma nova partida
+[ OK ] jogador bloqueado enquanto a selecao esta aberta
+[ OK ] inventario e venda fechados durante a selecao
+--- Parte 2: cartoes, destaque e navegacao ---
+[ OK ] selecao mostra 4 opcoes
+[ OK ] opcoes na ordem do catalogo (varkhan, nerith, sylvarn, kaedron)
+[ OK ] 4 cartoes instanciados no painel de opcoes
+[ OK ] cada cartao mostra sprite, nome, elemento, descricao e os 4 atributos
+[ OK ] primeiro monstro (Varkhan) destacado ao abrir
+[ OK ] apenas o cartao selecionado tem estilo de destaque
+[ OK ] mensagem indica o monstro selecionado
+[ OK ] select_option aceita monstro da lista
+[ OK ] destaque vai para Nerith (nerith)
+[ OK ] estilo de destaque acompanha a selecao
+[ OK ] select_option ignora id fora da selecao
+[ OK ] selecao permanece apos tentativa invalida
+[ OK ] hover destaca o cartao sob o mouse
+[ OK ] sair com o mouse devolve o estilo normal
+[ OK ] clique no cartao seleciona o monstro
+[ OK ] clique move o destaque visual
+--- Parte 3: bloqueio do mundo durante a selecao ---
+[ OK ] atalho de inventario bloqueado durante a selecao
+[ OK ] tecla de confirmar (ui_accept) pede confirmacao
+[ OK ] Esc cancela a pergunta sem fechar a selecao
+[ OK ] jogador nao se move enquanto a selecao esta aberta
+--- Parte 4: confirmacao em dois passos ---
+[ OK ] botoes 'Escolher', 'Sim, iniciar' e 'Voltar' presentes
+[ OK ] estado inicial: apenas 'Escolher' visivel e habilitado
+[ OK ] clicar em 'Escolher' pede confirmacao
+[ OK ] confirmacao mostra 'Sim, iniciar' e 'Voltar'
+[ OK ] mensagem pergunta se confirma o monstro selecionado
+[ OK ] pergunta ainda nao confirma a escolha
+[ OK ] 'Voltar' cancela a confirmacao
+[ OK ] destaque mantido apos voltar
+[ OK ] escolher outro cartao cancela a pergunta pendente
+[ OK ] novo cartao fica selecionado
+[ OK ] confirmar registra a escolha em GameState
+[ OK ] GameState guarda Varkhan (varkhan)
+[ OK ] sinal monster_selected emitido uma vez com o id escolhido
+[ OK ] selecao fecha ao confirmar
+[ OK ] jogador liberado ao confirmar
+[ OK ] main expoe o monstro escolhido
+[ OK ] selecao fechada nao aceita nova confirmacao
+--- Parte 5: jogo liberado apos confirmar ---
+[ OK ] inventario abre normalmente apos a selecao
+[ OK ] Esc fecha o inventario (UI da Etapa 3 intacta)
+[ OK ] jogador volta a se mover apos confirmar
+--- Parte 6: troca de regiao e listas de encontros ---
+[ OK ] fazenda e floresta no catalogo de regioes
+[ OK ] transicao fazenda -> floresta
+[ OK ] floresta ativa apos a transicao
+[ OK ] trocar de regiao nao reabre a selecao inicial
+[ OK ] escolha permanece em GameState apos trocar de regiao
+[ OK ] jogador continua livre na floresta
+[ OK ] instancias das duas regioes disponiveis
+[ OK ] fazenda sem monstros configurados (dia e noite vazios)
+[ OK ] configuracao de encontros da floresta vinculada a regiao
+[ OK ] floresta de dia: 7 criaturas selvagens
+[ OK ] floresta de noite: 6 criaturas selvagens
+[ OK ] has_monster() respeita o periodo (dia)
+[ OK ] ids das entradas existem no catalogo e pesos sao positivos
+[ OK ] pesos de dia e de noite somam 100 na floresta
+[ OK ] nenhum encontro/combate instanciado nas regioes
+[ OK ] nenhum sprite de monstro no mundo (sem spawns nesta etapa)
+[ OK ] transicao floresta -> fazenda
+[ OK ] retorno a fazenda mantem a selecao fechada
+[ OK ] escolha permanece em GameState no retorno a fazenda
+--- Parte 7: estado permanece em uma nova carga da cena ---
+[ OK ] GameState mantem a escolha entre cargas da cena
+[ OK ] com escolha confirmada, a selecao nao reabre ao carregar a cena
+[ OK ] jogador ja comeca liberado quando a escolha esta confirmada
+[ OK ] main devolve o monstro escolhido em GameState
+---
+TODAS AS VERIFICACOES PASSARAM

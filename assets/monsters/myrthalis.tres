@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/monsters/monster_data.gd" id="1_6cvye"]
+[ext_resource type="Texture2D" path="res://assets/monsters/myrthalis.png" id="2_g5c8m"]
+
+[resource]
+script = ExtResource("1_6cvye")
+id = &"myrthalis"
+display_name = "Myrthalis"
+element = 2
+has_secondary_element = true
+secondary_element = 1
+description = "Sapo samurai dos brejos com armadura de vitoria-regia. Disciplinado, luta com espada de bambu e lamina de agua."
+sprite = ExtResource("2_g5c8m")
+base_hp = 22
+base_attack = 6
+base_defense = 5
+base_speed = 6
+soul_chance = 45

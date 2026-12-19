@@ -1,0 +1,161 @@
+=== Reforma Visual V2 - LOTE 2 (Nymbryalis, Zarveth e Caldrak) ===
+Data: 2026-12-18
+Metodo: SHA256 conferido contra tres referencias:
+  (A) estado imediatamente anterior ao Lote 2 - docs/art_v2/logs/batch2_hashes_before.txt (33 caminhos)
+  (B) entrega do ajuste do Lote 1 - hashes dos entregaveis em docs/art_v2/logs/integrity_batch1_ajuste.txt (89 caminhos)
+  (C) manifesto V0 - docs/audit_v0/manifest_before.txt (342 entradas)
+
+(A) vs estado anterior ao Lote 2: alterados=5 iguais=28
+  MOD docs/art_v2/README.md
+  MOD scripts/combat/battle_scene.gd
+  MOD tools/_preview/check_anim_layout.gd
+  MOD tools/_preview/check_batch1_paths.gd
+  MOD tools/_preview/fit_check.gd
+  (esperados: scripts/combat/battle_scene.gd (ANIM_SETS + ANIM_LAYOUT do Lote 2),
+   docs/art_v2/README.md (documentacao do lote) e os 3 rascunhos de conferencia em
+   tools/_preview/ (check_batch1_paths.gd, fit_check.gd, check_anim_layout.gd), que
+   passaram a incluir as criaturas novas)
+
+(B) vs ajuste do Lote 1: alterados=2 ausentes=0
+  MOD docs/art_v2/README.md
+  MOD scripts/combat/battle_scene.gd
+
+(C) manifesto V0: alterados=19 ausentes=0 PNGs de assets/** diferentes=0
+  MOD assets/characters/player/player_frames.tres
+  MOD assets/environment/ground_tileset.tres
+  MOD scenes/combat/battle_scene.tscn
+  MOD scripts/combat/battle_scene.gd
+  MOD scripts/combat/battle_test.gd
+  MOD scripts/ui/game_ui.gd
+  MOD scripts/ui/inventory_panel.gd
+  MOD scripts/ui/monster_selection.gd
+  MOD scripts/ui/sell_panel.gd
+  MOD scripts/ui/soul_inventory_panel.gd
+  MOD tools/_preview/stage6_01_battle_initial.png
+  MOD tools/_preview/stage6_02_player_turn.png
+  MOD tools/_preview/stage6_03_after_attack_round.png
+  MOD tools/_preview/stage6_04_player_defending.png
+  MOD tools/_preview/stage6_05_after_defend_round.png
+  MOD tools/_preview/stage6_06_battle_victory.png
+  MOD tools/_preview/stage6_07_battle_defeat.png
+  MOD tools/_preview/stage6_08_battle_test_hub.png
+  MOD tools/generate_pixel_art.gd
+  Arquivos novos desde a V0 (fora de .godot/ e tools/_preview/): 851
+
+Cenario (incidente do editor): SHA256 de scenes/main.tscn:
+  3C1CBE3E2F0F0F03E2747BEFAFC7BA88CB02143ABFDDC85D8BED9F159E5079CD  scenes/main.tscn
+  = hash do manifesto V0 (nenhum resave do editor nesta rodada)
+
+Validadores e auditoria (logs desta rodada em docs/art_v2/logs/):
+  === validate_stage1: OK=61 FALHA=0 exit=0 ===
+  === validate_stage2: OK=69 FALHA=0 exit=0 ===
+  === validate_stage3: OK=139 FALHA=0 exit=0 ===
+  === validate_stage4: OK=196 FALHA=0 exit=0 ===
+  === validate_stage5: OK=91 FALHA=0 exit=0 ===
+  === validate_stage6: OK=194 FALHA=0 exit=0 ===
+  === validate_stage7: OK=136 FALHA=0 exit=0 ===
+  === validate_v1: OK=129 FALHA=0 exit=0 ===
+  audit_palette -- --summary: FAIL=0 | ALERTAS=1
+  boot headless (--quit-after 120): apenas o banner do engine (70 bytes)
+  fit_check.gd (8 criaturas no painel 240x126): Estouros: 0
+  check_anim_layout.gd: FALHAS=0
+  determinismo (batch2_determinism.log): 16 de 16 folhas/SpriteFrames identicos em 2 execucoes
+
+SHA256 dos entregaveis do Lote 2:
+  500FF6FCC0FEDA9EFC02CFF65E2B62EBC79D502EE4786AC16E02857DE9C8E550  art/caldrak/caldrak_frames.tres
+  35D61EE653E8CBD7900FD7C11DC1DA965E7B0D240655048EC9EEF8244F680902  art/caldrak/caldrak_sheet.png
+  F1C4EA35B6B79089F9E744AD52F93CB2DB5C01D20AEB7D5C6B60D880BEBBE182  art/nymbryalis/nymbryalis_frames.tres
+  152112525CE61C859D5450B8F83DAC99457C02DEEA23514E82113BF078AFD5E0  art/nymbryalis/nymbryalis_sheet.png
+  654DBAA6C73A1CD7EB4F80F3CA1761A38DBB4FE4563D714218A2E98BBC1FA90E  art/zarveth/zarveth_frames.tres
+  F664034D24CC74277E79DDC01BF037F93ADB84899EAFE1BFA7405FD359AA73A1  art/zarveth/zarveth_sheet.png
+  635547883A88D40EC09F7EA29D9626407723BD858B4EA29FA57FE9496E80854C  docs/art_v2/captures/b2_caldrak_1_entrance.png
+  CFC2050F2667F76BD9461B3D782D31446FACB403009744A2D8920DDCE52796BB  docs/art_v2/captures/b2_caldrak_2_idle.png
+  15BADCE0494394D7CB6FD7FD4B461D8A37B2B205B214F81C0EB5DD87A2ED24D7  docs/art_v2/captures/b2_caldrak_3_attack.png
+  E8AD500860AE4B2462F27D74F03F22616C30CAE3EE66B6B2DE2FF5AE529D057B  docs/art_v2/captures/b2_caldrak_4_hit.png
+  C646A6A1D928D86A37AC261C5D77A0E8F406F646D27514965CA1D66131B3A293  docs/art_v2/captures/b2_caldrak_5_defeat.png
+  44A0E9CED6798476EF46A84F95612C1596A7AB8D998AC37519521449CA3A3D38  docs/art_v2/captures/b2_caldrak_enemy_defeat.png
+  F754C8F4149DE5D06F836CA642AF25895AC0DCFFC5D44E783530D813AF982E1B  docs/art_v2/captures/b2_caldrak_enemy_idle.png
+  5A5374150A802667A752E3B113F298AAA6A4FEED48336FC6315ADA4E9B2011C2  docs/art_v2/captures/b2_nymbryalis_1_entrance.png
+  E2025E09C33904DA8F496B8834EEC2282EE3002BD6465401CDA67CEF423D84AF  docs/art_v2/captures/b2_nymbryalis_2_idle.png
+  CF56631E48A4FA44BB94138DD8BD4A421956C8356CE63C905A28D237A3F1374D  docs/art_v2/captures/b2_nymbryalis_3_attack.png
+  BFFDE75720E4413DFF609DADDBFC404405E6D733F6E262A999BC62A6F9D036F6  docs/art_v2/captures/b2_nymbryalis_4_hit.png
+  62B7243BC375E6BBECD27F981792EEEE2C639337E5053FD8572FC06D3DD3078E  docs/art_v2/captures/b2_nymbryalis_5_defeat.png
+  87AE543991613B28D2B1F2E628EF9B453FAEDD044BCD7AF266DBAB273D2AC754  docs/art_v2/captures/b2_nymbryalis_enemy_defeat.png
+  F56D249E4D50BBF99F1255C5D44E95B6E79F35FC51C146E7D0125B9EC80096F7  docs/art_v2/captures/b2_nymbryalis_enemy_idle.png
+  8741F7812CB89EF3B671A4343E2E3D5949014CC49633BE607C480FC6F9B583F6  docs/art_v2/captures/b2_pair_caldrak_nymbryalis_attack.png
+  3639F0CE6BB795FB9AB4FDF132A5EFB62946620165DEFEBAA0103CC75C565578  docs/art_v2/captures/b2_pair_caldrak_nymbryalis_idle.png
+  2F4C16A9BA26DFFCDEEDE949CD21224CCB101D055E5FB087D6F9D2371AF26E47  docs/art_v2/captures/b2_pair_zarveth_thalassor_attack.png
+  E0AC52436E015DA5BF3640937C77455EDFC2D470B6BDA71E514FFFEBFFE3CD5E  docs/art_v2/captures/b2_pair_zarveth_thalassor_idle.png
+  753A7FF894ECD531C57974B3B7CE090C1C2D101E56BFECA260B6448E666F6A4B  docs/art_v2/captures/b2_zarveth_1_entrance.png
+  A2C6C4F9A7F41A364381743796DFBA4DE1B1B2A9E437FAF1317DFE9106A6AF32  docs/art_v2/captures/b2_zarveth_2_idle.png
+  E51EBDE691A75FF575E2B56D9997F2D7050B42F6E90AD6CD4E85E87C8AEACA36  docs/art_v2/captures/b2_zarveth_3_attack.png
+  AE58707B99DC3CF9C610027EFCA4A7533794CDB2BD00C3DF5E0030A89BCA3E5D  docs/art_v2/captures/b2_zarveth_4_hit.png
+  177AEB40F37583C82EF5673A5AEFF329EB7BED8B19A61AC44CA4454B3718744C  docs/art_v2/captures/b2_zarveth_5_defeat.png
+  D69D8814F620574A4D1836FD0091F6F5C79D3E180A526E2643AA94953C58BE76  docs/art_v2/captures/b2_zarveth_enemy_defeat.png
+  AE4D566C28FA6FDFC9DF68736CCDEE6893FB71F1B26C54F2192A57963B08614B  docs/art_v2/captures/b2_zarveth_enemy_idle.png
+  32DC610E6CB7EBBEE2E5938AEA2BC87C12AD6834A1279D0E1341702027C6D20B  docs/art_v2/logs/batch2_audit_detail.log
+  CB7F7372A756B7705EE4FA0A8350084AD4A80ADD46E012E85A4CB6C2AA4B897F  docs/art_v2/logs/batch2_audit_summary.log
+  BA9380B4CC8D5971E15B40BF016E1B772202438F113ECA933D4EDEEF723FC0EA  docs/art_v2/logs/batch2_boot.log
+  41DACB54CEE5039F90D296CB7271BD20CC50C7B0FD8049C495F977A0AB39D7C9  docs/art_v2/logs/batch2_capture.log
+  5FA96C7E11C12CC1A1C18DDE3B40ED2F6A0540D02E0B3B41A46742430D3F02B5  docs/art_v2/logs/batch2_checks.log
+  0A4D41AAF928115732E79ECFCBEF32730EC37F0DC27A127A333F0F2BC67BD897  docs/art_v2/logs/batch2_determinism.log
+  7D3EA4EDF69C867FA914D587E263FDF9C8337EF0359DDD188401905EAAD47BBF  docs/art_v2/logs/batch2_generate.log
+  6FF49302D1A8559A27695A6318625AA3FE4CCA6A52AC7FB777EEA0B5CE7A64E9  docs/art_v2/logs/batch2_hashes_before.txt
+  F2C6627817605E4E1B5FEFEA5FDEE4B2A29128F1F40E8C9A6ECDBBB70738F3F9  docs/art_v2/logs/batch2_present.log
+  569AC885A9E0E7C079CF86FB5C810A16EEC71281D8E55DB8D9BFCA5D5EC1A43F  docs/art_v2/logs/batch2_regression.log
+  477D130047567F30FC09BBA048965F038B4E5EDFD3C109600804D49644F94834  docs/art_v2/presentation/b2_attack_defeat_art.png
+  4F584E05ADB38BF15E909B9C124298293EFF3B067D08A8EDFA8563B1A7DB350E  docs/art_v2/presentation/b2_attack_defeat_battle.png
+  E60B5A6A8E2A5AB304E69245B410521B58C4FBE48D999126A50D9C375D7F4B09  docs/art_v2/presentation/b2_attack_strips.png
+  6873E392813E34D36D833E084CF8E3AF34E548FBD5DBD6F200911A18F6EEEAB2  docs/art_v2/presentation/b2_battle_lineup.png
+  08568A68F83189B8FD7522F199116DADF8CA68696FC386896EF4FA5303FF2322  docs/art_v2/presentation/b2_battle_states.png
+  F89C3966FA006161150742C202CB27E886E3EB959DE6BAEE68F35B28F70E3348  docs/art_v2/presentation/b2_defeat_strips.png
+  663DB42E3E4DBC944D4E6B7C3AF28BC0C8BF5D9F9ADEE0CC2F73FB65DA0BE540  docs/art_v2/presentation/b2_enemy_panels.png
+  7EF9E84EB27E9DD22C7D569E01743498C9615CD997F4CD23E6032AC8C68E6B13  docs/art_v2/presentation/b2_lineup.png
+  75F5DDCA3FA3B2D2FFD11A4252EFEFAC6DB2372F1E006A499A69F650D47D9EDB  docs/art_v2/presentation/b2_lineup_with_previous.png
+  007B4CEF759245953F8AB716984AE0C61AB7D5268B925D2DD88EB795D045863B  docs/art_v2/presentation/b2_pair_panels.png
+  E42686E37E23475CE61BC939AEDABD5CD93630B411E52356B2F1B8E7E8AA76A8  docs/art_v2/presentation/b2_real_scale_lineup.png
+  5A98FA0DBED99D57647A3F53D5CF5B3E1111C40E3BDB2EB354FAA45AA159D4C8  docs/art_v2/presentation/b2_silhouettes.png
+  56895C78777E441339B2E74E0CFD161E74A09F5C21CE0FB0223CD2B303138346  docs/art_v2/presentation/b2_silhouettes_with_previous.png
+  19F0D81C1F7972995B5B9E4AE051186BF668DE8EDDD9AEA47A9905758B150FA8  docs/art_v2/presentation/b2_zoom2x_lineup.png
+  6E5B246C2C6C776862E8DCA901E577E30AD06085C2487B7835E2434328727137  docs/art_v2/presentation/caldrak_b2_battle_states.png
+  14EFB788FFAE28B46E2AFA844FC016D0EE60FC11B08A546E5B0AF5387A5D3C53  docs/art_v2/presentation/caldrak_b2_idle.png
+  C388A17108BDAFAB5475672FFD6C95E929FDC28BF04FAF9A2D9B68A84A57331D  docs/art_v2/presentation/caldrak_b2_states.png
+  CDD9753CBE17406E236210693C29DFDA670D5F95DB9DA6F253BB47B71AF3914E  docs/art_v2/presentation/nymbryalis_b2_battle_states.png
+  6B49DF3CDDF10A8F6470247B5BCA32CD1F60C4BF582A75204A3E14F45C2D3F88  docs/art_v2/presentation/nymbryalis_b2_idle.png
+  FC0B96FD44423DFE49818D6F9DFE39B58CA9088F238ED4A930D5A957C8B8A5CF  docs/art_v2/presentation/nymbryalis_b2_states.png
+  0AA816A8DF7071061184A3CD96951DA6CCB1F6C2E729D57343BE7B954F8017A8  docs/art_v2/presentation/zarveth_b2_battle_states.png
+  2A08F80F92FCD4EDE863E173731156061E35454321FE0687501766CFAF2136F9  docs/art_v2/presentation/zarveth_b2_idle.png
+  6A436A905465423C298875D494B671D9734109D988AF8F920A9E8DFC23FCC8CA  docs/art_v2/presentation/zarveth_b2_states.png
+  685C4A5E061DA8C7C2BD897CFC8A6EF5B2C5D48E146698916A9851EE6DA38870  docs/art_v2/README.md
+  3C1CBE3E2F0F0F03E2747BEFAFC7BA88CB02143ABFDDC85D8BED9F159E5079CD  scenes/main.tscn
+  41B8842446B8623AD366BEA84830012637ECDD98D40C389BB699341BADB03EE8  scripts/combat/battle_scene.gd
+  B3921450C94A238D71461994E1BEEF2320B9E311AAEE26F5403F5A896FB915A4  tools/audit_palette.gd
+  ACD9BE46E18EEE931C9F088F5D32C8D767AD35A1731F3E81909E5D64D0DA0653  tools/audit_palette_core.gd
+  DC07F048C344F815124CE38FBB41DD9ABA77240936F49B5D07B8178F960FB97E  tools/audit_v0_capture.gd
+  50ABB9007B20F233A737BC9529D4B7779D62D85F19002E2661228844CF66C753  tools/caldrak_art.gd
+  8AF4C5AC55D593FA033908ECAFD2BED0A69144C628F164DCCE96C05CF45E8573  tools/capture_art.gd
+  2A95557C5BC1D33A7F4052F9B7964C8744DD1472D1A9153AF7C85C4BAED02E40  tools/capture_batch1.gd
+  78EFAE915B8E14DB8CB8814E5FBE28DDF208F4C9DB83BDD8E4C024D0625FF74C  tools/capture_batch1_ajuste.gd
+  6E23557C399E3E59AE10ADB393F23CC00D8991F53F10A3479BA04AF97C10C10A  tools/capture_batch2.gd
+  10A05E11D7B549ED9F63BEA887671DC04F710ECB5857CD16CE518879C415FF68  tools/capture_varkhan.gd
+  CC874DDCBD8C3129C6968EE0B3473B6D083CF32B21713DB9B5AF23DBEFF632B9  tools/creature_canvas.gd
+  A7A3D205573E3564DA08FA3EF93B1A6293AEFD6E435E845798A9360DA90670BF  tools/generate_creature_sheets.gd
+  F51A6262C47E9EE51C34DC39E94C324EEF981E6B4FD6DE264CA4E98B5155B08E  tools/generate_creature_sheets_batch2.gd
+  4917641B8AA88CB546210DE16342EB76AF11A4D5D7B74B13CCD817730B12F00C  tools/generate_varkhan.gd
+  1DFCF9CBFE8A684C53E2CBB01DA5816CADF737AD82885EC84EA2EE390A4D523B  tools/kaedron_art.gd
+  425A67867564601EBAC4E5FF5E6B27CB6DBE8920D4E1D109A76636A25399933A  tools/nerith_art.gd
+  F4A84E3F12C7FC93D003A2F32B2D504C4407AAAF2D070FACB0226A7506BD9910  tools/nymbryalis_art.gd
+  27186FF2D37EE212A95703874A41B42826F9BFA8092062EC798DA439E787AECD  tools/present_batch1.gd
+  858E347D1E00B2D133516D9FA9FFFE2A56660AF4D97C7449F482A651B7539F10  tools/present_batch1_ajuste.gd
+  5F82534267B925006A24FB6C93A5F7AB8E1D3AD21B9BE91C314DA3BC09BB46DA  tools/present_batch2.gd
+  31E518D22146EEDDB50013A67AAC485ABF2566AB12973C192C161EBB650931DC  tools/sylvarn_art.gd
+  1E5961DC67CE0531ADD766F1BBDED95AF3821437969CCED32389FDE9805FFC93  tools/thalassor_art.gd
+  519E5A3EE6338D72B8684375978A933BFB0ED214FA30F96EA9E0FBC601F3995F  tools/validate_v1.gd
+  BC2ACE8BA91985530E0D049EFD9EC70AB773132E6249321CA3E51819400E849F  tools/varkhan_art.gd
+  B2B8825EB0CDAF612B5640AE1831A572DCF3F696BF00FFE8D4DA527247DFD06F  tools/zarveth_art.gd
+
+Resultado: o Lote 2 acrescenta tres criaturas (folhas 96x96, SpriteFrames e
+compositores proprios em art/ e tools/), registra as tres em ANIM_SETS e ANIM_LAYOUT
+de scripts/combat/battle_scene.gd (so visual) e traz capturas, apresentacao e
+documentacao. Nenhuma regra, atributo, catalogo, PNG de assets/**, validador, cena de
+batalha, Varkhan ou criatura do Lote 1 foi alterado; o Lote 3 nao foi iniciado.

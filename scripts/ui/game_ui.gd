@@ -1,0 +1,256 @@
+extends CanvasLayer
+## Interface do jogo: HUD de moedas, painel de inventario, painel de venda,
+## painel de rubis de almas, painel do bau e tela de selecao inicial do monstro.
+##
+## Faz a ponte entre a interface e os sistemas: escuta o saldo de economy.gd e
+## o bau de almas (SoulInventory), mostra/oculta os paineis (I abre/fecha o
+## inventario; R abre/fecha os rubis de almas; Esc fecha paineis) e abre a
+## venda quando a caixa de vendas pede (sinal interaction_requested). A
+## selecao inicial e' aberta por main.gd em uma nova partida: enquanto ela
+## esta aberta, o teclado do mundo fica bloqueado e o sinal monster_selected
+## avisa main.gd para liberar o jogador. Nenhuma regra de venda/estoque vive
+## aqui: o painel apenas chama economy.sell. A recompensa de batalha e' apenas
+## exibida (aviso no HUD + mensagem no painel de almas).
+
+## Reemitido quando o jogador confirma o monstro inicial (ver monster_selection).
+signal monster_selected(monster_id: StringName)
+
+const UiTheme := preload("res://scripts/ui/ui_theme.gd")
+const ChestPanelScript := preload("res://scripts/ui/chest_panel.gd")
+const TOGGLE_INVENTORY_ACTION: StringName = &"toggle_inventory"
+const TOGGLE_SOULS_ACTION: StringName = &"toggle_souls"
+const CANCEL_ACTION: StringName = &"ui_cancel"
+const INTERACT_ACTION: StringName = &"interact"
+
+@onready var _hud: Control = $HUD
+@onready var _inventory_panel: Control = $InventoryPanel
+@onready var _sell_panel: Control = $SellPanel
+@onready var _monster_selection: Control = $MonsterSelection
+@onready var _soul_panel: Control = $SoulInventoryPanel
+
+var _inventory: Inventory
+var _economy: Economy
+var _soul_inventory: SoulInventory
+var _last_reward: Dictionary = {}
+## Painel do bau da cabana (montado por codigo em _ready).
+var _chest_panel: Control
+
+
+func _ready() -> void:
+	_apply_theme()
+	_inventory_panel.visible = false
+	_sell_panel.visible = false
+	_monster_selection.visible = false
+	_soul_panel.visible = false
+	_monster_selection.connect(&"monster_confirmed", _on_monster_confirmed)
+	_chest_panel = ChestPanelScript.new()
+	_chest_panel.name = "ChestPanel"
+	add_child(_chest_panel)
+
+
+## Aplica o tema compartilhado (Etapa V1) as raizes de UI. O tema cobre o que
+## cada no nao sobrescreve; os estilos por no continuam vindo de UiTheme.
+func _apply_theme() -> void:
+	var shared: Theme = UiTheme.shared()
+	for panel: Control in [_hud, _inventory_panel, _sell_panel, _monster_selection, _soul_panel]:
+		if panel != null:
+			panel.theme = shared
+
+
+## Liga a interface aos sistemas (chamado por main.gd). O bau de almas e' o de
+## GameState por padrao (fonte unica da partida).
+func bind(inventory: Inventory, economy: Economy, soul_inventory: SoulInventory = null) -> void:
+	_inventory = inventory
+	_economy = economy
+	_inventory_panel.bind(_inventory)
+	_sell_panel.bind(_inventory, _economy)
+	_chest_panel.bind(_inventory)
+	_soul_inventory = soul_inventory if soul_inventory != null else GameState.get_soul_inventory()
+	if not _soul_inventory.changed.is_connected(_on_souls_changed):
+		_soul_inventory.changed.connect(_on_souls_changed)
+	if _soul_panel.has_method("bind"):
+		_soul_panel.call("bind", _soul_inventory)
+	if not _economy.coins_changed.is_connected(_on_coins_changed):
+		_economy.coins_changed.connect(_on_coins_changed)
+	_hud.show_coins(_economy.get_coins())
+	_refresh_souls()
+
+
+## Abre a interface de venda (chamada pela caixa de vendas ao pressionar E).
+func open_sell_panel() -> void:
+	if _sell_panel == null or _sell_panel.is_open():
+		return
+	_inventory_panel.close()
+	_soul_panel.close()
+	_sell_panel.open()
+
+
+## Abre o painel do bau (chamado pelo bau ao pressionar E).
+func open_chest_panel(chest: Chest) -> void:
+	if _chest_panel == null or _chest_panel.is_open():
+		return
+	_inventory_panel.close()
+	_sell_panel.close()
+	_soul_panel.close()
+	_chest_panel.open(chest)
+
+
+func is_chest_panel_open() -> bool:
+	return _chest_panel != null and _chest_panel.is_open()
+
+
+func get_chest_panel() -> Control:
+	return _chest_panel
+
+
+func is_sell_panel_open() -> bool:
+	return _sell_panel.is_open()
+
+
+func is_inventory_open() -> bool:
+	return _inventory_panel.is_open()
+
+
+## Abre a selecao inicial do monstro (nova partida, chamada por main.gd).
+func open_monster_selection() -> void:
+	if _monster_selection == null:
+		return
+	_inventory_panel.close()
+	_sell_panel.close()
+	_soul_panel.close()
+	_monster_selection.open()
+
+
+func is_monster_selection_open() -> bool:
+	return _monster_selection != null and _monster_selection.is_open()
+
+
+func get_monster_selection() -> Control:
+	return _monster_selection
+
+
+## True quando algum painel sobreposto (inventario/venda/almas) esta aberto.
+func is_panel_open() -> bool:
+	return is_inventory_open() or is_sell_panel_open() or is_soul_panel_open() or is_chest_panel_open()
+
+
+func toggle_inventory() -> void:
+	if not _inventory_panel.is_open():
+		_soul_panel.close()
+	_inventory_panel.toggle()
+
+
+## Painel de rubis de almas (tecla R).
+func open_soul_panel() -> void:
+	if _soul_panel == null or _soul_panel.is_open():
+		return
+	_inventory_panel.close()
+	_sell_panel.close()
+	_soul_panel.open()
+
+
+func close_soul_panel() -> void:
+	if _soul_panel != null:
+		_soul_panel.close()
+
+
+func toggle_soul_panel() -> void:
+	if _soul_panel.is_open():
+		close_soul_panel()
+		return
+	open_soul_panel()
+
+
+func is_soul_panel_open() -> bool:
+	return _soul_panel != null and _soul_panel.is_open()
+
+
+func get_soul_panel() -> Control:
+	return _soul_panel
+
+
+## Fecha todos os paineis sobrepostos (usado antes de iniciar uma batalha).
+func close_panels() -> void:
+	_inventory_panel.close()
+	_sell_panel.close()
+	close_soul_panel()
+	_chest_panel.close()
+
+
+## Exibe a recompensa de uma batalha: mensagem no painel de almas e aviso
+## temporario no HUD; o contador de almas e' atualizado pelo sinal changed.
+func show_soul_reward(result: Dictionary) -> void:
+	_last_reward = result.duplicate()
+	var message: String = String(result.get("message", ""))
+	var found: bool = bool(result.get("found", false))
+	if _soul_panel.has_method("show_message"):
+		_soul_panel.call("show_message", message, found)
+	if not message.is_empty():
+		_hud.show_notice(message)
+	_refresh_souls()
+
+
+func get_last_reward() -> Dictionary:
+	return _last_reward
+
+
+func _input(event: InputEvent) -> void:
+	# Selecao inicial do monstro: bloqueia teclado/acoes do mundo enquanto a
+	# tela esta aberta, mas deixa passar o mouse (cartoes e botoes da selecao).
+	if _monster_selection.is_open():
+		if event is InputEventKey:
+			get_viewport().set_input_as_handled()
+		return
+	# Tratado antes de qualquer _unhandled_input (lotes/caixa de vendas), para
+	# que E/I/R/Esc nao escapem para o mundo enquanto a venda esta aberta.
+	if _sell_panel.is_open():
+		if event.is_action_pressed(CANCEL_ACTION):
+			_sell_panel.close()
+			get_viewport().set_input_as_handled()
+		elif event.is_action_pressed(INTERACT_ACTION) or event.is_action_pressed(TOGGLE_INVENTORY_ACTION) \
+				or event.is_action_pressed(TOGGLE_SOULS_ACTION):
+			get_viewport().set_input_as_handled()
+		return
+	if _chest_panel.is_open():
+		if event.is_action_pressed(CANCEL_ACTION) or event.is_action_pressed(INTERACT_ACTION):
+			_chest_panel.close()
+			get_viewport().set_input_as_handled()
+		elif event.is_action_pressed(TOGGLE_INVENTORY_ACTION) or event.is_action_pressed(TOGGLE_SOULS_ACTION):
+			get_viewport().set_input_as_handled()
+		return
+	if _soul_panel.is_open():
+		if event.is_action_pressed(CANCEL_ACTION) or event.is_action_pressed(TOGGLE_SOULS_ACTION):
+			close_soul_panel()
+			get_viewport().set_input_as_handled()
+		elif event.is_action_pressed(INTERACT_ACTION) or event.is_action_pressed(TOGGLE_INVENTORY_ACTION):
+			get_viewport().set_input_as_handled()
+		return
+	if _inventory_panel.is_open() and event.is_action_pressed(CANCEL_ACTION):
+		_inventory_panel.close()
+		get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed(TOGGLE_SOULS_ACTION):
+		toggle_soul_panel()
+		get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed(TOGGLE_INVENTORY_ACTION):
+		toggle_inventory()
+		get_viewport().set_input_as_handled()
+
+
+func _on_coins_changed(coins: int) -> void:
+	_hud.show_coins(coins)
+
+
+func _on_souls_changed() -> void:
+	_refresh_souls()
+
+
+func _refresh_souls() -> void:
+	if _soul_inventory == null:
+		return
+	_hud.show_souls(_soul_inventory.count(), _soul_inventory.get_capacity())
+
+
+func _on_monster_confirmed(monster_id: StringName) -> void:
+	monster_selected.emit(monster_id)

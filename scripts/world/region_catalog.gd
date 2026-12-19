@@ -1,0 +1,94 @@
+class_name RegionCatalog
+extends RefCounted
+## Catalogo de regioes do jogo.
+##
+## Fonte unica de identificadores, nomes, cenas e configuracoes de encontros.
+## Adicionar uma regiao nova = criar a cena (com RegionBase na raiz) e incluir
+## uma entrada aqui; o RegionManager, as transicoes e os testes passam a
+## conhecer a regiao automaticamente, sem alterar codigo de carregamento.
+## As listas de monstros de cada regiao (dia/noite) sao configuradas aqui em
+## EncounterConfig; na Etapa 7 a floresta usa essa lista nos encontros de
+## capim alto (pesos somam 100 em cada periodo).
+
+const FARM_ID: StringName = &"farm"
+const FOREST_ID: StringName = &"forest"
+const CABIN_ID: StringName = &"cabin"
+
+const FARM_SCENE_PATH := "res://scenes/world/demo_world.tscn"
+const FOREST_SCENE_PATH := "res://scenes/world/regions/forest.tscn"
+const CABIN_SCENE_PATH := "res://scenes/world/regions/cabin_interior.tscn"
+
+
+## Monta o catalogo completo (uma RegionData nova a cada chamada).
+static func build_all() -> Array[RegionData]:
+	var regions: Array[RegionData] = [_build_farm(), _build_forest(), _build_cabin()]
+	return regions
+
+
+static func _build_farm() -> RegionData:
+	var data := RegionData.new()
+	data.id = FARM_ID
+	data.display_name = "Fazenda"
+	data.scene_path = FARM_SCENE_PATH
+	data.encounters = _encounters(FARM_ID)
+	return data
+
+
+static func _build_forest() -> RegionData:
+	var data := RegionData.new()
+	data.id = FOREST_ID
+	data.display_name = "Floresta"
+	data.scene_path = FOREST_SCENE_PATH
+	data.encounters = _forest_encounters()
+	return data
+
+
+## Interior da cabana no topo da fazenda (cama, mesa e bau). Sem encontros.
+static func _build_cabin() -> RegionData:
+	var data := RegionData.new()
+	data.id = CABIN_ID
+	data.display_name = "Cabana"
+	data.scene_path = CABIN_SCENE_PATH
+	data.encounters = _encounters(CABIN_ID)
+	return data
+
+
+## Encontros da floresta (Etapa 7): as 10 criaturas selvagens divididas entre
+## dia e noite, com pesos que somam 100 em cada periodo.
+static func _forest_encounters() -> EncounterConfig:
+	var config := EncounterConfig.new()
+	config.region_id = FOREST_ID
+	var daytime: Array[Dictionary] = [
+		EncounterConfig.make_entry(MonsterCatalog.VERDARYN_ID, 22),
+		EncounterConfig.make_entry(MonsterCatalog.ELARION_ID, 18),
+		EncounterConfig.make_entry(MonsterCatalog.ZARVETH_ID, 16),
+		EncounterConfig.make_entry(MonsterCatalog.RAVOK_ID, 14),
+		EncounterConfig.make_entry(MonsterCatalog.CALDRAK_ID, 12),
+		EncounterConfig.make_entry(MonsterCatalog.THALASSOR_ID, 10),
+		EncounterConfig.make_entry(MonsterCatalog.MYRTHALIS_ID, 8),
+	]
+	var nighttime: Array[Dictionary] = [
+		EncounterConfig.make_entry(MonsterCatalog.NYMBRYALIS_ID, 24),
+		EncounterConfig.make_entry(MonsterCatalog.MORVANE_ID, 22),
+		EncounterConfig.make_entry(MonsterCatalog.RAVOK_ID, 14),
+		EncounterConfig.make_entry(MonsterCatalog.THALASSOR_ID, 14),
+		EncounterConfig.make_entry(MonsterCatalog.DRAEVEN_ID, 14),
+		EncounterConfig.make_entry(MonsterCatalog.CALDRAK_ID, 12),
+	]
+	config.daytime_entries = daytime
+	config.nighttime_entries = nighttime
+	return config
+
+
+static func _encounters(region_id: StringName) -> EncounterConfig:
+	var config := EncounterConfig.new()
+	config.region_id = region_id
+	return config
+
+
+## Configuracao de encontros de uma regiao ja cadastrada (null se nao existir).
+static func get_encounter_config(region_id: StringName) -> EncounterConfig:
+	for region: RegionData in build_all():
+		if region != null and region.id == region_id:
+			return region.encounters
+	return null

@@ -1,0 +1,19 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/farming/plot.gd" id="1_plot"]
+[ext_resource type="Texture2D" path="res://assets/farming/plot_tiles.png" id="2_soil"]
+[ext_resource type="Texture2D" path="res://assets/farming/crop_stages.png" id="3_crop"]
+
+[node name="Plot" type="StaticBody2D"]
+collision_mask = 0
+script = ExtResource("1_plot")
+
+[node name="Soil" type="Sprite2D" parent="."]
+texture = ExtResource("2_soil")
+hframes = 3
+
+[node name="Crop" type="Sprite2D" parent="."]
+visible = false
+position = Vector2(0, -4)
+texture = ExtResource("3_crop")
+hframes = 3

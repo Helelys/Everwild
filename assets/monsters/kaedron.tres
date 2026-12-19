@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/monsters/monster_data.gd" id="1_tyly7"]
+[ext_resource type="Texture2D" path="res://assets/monsters/kaedron.png" id="2_kkjin"]
+
+[resource]
+script = ExtResource("1_tyly7")
+id = &"kaedron"
+display_name = "Kaedron"
+description = "Companheiro peludo e leal da fazenda. Curioso e sempre pronto para ajudar."
+sprite = ExtResource("2_kkjin")
+base_hp = 26
+base_attack = 7
+base_defense = 6
+base_speed = 4
+soul_chance = 45

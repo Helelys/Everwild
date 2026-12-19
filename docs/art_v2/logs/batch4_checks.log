@@ -1,0 +1,164 @@
+=== Conferencias headless do Lote 4 (rascunhos em tools/_preview/) ===
+
+--- fit_check.gd: todos os quadros das 14 criaturas animadas dentro do painel 240x126 ---
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+nerith    s=0.6800 pos=(120.0, 34.0) -> x 90.8..149.9  y 2.0..62.6  (folga: topo 2.0, base 3.4, esq 90.8, dir 90.1)
+sylvarn   s=0.7000 pos=(120.0, 34.0) -> x 89.9..152.2  y 1.1..64.1  (folga: topo 1.1, base 1.9, esq 89.9, dir 87.8)
+kaedron   s=0.6200 pos=(120.0, 38.0) -> x 93.3..147.9  y 12.6..64.0  (folga: topo 12.6, base 2.0, esq 93.3, dir 92.1)
+thalassor s=0.7200 pos=(120.0, 34.0) -> x 88.3..152.4  y 1.6..65.0  (folga: topo 1.6, base 1.0, esq 88.3, dir 87.6)
+varkhan   s=0.6667 pos=(120.0, 36.0) -> x 92.7..150.7  y 4.0..64.7  (folga: topo 4.0, base 1.3, esq 92.7, dir 89.3)
+nymbryalis s=0.6000 pos=(120.0, 38.0) -> x 94.2..146.4  y 12.2..61.4  (folga: topo 12.2, base 4.6, esq 94.2, dir 93.6)
+zarveth   s=0.7200 pos=(120.0, 36.0) -> x 90.5..151.7  y 15.1..64.8  (folga: topo 15.1, base 1.2, esq 90.5, dir 88.3)
+caldrak   s=0.7800 pos=(120.0, 30.5) -> x 86.5..154.3  y 18.0..64.8  (folga: topo 18.0, base 1.2, esq 86.5, dir 85.7)
+verdaryn  s=0.7600 pos=(120.0, 30.0) -> x 90.4..153.4  y 1.1..63.4  (folga: topo 1.1, base 2.6, esq 90.4, dir 86.6)
+elarion   s=0.7200 pos=(120.0, 33.0) -> x 93.4..150.2  y 9.2..64.7  (folga: topo 9.2, base 1.3, esq 93.4, dir 89.8)
+morvane   s=0.8200 pos=(120.0, 28.0) -> x 81.5..157.7  y 5.9..64.1  (folga: topo 5.9, base 1.9, esq 81.5, dir 82.3)
+ravok     s=0.7000 pos=(120.0, 32.0) -> x 90.6..152.2  y 1.2..64.2  (folga: topo 1.2, base 1.8, esq 90.6, dir 87.8)
+myrthalis s=0.6800 pos=(120.0, 33.0) -> x 94.8..150.6  y 5.8..64.3  (folga: topo 5.8, base 1.7, esq 94.8, dir 89.4)
+draeven   s=0.6600 pos=(120.0, 34.0) -> x 98.9..147.1  y 8.9..62.4  (folga: topo 8.9, base 3.6, esq 98.9, dir 92.9)
+Estouros: 0
+
+--- check_anim_layout.gd: escala/posicao por criatura nos dois paineis ---
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[ OK ] .tscn intacto: PlayerAnim em 0.6667@(120,36) antes da batalha (escala 0.6667 posicao (120.0, 36.0))
+[ OK ] .tscn intacto: EnemyAnim em 0.6667@(120,36) antes da batalha (escala 0.6667 posicao (120.0, 36.0))
+[ OK ] thalassor nos dois paineis: escala 0.7200 posicao (120.0, 34.0)
+[ OK ] thalassor: sem rotacao/flip e opaco (so' escala e posicao)
+[ OK ] sylvarn nos dois paineis: escala 0.7000 posicao (120.0, 34.0)
+[ OK ] sylvarn: sem rotacao/flip e opaco (so' escala e posicao)
+[ OK ] nerith nos dois paineis: escala 0.6800 posicao (120.0, 34.0)
+[ OK ] nerith: sem rotacao/flip e opaco (so' escala e posicao)
+[ OK ] kaedron nos dois paineis: escala 0.6200 posicao (120.0, 38.0)
+[ OK ] kaedron: sem rotacao/flip e opaco (so' escala e posicao)
+[ OK ] nymbryalis nos dois paineis: escala 0.6000 posicao (120.0, 38.0)
+[ OK ] nymbryalis: sem rotacao/flip e opaco (so' escala e posicao)
+[ OK ] zarveth nos dois paineis: escala 0.7200 posicao (120.0, 36.0)
+[ OK ] zarveth: sem rotacao/flip e opaco (so' escala e posicao)
+[ OK ] caldrak nos dois paineis: escala 0.7800 posicao (120.0, 30.5)
+[ OK ] caldrak: sem rotacao/flip e opaco (so' escala e posicao)
+[ OK ] verdaryn nos dois paineis: escala 0.7600 posicao (120.0, 30.0)
+[ OK ] verdaryn: sem rotacao/flip e opaco (so' escala e posicao)
+[ OK ] elarion nos dois paineis: escala 0.7200 posicao (120.0, 33.0)
+[ OK ] elarion: sem rotacao/flip e opaco (so' escala e posicao)
+[ OK ] morvane nos dois paineis: escala 0.8200 posicao (120.0, 28.0)
+[ OK ] morvane: sem rotacao/flip e opaco (so' escala e posicao)
+[ OK ] ravok nos dois paineis: escala 0.7000 posicao (120.0, 32.0)
+[ OK ] ravok: sem rotacao/flip e opaco (so' escala e posicao)
+[ OK ] myrthalis nos dois paineis: escala 0.6800 posicao (120.0, 33.0)
+[ OK ] myrthalis: sem rotacao/flip e opaco (so' escala e posicao)
+[ OK ] draeven nos dois paineis: escala 0.6600 posicao (120.0, 34.0)
+[ OK ] draeven: sem rotacao/flip e opaco (so' escala e posicao)
+[ OK ] Sylvarn x Kaedron: jogador escala 0.7000 posicao (120.0, 34.0) | adversario escala 0.6200 posicao (120.0, 38.0)
+[ OK ] Thalassor x Varkhan: jogador escala 0.7200 posicao (120.0, 34.0) | adversario escala 0.6667 posicao (120.0, 36.0) (Varkhan inalterado)
+[ OK ] Caldrak x Nymbryalis: jogador escala 0.7800 posicao (120.0, 30.5) | adversario escala 0.6000 posicao (120.0, 38.0) (maior x menor do Lote 2)
+[ OK ] Myrthalis x Draeven: jogador escala 0.6800 posicao (120.0, 33.0) | adversario escala 0.6600 posicao (120.0, 34.0) (maior x menor do Lote 4)
+[ OK ] Ravok x Morvane: jogador escala 0.7000 posicao (120.0, 32.0) | adversario escala 0.8200 posicao (120.0, 28.0) (Lote 4 x Lote 3)
+[ OK ] troca de monstro no mesmo painel reaplica o encaixe: jogador escala 0.6800 posicao (120.0, 34.0) | adversario escala 0.7000 posicao (120.0, 34.0)
+[ OK ] sem-animacao: PlayerAnim/EnemyAnim ocultos e na escala do .tscn (escala 0.6667 posicao (120.0, 36.0) | escala 0.6667 posicao (120.0, 36.0))
+FALHAS=0
+
+--- check_batch1_paths.gd: SpriteFrames do Lote 1/Varkhan (caminho antigo com NO_ANIM_ID) ---
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[ OK ] sem animacao: PlayerAnim oculto (id fora de ANIM_SETS)
+[ OK ] sem animacao: EnemyAnim oculto (id fora de ANIM_SETS)
+[ OK ] sem animacao: PNG 32x32 do jogador visivel
+[ OK ] sem animacao: PNG 32x32 do adversario visivel
+[ OK ] varkhan: SpriteFrames com 5 animacoes e quadros esperados
+[ OK ] nerith: SpriteFrames com 5 animacoes e quadros esperados
+[ OK ] sylvarn: SpriteFrames com 5 animacoes e quadros esperados
+[ OK ] kaedron: SpriteFrames com 5 animacoes e quadros esperados
+[ OK ] thalassor: SpriteFrames com 5 animacoes e quadros esperados
+[ OK ] Nerith x sem-animacao: PlayerAnim com o SpriteFrames da Nerith
+[ OK ] Nerith x sem-animacao: adversario segue no PNG 32x32
+[ OK ] Nerith x sem-animacao: PNG do jogador segue no TextureRect (transparente)
+[ OK ] Sylvarn x Kaedron: painel do jogador usa sylvarn_frames
+[ OK ] Sylvarn x Kaedron: painel adversario usa kaedron_frames
+[ OK ] SpriteFrames independentes por painel
+[ OK ] Thalassor derrotado: defeat parado no ultimo quadro (6/6)
+[ OK ] Nerith ataca: animacao attack disparada
+[ OK ] depois da acao volta para idle
+FALHAS=0
+
+--- check_batch2_paths.gd: SpriteFrames do Lote 2, fallback (NO_ANIM_ID x Ravok), derrota e volta ao idle ---
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[ OK ] nymbryalis: SpriteFrames com 5 animacoes, quadros e loops esperados
+[ OK ] zarveth: SpriteFrames com 5 animacoes, quadros e loops esperados
+[ OK ] caldrak: SpriteFrames com 5 animacoes, quadros e loops esperados
+[ OK ] sem-animacao x sem-animacao: sem animacao, os dois no PNG 32x32
+[ OK ] nymbryalis x sem-animacao: SpriteFrames no jogador, adversario no PNG 32x32
+[ OK ] zarveth x sem-animacao: SpriteFrames no jogador, adversario no PNG 32x32
+[ OK ] caldrak x sem-animacao: SpriteFrames no jogador, adversario no PNG 32x32
+[ OK ] Caldrak x Zarveth: um SpriteFrames por painel
+[ OK ] Caldrak derrotado: defeat parado no ultimo quadro (6/6)
+[ OK ] Nymbryalis ataca: animacao attack disparada
+[ OK ] depois da acao volta para idle
+[ OK ] troca de criatura no mesmo painel troca o SpriteFrames dos dois lados
+[ OK ] catalogo: os 14 monstros continuam carregando com o PNG 32x32
+[ OK ] ANIM_SETS: os 14 monstros do catalogo animados; id fora da tabela no PNG 32x32
+FALHAS=0
+
+--- check_batch3_paths.gd: SpriteFrames do Lote 3 (96x96, 6/8/4/7/6), fallback, derrota e volta ao idle ---
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[ OK ] verdaryn: SpriteFrames com 5 animacoes, quadros e loops esperados
+[ OK ] elarion: SpriteFrames com 5 animacoes, quadros e loops esperados
+[ OK ] morvane: SpriteFrames com 5 animacoes, quadros e loops esperados
+[ OK ] verdaryn: prancha 768x480 e quadros de 96x96
+[ OK ] elarion: prancha 768x480 e quadros de 96x96
+[ OK ] morvane: prancha 768x480 e quadros de 96x96
+[ OK ] sem-animacao x sem-animacao: sem animacao, os dois no PNG 32x32
+[ OK ] verdaryn x sem-animacao: SpriteFrames no jogador, adversario no PNG 32x32
+[ OK ] elarion x sem-animacao: SpriteFrames no jogador, adversario no PNG 32x32
+[ OK ] morvane x sem-animacao: SpriteFrames no jogador, adversario no PNG 32x32
+[ OK ] Varkhan x verdaryn: SpriteFrames no adversario, um recurso por painel
+[ OK ] Varkhan x elarion: SpriteFrames no adversario, um recurso por painel
+[ OK ] Varkhan x morvane: SpriteFrames no adversario, um recurso por painel
+[ OK ] Verdaryn x Morvane: um SpriteFrames por painel
+[ OK ] Morvane derrotado: defeat parado no ultimo quadro (6/6)
+[ OK ] Morvane ataca: animacao attack disparada
+[ OK ] depois da acao volta para idle
+[ OK ] troca de criatura no mesmo painel troca o SpriteFrames dos dois lados
+[ OK ] catalogo: os 14 monstros continuam carregando com o PNG 32x32
+[ OK ] ANIM_SETS: Verdaryn, Elarion e Morvane entraram no lote
+[ OK ] ANIM_SETS: as 8 criaturas dos Lotes 1 e 2 seguem animadas
+[ OK ] ANIM_SETS: os 14 monstros do catalogo animados; id fora da tabela no PNG 32x32
+FALHAS=0
+
+--- check_batch4_paths.gd: SpriteFrames do Lote 4 (96x96, 6/8/4/7/6), fallback, derrota e volta ao idle ---
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[ OK ] ravok: SpriteFrames com 5 animacoes, quadros e loops esperados
+[ OK ] myrthalis: SpriteFrames com 5 animacoes, quadros e loops esperados
+[ OK ] draeven: SpriteFrames com 5 animacoes, quadros e loops esperados
+[ OK ] ravok: prancha 768x480 e quadros de 96x96
+[ OK ] myrthalis: prancha 768x480 e quadros de 96x96
+[ OK ] draeven: prancha 768x480 e quadros de 96x96
+[ OK ] sem-animacao x sem-animacao: sem animacao, os dois no PNG 32x32
+[ OK ] ravok x sem-animacao: SpriteFrames no jogador, adversario no PNG 32x32
+[ OK ] myrthalis x sem-animacao: SpriteFrames no jogador, adversario no PNG 32x32
+[ OK ] draeven x sem-animacao: SpriteFrames no jogador, adversario no PNG 32x32
+[ OK ] Varkhan x ravok: SpriteFrames no adversario, um recurso por painel
+[ OK ] Varkhan x myrthalis: SpriteFrames no adversario, um recurso por painel
+[ OK ] Varkhan x draeven: SpriteFrames no adversario, um recurso por painel
+[ OK ] Myrthalis x Draeven: um SpriteFrames por painel
+[ OK ] Ravok derrotado: defeat parado no ultimo quadro (6/6)
+[ OK ] Myrthalis ataca: animacao attack disparada
+[ OK ] depois da acao volta para idle
+[ OK ] troca de criatura no mesmo painel troca o SpriteFrames dos dois lados
+[ OK ] catalogo: os 14 monstros continuam carregando com o PNG 32x32
+[ OK ] ANIM_SETS: Ravok, Myrthalis e Draeven entraram no lote
+[ OK ] ANIM_SETS: as 11 criaturas dos Lotes 1 a 3 seguem animadas
+[ OK ] ANIM_SETS: os 14 monstros do catalogo animados; id fora da tabela no PNG 32x32
+[ OK ] ANIM_LAYOUT: Ravok 0.70@(120,32), Myrthalis 0.68@(120,33), Draeven 0.66@(120,34)
+FALHAS=0
+
+--- check_enemy_defeat.gd (Varkhan como adversario, inalterado) ---
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Estado inicial: turno jogador=true | anim=entrance visivel=true
+Apos atacar: anim=defeat quadro=0 tocando=true visivel=true | acabou=true HP adversario=0
+No fim: anim=defeat quadro=5/5 tocando=false visivel=true

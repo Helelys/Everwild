@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/monsters/monster_data.gd" id="1_lkcfh"]
+[ext_resource type="Texture2D" path="res://assets/monsters/draeven.png" id="2_lw10b"]
+
+[resource]
+script = ExtResource("1_lkcfh")
+id = &"draeven"
+display_name = "Draeven"
+element = 0
+has_secondary_element = true
+description = "Ninja robo de aco escuro, com fornalha incandescente no peito. Bracos longos, cauda preensil e lenco de fumaca."
+sprite = ExtResource("2_lw10b")
+base_hp = 28
+base_attack = 10
+base_defense = 5
+base_speed = 7
+soul_chance = 30

@@ -1,0 +1,185 @@
+=== Reforma Visual V2 - LOTE 3 (Verdaryn, Elarion e Morvane) ===
+Data: 2026-12-18
+Metodo: SHA256 conferido contra tres referencias:
+  (A) estado imediatamente anterior ao Lote 3 - docs/art_v2/logs/batch3_hashes_before.txt (402 caminhos)
+  (B) entrega do Lote 2 - hashes dos entregaveis em docs/art_v2/logs/integrity_batch2.txt (91 caminhos)
+  (C) manifesto V0 - docs/audit_v0/manifest_before.txt (342 entradas)
+
+(A) vs estado anterior ao Lote 3: alterados=10 iguais=392 ausentes=0
+  MOD docs/art_v2/logs/batch3_hashes_before.txt
+  MOD docs/art_v2/README.md
+  MOD scripts/combat/battle_scene.gd
+  MOD tools/_preview/check_anim_layout.gd
+  MOD tools/_preview/check_batch1_paths.gd
+  MOD tools/_preview/check_batch2_paths.gd
+  MOD tools/_preview/fit_check.gd
+  MOD tools/capture_batch1.gd
+  MOD tools/capture_batch1_ajuste.gd
+  MOD tools/capture_batch2.gd
+  (esperados: scripts/combat/battle_scene.gd (ANIM_SETS + ANIM_LAYOUT do Lote 3),
+   docs/art_v2/README.md; os validadores/capturas dos lotes anteriores
+   (tools/_preview/check_batch1_paths.gd, check_batch2_paths.gd, check_anim_layout.gd,
+   fit_check.gd, tools/capture_batch1.gd, capture_batch1_ajuste.gd, capture_batch2.gd),
+   que trocaram o Morvane pelo Draeven como adversario do caminho antigo; e os
+   arquivos .import/.uid gerados pelo editor para as folhas do Lote 3)
+
+(B) vs entrega do Lote 2: alterados=7 ausentes=0
+  MOD docs/art_v2/logs/batch2_audit_detail.log
+  MOD docs/art_v2/logs/batch2_audit_summary.log
+  MOD docs/art_v2/README.md
+  MOD scripts/combat/battle_scene.gd
+  MOD tools/capture_batch1.gd
+  MOD tools/capture_batch1_ajuste.gd
+  MOD tools/capture_batch2.gd
+
+(C) manifesto V0: alterados=24 ausentes=0 PNGs de assets/** diferentes=0
+  MOD assets/characters/player/player_frames.tres
+  MOD assets/environment/ground_tileset.tres
+  MOD assets/monsters/caldrak.tres
+  MOD assets/monsters/nymbryalis.tres
+  MOD assets/monsters/zarveth.tres
+  MOD scenes/combat/battle_scene.tscn
+  MOD scripts/combat/battle_scene.gd
+  MOD scripts/combat/battle_test.gd
+  MOD scripts/ui/game_ui.gd
+  MOD scripts/ui/inventory_panel.gd
+  MOD scripts/ui/monster_selection.gd
+  MOD scripts/ui/sell_panel.gd
+  MOD scripts/ui/soul_inventory_panel.gd
+  MOD tools/_preview/stage6_01_battle_initial.png
+  MOD tools/_preview/stage6_02_player_turn.png
+  MOD tools/_preview/stage6_03_after_attack_round.png
+  MOD tools/_preview/stage6_04_player_defending.png
+  MOD tools/_preview/stage6_05_after_defend_round.png
+  MOD tools/_preview/stage6_06_battle_victory.png
+  MOD tools/_preview/stage6_07_battle_defeat.png
+  MOD tools/_preview/stage6_08_battle_test_hub.png
+  MOD tools/generate_pixel_art.gd
+  MOD tools/generate_resources.gd
+  MOD tools/validate_stage7.gd
+  Arquivos novos desde a V0 (fora de .godot/ e tools/_preview/): 987
+
+Cenario (incidente do editor): SHA256 de scenes/main.tscn:
+  3C1CBE3E2F0F0F03E2747BEFAFC7BA88CB02143ABFDDC85D8BED9F159E5079CD  scenes/main.tscn
+  = hash do manifesto V0 (nenhum resave do editor nesta rodada)
+
+Validadores e auditoria (logs desta rodada em docs/art_v2/logs/):
+  === validate_stage1: OK=61 FALHA=0 exit=0 ===
+  === validate_stage2: OK=69 FALHA=0 exit=0 ===
+  === validate_stage3: OK=139 FALHA=0 exit=0 ===
+  === validate_stage4: OK=196 FALHA=0 exit=0 ===
+  === validate_stage5: OK=91 FALHA=0 exit=0 ===
+  === validate_stage6: OK=194 FALHA=0 exit=0 ===
+  === validate_stage7: OK=136 FALHA=0 exit=0 ===
+  === validate_v1: OK=129 FALHA=0 exit=0 ===
+  audit_palette -- --summary: FAIL=0 | ALERTAS=1
+  boot headless (--quit-after 120): apenas o banner do engine (70 bytes)
+  fit_check.gd (11 criaturas no painel 240x126): Estouros: 0
+  check_anim_layout.gd: FALHAS=0
+  determinismo (batch3_determinism.log): 6 de 6 folhas/SpriteFrames identicos em 2 execucoes
+
+SHA256 dos entregaveis do Lote 3:
+  03E0F23BD0EAE4AFD245CEEFA2255DCBB3C34F23FD9FAA9326749A326DA48C6D  art/elarion/elarion_frames.tres
+  C96484C9343D4CFEAE362B41FA01B7829B4D4867E41808EBFC3F676C15182E8F  art/elarion/elarion_sheet.png
+  164AEBD477A6DB0AB82518CEBD1B33DFB8DCFE55FB742F1D0BEF132D9AE404E1  art/morvane/morvane_frames.tres
+  9F389203A917391B62B4CF94DD110272AAE557EB792D88260844117C59652C7B  art/morvane/morvane_sheet.png
+  EF6298916A4ACFCB1FFCBEAD94B7D46E4409F35DF3FCB2DE5EDD8402AE32B9D6  art/verdaryn/verdaryn_frames.tres
+  479D0EBF90DA3069CB977C81E846CA61081E3AAC155330256F702201BCDC7B04  art/verdaryn/verdaryn_sheet.png
+  677DCA9B14AE68176FCA88D7533C7F0190043313F4D986412B2AF38FBCD5D0B2  docs/art_v2/captures/b3_elarion_1_entrance.png
+  A3FCEB1183CEE526AADEEB7AA1414FCCCE2C5164AF3AEF73B0B6701423884E1D  docs/art_v2/captures/b3_elarion_2_idle.png
+  AFB5CEC66081C0DAD8BC1639AA1027E17C1C3FFE0E2ECACDA90707F9B933C0D1  docs/art_v2/captures/b3_elarion_3_attack.png
+  9F21152A1F46857BE2415AAEF6D2E5FA7B0366A24DD6AA8B4B09622C904E85A8  docs/art_v2/captures/b3_elarion_4_hit.png
+  7859620D3320068234DF598DDB8C5C716120FFB6A0C9FA930AB715A8E628A9F9  docs/art_v2/captures/b3_elarion_5_defeat.png
+  901E30DF377A1E25888F86E6C3AEBAE706CD4DF1F9F1C26F577996920881F55D  docs/art_v2/captures/b3_elarion_enemy_defeat.png
+  5C4E3E197F70F22A4C143DA574F9607FFD06937D79E83852B4ECE49379B04907  docs/art_v2/captures/b3_elarion_enemy_idle.png
+  650CD08EE9472908AE10406A5BF09589B96821DCBEF1010938374D249FEF2395  docs/art_v2/captures/b3_morvane_1_entrance.png
+  4148B8C7B77C6B362738F5CD765981A5A700CE6B6357AC1CE477172ADFBB764B  docs/art_v2/captures/b3_morvane_2_idle.png
+  9B987C6259E4744FA809349635DB124B12EC699C9D30E0DF634FE25D4624CF19  docs/art_v2/captures/b3_morvane_3_attack.png
+  12C5FE586CD0A6DB7FBEB0FA07A6A0647625A14E02EC5937140E46E4E8B4A5DD  docs/art_v2/captures/b3_morvane_4_hit.png
+  CD282CCD0C324DBC8E896349E1DBE8BD48A3760990146F9727106D09009A8DC5  docs/art_v2/captures/b3_morvane_5_defeat.png
+  4614E616D396EEC45EF54D755A1B6CD4EBF1F1A1ABE09082FE64F6DD31C1C5C0  docs/art_v2/captures/b3_morvane_enemy_defeat.png
+  54A6802AAD98DD50DCEA06E1EC2BEB8AD318CDE202C6032290DB5671EC213749  docs/art_v2/captures/b3_morvane_enemy_idle.png
+  74B8FD5E712B06EA16F09F9334F3290C553C26450E6E80268D166FB504259BE2  docs/art_v2/captures/b3_pair_elarion_thalassor_attack.png
+  DB175F59967879AA144B54ADBB1DEF343514AED90FCBAA6FDD975F80FD7FE41E  docs/art_v2/captures/b3_pair_elarion_thalassor_idle.png
+  0785BA8D5103245E2CF173ABA83821315B9E3D48D28561E6FC9B271050B8B58E  docs/art_v2/captures/b3_pair_morvane_elarion_attack.png
+  1CC18D8BD70D8507AACAF582235A1EDDDDDE62680AB6F1384D5D24DE6680F1FF  docs/art_v2/captures/b3_pair_morvane_elarion_idle.png
+  E6A4E8A587FE48B1576675EB0C26E115516E1D74F379A13412A5EA9D2F2DEF63  docs/art_v2/captures/b3_verdaryn_1_entrance.png
+  0EFB5ABC604FF77A90FDBEF00AD049231361DD66A932A40280FB2B9AD604919A  docs/art_v2/captures/b3_verdaryn_2_idle.png
+  825199EF4739632B00A3C0797A66C0226C4770EE548057427ACF730FEB55B775  docs/art_v2/captures/b3_verdaryn_3_attack.png
+  008FA6D37ED2D21DE19BDE849FC3C9BA5730CF1701F46C0C3E2372F971B3008C  docs/art_v2/captures/b3_verdaryn_4_hit.png
+  071E5D43550A11683A6F02FD123EF47D2ED515F74BBC607BC9A93012F4FAAE28  docs/art_v2/captures/b3_verdaryn_5_defeat.png
+  A2430375AB19653514F692057589AB4792DFDBD3D3A4F5B8FA58CBD92520A907  docs/art_v2/captures/b3_verdaryn_enemy_defeat.png
+  93E714921A8814CA25268349845E78C3EE7DA136700D602C7050A9C4D56655DB  docs/art_v2/captures/b3_verdaryn_enemy_idle.png
+  85282A7806E91C27C1E73350A3C90423060ED5BDD2FCF2F396BC186D9838E908  docs/art_v2/logs/batch3_audit_detail.log
+  A3505F2045461FF1AD890DF4D8AB17D2CDCCBB02A6B887E9C9FAE38BE435439C  docs/art_v2/logs/batch3_audit_summary.log
+  BA9380B4CC8D5971E15B40BF016E1B772202438F113ECA933D4EDEEF723FC0EA  docs/art_v2/logs/batch3_boot.log
+  A6B20F2C54AB0C3F77C5CE60FC471BB12A73701D9F06281B8E9E53D2882A86BD  docs/art_v2/logs/batch3_capture.log
+  08B57C4A4F50C2AF7D6AE7864DC09530CB8E51469A8B800AB916D705A553B75C  docs/art_v2/logs/batch3_checks.log
+  A1E157815C7AA4DEDF607A5E7A67DA18924E29F9734108A5740345E9564B707F  docs/art_v2/logs/batch3_determinism.log
+  F064CF850944ED52AD345E9FDAC4906B83F889961BD5A393382CDF181B885B83  docs/art_v2/logs/batch3_generate.log
+  E64CCE2C953BF94B5D2B66EC62210654A8E7E1CABC33D53AF6FFF305ABF5B345  docs/art_v2/logs/batch3_hashes_before.txt
+  53B2EA32E0018334F6B9F50B508E84CF8802E2BE289B6A9EC6D4408871FA34CB  docs/art_v2/logs/batch3_present.log
+  9B974E53A0CB2A31F4FC8147B37A551B4373443F2883614A3567A8D8C8B0B64E  docs/art_v2/logs/batch3_regression.log
+  B906AC9640A5B37366066BF7B61BBAF24C44562F16E64C3EB9BF4EC11FF6270B  docs/art_v2/presentation/b3_attack_defeat_art.png
+  8DD974B68019C484ADD96F80D14D9D6D243FA93124CA4C70449C21524E4C380E  docs/art_v2/presentation/b3_attack_defeat_battle.png
+  95B400969F43D4BFD7DBEF2E26C683692DBFF4C2F5D15AF30E28730D04BFAE30  docs/art_v2/presentation/b3_attack_strips.png
+  D932D380E6A8B7EFD927FD7FB05B1E3D3D8584F152D14A99D732E86FE19C0429  docs/art_v2/presentation/b3_battle_lineup.png
+  9DC448F7F06E59CD720C3B73425CA6DE2BE3A470484B0402C707101931C48939  docs/art_v2/presentation/b3_battle_states.png
+  D218DBBCEA20EB685225E5A5EDD22014E2AC2EE423CF4A65A4CF35CE550C5593  docs/art_v2/presentation/b3_defeat_strips.png
+  B5653D558EB77D3668EBAE80157861AA19EB728C04395DCB58E0802DE7205034  docs/art_v2/presentation/b3_enemy_panels.png
+  30EA2073FEDD8B5047AF0152E1E2BEB37E59528D98B5DC891A5919530E897DA6  docs/art_v2/presentation/b3_lineup.png
+  094F67FB10064D404F61F4DEDF2F0CE58D51B93698940C2D13CCE1D92C57A26F  docs/art_v2/presentation/b3_lineup_with_previous.png
+  B54ED781612E810D5F7457B83D9894F3FBDC399C32C3D1ADB7AD9DE3AEC2CDEA  docs/art_v2/presentation/b3_pair_panels.png
+  218ECC69AEF721CDF0DF9CB3055F5E0A434D78F95C63112366D93A12E4F08C71  docs/art_v2/presentation/b3_real_scale_lineup.png
+  B0A3E193B0ED954530D342000B7E081CF14899A9B0EDE721E2F8850518BFD04C  docs/art_v2/presentation/b3_silhouettes.png
+  89C7B3D604E3E33CCF695EB92BBA4DDD71DA2B97FBD2E12233F9DDE03347AB21  docs/art_v2/presentation/b3_silhouettes_with_previous.png
+  7664E58ED5C1038D244958AC7452C3BA5773667B1A5DE7EE0BCB3EDB12B11CFB  docs/art_v2/presentation/b3_zoom2x_lineup.png
+  49C42710A7F938D4D27415733CD8A72705DDD9CE27E6050B95F7919A3FF4D6E7  docs/art_v2/presentation/elarion_b3_battle_states.png
+  90A051582C2D548E0DCA4D1E902947A136C8E237F9227760154E7852FAA19C1E  docs/art_v2/presentation/elarion_b3_idle.png
+  C016CBB42912994939B636A68F9714EC148F9C1348C08CE96C87427F196759E7  docs/art_v2/presentation/elarion_b3_states.png
+  3F3062AD763DC6D7ED6B76063757EB115E2C8FD48446DCA8854793CE0B95C0C3  docs/art_v2/presentation/morvane_b3_battle_states.png
+  75B57A4FC46FFEFAD3248F90020B67C6C09907538A672D2326BDC40BF334DC8A  docs/art_v2/presentation/morvane_b3_idle.png
+  E0EDAEB0138806EB01D98457574E0756905242618CC8603053E2578F18E469A2  docs/art_v2/presentation/morvane_b3_states.png
+  365FE6B054D04901DCD4F0482261A6FA00D544C7B5C830B9C194D117B5FDB004  docs/art_v2/presentation/verdaryn_b3_battle_states.png
+  078375F9FBE02DB5BF2A57E82D99599D427604D3CC27E1C9837743585E7777B1  docs/art_v2/presentation/verdaryn_b3_idle.png
+  7C616943E94D9481F039DEF28B5F970DF0D98323DA9151D37EAF7D379D001C3D  docs/art_v2/presentation/verdaryn_b3_states.png
+  7D48BB6B32945964145DC69F8EF67AFF031116E7410B0BF870AA813122761850  docs/art_v2/README.md
+  3C1CBE3E2F0F0F03E2747BEFAFC7BA88CB02143ABFDDC85D8BED9F159E5079CD  scenes/main.tscn
+  AD52526679E1F2B0EAA5E9AF8BF08790DE7349BFCA32BF96A408ADC4F6A57B9B  scripts/combat/battle_scene.gd
+  B3921450C94A238D71461994E1BEEF2320B9E311AAEE26F5403F5A896FB915A4  tools/audit_palette.gd
+  ACD9BE46E18EEE931C9F088F5D32C8D767AD35A1731F3E81909E5D64D0DA0653  tools/audit_palette_core.gd
+  DC07F048C344F815124CE38FBB41DD9ABA77240936F49B5D07B8178F960FB97E  tools/audit_v0_capture.gd
+  50ABB9007B20F233A737BC9529D4B7779D62D85F19002E2661228844CF66C753  tools/caldrak_art.gd
+  8AF4C5AC55D593FA033908ECAFD2BED0A69144C628F164DCCE96C05CF45E8573  tools/capture_art.gd
+  37D92921AA8CDEF961488E25B2C47C716619A680F3022204C5F0096AE8F75F43  tools/capture_batch1.gd
+  A4520FD7F3FF8980F2729F7C68B160527707D916FEC97F0B11BEA4A98FDE1BA7  tools/capture_batch1_ajuste.gd
+  1324A975D247F5116DE2A0822AA94F272ECDD7E04D45FDEE31A952B053E05FD8  tools/capture_batch2.gd
+  227DF56ACB5A910457940A5A3D6A162B0D69D7AEC41271A4D440372CEA72162F  tools/capture_batch3.gd
+  10A05E11D7B549ED9F63BEA887671DC04F710ECB5857CD16CE518879C415FF68  tools/capture_varkhan.gd
+  CC874DDCBD8C3129C6968EE0B3473B6D083CF32B21713DB9B5AF23DBEFF632B9  tools/creature_canvas.gd
+  AC9A7B7FEF499E49B237E0F1BAF8E1DEE1D39437C27B58A778DE64B31408F222  tools/elarion_art.gd
+  A7A3D205573E3564DA08FA3EF93B1A6293AEFD6E435E845798A9360DA90670BF  tools/generate_creature_sheets.gd
+  F51A6262C47E9EE51C34DC39E94C324EEF981E6B4FD6DE264CA4E98B5155B08E  tools/generate_creature_sheets_batch2.gd
+  A03E5C2EC2142603F3408FE92FDD025F98441C7DB6AEEA8CB0234D19306311C8  tools/generate_creature_sheets_batch3.gd
+  4917641B8AA88CB546210DE16342EB76AF11A4D5D7B74B13CCD817730B12F00C  tools/generate_varkhan.gd
+  1DFCF9CBFE8A684C53E2CBB01DA5816CADF737AD82885EC84EA2EE390A4D523B  tools/kaedron_art.gd
+  A0ECDE5C8CF560F46102BFE5F0476B4FCAFAB0303B380E517F946B52FFF4C021  tools/morvane_art.gd
+  425A67867564601EBAC4E5FF5E6B27CB6DBE8920D4E1D109A76636A25399933A  tools/nerith_art.gd
+  F4A84E3F12C7FC93D003A2F32B2D504C4407AAAF2D070FACB0226A7506BD9910  tools/nymbryalis_art.gd
+  27186FF2D37EE212A95703874A41B42826F9BFA8092062EC798DA439E787AECD  tools/present_batch1.gd
+  858E347D1E00B2D133516D9FA9FFFE2A56660AF4D97C7449F482A651B7539F10  tools/present_batch1_ajuste.gd
+  5F82534267B925006A24FB6C93A5F7AB8E1D3AD21B9BE91C314DA3BC09BB46DA  tools/present_batch2.gd
+  0F8EED0A706B31A78269BCB9693186B0F26338FAC6DEAD3BAE926DB8F43BC751  tools/present_batch3.gd
+  31E518D22146EEDDB50013A67AAC485ABF2566AB12973C192C161EBB650931DC  tools/sylvarn_art.gd
+  1E5961DC67CE0531ADD766F1BBDED95AF3821437969CCED32389FDE9805FFC93  tools/thalassor_art.gd
+  519E5A3EE6338D72B8684375978A933BFB0ED214FA30F96EA9E0FBC601F3995F  tools/validate_v1.gd
+  BC2ACE8BA91985530E0D049EFD9EC70AB773132E6249321CA3E51819400E849F  tools/varkhan_art.gd
+  DEA675CE4690EB1AA910FF8CFE4D1AED8E3FEACD5803891BE316A6EF12583F7C  tools/verdaryn_art.gd
+  B2B8825EB0CDAF612B5640AE1831A572DCF3F696BF00FFE8D4DA527247DFD06F  tools/zarveth_art.gd
+
+Resultado: o Lote 3 acrescenta tres criaturas (folhas 96x96, SpriteFrames e
+compositores proprios em art/ e tools/), registra as tres em ANIM_SETS e ANIM_LAYOUT
+de scripts/combat/battle_scene.gd (so visual) e traz capturas, apresentacao e
+documentacao. Nenhuma regra, atributo, PNG de assets/** nem cena foi alterado; os
+validadores e capturas dos lotes anteriores so trocaram o adversario sem animacao
+(Morvane, agora animado) pelo Draeven.

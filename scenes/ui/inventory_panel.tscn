@@ -1,0 +1,78 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/inventory_panel.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/ui/panel.png" id="2_panel"]
+
+[node name="InventoryPanel" type="Control"]
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_script")
+
+[node name="Frame" type="NinePatchRect" parent="."]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -96.0
+offset_top = -66.0
+offset_right = 96.0
+offset_bottom = 66.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_panel")
+patch_margin_left = 8
+patch_margin_top = 8
+patch_margin_right = 8
+patch_margin_bottom = 8
+
+[node name="Title" type="Label" parent="Frame"]
+offset_left = 10.0
+offset_top = 8.0
+offset_right = 182.0
+offset_bottom = 22.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.902, 0.502, 1)
+theme_override_colors/font_outline_color = Color(0.168627, 0.121569, 0.101961, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 9
+text = "Inventario"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="EmptyLabel" type="Label" parent="Frame"]
+offset_left = 10.0
+offset_top = 54.0
+offset_right = 182.0
+offset_bottom = 70.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.721569, 0.666667, 0.564706, 1)
+theme_override_font_sizes/font_size = 8
+text = "Nenhum item"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ItemsGrid" type="GridContainer" parent="Frame"]
+offset_left = 14.0
+offset_top = 26.0
+offset_right = 178.0
+offset_bottom = 100.0
+mouse_filter = 2
+theme_override_constants/h_separation = 4
+theme_override_constants/v_separation = 4
+columns = 5
+
+[node name="FooterHint" type="Label" parent="Frame"]
+offset_left = 10.0
+offset_top = 108.0
+offset_right = 182.0
+offset_bottom = 122.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.721569, 0.666667, 0.564706, 1)
+theme_override_font_sizes/font_size = 7
+text = "I / Esc: fechar"
+horizontal_alignment = 1
+vertical_alignment = 1
