@@ -16,8 +16,9 @@ signal setting_changed(key: StringName, value: Variant)
 const AUTOLOAD_PATH := "/root/Settings"
 const SETTINGS_PATH := "user://settings.cfg"
 const BASE_SIZE := Vector2i(640, 360)
-## Multiplos inteiros da resolucao base oferecidos para a janela.
-const RESOLUTION_SCALES: Array[int] = [1, 2, 3, 4, 5, 6]
+## Multiplos inteiros da resolucao base oferecidos para a janela; o maximo
+## e' 1920x1080 (3x), a resolucao alvo do jogo.
+const RESOLUTION_SCALES: Array[int] = [1, 2, 3]
 const DEFAULT_RESOLUTION := "1280x720"
 const MUTE_THRESHOLD := 0.01
 

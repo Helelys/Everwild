@@ -92,8 +92,8 @@ func _check_settings_unit() -> void:
 	_check(settings.value_label(&"sfx_volume") == "50%", "porcentagem mostrada como 50%")
 
 	var sizes: Array = settings.resolution_choices()
-	_check(sizes.has("640x360") and sizes.has("1280x720") and sizes.has("1920x1080"),
-		"resolucoes multiplas de 640x360 (headless: todas cabem)")
+	_check(sizes == ["640x360", "1280x720", "1920x1080"],
+		"resolucoes: 640x360, 1280x720 e 1920x1080 (maximo)")
 	_check(GameSettings.parse_resolution("1920x1080") == Vector2i(1920, 1080)
 		and GameSettings.parse_resolution("abc") == Vector2i(1280, 720), "leitura de resolucao com padrao")
 
