@@ -14,12 +14,16 @@ extends Control
 ## de comandos mostra o resultado e "Voltar" (emite return_requested; quem
 ## instanciou a cena decide o retorno).
 ##
-## Layout (so' visual): campo de batalha desenhado por battle_field.gd (mata ao
-## fundo, gramado em faixas e duas arenas de terra); a criatura adversaria fica
-## na arena do alto a direita e a do jogador na arena de baixo a esquerda, com
-## as caixas de informacoes nos cantos opostos; embaixo, mensagens a esquerda e
-## comandos a direita. As criaturas continuam filhas de EnemyPanel/PlayerPanel
-## (caminhos estaveis para os validadores) e sao posicionadas por _arena_point.
+## Layout (so' visual, reforma de 2026-12-19): a clareira de battle_field.gd
+## ocupa a tela toda e as duas criaturas ficam frente a frente no meio, de
+## perfil (o jogador olha para a direita, o adversario para a esquerda). A HUD
+## flutua por cima: caixa do adversario no alto a direita e a do jogador embaixo
+## a esquerda, cada uma com retrato redondo (BattleHudArt.round_portrait) e
+## placa escura com nome, elemento e vida; mensagens no alto a esquerda; e o
+## painel de comandos angular no canto de baixo a direita. Os nos mantem os
+## mesmos nomes e caminhos (validadores); _apply_layout() reposiciona tudo.
+## As criaturas continuam filhas de EnemyPanel/PlayerPanel e sao posicionadas
+## por _arena_point.
 ##
 ## Animacao (so' visual): quando o monstro de um lado tem SpriteFrames proprio
 ## (ANIM_SETS abaixo: Varkhan, o Lote 1 da V2 - Nerith, Sylvarn, Kaedron e
@@ -137,14 +141,24 @@ const FACES_RIGHT := {
 	MonsterCatalog.MYRTHALIS_ID: true,
 	MonsterCatalog.DRAEVEN_ID: true,
 }
-## Criaturas com vista de costas (estilo GBA): do lado do jogador usam este
-## SpriteFrames em vez do ANIM_SETS, com os mesmos nomes de animacao.
-const BACK_ANIM_SETS := {
-	MonsterCatalog.VARKHAN_ID: "res://art/varkhan/varkhan_back_frames.tres",
-	MonsterCatalog.NERITH_ID: "res://art/nerith/nerith_back_frames.tres",
-	MonsterCatalog.SYLVARN_ID: "res://art/sylvarn/sylvarn_back_frames.tres",
-	MonsterCatalog.KAEDRON_ID: "res://art/kaedron/kaedron_back_frames.tres",
+## HUD flutuante (coordenadas da tela base 640x360).
+const ENEMY_PANEL_RECT := Rect2(396, 8, 236, 60)
+const PLAYER_PANEL_RECT := Rect2(8, 292, 236, 60)
+const LOG_PANEL_RECT := Rect2(8, 8, 300, 52)
+const ACTION_PANEL_RECT := Rect2(444, 262, 188, 90)
+## Diametro do retrato redondo e largura da placa de informacoes.
+const PORTRAIT_SIZE := 56
+const PLATE_HEIGHT := 40
+## Rosto de cada criatura no quadro idle (centro do retrato redondo). Quem nao
+## esta aqui usa BattleHudArt.default_focus (chibi: cabeca no alto do desenho).
+const PORTRAIT_FOCUS := {
+	MonsterCatalog.VARKHAN_ID: Vector2i(26, 46),
+	MonsterCatalog.NERITH_ID: Vector2i(64, 82),
+	MonsterCatalog.SYLVARN_ID: Vector2i(48, 86),
+	MonsterCatalog.KAEDRON_ID: Vector2i(47, 36),
 }
+## Altura de cada opcao do painel de comandos.
+const COMMAND_ROW := 30
 const ELEMENT_COLORS := {
 	MonsterData.Element.FIRE: Palette.ELEM_FIRE,
 	MonsterData.Element.GRASS: Palette.ELEM_GRASS,
@@ -181,6 +195,10 @@ var _resolving: bool = false
 var _error_message: String = ""
 ## Cache dos SpriteFrames das criaturas animadas (caminho -> SpriteFrames).
 var _frames_cache: Dictionary = {}
+## Retratos redondos de cada lado (TextureRect) e o monstro que cada um mostra.
+var _enemy_portrait: TextureRect
+var _player_portrait: TextureRect
+var _portrait_keys: Dictionary = {}
 
 
 func _ready() -> void:
@@ -191,6 +209,7 @@ func _ready() -> void:
 	_attack_button.pressed.connect(_on_attack_pressed)
 	_defend_button.pressed.connect(_on_defend_pressed)
 	_return_button.pressed.connect(_on_return_pressed)
+	_apply_layout()
 	_setup_sprites()
 	_setup_anims()
 	_setup_bars()
@@ -378,6 +397,7 @@ func _refresh_side(monster: BattleMonster, sprite: TextureRect, anim: AnimatedSp
 	# Sempre reaplica: criatura sem animacao volta para a escala/posicao do .tscn.
 	_apply_anim_layout(anim, monster)
 	anim.visible = animated
+	_refresh_portrait(monster, anim)
 	name_label.text = monster.display_name
 	element_label.text = monster.get_element_name()
 	element_label.add_theme_color_override("font_color", ELEMENT_COLORS.get(monster.element, Palette.TEXT_DIM))
@@ -456,6 +476,146 @@ func _clear_side(sprite: TextureRect, anim: AnimatedSprite2D, name_label: Label,
 	hp_label.text = ""
 
 
+# -------------------------------------------------- layout da HUD (visual)
+
+## Frente a frente: o jogador olha para a direita e o adversario para a
+## esquerda. Criaturas de FACES_RIGHT ja' olham para a direita; as demais (arte
+## de referencia, de frente para o lado esquerdo) sao espelhadas do lado do jogador.
+func _is_mirrored(monster_id: StringName, anim: AnimatedSprite2D) -> bool:
+	var faces_right: bool = FACES_RIGHT.has(monster_id)
+	return faces_right if anim == _enemy_anim else not faces_right
+
+
+## Reposiciona paineis, rotulos e botoes da cena na HUD flutuante e cria a arte
+## das placas. Os nos sao os mesmos do .tscn; o painel 9-patch antigo some.
+func _apply_layout() -> void:
+	var enemy_panel := $EnemyPanel as NinePatchRect
+	var player_panel := $PlayerPanel as NinePatchRect
+	var log_panel := $LogPanel as NinePatchRect
+	var action_panel := $ActionPanel as NinePatchRect
+	for panel: NinePatchRect in [enemy_panel, player_panel, log_panel, action_panel]:
+		panel.texture = null
+	_place(enemy_panel, ENEMY_PANEL_RECT)
+	_place(player_panel, PLAYER_PANEL_RECT)
+	_place(log_panel, LOG_PANEL_RECT)
+	_place(action_panel, ACTION_PANEL_RECT)
+	var plate_w: float = ENEMY_PANEL_RECT.size.x - PORTRAIT_SIZE + 12.0
+	var plate_y: float = (ENEMY_PANEL_RECT.size.y - PLATE_HEIGHT) * 0.5
+	# Adversario: placa a esquerda, retrato no canto de fora (direita).
+	_enemy_portrait = _build_side(enemy_panel, Rect2(0, plate_y, plate_w, PLATE_HEIGHT), false,
+		Vector2(ENEMY_PANEL_RECT.size.x - PORTRAIT_SIZE, 2))
+	_layout_info(_enemy_name, _enemy_element, _enemy_hp_bar, _enemy_hp_label, 12.0, plate_y, plate_w - 30.0)
+	# Jogador: retrato no canto de fora (esquerda), placa a direita.
+	var px: float = PORTRAIT_SIZE - 12.0
+	_player_portrait = _build_side(player_panel, Rect2(px, plate_y, plate_w, PLATE_HEIGHT), true,
+		Vector2(0, 2))
+	_layout_info(_player_name, _player_element, _player_hp_bar, _player_hp_label, px + 18.0, plate_y, plate_w - 30.0)
+	# Mensagens no alto a esquerda.
+	var log_plate := BattleHudArt.InfoPlate.new()
+	log_plate.name = "LogPlate"
+	log_plate.cut_right = true
+	log_plate.size = LOG_PANEL_RECT.size
+	log_panel.add_child(log_plate)
+	log_panel.move_child(log_plate, 0)
+	var title := log_panel.get_node_or_null("LogTitle") as Label
+	if title != null:
+		title.visible = false
+	_place(_message_label, Rect2(10, 4, LOG_PANEL_RECT.size.x - 24, 36))
+	_message_label.add_theme_font_size_override("font_size", UiTheme.FONT_SIZE_SMALL)
+	_place(_turn_label, Rect2(10, 38, LOG_PANEL_RECT.size.x - 24, 11))
+	_turn_label.add_theme_font_size_override("font_size", UiTheme.FONT_SIZE_SMALL)
+	_turn_label.add_theme_color_override("font_color", Palette.TEXT_GOLD)
+	# Comandos: painel angular, opcoes grandes alinhadas a esquerda.
+	var command := BattleHudArt.CommandPlate.new()
+	command.name = "CommandPlate"
+	command.size = ACTION_PANEL_RECT.size
+	var rows: Array[float] = []
+	for i in 2:
+		rows.append(10.0 + float(i + 1) * COMMAND_ROW - 3.0)
+	command.rows_y = rows
+	action_panel.add_child(command)
+	action_panel.move_child(command, 0)
+	var i := 0
+	for button: Button in [_attack_button, _defend_button]:
+		_place(button, Rect2(22, 10 + i * COMMAND_ROW, ACTION_PANEL_RECT.size.x - 52, COMMAND_ROW - 4))
+		_style_command(button)
+		i += 1
+	_place(_result_label, Rect2(20, 7, ACTION_PANEL_RECT.size.x - 44, 26))
+	_result_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_result_label.add_theme_font_size_override("font_size", UiTheme.FONT_SIZE_BODY)
+	_place(_return_button, Rect2(22, 10 + COMMAND_ROW, ACTION_PANEL_RECT.size.x - 52, COMMAND_ROW - 4))
+	_style_command(_return_button)
+
+
+func _place(control: Control, rect: Rect2) -> void:
+	control.position = rect.position
+	control.size = rect.size
+
+
+## Placa de informacoes e retrato de um lado; devolve o TextureRect do retrato.
+func _build_side(panel: Control, plate_rect: Rect2, cut_right: bool, portrait_at: Vector2) -> TextureRect:
+	var plate := BattleHudArt.InfoPlate.new()
+	plate.name = "InfoPlate"
+	plate.cut_right = cut_right
+	_place(plate, plate_rect)
+	panel.add_child(plate)
+	panel.move_child(plate, 0)
+	var portrait := TextureRect.new()
+	portrait.name = "Portrait"
+	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	portrait.stretch_mode = TextureRect.STRETCH_KEEP
+	_place(portrait, Rect2(portrait_at, Vector2(PORTRAIT_SIZE, PORTRAIT_SIZE)))
+	panel.add_child(portrait)
+	return portrait
+
+
+func _layout_info(name_label: Label, element_label: Label, bar: ProgressBar, hp_label: Label,
+		x: float, top: float, width: float) -> void:
+	_place(name_label, Rect2(x, top + 4, width * 0.62, 12))
+	name_label.add_theme_font_size_override("font_size", UiTheme.FONT_SIZE_SECTION)
+	_place(element_label, Rect2(x + width * 0.5, top + 5, width * 0.5, 11))
+	element_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	element_label.add_theme_font_size_override("font_size", UiTheme.FONT_SIZE_SMALL)
+	_place(bar, Rect2(x, top + 18, width, 6))
+	_place(hp_label, Rect2(x, top + 25, width, 11))
+	hp_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	hp_label.add_theme_font_size_override("font_size", UiTheme.FONT_SIZE_SMALL)
+
+
+## Opcao do painel de comandos: texto grande sem caixa; dourado no foco/mouse.
+func _style_command(button: Button) -> void:
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.add_theme_font_size_override("font_size", UiTheme.FONT_SIZE_DISPLAY - 2)
+	for state: String in ["normal", "hover", "pressed", "focus", "disabled"]:
+		button.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	button.add_theme_color_override("font_color", Palette.TEXT_LIGHT)
+	button.add_theme_color_override("font_hover_color", Palette.TEXT_GOLD)
+	button.add_theme_color_override("font_pressed_color", Palette.GOLD)
+	button.add_theme_color_override("font_focus_color", Palette.TEXT_GOLD)
+	button.add_theme_color_override("font_disabled_color", Palette.TEXT_DISABLED)
+	button.add_theme_color_override("font_outline_color", Palette.INK_DARK)
+	button.add_theme_constant_override("outline_size", 3)
+
+
+## Retrato redondo da criatura (refeito so' quando muda o monstro ou o lado).
+func _refresh_portrait(monster: BattleMonster, anim: AnimatedSprite2D) -> void:
+	var portrait: TextureRect = _player_portrait if anim == _player_anim else _enemy_portrait
+	if portrait == null:
+		return
+	var key := String(monster.monster_id)
+	if _portrait_keys.get(portrait, "") == key:
+		return
+	_portrait_keys[portrait] = key
+	var source: Texture2D = monster.sprite
+	var frames: SpriteFrames = _anim_frames(monster, anim)
+	if frames != null and frames.has_animation(ANIM_IDLE) and frames.get_frame_count(ANIM_IDLE) > 0:
+		source = frames.get_frame_texture(ANIM_IDLE, 0)
+	var focus: Vector2i = PORTRAIT_FOCUS.get(monster.monster_id, BattleHudArt.default_focus(source))
+	portrait.texture = BattleHudArt.round_portrait(source, PORTRAIT_SIZE, Palette.HUD_PAPER_LIGHT,
+		_is_mirrored(monster.monster_id, anim), focus)
+
+
 # -------------------------------------------------- animacao das criaturas (visual)
 
 ## Encaixe de escala e posicao do AnimatedSprite2D da criatura (ANIM_LAYOUT).
@@ -466,7 +626,7 @@ func _apply_anim_layout(anim: AnimatedSprite2D, monster: BattleMonster) -> void:
 	var scale_value: float = float(entry.get("scale", ANIM_SCALE_DEFAULT))
 	var pos: Vector2 = entry.get("position", ANIM_POSITION_DEFAULT)
 	anim.scale = Vector2(scale_value, scale_value)
-	anim.flip_h = FACES_RIGHT.has(monster.monster_id) and anim == _enemy_anim
+	anim.flip_h = _is_mirrored(monster.monster_id, anim)
 	# ANIM_LAYOUT foi medido no painel antigo (centro em ANIM_POSITION_DEFAULT);
 	# aqui so' o ajuste fino por criatura e' somado ao ponto da arena do lado.
 	anim.position = _arena_point(anim) + (pos - ANIM_POSITION_DEFAULT)
@@ -486,8 +646,6 @@ func _anim_frames(monster: BattleMonster, anim: AnimatedSprite2D = null) -> Spri
 	if monster == null:
 		return null
 	var path: String = ANIM_SETS.get(monster.monster_id, "")
-	if anim != null and anim == _player_anim and BACK_ANIM_SETS.has(monster.monster_id):
-		path = BACK_ANIM_SETS[monster.monster_id]
 	if path == "":
 		return null
 	if not _frames_cache.has(path):
