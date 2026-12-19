@@ -16,9 +16,18 @@ extends Node2D
 ##   mapa (sem trocar de regiao), guarda a posicao do jogador e, ao voltar da
 ##   batalha, devolve o jogador ao mesmo ponto. Vitoria contra selvagem rende
 ##   XP (GameState) e um unico sorteio de rubi com alma (SoulRewardManager).
+## - dia e noite (2026-12-19): o DayClock anda so' com o jogador livre (pausa
+##   em batalha, menus e na selecao inicial); a cada passo main.gd atualiza o
+##   relogio da HUD, a luz do mundo (CanvasModulate "DayTint"; dentro de casa
+##   fica clara) e a lista de encontros dia/noite da floresta. Dormir na cama
+##   (Bed.sleep_requested) ou desmaiar as 2:00 (DayClock.day_ended) escurece a
+##   tela, faz a roca crescer um dia, poe o jogador na cama da cabana e comeca
+##   o dia seguinte as 6:00; o desmaio custa moedas (DayClock.pass_out_penalty).
+##   Partida nova comeca dentro da cabana, ao lado da cama.
 ## Inventario, economia, almas e UI vivem fora das regioes: trocar de mapa
 ## nunca reinicia esses sistemas nem o estado das plantacoes.
 
+const Palette := preload("res://scripts/art/palette.gd")
 const SELL_BOX_GROUP: StringName = &"sell_boxes"
 const CHEST_GROUP: StringName = &"chests"
 const FARM_FIELD_NODE: String = "FarmingField"
@@ -30,17 +39,30 @@ const WILD_BATTLE_NODE_NAME: String = "WildBattle"
 const BATTLE_MUSIC_FADE := 0.4
 ## Tempo entre o turno do adversario e o proximo estado na batalha selvagem.
 const BATTLE_ACTION_DELAY: float = 0.45
+const BED_GROUP: StringName = &"beds"
+## Grupo dos lotes de plantio (scripts/farming/plot.gd, Plot.GROUP).
+const PLOT_GROUP: StringName = &"plots"
+## Ponto da cabana ao lado da cama (acordar e partida nova).
+const BED_SPAWN: StringName = &"bed"
+## Regioes cobertas (luz de dentro de casa, sem o escuro da noite).
+const INDOOR_REGIONS: Array[StringName] = [&"cabin"]
+## Duracao (s) de cada metade do escurecer ao dormir.
+const SLEEP_FADE: float = 0.6
 
 @onready var _regions: RegionManager = $Regions
 @onready var _inventory: Inventory = $Inventory
 @onready var _economy: Economy = $Economy
 @onready var _ui: CanvasLayer = $GameUI
+@onready var _clock: DayClock = $DayClock
+@onready var _tint: CanvasModulate = $DayTint
 
 var _battle: Control
 var _active_opponent_id: StringName = &""
 var _battle_return_position: Vector2 = Vector2.ZERO
 var _battle_return_position_valid: bool = false
 var _reward_manager: SoulRewardManager = SoulRewardManager.new()
+var _sleeping: bool = false
+var _fade: ColorRect
 
 
 func _ready() -> void:
@@ -51,8 +73,119 @@ func _ready() -> void:
 	var current := _regions.get_current_instance()
 	if current != null:
 		_connect_region(current)
+	_clock.time_changed.connect(_on_time_changed)
+	_clock.day_ended.connect(_on_day_ended)
 	_begin_new_game_if_needed()
 	_play_region_music()
+	_refresh_time_of_day()
+
+
+func _process(_delta: float) -> void:
+	_clock.paused = not _can_time_flow()
+
+
+## O relogio so' anda com o jogador livre no mapa.
+func _can_time_flow() -> bool:
+	if _sleeping or has_active_battle():
+		return false
+	if _ui.is_monster_selection_open() or _ui.is_panel_open():
+		return false
+	var player := get_tree().get_first_node_in_group(PLAYER_GROUP)
+	if player != null and player.has_method("is_control_enabled"):
+		return bool(player.call("is_control_enabled"))
+	return true
+
+
+func get_day_clock() -> DayClock:
+	return _clock
+
+
+func is_sleeping() -> bool:
+	return _sleeping
+
+
+func _on_time_changed(_day: int, _minute: int) -> void:
+	_refresh_time_of_day()
+
+
+## Relogio da HUD, luz do mundo e encontros dia/noite da regiao ativa.
+func _refresh_time_of_day() -> void:
+	var night := _clock.is_night()
+	_ui.show_clock(_clock.day, _clock.get_time_text(), night)
+	var indoor := INDOOR_REGIONS.has(_regions.get_current_region_id())
+	_tint.color = _clock.config.indoor_tint if indoor else _clock.current_tint()
+	var encounters := _current_encounter_node()
+	if encounters != null and encounters.has_method("set_night") and bool(encounters.get("night")) != night:
+		encounters.call("set_night", night)
+
+
+func _on_bed_sleep_requested(_bed: Node) -> void:
+	sleep()
+
+
+func _on_day_ended(_day: int) -> void:
+	pass_out()
+
+
+## Dormir na cama: termina o dia sem penalidade.
+func sleep() -> void:
+	await _end_day(false)
+
+
+## 2:00 sem dormir: o jogador desmaia e acorda na cama sem parte das moedas.
+func pass_out() -> void:
+	await _end_day(true)
+
+
+func _end_day(passed_out: bool) -> void:
+	if _sleeping:
+		return
+	_sleeping = true
+	_set_player_control(false)
+	_ui.close_panels()
+	await _fade_to(1.0)
+	var lost := 0
+	if passed_out:
+		lost = _clock.pass_out_penalty(_economy.get_coins())
+		if lost > 0:
+			_economy.remove_coins(lost)
+	for plot in get_tree().get_nodes_in_group(PLOT_GROUP):
+		plot.call("advance_day")
+	if _regions.get_current_region_id() != RegionCatalog.CABIN_ID or _regions.get_current_spawn_id() != BED_SPAWN:
+		_regions.change_region(RegionCatalog.CABIN_ID, BED_SPAWN)
+	else:
+		_move_player_to_bed()
+	_clock.start_next_day()
+	await _fade_to(0.0)
+	_sleeping = false
+	_set_player_control(true)
+	var notice := "Dia %d" % _clock.day
+	if passed_out:
+		notice = "Voce desmaiou de cansaco... Dia %d (-%d moedas)" % [_clock.day, lost]
+	_ui.show_notice(notice)
+
+
+func _move_player_to_bed() -> void:
+	var region := _regions.get_current_instance() as RegionBase
+	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Node2D
+	if region != null and player != null:
+		player.global_position = region.get_spawn_position(BED_SPAWN)
+
+
+## Tela preta por cima de tudo (alpha 0 -> 1 ou 1 -> 0).
+func _fade_to(alpha: float) -> void:
+	if _fade == null:
+		_fade = ColorRect.new()
+		_fade.name = "SleepFade"
+		_fade.color = Palette.INK_DARK
+		_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_fade.modulate.a = 0.0
+		_ui.add_child(_fade)
+	_ui.move_child(_fade, _ui.get_child_count() - 1)
+	var tween := create_tween()
+	tween.tween_property(_fade, "modulate:a", alpha, SLEEP_FADE)
+	await tween.finished
 
 
 ## Nova partida: sem monstro confirmado em GameState, a selecao inicial aparece
@@ -61,6 +194,9 @@ func _ready() -> void:
 func _begin_new_game_if_needed() -> void:
 	if GameState.is_selection_confirmed():
 		return
+	# Partida nova: acorda dentro da cabana, ao lado da cama. Deferido para
+	# rodar depois do inicio (tambem deferido) do RegionManager.
+	_regions.change_region.call_deferred(RegionCatalog.CABIN_ID, BED_SPAWN)
 	_set_player_control(false)
 	_ui.open_monster_selection()
 
@@ -85,6 +221,7 @@ func get_selected_monster() -> MonsterData:
 func _on_region_changed(_region_id: StringName, _spawn_id: StringName) -> void:
 	_connect_region(_regions.get_current_instance())
 	_play_region_music()
+	_refresh_time_of_day()
 
 
 ## Trilha da regiao ativa (a batalha tem a sua; ao voltar, a da regiao retorna).
@@ -118,6 +255,10 @@ func _connect_region(region: Node2D) -> void:
 	for node in get_tree().get_nodes_in_group(CHEST_GROUP):
 		if region.is_ancestor_of(node) and not node.is_connected(&"interaction_requested", open_chest):
 			node.connect(&"interaction_requested", open_chest)
+	var on_sleep := Callable(self, "_on_bed_sleep_requested")
+	for node in get_tree().get_nodes_in_group(BED_GROUP):
+		if region.is_ancestor_of(node) and not node.is_connected(&"sleep_requested", on_sleep):
+			node.connect(&"sleep_requested", on_sleep)
 	var encounters := region.find_child(ENCOUNTER_NODE_NAME, true, false)
 	if encounters != null and encounters.has_signal("encounter_triggered"):
 		var on_encounter := Callable(self, "_on_wild_encounter_requested")

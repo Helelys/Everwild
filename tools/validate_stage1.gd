@@ -106,7 +106,22 @@ func _check_world(world: Node) -> void:
 				tree_count += 1
 			else:
 				other_props += 1
-	_check(tree_count > 200, "cercado de arvores nas bordas (%d arvores)" % tree_count)
+	# Fazenda V2 (2026-12-19): a borda e' uma parede de terra (camada Cliffs,
+	# com colisao); as arvores ficam no miolo, para o corte de arvores.
+	_check(tree_count > 60, "arvores espalhadas pelo miolo da fazenda (%d arvores)" % tree_count)
+	var cliffs := world.get_node_or_null("Cliffs") as TileMapLayer
+	var rim := 0
+	var walled := 0
+	if cliffs != null:
+		for y in 42:
+			for x in 60:
+				if x == 0 or y == 0 or x == 59 or y == 41:
+					rim += 1
+					if cliffs.get_cell_source_id(Vector2i(x, y)) != -1:
+						walled += 1
+	_check(cliffs != null and rim > 0 and walled == rim and cliffs.tile_set != null \
+			and cliffs.tile_set.get_physics_layers_count() > 0,
+		"borda da fazenda fechada por parede de terra com colisao (%d/%d)" % [walled, rim])
 	_check(other_props > 10, "pedras e arbustos espalhados (%d)" % other_props)
 
 	_player = _entities.get_node_or_null("Player") as CharacterBody2D

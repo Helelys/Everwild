@@ -1,12 +1,14 @@
 [gd_scene format=3]
 
 [ext_resource type="Texture2D" path="res://assets/objects/bed.png" id="1_8txnl"]
+[ext_resource type="Script" path="res://scripts/objects/bed.gd" id="2_bed"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_elom5"]
 size = Vector2(14, 28)
 
 [node name="Bed" type="StaticBody2D" unique_id=1467217043]
 collision_mask = 0
+script = ExtResource("2_bed")
 
 [node name="Sprite" type="Sprite2D" parent="." unique_id=837813507]
 texture = ExtResource("1_8txnl")
@@ -15,3 +17,17 @@ offset = Vector2(0, -16)
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1543608977]
 position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_elom5")
+
+[node name="Prompt" type="Label" parent="." unique_id=1887553611]
+visible = false
+offset_left = -24.0
+offset_top = -44.0
+offset_right = 24.0
+offset_bottom = -30.0
+theme_override_font_sizes/font_size = 8
+theme_override_colors/font_color = Color(1, 0.9019608, 0.5019608, 1)
+theme_override_colors/font_outline_color = Color(0.16862746, 0.12156863, 0.101960786, 1)
+theme_override_constants/outline_size = 2
+text = "[E] Dormir"
+horizontal_alignment = 1
+vertical_alignment = 1

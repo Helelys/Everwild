@@ -212,6 +212,10 @@ func _set_instance_active(instance: Node2D, active: bool) -> void:
 	instance.visible = active
 	instance.process_mode = Node.PROCESS_MODE_INHERIT if active else Node.PROCESS_MODE_DISABLED
 	_set_collisions_active(instance, active)
+	# Camadas de tiles com colisao (paredes de terra da fazenda) nao sao
+	# CollisionObject2D: desliga a colisao delas junto com a regiao.
+	for layer in instance.find_children("*", "TileMapLayer", true, false):
+		(layer as TileMapLayer).collision_enabled = active
 
 
 func _set_collisions_active(instance: Node, active: bool) -> void:

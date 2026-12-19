@@ -339,12 +339,15 @@ func _check_realtime_growth() -> void:
 	plot.prepare()
 	plot.plant(CropData.CARROT)
 	plot.water()
-	# Reativa o _process apenas neste lote para medir o crescimento em tempo real.
+	# 2026-12-19: o crescimento e' por dia (dormir) e nao mais em tempo real.
 	plot.set_process(true)
 	await _wait_physics(12)
-	_check(plot.growth_elapsed > 0.0 and plot.watered,
-		"_process avanca o crescimento em tempo real (%.2f s)" % plot.growth_elapsed)
+	_check(plot.growth_elapsed == 0.0 and plot.watered and plot.growth_stage == CropData.Stage.SEED,
+		"o tempo real nao faz a planta crescer (%.2f)" % plot.growth_elapsed)
 	plot.set_process(false)
+	plot.advance_day()
+	_check(plot.growth_stage == CropData.Stage.GROWING and not plot.watered,
+		"uma noite com o solo regado faz a cenoura brotar e o solo amanhece seco")
 
 
 func _check_plot_walk_over() -> void:

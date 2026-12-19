@@ -1,6 +1,7 @@
 extends Control
-## HUD discreto: moedas do jogador, rubis de almas, lembrete das teclas e um
-## aviso temporario de recompensa (Etapa 7).
+## HUD discreto: moedas do jogador, rubis de almas, relogio (dia, hora e
+## sol/lua, no canto de cima a direita), lembrete das teclas e um aviso
+## temporario de recompensa (Etapa 7).
 ##
 ## Visual (reforma da HUD, 2026-12-19): cada bloco e' uma plaquinha
 ## (scripts/ui/hud_plate.gd) - pergaminho para moedas e almas, madeira escura
@@ -19,6 +20,9 @@ const NOTICE_MAX_WIDTH: int = 400
 @onready var _souls_label: Label = $SoulsPanel/SoulsLabel
 @onready var _notice_label: Label = $NoticeLabel
 @onready var _notice_plate: Control = $NoticePlate
+@onready var _day_label: Label = $ClockPanel/DayLabel
+@onready var _time_label: Label = $ClockPanel/TimeLabel
+@onready var _clock_icon: Control = $ClockPanel/ClockIcon
 
 var _notice_remaining: float = 0.0
 
@@ -59,6 +63,19 @@ func show_souls(count: int, capacity: int) -> void:
 
 func get_displayed_souls() -> String:
 	return _souls_label.text if _souls_label != null else ""
+
+
+## Atualiza o relogio ("Dia 3", "18:40", lua quando `night`).
+func show_clock(day: int, time_text: String, night: bool) -> void:
+	if _day_label == null:
+		return
+	_day_label.text = "Dia %d" % maxi(1, day)
+	_time_label.text = time_text
+	_clock_icon.set("night", night)
+
+
+func get_displayed_clock() -> String:
+	return "%s %s" % [_day_label.text, _time_label.text] if _day_label != null else ""
 
 
 ## Exibe um aviso temporario (recompensa de batalha, por exemplo).

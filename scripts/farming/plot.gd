@@ -25,15 +25,28 @@ var growth_elapsed: float = 0.0
 @onready var _crop: Sprite2D = $Crop
 
 
+## Grupo de todos os lotes (main.gd faz a roca crescer ao dormir).
+const GROUP: StringName = &"plots"
+
+
 func _ready() -> void:
+	add_to_group(GROUP)
 	_refresh_visuals()
 
 
-func _process(delta: float) -> void:
-	advance_time(delta)
+## Passa uma noite (chamado por main.gd ao dormir ou desmaiar): a planta regada
+## anda um dia de crescimento e, de manha, o solo esta seco de novo - e' preciso
+## regar todo dia.
+func advance_day() -> void:
+	advance_time(1.0)
+	if state == State.PLANTED and watered:
+		watered = false
+		_refresh_visuals()
+		state_changed.emit(self)
 
 
-## Avanca o crescimento. Chamado por _process e pelos testes.
+## Avanca o crescimento em `delta` dias (duracoes em CropData). Chamado por
+## advance_day e pelos testes.
 func advance_time(delta: float) -> void:
 	if state != State.PLANTED or not watered:
 		return

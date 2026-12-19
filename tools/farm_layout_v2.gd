@@ -1,0 +1,271 @@
+extends RefCounted
+## Fazenda V2 (2026-12-19): cara de "fazendinha". A borda do mapa deixa de ser
+## uma muralha de arvores e vira uma parede alta de terra (camada "Cliffs",
+## tools/cliff_art.gd, com colisao). O miolo ganha bosques densos a oeste e ao
+## sul, clareiras abertas ao redor da casa, da roca e das trilhas, e arvores
+## soltas no resto - pensando no corte de arvores que vem depois.
+##
+## Aplicado sobre a cena ja' gerada (demo_world.tscn) por
+## tools/rebuild_farm_v2.gd. Mantem: tamanho 60x42, Cabin, FarmingField (os 12
+## lotes), SellBox, ExitToForest, Player e os Spawns; e as duas props de
+## referencia dos testes (pedra em 16,20 e arvore em 36,20). Tudo o mais em
+## Entities (arvores, arbustos, pedras) e o Decor sao refeitos com RNG de seed
+## fixa, entao rodar de novo da' o mesmo mapa.
+
+const CliffArt := preload("res://tools/cliff_art.gd")
+const TILE := 16
+const SIZE := Vector2i(60, 42)
+const SEED := 20261219
+
+const TREE_SCENE := "res://scenes/world/props/tree.tscn"
+const TREE_BIG_SCENE := "res://scenes/world/props/tree_big.tscn"
+const PINE_SCENE := "res://scenes/world/props/pine.tscn"
+const BUSH_SCENE := "res://scenes/world/props/bush.tscn"
+const ROCK_SCENE := "res://scenes/world/props/rock.tscn"
+
+## Parede de terra: linhas 0..4 em cima (plato + face de 4 tiles), colunas
+## 0..1 e 58..59 dos lados, linhas 40..41 embaixo. Passagem leste para a
+## porteira da floresta nas linhas 20..23 da coluna 58.
+const TOP_ROWS := 5
+const EXIT_GAP_ROWS := Vector2i(20, 23)
+
+## Trilhas de terra (em tiles).
+const PATHS: Array[Rect2i] = [
+	Rect2i(6, 21, 52, 2),     # trilha principal leste-oeste ate a porteira
+	Rect2i(23, 9, 2, 12),     # da porta da casa ate a trilha principal
+	Rect2i(20, 11, 8, 2),     # quintal na frente da casa
+	Rect2i(31, 23, 2, 6),     # descida ate a roca
+]
+## Areas sem arvores (alem das trilhas): casa, roca + caixa de vendas,
+## clareira da porteira, ponto inicial e as props de referencia dos testes.
+const CLEAR_RECTS: Array[Rect2i] = [
+	Rect2i(18, 3, 12, 10),    # casa e quintal
+	Rect2i(29, 23, 13, 7),    # roca (33..36 x 25..27) e caixa de vendas (38,26)
+	Rect2i(51, 18, 7, 8),     # porteira da floresta e spawn from_forest
+	Rect2i(21, 17, 9, 8),     # clareira do spawn default (25,22)
+	Rect2i(14, 19, 5, 5),     # pedra de referencia (16,20) e acesso por baixo
+	Rect2i(34, 19, 5, 5),     # arvore de referencia (36,20) e acesso por baixo
+]
+const REFERENCE_PROPS := {"Rock_": Vector2i(16, 20), "Tree_": Vector2i(36, 20)}
+const KEEP := [&"Player", &"Cabin", &"SellBox", &"ExitToForest"]
+
+# Atlas do chao (ver generate_resources.gd / cabin_layout.gd).
+const GRASS_VARIANTS := 4
+const DIRT_CENTER_COLUMN := 4
+const DIRT_CORNER_COLUMN := 8
+const DIRT_EDGE_ROW := 1
+const DECOR: Array[Vector2i] = [Vector2i(0, 2), Vector2i(1, 2), Vector2i(2, 2), Vector2i(3, 2),
+	Vector2i(4, 2), Vector2i(5, 2), Vector2i(6, 2), Vector2i(7, 2)]
+
+
+static func apply(root: Node2D) -> Dictionary:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = SEED
+	var entities := root.get_node("Entities") as Node2D
+	var ground := root.get_node("Ground") as TileMapLayer
+	var decor := root.get_node("Decor") as TileMapLayer
+
+	# 1) Props antigas saem (menos as de referencia e os objetos fixos).
+	var kept_refs := {}
+	for child in entities.get_children():
+		if KEEP.has(child.name):
+			continue
+		var keep := false
+		for prefix: String in REFERENCE_PROPS:
+			var cell: Vector2i = REFERENCE_PROPS[prefix]
+			if String(child.name).begins_with(prefix) and not kept_refs.has(prefix) \
+					and (child as Node2D).position.distance_to(Vector2(cell * TILE) + Vector2(8, 12)) < 9.0:
+				keep = true
+				kept_refs[prefix] = true
+		if not keep:
+			entities.remove_child(child)
+			child.free()
+
+	# 2) Chao: grama + trilhas novas.
+	var path := {}
+	for r: Rect2i in PATHS:
+		for y in range(r.position.y, r.end.y):
+			for x in range(r.position.x, r.end.x):
+				path[Vector2i(x, y)] = true
+	for y in SIZE.y:
+		for x in SIZE.x:
+			var cell := Vector2i(x, y)
+			ground.set_cell(cell, 0, _dirt_coords(cell, path) if path.has(cell) else Vector2i(_hash(cell) % GRASS_VARIANTS, 0))
+
+	# 3) Parede de terra.
+	var cliffs := root.get_node_or_null("Cliffs") as TileMapLayer
+	if cliffs == null:
+		cliffs = TileMapLayer.new()
+		cliffs.name = "Cliffs"
+		root.add_child(cliffs)
+		root.move_child(cliffs, decor.get_index() + 1)
+		cliffs.owner = root
+	cliffs.clear()
+	cliffs.tile_set = load(CliffArt.TILESET_PATH)
+	var wall := _paint_cliffs(cliffs)
+
+	# 4) Ocupacao: parede, trilhas (+1 de folga), areas livres, objetos fixos.
+	var blocked := {}
+	for cell: Vector2i in wall:
+		blocked[cell] = true
+	for cell: Vector2i in path:
+		for dy in range(-1, 2):
+			for dx in range(-1, 2):
+				blocked[cell + Vector2i(dx, dy)] = true
+	for r: Rect2i in CLEAR_RECTS:
+		for y in range(r.position.y, r.end.y):
+			for x in range(r.position.x, r.end.x):
+				blocked[Vector2i(x, y)] = true
+	# a linha logo abaixo da face de cima fica livre (a copa nao cobre a parede)
+	for x in SIZE.x:
+		blocked[Vector2i(x, TOP_ROWS)] = true
+
+	# 5) Bosques e arvores soltas.
+	var trees := {}
+	var counts := {"Tree": 0, "TreeBig": 0, "Pine": 0, "Bush": 0, "Rock": 0}
+	var scenes := {"Tree": load(TREE_SCENE), "TreeBig": load(TREE_BIG_SCENE), "Pine": load(PINE_SCENE),
+		"Bush": load(BUSH_SCENE), "Rock": load(ROCK_SCENE)}
+	for y in range(TOP_ROWS + 1, SIZE.y - 2):
+		for x in range(2, SIZE.x - 2):
+			var cell := Vector2i(x, y)
+			if blocked.has(cell):
+				continue
+			var roll: float = rng.randf()
+			var density: float = _density(cell)
+			if roll < density and _free_around(trees, cell, 1):
+				var kind: String = "Tree"
+				var k: float = rng.randf()
+				if cell.x < 20 or cell.y > 31:
+					kind = "Pine" if k < 0.45 else ("TreeBig" if k < 0.6 else "Tree")
+				else:
+					kind = "TreeBig" if k < 0.2 else "Tree"
+				if kind == "TreeBig" and not _free_around(trees, cell, 2):
+					kind = "Tree"
+				trees[cell] = true
+				_add_prop(entities, root, scenes[kind], kind, counts, cell, rng, 12)
+			elif roll < density + 0.025 and _free_around(trees, cell, 1):
+				var small: String = "Bush" if rng.randf() < 0.6 else "Rock"
+				trees[cell] = true
+				_add_prop(entities, root, scenes[small], small, counts, cell, rng, 12 if small == "Bush" else 13)
+
+	# 6) Decor (flores, capim baixo, pedrinhas) so' na grama livre.
+	decor.clear()
+	for y in range(TOP_ROWS + 1, SIZE.y - 2):
+		for x in range(2, SIZE.x - 2):
+			var cell := Vector2i(x, y)
+			if path.has(cell) or trees.has(cell) or _in_rects(cell, [CLEAR_RECTS[1], CLEAR_RECTS[0]]):
+				continue
+			var chance: float = 0.12 if _near_path(cell, path) else 0.05
+			if rng.randf() < chance:
+				decor.set_cell(cell, 0, DECOR[rng.randi_range(0, DECOR.size() - 1)])
+	return counts
+
+
+## Mais denso a oeste e ao sul (bosques), medio no nordeste, ralo no centro.
+static func _density(cell: Vector2i) -> float:
+	if cell.x < 18:
+		return 0.30
+	if cell.y > 31:
+		return 0.26
+	if cell.x > 40 and cell.y < 17:
+		return 0.18
+	return 0.06
+
+
+static func _paint_cliffs(cliffs: TileMapLayer) -> Dictionary:
+	var wall := {}
+	var face_mid: Array[int] = [CliffArt.Tile.FACE_MID_A, CliffArt.Tile.FACE_MID_B, CliffArt.Tile.FACE_MID_C]
+	for x in SIZE.x:
+		_put(cliffs, wall, Vector2i(x, 0), CliffArt.Tile.PLATEAU if x % 3 else CliffArt.Tile.PLATEAU_B)
+		_put(cliffs, wall, Vector2i(x, 1), CliffArt.Tile.FACE_TOP)
+		_put(cliffs, wall, Vector2i(x, 2), face_mid[_hash(Vector2i(x, 2)) % 3])
+		_put(cliffs, wall, Vector2i(x, 3), face_mid[_hash(Vector2i(x, 3)) % 3])
+		_put(cliffs, wall, Vector2i(x, 4), CliffArt.Tile.FACE_BOT)
+		_put(cliffs, wall, Vector2i(x, SIZE.y - 1), CliffArt.Tile.PLATEAU if x % 4 else CliffArt.Tile.PLATEAU_B)
+	for y in range(TOP_ROWS, SIZE.y - 2):
+		_put(cliffs, wall, Vector2i(0, y), CliffArt.Tile.PLATEAU)
+		_put(cliffs, wall, Vector2i(1, y), CliffArt.Tile.SIDE_L)
+		_put(cliffs, wall, Vector2i(SIZE.x - 1, y), CliffArt.Tile.PLATEAU)
+		if y >= EXIT_GAP_ROWS.x and y <= EXIT_GAP_ROWS.y:
+			continue
+		var right: int = CliffArt.Tile.SIDE_R
+		if y == EXIT_GAP_ROWS.x - 1:
+			right = CliffArt.Tile.SIDE_R_END
+		elif y == EXIT_GAP_ROWS.y + 1:
+			right = CliffArt.Tile.SIDE_R_START
+		_put(cliffs, wall, Vector2i(SIZE.x - 2, y), right)
+	var bottom := SIZE.y - 2
+	_put(cliffs, wall, Vector2i(0, bottom), CliffArt.Tile.PLATEAU)
+	_put(cliffs, wall, Vector2i(1, bottom), CliffArt.Tile.CORNER_BL)
+	for x in range(2, SIZE.x - 2):
+		_put(cliffs, wall, Vector2i(x, bottom), CliffArt.Tile.BOTTOM_LIP)
+	_put(cliffs, wall, Vector2i(SIZE.x - 2, bottom), CliffArt.Tile.CORNER_BR)
+	_put(cliffs, wall, Vector2i(SIZE.x - 1, bottom), CliffArt.Tile.PLATEAU)
+	return wall
+
+
+static func _put(cliffs: TileMapLayer, wall: Dictionary, cell: Vector2i, tile: int) -> void:
+	cliffs.set_cell(cell, 0, CliffArt.coords(tile))
+	wall[cell] = true
+
+
+static func _add_prop(entities: Node2D, root: Node2D, scene: PackedScene, kind: String, counts: Dictionary,
+		cell: Vector2i, rng: RandomNumberGenerator, base_y: int) -> void:
+	var prop := scene.instantiate() as Node2D
+	counts[kind] = int(counts[kind]) + 1
+	prop.name = "%s_%03d" % [kind, counts[kind]]
+	prop.position = Vector2(cell.x * TILE + 8 + rng.randi_range(-3, 3), cell.y * TILE + base_y + rng.randi_range(-2, 2))
+	if rng.randf() < 0.5:
+		prop.scale = Vector2(-1, 1)
+	entities.add_child(prop)
+	prop.owner = root
+
+
+static func _free_around(taken: Dictionary, cell: Vector2i, radius: int) -> bool:
+	for dy in range(-radius, radius + 1):
+		for dx in range(-radius, radius + 1):
+			if taken.has(cell + Vector2i(dx, dy)):
+				return false
+	return true
+
+
+static func _near_path(cell: Vector2i, path: Dictionary) -> bool:
+	for d: Vector2i in [Vector2i(0, -1), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(1, 0)]:
+		if path.has(cell + d):
+			return true
+	return false
+
+
+static func _in_rects(cell: Vector2i, rects: Array) -> bool:
+	for r: Rect2i in rects:
+		if r.has_point(cell):
+			return true
+	return false
+
+
+static func _dirt_coords(cell: Vector2i, path: Dictionary) -> Vector2i:
+	var mask := 0
+	if path.has(cell + Vector2i.UP):
+		mask |= 1
+	if path.has(cell + Vector2i.RIGHT):
+		mask |= 2
+	if path.has(cell + Vector2i.DOWN):
+		mask |= 4
+	if path.has(cell + Vector2i.LEFT):
+		mask |= 8
+	if mask != 15:
+		return Vector2i(mask, DIRT_EDGE_ROW)
+	if not path.has(cell + Vector2i(-1, -1)):
+		return Vector2i(DIRT_CORNER_COLUMN, 0)
+	if not path.has(cell + Vector2i(1, -1)):
+		return Vector2i(DIRT_CORNER_COLUMN + 1, 0)
+	if not path.has(cell + Vector2i(1, 1)):
+		return Vector2i(DIRT_CORNER_COLUMN + 2, 0)
+	if not path.has(cell + Vector2i(-1, 1)):
+		return Vector2i(DIRT_CORNER_COLUMN + 3, 0)
+	return Vector2i(DIRT_CENTER_COLUMN + _hash(cell) % 4, 0)
+
+
+static func _hash(cell: Vector2i) -> int:
+	var value: int = cell.x * 73856093 ^ cell.y * 19349663
+	return absi(value ^ (value >> 7))

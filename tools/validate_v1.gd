@@ -39,7 +39,8 @@ const EXPECTED_DUPLICATE_GROUPS := 10
 ## (tools/v5_icon.gd); as criaturas compartilham mais cores com o resto do jogo.
 const EXPECTED_BASELINE_COLORS := 220
 ## 36 -> 42 em 2026-12-19: cabana, cama, mesa, bau, tapete e cabin_atlas.png.
-const EXPECTED_PNG_COUNT := 42
+## 42 -> 43 em 2026-12-19: cliff_atlas.png (parede de terra da fazenda V2).
+const EXPECTED_PNG_COUNT := 43
 ## Cores unicas fora das criaturas (ambiente/personagem/UI); +1 com a cabana.
 ## 131 -> 129 em 2026-12-19: capim alto com a rampa LEAF_* (ver acima).
 const EXPECTED_OTHER_PNG_COLORS := 129

@@ -15,8 +15,9 @@ const CROPS := {
 		"harvest_amount": 1,
 		# Quadro de cada estagio na folha assets/farming/crop_stages.png.
 		"stage_frames": {Stage.SEED: 0, Stage.GROWING: 1, Stage.MATURE: 2},
-		# Segundos (com o solo regado) para concluir cada estagio.
-		"stage_durations": {Stage.SEED: 8.0, Stage.GROWING: 10.0},
+		# Dias (noites dormidas com o solo regado) para concluir cada estagio.
+		# 2026-12-19: o crescimento passou de segundos para dias; cenoura = 3 dias.
+		"stage_durations": {Stage.SEED: 1.0, Stage.GROWING: 2.0},
 	},
 }
 

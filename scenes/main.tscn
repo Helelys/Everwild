@@ -6,6 +6,8 @@
 [ext_resource type="Script" uid="uid://4c0nymfm55k5" path="res://scripts/economy/economy.gd" id="4_economy"]
 [ext_resource type="PackedScene" path="res://scenes/ui/game_ui.tscn" id="5_ui"]
 [ext_resource type="Script" uid="uid://c3dcc4fqrp8g7" path="res://scripts/world/region_manager.gd" id="6_regions"]
+[ext_resource type="Script" path="res://scripts/time/day_clock.gd" id="7_clock"]
+[ext_resource type="Resource" path="res://assets/data/day_cycle.tres" id="8_daycfg"]
 
 [node name="Main" type="Node2D" unique_id=1748057993]
 script = ExtResource("2_main")
@@ -22,3 +24,9 @@ script = ExtResource("3_inventory")
 script = ExtResource("4_economy")
 
 [node name="GameUI" parent="." unique_id=1287934551 instance=ExtResource("5_ui")]
+
+[node name="DayClock" type="Node" parent="." unique_id=1748057101]
+script = ExtResource("7_clock")
+config = ExtResource("8_daycfg")
+
+[node name="DayTint" type="CanvasModulate" parent="." unique_id=1748057102]

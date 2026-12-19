@@ -256,8 +256,9 @@ func _check_farm() -> void:
 			"porteira da fazenda com textura propria (gate.png)")
 		var prompt := _farm_gate.get_node_or_null("Prompt") as Label
 		_check(prompt != null and not prompt.visible, "indicador E da porteira oculto com o jogador longe")
-	# Fechamento da borda da fazenda (muralha de arvores na fileira externa).
-	var occupied := _prop_cells(_farm.get_node("Entities"))
+	# Fechamento da borda da fazenda: parede de terra (camada Cliffs) desde a
+	# fazenda V2 (2026-12-19), no lugar da antiga muralha de arvores.
+	var cliffs := _farm.get_node_or_null("Cliffs") as TileMapLayer
 	var rim_cells := 0
 	var rim_filled := 0
 	for y in FARM_SIZE.y:
@@ -265,9 +266,9 @@ func _check_farm() -> void:
 			if x != 0 and y != 0 and x != FARM_SIZE.x - 1 and y != FARM_SIZE.y - 1:
 				continue
 			rim_cells += 1
-			if occupied.has(Vector2i(x, y)):
+			if cliffs != null and cliffs.get_cell_source_id(Vector2i(x, y)) != -1:
 				rim_filled += 1
-	_check(rim_filled == rim_cells, "borda externa da fazenda cercada de arvores (%d/%d)" % [rim_filled, rim_cells])
+	_check(rim_filled == rim_cells, "borda externa da fazenda fechada pela parede de terra (%d/%d)" % [rim_filled, rim_cells])
 
 
 func _prepare_persistent_state() -> void:

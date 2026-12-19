@@ -99,6 +99,20 @@ func is_chest_panel_open() -> bool:
 	return _chest_panel != null and _chest_panel.is_open()
 
 
+## Relogio da HUD (main.gd chama a cada passo do DayClock).
+func show_clock(day: int, time_text: String, night: bool) -> void:
+	_hud.show_clock(day, time_text, night)
+
+
+func get_hud() -> Control:
+	return _hud
+
+
+## Aviso temporario no topo da HUD.
+func show_notice(text: String, seconds: float = 3.5) -> void:
+	_hud.show_notice(text, seconds)
+
+
 func get_chest_panel() -> Control:
 	return _chest_panel
 
