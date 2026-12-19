@@ -63,12 +63,19 @@ var _battle_return_position_valid: bool = false
 var _reward_manager: SoulRewardManager = SoulRewardManager.new()
 var _sleeping: bool = false
 var _fade: ColorRect
+## Energia do jogador (barra na HUD). Criada em _ready; regras em energy.tres.
+var _energy: PlayerEnergy
 
 
 func _ready() -> void:
+	_energy = PlayerEnergy.new()
+	_energy.name = "Energy"
+	add_child(_energy)
 	_economy.bind_inventory(_inventory)
 	_ui.bind(_inventory, _economy, GameState.get_soul_inventory())
 	_ui.monster_selected.connect(_on_monster_selected)
+	_energy.energy_changed.connect(_on_energy_changed)
+	_on_energy_changed(_energy.get_energy(), _energy.get_max())
 	_regions.region_changed.connect(_on_region_changed)
 	var current := _regions.get_current_instance()
 	if current != null:
@@ -94,6 +101,15 @@ func _can_time_flow() -> bool:
 	if player != null and player.has_method("is_control_enabled"):
 		return bool(player.call("is_control_enabled"))
 	return true
+
+
+## Energia do jogador (andar nao gasta; acoes futuras chamam spend()).
+func get_energy() -> PlayerEnergy:
+	return _energy
+
+
+func _on_energy_changed(current: int, maximum: int) -> void:
+	_ui.show_energy(current, maximum, _energy.config.mid_ratio, _energy.config.low_ratio)
 
 
 func get_day_clock() -> DayClock:
@@ -151,6 +167,10 @@ func _end_day(passed_out: bool) -> void:
 			_economy.remove_coins(lost)
 	for plot in get_tree().get_nodes_in_group(PLOT_GROUP):
 		plot.call("advance_day")
+	if passed_out:
+		_energy.restore_after_pass_out()
+	else:
+		_energy.refill()
 	if _regions.get_current_region_id() != RegionCatalog.CABIN_ID or _regions.get_current_spawn_id() != BED_SPAWN:
 		_regions.change_region(RegionCatalog.CABIN_ID, BED_SPAWN)
 	else:

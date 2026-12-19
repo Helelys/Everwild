@@ -40,6 +40,19 @@ signal encounter_triggered(monster_id: StringName)
 ## Entities na arvore): os pes de quem anda no capim "afundam" nas folhas.
 ## So' visual; nao muda colisao nem encontros.
 @export var draw_front_fringe: bool = true
+## Sons de farfalhar tocados enquanto o jogador anda no capim (um por passo,
+## sorteado entre as variacoes; tom levemente diferente a cada vez).
+@export var rustle_sounds: Array[AudioStream] = [
+	preload("res://assets/audio/sfx/grass_rustle_1.wav"),
+	preload("res://assets/audio/sfx/grass_rustle_2.wav"),
+	preload("res://assets/audio/sfx/grass_rustle_3.wav"),
+]
+## Intervalo entre dois farfalhares (segundos): o ritmo dos passos no capim.
+@export var rustle_interval: float = 0.3
+## Variacao maxima de tom do farfalhar (0.08 = entre 92% e 108%).
+@export_range(0.0, 0.3, 0.01) var rustle_pitch_jitter: float = 0.08
+## Barramento de audio dos efeitos (volume "Efeitos sonoros" nas opcoes).
+@export var rustle_bus: StringName = &"SFX"
 
 const Palette := preload("res://scripts/art/palette.gd")
 ## Folhas da franja em volta dos pes: [x relativo ao jogador, altura, inclinacao].
@@ -57,6 +70,11 @@ var _player: Node2D
 var _last_monster_id: StringName = &""
 ## Pe' do jogador (local) quando ele esta' no capim; Vector2.INF = fora.
 var _fringe_at: Vector2 = Vector2.INF
+## Sorteio proprio do som (nao mexe na semente dos encontros).
+var _sound_rng := RandomNumberGenerator.new()
+var _rustle_player: AudioStreamPlayer
+var _rustle_timer: float = 0.0
+var _rustle_count: int = 0
 
 
 func _ready() -> void:
@@ -64,11 +82,17 @@ func _ready() -> void:
 	_rebuild_cells()
 	set_rng_seed(rng_seed)
 	_config = RegionCatalog.get_encounter_config(region_id)
+	_sound_rng.randomize()
+	_rustle_player = AudioStreamPlayer.new()
+	_rustle_player.name = "RustlePlayer"
+	_rustle_player.bus = rustle_bus if AudioServer.get_bus_index(rustle_bus) >= 0 else &"Master"
+	add_child(_rustle_player)
 	set_process(true)
 
 
 func _process(delta: float) -> void:
 	_update_fringe()
+	_update_rustle(delta)
 	if _protection > 0.0:
 		_protection = maxf(0.0, _protection - delta)
 	if _blocked or _battle_pending or _config == null:
@@ -263,6 +287,35 @@ func _draw() -> void:
 			if j < h - 3:
 				draw_rect(Rect2(x + dx + 1.0, y, 1, 1), Palette.LEAF_MID)
 		draw_rect(Rect2(x + float(lean), _fringe_at.y + 2.0 - float(h), 1, 1), Palette.LEAF_HIGHLIGHT)
+
+
+## Farfalhar dos passos: o primeiro toca assim que o jogador entra andando no
+## capim; depois um a cada rustle_interval enquanto ele continuar andando.
+func _update_rustle(delta: float) -> void:
+	if not _player_is_walking_in_patch():
+		_rustle_timer = 0.0
+		return
+	_rustle_timer -= delta
+	if _rustle_timer > 0.0:
+		return
+	_rustle_timer = rustle_interval
+	play_rustle()
+
+
+## Toca um farfalhar agora (variacao e tom sorteados). Devolve false sem sons.
+func play_rustle() -> bool:
+	if rustle_sounds.is_empty() or _rustle_player == null:
+		return false
+	_rustle_player.stream = rustle_sounds[_sound_rng.randi_range(0, rustle_sounds.size() - 1)]
+	_rustle_player.pitch_scale = 1.0 + _sound_rng.randf_range(-rustle_pitch_jitter, rustle_pitch_jitter)
+	_rustle_player.play()
+	_rustle_count += 1
+	return true
+
+
+## Quantos farfalhares tocaram desde que a regiao abriu (usado pelos testes).
+func get_rustle_count() -> int:
+	return _rustle_count
 
 
 func _player_is_walking_in_patch() -> bool:

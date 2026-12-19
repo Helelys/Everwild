@@ -111,6 +111,11 @@ func show_clock(day: int, time_text: String, night: bool) -> void:
 		_refresh_summary()
 
 
+## Barra de energia da HUD.
+func show_energy(current: int, maximum: int, mid_ratio: float = 0.5, low_ratio: float = 0.2) -> void:
+	_hud.show_energy(current, maximum, mid_ratio, low_ratio)
+
+
 func get_hud() -> Control:
 	return _hud
 

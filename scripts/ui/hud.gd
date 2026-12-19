@@ -25,6 +25,14 @@ const NOTICE_MAX_WIDTH: int = 400
 @onready var _clock_icon: Control = $ClockPanel/ClockIcon
 
 var _notice_remaining: float = 0.0
+## Barra de energia (canto de baixo a direita), criada em _ready.
+var _energy_bar: Control
+var _energy_text: String = ""
+
+const EnergyBarScript := preload("res://scripts/ui/energy_bar.gd")
+## Tamanho e posicao da barra (coordenadas da tela base 640x360).
+const ENERGY_BAR_SIZE := Vector2(14, 64)
+const ENERGY_BAR_MARGIN := 6
 
 
 func _ready() -> void:
@@ -33,6 +41,12 @@ func _ready() -> void:
 	_notice_label.text = ""
 	_set_notice_visible(false)
 	set_process(false)
+	_energy_bar = EnergyBarScript.new()
+	_energy_bar.name = "EnergyBar"
+	_energy_bar.size = ENERGY_BAR_SIZE
+	_energy_bar.position = Vector2(640 - ENERGY_BAR_SIZE.x - ENERGY_BAR_MARGIN,
+		360 - ENERGY_BAR_SIZE.y - ENERGY_BAR_MARGIN)
+	add_child(_energy_bar)
 	# Opcoes > Jogo > "Mostrar dicas de teclas" liga/desliga a placa de dicas.
 	var settings := GameSettings.instance(self)
 	if settings != null:
@@ -89,6 +103,27 @@ func show_clock(day: int, time_text: String, night: bool) -> void:
 
 func get_displayed_clock() -> String:
 	return "%s %s" % [_day_label.text, _time_label.text] if _day_label != null else ""
+
+
+## Atualiza a barra de energia (main.gd liga ao sinal energy_changed).
+func show_energy(current: int, maximum: int, mid_ratio: float = 0.5, low_ratio: float = 0.2) -> void:
+	if _energy_bar == null:
+		return
+	var top := maxi(1, maximum)
+	_energy_bar.set("mid_ratio", mid_ratio)
+	_energy_bar.set("low_ratio", low_ratio)
+	_energy_bar.set("ratio", float(clampi(current, 0, top)) / float(top))
+	_energy_text = "%d/%d" % [clampi(current, 0, top), top]
+	_energy_bar.tooltip_text = "Energia " + _energy_text
+
+
+## Energia exibida ("80/100"); vazio antes do primeiro show_energy.
+func get_displayed_energy() -> String:
+	return _energy_text
+
+
+func get_energy_bar() -> Control:
+	return _energy_bar
 
 
 ## Exibe um aviso temporario (recompensa de batalha, por exemplo).
