@@ -30,6 +30,10 @@ extends Node2D
 const Palette := preload("res://scripts/art/palette.gd")
 const ItemData := preload("res://scripts/inventory/item_data.gd")
 const FarmTotemScript := preload("res://scripts/farming/farm_totem.gd")
+## Cortar arvores e quebrar pedras (tecla F): regras em gathering.tres.
+const GATHERING_CONFIG := preload("res://assets/data/gathering.tres")
+const USE_TOOL_ACTION: StringName = &"use_tool"
+const TIRED_NOTICE := "Voce esta' cansado demais para golpear. Va' dormir!"
 ## Totem a quantas celulas a frente do jogador (o campo 3x3 fica todo a frente).
 const TOTEM_DISTANCE: int = 2
 const TOTEM_TILE: int = 16
@@ -76,6 +80,8 @@ var _reward_manager: SoulRewardManager = SoulRewardManager.new()
 var _sleeping: bool = false
 var _last_fainted_notice: float = -100.0
 var _talking_npc: Npc
+## Sorteio de quantos materiais caem de arvores e pedras.
+var _gather_rng := RandomNumberGenerator.new()
 ## Sorteio do nivel dos Lumons selvagens (LumonProgression.roll_wild_level).
 var _wild_rng := RandomNumberGenerator.new()
 var _fade: ColorRect
@@ -115,6 +121,101 @@ func _exit_tree() -> void:
 func _on_achievement_unlocked(id: StringName) -> void:
 	if _ui != null and is_instance_valid(_ui):
 		_ui.show_achievement(id)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(USE_TOOL_ACTION) and not event.is_echo():
+		var result := use_tool()
+		var message := String(result.get("message", ""))
+		if not message.is_empty():
+			_ui.show_notice(message)
+		get_viewport().set_input_as_handled()
+
+
+## Fixa o sorteio dos materiais (testes).
+func set_gather_seed(value: int) -> void:
+	_gather_rng.seed = value
+
+
+## Arvore ou pedra a frente do jogador que pode ser golpeada (ou null).
+## So' na fazenda: as arvores da floresta e da cidade formam os limites do mapa.
+func get_gather_target() -> Node2D:
+	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Node2D
+	var region := _regions.get_current_instance()
+	if player == null or region == null or region.find_child(FARM_FIELD_NODE, true, false) == null:
+		return null
+	var facing := Vector2(_player_facing_cell(player))
+	var shape := CircleShape2D.new()
+	shape.radius = 7.0
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = shape
+	query.transform = Transform2D(0.0, player.global_position + facing * GATHERING_CONFIG.reach)
+	query.collision_mask = 1
+	query.collide_with_areas = false
+	if player is CollisionObject2D:
+		query.exclude = [(player as CollisionObject2D).get_rid()]
+	for hit: Dictionary in region.get_world_2d().direct_space_state.intersect_shape(query, 8):
+		var body := hit.get("collider") as Node2D
+		if Gathering.kind_of(body) != &"":
+			return body
+	return null
+
+
+## Golpe com a ferramenta (tecla F). Na frente de uma arvore usa o machadinho,
+## de uma pedra a picareta; cada golpe gasta energia. Sem alvo, so' balanca
+## o machadinho no ar (sem gastar energia).
+func use_tool() -> Dictionary:
+	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Player
+	if player == null or has_active_battle() or _sleeping or _ui.is_panel_open():
+		return {"performed": false, "message": ""}
+	if not player.is_control_enabled() or player.is_swinging():
+		return {"performed": false, "message": ""}
+	var target := get_gather_target()
+	var config: GatheringConfig = GATHERING_CONFIG
+	if target == null:
+		player.swing_tool(ToolSwing.TOOL_AXE, config.swing_duration, config.impact_ratio, func() -> void: pass)
+		return {"performed": false, "message": ""}
+	if not _energy.spend(config.energy_per_hit):
+		return {"performed": false, "message": TIRED_NOTICE}
+	var kind := Gathering.kind_of(target)
+	var tool := ToolSwing.TOOL_AXE if kind == Gathering.KIND_WOOD else ToolSwing.TOOL_PICKAXE
+	player.swing_tool(tool, config.swing_duration, config.impact_ratio,
+		func() -> void: _on_tool_impact(target))
+	return {"performed": true, "message": "", "kind": kind, "target": target}
+
+
+func _on_tool_impact(target: Node2D) -> void:
+	if target == null or not is_instance_valid(target):
+		return
+	var result := Gathering.hit(target, GATHERING_CONFIG)
+	var sprite := target.get_node_or_null("Sprite") as Node2D
+	if not bool(result.get("broken", false)):
+		if sprite != null:
+			var shake := target.create_tween()
+			for dx: float in [2.0, -2.0, 1.0, 0.0]:
+				shake.tween_property(sprite, "position:x", dx, 0.04)
+		return
+	_break_gatherable(target, StringName(result["kind"]))
+
+
+## Arvore ou pedra quebrada: some (sem renascer) e deixa os materiais no chao.
+func _break_gatherable(target: Node2D, kind: StringName) -> void:
+	var shape := target.get_node_or_null("CollisionShape2D") as CollisionShape2D
+	if shape != null:
+		shape.set_deferred("disabled", true)
+	var parent := target.get_parent()
+	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Node2D
+	var origin := target.global_position
+	var count := Gathering.roll_drop_count(kind, GATHERING_CONFIG, _gather_rng)
+	for i in count:
+		var drop := ItemDrop.new()
+		drop.name = "Drop_%s" % kind
+		parent.add_child(drop)
+		var to := origin + Vector2(_gather_rng.randf_range(-14.0, 14.0), _gather_rng.randf_range(2.0, 12.0))
+		drop.setup(Gathering.item_for(kind), _inventory, player, GATHERING_CONFIG, origin + Vector2(0, -4), to)
+	var fade := target.create_tween()
+	fade.tween_property(target, "modulate:a", 0.0, 0.25)
+	fade.tween_callback(target.queue_free)
 
 
 func _process(_delta: float) -> void:

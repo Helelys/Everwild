@@ -165,6 +165,9 @@ static func apply(root: Node2D) -> Dictionary:
 				trees[cell] = true
 				_add_prop(entities, root, scenes[small], small, counts, cell, rng, 12 if small == "Bush" else 13)
 
+	# 5b) Pedras para quebrar (2026-12-20): espalhadas na grama aberta.
+	scatter_stones(entities, root, trees)
+
 	# 6) Decor (flores, capim baixo, pedrinhas) so' na grama livre.
 	decor.clear()
 	for y in range(TOP_ROWS + 1, SIZE.y - 2):
@@ -284,6 +287,32 @@ static func _spawn(root: Node2D, spawns: Node2D, id: StringName, pos: Vector2, f
 static func _put(cliffs: TileMapLayer, wall: Dictionary, cell: Vector2i, tile: int) -> void:
 	cliffs.set_cell(cell, 0, CliffArt.coords(tile))
 	wall[cell] = true
+
+
+## Pedras quebraveis (2026-12-20): STONE_COUNT pedras "Stone_NNN" em grama
+## aberta, longe das trilhas, das clareiras e de outras props. `taken` sao as
+## celulas ja' ocupadas; as pedras novas entram nele. Seed fixa (STONE_SEED).
+const STONE_COUNT := 26
+const STONE_SEED := 20261220
+static func scatter_stones(entities: Node2D, root: Node2D, taken: Dictionary) -> int:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = STONE_SEED
+	var scene: PackedScene = load(ROCK_SCENE)
+	var path := {}
+	for r: Rect2i in PATHS:
+		for y in range(r.position.y, r.end.y):
+			for x in range(r.position.x, r.end.x):
+				path[Vector2i(x, y)] = true
+	var counts := {"Stone": 0}
+	var tries := 0
+	while int(counts["Stone"]) < STONE_COUNT and tries < 4000:
+		tries += 1
+		var cell := Vector2i(rng.randi_range(3, SIZE.x - 4), rng.randi_range(TOP_ROWS + 2, SIZE.y - 4))
+		if _in_rects(cell, CLEAR_RECTS) or not _free_around(taken, cell, 1) or not _free_around(path, cell, 1):
+			continue
+		taken[cell] = true
+		_add_prop(entities, root, scene, "Stone", counts, cell, rng, 13)
+	return int(counts["Stone"])
 
 
 static func _add_prop(entities: Node2D, root: Node2D, scene: PackedScene, kind: String, counts: Dictionary,

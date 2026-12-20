@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="GatheringConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/gathering_config.gd" id="1_cfg"]
+
+[resource]
+script = ExtResource("1_cfg")
+tree_hits = 4
+rock_hits = 2
+energy_per_hit = 2
+wood_min = 3
+wood_max = 5
+stone_min = 2
+stone_max = 3
+swing_duration = 0.32
+impact_ratio = 0.55
+reach = 14.0
+magnet_radius = 44.0
+collect_radius = 6.0
+magnet_max_speed = 240.0
+magnet_acceleration = 520.0
+settle_time = 0.45

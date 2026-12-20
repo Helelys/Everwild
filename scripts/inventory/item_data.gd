@@ -16,6 +16,9 @@ const CARROT_SEEDS: StringName = &"carrot_seeds"
 const FARM_TOTEM: StringName = &"farm_totem"
 ## Pocao: devolve vida ao monstro parceiro (mochila, tela de monstros e batalha).
 const POTION: StringName = &"potion"
+## Materiais de construcao (2026-12-20): caem de arvores e pedras quebradas.
+const WOOD: StringName = &"wood"
+const STONE: StringName = &"stone"
 
 const ITEMS := {
 	CARROT: {
@@ -43,6 +46,16 @@ const ITEMS := {
 		"buy_price": 30,
 		"usable": true,
 		"heal": 20,
+	},
+	WOOD: {
+		"display_name": "Madeira",
+		"icon": "res://assets/items/wood.png",
+		"sell_price": 2,
+	},
+	STONE: {
+		"display_name": "Pedra",
+		"icon": "res://assets/items/stone.png",
+		"sell_price": 1,
 	},
 }
 
