@@ -1,4 +1,6 @@
 extends SceneTree
+
+const LegacyCombatFixture := preload("res://tools/legacy_combat_fixture.gd")
 ## Validacao automatizada da Etapa 7 (sem interface grafica).
 ##
 ## Cobre: catalogo das 14 criaturas (elementos duais e chance de alma),
@@ -82,6 +84,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	LegacyCombatFixture.apply()
 	GameState.clear_selection()
 	GameState.clear_souls()
 	GameState.reset_progress()
@@ -1134,7 +1137,7 @@ func _check_wild_defeat() -> void:
 		return
 	battle.set_action_delay(0.02)
 	var manager: BattleManager = battle.get_manager()
-	var defend_button := battle.get_node_or_null("ActionPanel/DefendButton") as Button
+	var defend_button := battle.get_node_or_null("ActionPanel/FleeButton") as Button
 	var return_button := battle.get_node_or_null("ActionPanel/ReturnButton") as Button
 	_check(manager != null and manager.has_started() and defend_button != null
 		and return_button != null,
@@ -1147,7 +1150,7 @@ func _check_wild_defeat() -> void:
 		if manager.is_finished():
 			break
 		defend_rounds += 1
-		defend_button.pressed.emit()
+		battle.call("_request_player_action", BattleManager.ACTION_DEFEND)
 		await _wait_for_battle_input(battle, manager)
 	_check(manager.is_finished() and manager.get_outcome() == BattleManager.Outcome.PLAYER_DEFEAT
 		and manager.get_player().is_defeated(),

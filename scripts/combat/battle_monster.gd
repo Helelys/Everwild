@@ -23,10 +23,14 @@ var sprite: Texture2D
 var max_hp: int = 1
 ## Vida atual da batalha.
 var hp: int = 1
-## Poder de ataque (copia de MonsterData.base_attack).
+## Ataque fisico (copia de MonsterData.base_attack).
 var attack: int = 1
-## Defesa (copia de MonsterData.base_defense).
+## Ataque especial (copia de MonsterData.base_sp_attack).
+var sp_attack: int = 1
+## Defesa fisica (copia de MonsterData.base_defense).
 var defense: int = 1
+## Defesa especial (copia de MonsterData.base_sp_defense).
+var sp_defense: int = 1
 ## Velocidade (copia de MonsterData.base_speed): define quem comeca.
 var speed: int = 1
 ## Nivel do Lumon (1..20): os atributos acima ja vem escalados pelo nivel.
@@ -36,6 +40,8 @@ var moves: Array[StringName] = []
 ## Estagios dos ataques de status (-2..+2): multiplicam ataque e defesa.
 var attack_stage: int = 0
 var defense_stage: int = 0
+## Turnos restantes da defesa de 5 turnos (FORTIFY); 0 = sem efeito.
+var fortify_turns: int = 0
 ## True enquanto o efeito de Defender estiver ativo (proximo dano reduzido).
 var defending: bool = false
 ## Ultima acao executada (&"", &"attack" ou &"defend"): a IA nao repete Defender.
@@ -62,6 +68,8 @@ static func from_monster_data(data: MonsterData, at_level: int = 1,
 	monster.hp = monster.max_hp
 	monster.attack = LumonProgression.stat_at(maxi(1, data.base_attack), monster.level)
 	monster.defense = LumonProgression.stat_at(maxi(1, data.base_defense), monster.level)
+	monster.sp_attack = LumonProgression.stat_at(maxi(1, data.base_sp_attack), monster.level)
+	monster.sp_defense = LumonProgression.stat_at(maxi(1, data.base_sp_defense), monster.level)
 	monster.speed = LumonProgression.stat_at(maxi(1, data.base_speed), monster.level)
 	if known_moves.is_empty():
 		monster.moves = LumonProgression.moves_at(data, monster.level)
@@ -100,9 +108,27 @@ func effective_attack() -> int:
 	return maxi(1, int(round(float(attack) * LumonProgression.stage_multiplier(attack_stage))))
 
 
-## Defesa com o estagio aplicado (minimo 1).
+## Defesa com o estagio e a defesa de 5 turnos aplicados (minimo 1).
 func effective_defense() -> int:
-	return maxi(1, int(round(float(defense) * LumonProgression.stage_multiplier(defense_stage))))
+	return maxi(1, int(round(float(defense) * LumonProgression.stage_multiplier(defense_stage) * _fortify_factor())))
+
+
+## Ataque especial com o estagio de ataque aplicado (minimo 1).
+func effective_sp_attack() -> int:
+	return maxi(1, int(round(float(sp_attack) * LumonProgression.stage_multiplier(attack_stage))))
+
+
+## Defesa especial com o estagio e a defesa de 5 turnos aplicados (minimo 1).
+func effective_sp_defense() -> int:
+	return maxi(1, int(round(float(sp_defense) * LumonProgression.stage_multiplier(defense_stage) * _fortify_factor())))
+
+
+func is_fortified() -> bool:
+	return fortify_turns > 0
+
+
+func _fortify_factor() -> float:
+	return LumonProgression.config().fortify_multiplier if fortify_turns > 0 else 1.0
 
 
 func is_defeated() -> bool:

@@ -22,6 +22,14 @@ extends Resource
 @export_range(1, 8) var max_moves: int = 4
 ## Fracao da vida maxima curada por um ataque de cura.
 @export var heal_ratio: float = 0.3
+## Defesas de 5 turnos (Carapaca, Postura de Tronco): multiplicam a defesa e a
+## defesa especial por `fortify_multiplier` durante `fortify_turns` turnos do
+## proprio Lumon.
+@export var fortify_multiplier: float = 1.5
+@export_range(1, 20) var fortify_turns: int = 5
+## Fugir: mais rapido (ou igual) sempre foge; mais lento foge com chance
+## velocidade_jogador / velocidade_adversario, nunca abaixo de flee_min_chance.
+@export_range(0.0, 1.0) var flee_min_chance: float = 0.25
 ## Multiplicador de ataque/defesa por estagio (-2..+2) dos ataques de status.
 @export var stage_multipliers: PackedFloat32Array = PackedFloat32Array([0.5, 0.75, 1.0, 1.5, 2.0])
 ## Nivel dos Lumons selvagens: de dia e de noite (minimo, maximo).

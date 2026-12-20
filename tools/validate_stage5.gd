@@ -181,23 +181,27 @@ func _check_catalog() -> void:
 	_check(varkhan != null and varkhan.display_name == "Varkhan"
 		and varkhan.element == MonsterData.Element.FIRE and varkhan.get_element_name() == "Fogo"
 		and not varkhan.is_dual_element()
-		and varkhan.base_hp == 20 and varkhan.base_attack == 9 and varkhan.base_defense == 4 and varkhan.base_speed == 7,
-		"Varkhan (varkhan): Fogo, 20/9/4/7")
+		and varkhan.base_hp == 20 and varkhan.base_attack == 5 and varkhan.base_sp_attack == 10 and varkhan.base_defense == 5
+		and varkhan.base_sp_defense == 6 and varkhan.base_speed == 9,
+		"Varkhan (varkhan): Fogo, HP 20 / ATK 5 / ATK SP 10 / DEF 5 / DEF SP 6 / SPD 9")
 	_check(sylvarn != null and sylvarn.display_name == "Sylvarn"
 		and sylvarn.element == MonsterData.Element.GRASS and sylvarn.get_element_name() == "Grama"
 		and not sylvarn.is_dual_element()
-		and sylvarn.base_hp == 24 and sylvarn.base_attack == 6 and sylvarn.base_defense == 8 and sylvarn.base_speed == 5,
-		"Sylvarn (sylvarn): Grama, 24/6/8/5")
+		and sylvarn.base_hp == 22 and sylvarn.base_attack == 10 and sylvarn.base_sp_attack == 4 and sylvarn.base_defense == 7
+		and sylvarn.base_sp_defense == 5 and sylvarn.base_speed == 9,
+		"Sylvarn (sylvarn): Grama, HP 22 / ATK 10 / ATK SP 4 / DEF 7 / DEF SP 5 / SPD 9")
 	_check(nerith != null and nerith.display_name == "Nerith"
 		and nerith.element == MonsterData.Element.WATER and nerith.get_element_name() == "Água"
 		and not nerith.is_dual_element() and not nerith.has_secondary_element
-		and nerith.base_hp == 22 and nerith.base_attack == 6 and nerith.base_defense == 6 and nerith.base_speed == 8,
-		"Nerith (nerith): Água, 22/6/6/8")
+		and nerith.base_hp == 22 and nerith.base_attack == 4 and nerith.base_sp_attack == 8 and nerith.base_defense == 6
+		and nerith.base_sp_defense == 9 and nerith.base_speed == 8,
+		"Nerith (nerith): Água, HP 22 / ATK 4 / ATK SP 8 / DEF 6 / DEF SP 9 / SPD 8")
 	_check(kaedron != null and kaedron.display_name == "Kaedron"
 		and kaedron.element == MonsterData.Element.NORMAL and kaedron.get_element_name() == "Normal"
 		and not kaedron.is_dual_element()
-		and kaedron.base_hp == 26 and kaedron.base_attack == 7 and kaedron.base_defense == 6 and kaedron.base_speed == 4,
-		"Kaedron (kaedron): Normal, 26/7/6/4")
+		and kaedron.base_hp == 28 and kaedron.base_attack == 7 and kaedron.base_sp_attack == 3 and kaedron.base_defense == 11
+		and kaedron.base_sp_defense == 9 and kaedron.base_speed == 5,
+		"Kaedron (kaedron): Normal, HP 28 / ATK 7 / ATK SP 3 / DEF 11 / DEF SP 9 / SPD 5")
 	_check(MonsterData.element_name(MonsterData.Element.NORMAL) == "Normal",
 		"element_name() traduz os elementos")
 
@@ -245,20 +249,22 @@ func _check_selection_options() -> void:
 			cards_ok = false
 		if desc_label == null or desc_label.text != monster.description:
 			cards_ok = false
-		if stats == null or stats.get_child_count() != 8:
+		if stats == null or stats.get_child_count() != 12:
 			cards_ok = false
 			continue
 		var expected := {
 			"StatHPValue": str(monster.base_hp),
-			"StatATQValue": str(monster.base_attack),
+			"StatATKValue": str(monster.base_attack),
+			"StatATKSPValue": str(monster.base_sp_attack),
 			"StatDEFValue": str(monster.base_defense),
-			"StatVELValue": str(monster.base_speed),
+			"StatDEFSPValue": str(monster.base_sp_defense),
+			"StatSPDValue": str(monster.base_speed),
 		}
 		for node_name: String in expected:
 			var value_label := stats.get_node_or_null(node_name) as Label
 			if value_label == null or value_label.text != expected[node_name]:
 				cards_ok = false
-	_check(cards_ok, "cada cartao mostra sprite, nome, elemento, descricao e os 4 atributos")
+	_check(cards_ok, "cada cartao mostra sprite, nome, elemento, descricao e os 6 atributos")
 
 	_check(_selection.get_selected_monster_id() == starter_ids[0],
 		"primeiro monstro (Varkhan) destacado ao abrir")

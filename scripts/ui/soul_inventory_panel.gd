@@ -234,13 +234,15 @@ func _build() -> void:
 	_element_label.add_theme_color_override("font_outline_color", Palette.INK_DARK)
 	_element_label.add_theme_constant_override("outline_size", UiTheme.OUTLINE_OVER_WORLD)
 	_frame.add_child(_element_label)
-	_stats_label = BackpackUi.ink_label("StatsLabel", "", UiTheme.FONT_SIZE_BODY, Palette.WOOD_SHADE)
-	_stats_label.position = Vector2(INFO_X, DIVIDER_Y + 35)
-	_stats_label.size = Vector2(150, 10)
+	# Seis atributos em duas linhas curtas (fonte pequena, linhas juntas).
+	_stats_label = BackpackUi.ink_label("StatsLabel", "", UiTheme.FONT_SIZE_SMALL, Palette.WOOD_SHADE)
+	_stats_label.position = Vector2(INFO_X, DIVIDER_Y + 34)
+	_stats_label.size = Vector2(150, 20)
+	_stats_label.add_theme_constant_override("line_spacing", -4)
 	_frame.add_child(_stats_label)
 	_description = BackpackUi.ink_label("DescriptionLabel", "", UiTheme.FONT_SIZE_SMALL)
-	_description.position = Vector2(INFO_X, DIVIDER_Y + 48)
-	_description.size = Vector2(FRAME_SIZE.x - INFO_X - 12, 44)
+	_description.position = Vector2(INFO_X, DIVIDER_Y + 58)
+	_description.size = Vector2(FRAME_SIZE.x - INFO_X - 12, 36)
 	_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_frame.add_child(_description)
 	_empty_label = BackpackUi.ink_label("EmptyLabel",
@@ -253,7 +255,7 @@ func _build() -> void:
 	# Com autowrap, o tamanho definido antes de entrar na cena se perde (o
 	# Label cresce numa linha so' e vaza da moldura): reaplica depois.
 	(func() -> void:
-		_description.size = Vector2(FRAME_SIZE.x - INFO_X - 12, 44)
+		_description.size = Vector2(FRAME_SIZE.x - INFO_X - 12, 36)
 		_empty_label.size = Vector2(FRAME_SIZE.x - INFO_X - 12, 50)).call_deferred()
 
 	_partner_label = BackpackUi.ink_label("PartnerLabel", "", UiTheme.FONT_SIZE_BODY)
@@ -342,8 +344,9 @@ func _show_card(soul: SoulData) -> void:
 		MonsterSelectionScript.ELEMENT_COLORS.get(monster.element, Palette.TEXT_DIM) if monster != null
 		else Palette.TEXT_DIM)
 	if monster != null:
-		_stats_label.text = "HP %d   ATQ %d   DEF %d   VEL %d" % [
-			monster.base_hp, monster.base_attack, monster.base_defense, monster.base_speed]
+		_stats_label.text = "HP %d  ATK %d  ATK SP %d\nSPD %d  DEF %d  DEF SP %d" % [
+			monster.base_hp, monster.base_attack, monster.base_sp_attack,
+			monster.base_speed, monster.base_defense, monster.base_sp_defense]
 		_description.text = monster.description
 	var texture: Texture2D = MonsterSelectionScript.portrait_for(monster) if monster != null else soul.sprite
 	_portrait.texture = texture

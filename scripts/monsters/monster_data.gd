@@ -31,10 +31,14 @@ enum Element { FIRE, GRASS, WATER, NORMAL }
 @export var sprite: Texture2D
 ## Vida base.
 @export var base_hp: int = 1
-## Ataque base.
+## Ataque fisico base (golpes fisicos: garras, mordidas, investidas).
 @export var base_attack: int = 1
-## Defesa base.
+## Ataque especial base (golpes especiais: fogo cuspido, jatos, petalas).
+@export var base_sp_attack: int = 1
+## Defesa fisica base.
 @export var base_defense: int = 1
+## Defesa especial base.
+@export var base_sp_defense: int = 1
 ## Velocidade base.
 @export var base_speed: int = 1
 ## Chance (em %) de deixar um rubi com a propria alma ao ser derrotado.

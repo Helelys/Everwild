@@ -1,4 +1,6 @@
 extends SceneTree
+
+const LegacyCombatFixture := preload("res://tools/legacy_combat_fixture.gd")
 ## Validacao automatizada da Etapa 6 (sem interface grafica).
 ##
 ## Cobre: carregamento dos monstros pelo catalogo, monstro do jogador via
@@ -34,6 +36,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	LegacyCombatFixture.apply()
 	GameState.clear_selection()
 	print("=== Validacao da Etapa 6 (combate por turnos) ===")
 	_snapshot_catalog()
@@ -574,7 +577,7 @@ func _check_battle_scene_ui() -> void:
 	var message_label := battle.get_node_or_null("LogPanel/MessageLabel") as Label
 	var turn_label := battle.get_node_or_null("LogPanel/TurnLabel") as Label
 	var attack_button := battle.get_node_or_null("ActionPanel/AttackButton") as Button
-	var defend_button := battle.get_node_or_null("ActionPanel/DefendButton") as Button
+	var defend_button := battle.get_node_or_null("ActionPanel/FleeButton") as Button
 	var result_label := battle.get_node_or_null("ActionPanel/ResultLabel") as Label
 	var return_button := battle.get_node_or_null("ActionPanel/ReturnButton") as Button
 	_check(enemy_sprite != null and enemy_name != null and enemy_element != null and enemy_bar != null
@@ -604,9 +607,9 @@ func _check_battle_scene_ui() -> void:
 	_check(enemy_hp_label.text == "HP 26/26" and player_hp_label.text == "HP 20/20",
 		"valores de HP atual e maximo exibidos")
 	_check(attack_button.visible and defend_button.visible and not attack_button.disabled
-		and not defend_button.disabled and attack_button.text == "Atacar"
-		and defend_button.text == "Defender",
-		"botoes Atacar e Defender visiveis e habilitados no turno do jogador")
+		and not defend_button.disabled and attack_button.text == "Ataque"
+		and defend_button.text == "Fugir",
+		"comandos Ataque e Fugir visiveis e habilitados no turno do jogador")
 	_check(not result_label.visible and not return_button.visible,
 		"resultado e retorno ocultos durante a batalha")
 	_check(turn_label.text == "Sua vez: Varkhan", "rotulo de turno indica o jogador")
@@ -620,7 +623,7 @@ func _check_battle_scene_ui() -> void:
 	_check(battle.is_resolving() and attack_button.disabled and defend_button.disabled,
 		"durante a resolucao os botoes ficam desabilitados")
 	attack_button.pressed.emit()
-	defend_button.pressed.emit()
+	battle.call("_request_player_action", BattleManager.ACTION_DEFEND)
 	_check(manager.get_turn_count() == 1 and manager.get_opponent().hp == 23,
 		"cliques repetidos durante a resolucao sao ignorados")
 	_check(enemy_hp_label.text == "HP 23/26" and is_equal_approx(enemy_bar.value, 23.0),
@@ -641,7 +644,7 @@ func _check_battle_scene_ui() -> void:
 		"mensagens do turno informam os dois ataques e os danos")
 	_check(turn_label.text == "Sua vez: Varkhan", "rotulo volta a indicar o jogador")
 	# Defender: mensagem de defesa, dano reduzido e efeito consumido.
-	defend_button.pressed.emit()
+	battle.call("_request_player_action", BattleManager.ACTION_DEFEND)
 	_check(manager.get_player().defending and manager.get_turn_count() == 3,
 		"botao Defender ativa a defesa no turno do jogador")
 	_check(battle.is_resolving() and attack_button.disabled and defend_button.disabled,
@@ -683,7 +686,7 @@ func _check_battle_scene_ui() -> void:
 		and message_label.text.contains("Vitoria"),
 		"mensagens informam a derrota do adversario e a vitoria")
 	attack_button.pressed.emit()
-	defend_button.pressed.emit()
+	battle.call("_request_player_action", BattleManager.ACTION_DEFEND)
 	_check(manager.get_turn_count() == turns_before + 1,
 		"cliques apos o fim nao executam novas acoes")
 	var returned: Array = []
@@ -709,7 +712,7 @@ func _check_battle_scene_ui() -> void:
 	_check(slow_manager.is_enemy_turn() and not slow_manager.is_player_turn(),
 		"adversario mais rapido comeca a batalha na interface")
 	var slow_attack := slow_battle.get_node("ActionPanel/AttackButton") as Button
-	var slow_defend := slow_battle.get_node("ActionPanel/DefendButton") as Button
+	var slow_defend := slow_battle.get_node("ActionPanel/FleeButton") as Button
 	var slow_result := slow_battle.get_node("ActionPanel/ResultLabel") as Label
 	var slow_return := slow_battle.get_node("ActionPanel/ReturnButton") as Button
 	var slow_turn_label := slow_battle.get_node("LogPanel/TurnLabel") as Label
@@ -757,7 +760,7 @@ func _check_battle_scene_ui() -> void:
 	_check(not empty_manager.has_started() and not empty_battle.is_battle_over(),
 		"sem escolha em GameState a batalha nao inicia")
 	_check(empty_battle.get_node("ActionPanel/AttackButton").disabled
-		and empty_battle.get_node("ActionPanel/DefendButton").disabled
+		and empty_battle.get_node("ActionPanel/FleeButton").disabled
 		and not empty_battle.get_node("ActionPanel/ReturnButton").visible
 		and not empty_battle.get_node("ActionPanel/ResultLabel").visible,
 		"acoes bloqueadas quando a batalha nao pode iniciar")

@@ -1,8 +1,9 @@
 extends SceneTree
 ## Capturas da nova interface de batalha (tela 640x360). Executar SEM --headless:
 ##   godot --path . --script res://tools/capture_battle_ui.gd [-- <adversario>]
-## Grava em production/qa/evidence/: battle_ui_start.png, battle_ui_turn.png
-## (depois de um ataque e da resposta do adversario) e battle_ui_end.png (vitoria).
+## Grava em production/qa/evidence/: battle_ui_start.png, battle_ui_moves.png (lista
+## de golpes), battle_ui_turn.png (depois de um golpe e da resposta do adversario)
+## e battle_ui_end.png (vitoria); com "fugir" no 4o argumento, battle_ui_flee.png.
 
 const BATTLE_SCENE_PATH := "res://scenes/combat/battle_scene.tscn"
 const OUT_DIR := "res://production/qa/evidence/"
@@ -39,14 +40,26 @@ func _run() -> void:
 	await _wait(1.2)
 	await _capture("battle_ui_start.png")
 	var attack := _battle.get_node("ActionPanel/AttackButton") as Button
+	# 4o argumento opcional "fugir": captura a fuga em vez do ataque.
+	if args.size() > 3 and args[3] == "fugir":
+		_battle.flee()
+		await _wait(1.2)
+		await _capture("battle_ui_flee.png")
+		quit(0)
+		return
+	# "Ataque" abre a lista de golpes (2026-12-20): captura a lista e usa o 2o.
 	attack.pressed.emit()
+	await _wait(0.4)
+	await _capture("battle_ui_moves.png")
+	_battle.use_move(1)
+	await process_frame
 	while _battle.is_resolving():
 		await process_frame
 	await _wait(0.8)
 	await _capture("battle_ui_turn.png")
 	var manager: BattleManager = _battle.get_manager()
 	manager.get_opponent().take_damage(manager.get_opponent().hp - 1)
-	attack.pressed.emit()
+	_battle.use_move(0)
 	await _wait(1.2)
 	await _capture("battle_ui_end.png")
 	quit(0)

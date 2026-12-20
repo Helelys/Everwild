@@ -1,53 +1,115 @@
 class_name MoveCatalog
 extends RefCounted
-## Catalogo de ataques dos Lumons e o que cada elemento aprende por nivel.
+## Catalogo de ataques dos Lumons e o que cada Lumon aprende por nivel.
 ##
-## Todo Lumon nasce com Investida (Normal). Os demais ataques vem do elemento:
-## cada elemento ensina 4 ataques (niveis 3, 6, 10 e 15). Lumons de dois
-## elementos aprendem as duas listas. Na batalha o Lumon leva no maximo
-## ProgressionConfig.max_moves ataques; ao aprender mais um, sai o de menor
-## `rank` (ver LumonProgression.learn).
+## Cada Lumon tem a propria lista (LUMON_LEARNSETS, 2026-12-20): comeca com 2
+## golpes no nivel 1 (um Normal e um do elemento; os defensores trocam um deles
+## por uma defesa de 5 turnos) e aprende mais nos niveis 5, 10 e 15. Lumons
+## fora da lista usam a lista antiga do elemento (LEARNSETS). Na batalha o
+## Lumon leva no maximo ProgressionConfig.max_moves ataques; ao aprender mais
+## um, sai o de menor `rank` (ver LumonProgression.learn).
 ##
 ## Tipos: DAMAGE (dano = dano base * power / 100 * vantagem elemental), HEAL
 ## (cura ProgressionConfig.heal_ratio da vida maxima), GUARD (+1 estagio de
-## defesa no proprio Lumon) e WEAKEN (-1 estagio de ataque no adversario).
+## defesa), WEAKEN (-1 estagio de ataque no adversario) e FORTIFY (defesa e
+## defesa especial x ProgressionConfig.fortify_multiplier por
+## ProgressionConfig.fortify_turns turnos do proprio Lumon).
+## Categoria: PHYSICAL usa ATK contra DEF; SPECIAL usa ATK SP contra DEF SP.
 
-enum Kind { DAMAGE, HEAL, GUARD, WEAKEN }
+enum Kind { DAMAGE, HEAL, GUARD, WEAKEN, FORTIFY }
+enum Category { PHYSICAL, SPECIAL, STATUS }
 
 const TACKLE: StringName = &"tackle"
 
-## id -> {name, element, kind, power, rank}. `rank` decide quem sai quando ha
-## ataques demais (ataques de dano: o proprio power; status: 115).
+## id -> {name, element, kind, category, power, rank}. `rank` decide quem sai
+## quando ha ataques demais (dano: o proprio power; status: 115; defesas de 5
+## turnos: 999, nunca saem).
 const MOVES := {
 	# Normal
-	&"tackle": {"name": "Investida", "element": MonsterData.Element.NORMAL, "kind": Kind.DAMAGE, "power": 100, "rank": 100},
-	&"roar": {"name": "Rugido", "element": MonsterData.Element.NORMAL, "kind": Kind.WEAKEN, "power": 0, "rank": 115},
-	&"slam": {"name": "Pancada", "element": MonsterData.Element.NORMAL, "kind": Kind.DAMAGE, "power": 150, "rank": 150},
-	&"fury_strike": {"name": "Golpe Feroz", "element": MonsterData.Element.NORMAL, "kind": Kind.DAMAGE, "power": 190, "rank": 190},
+	&"tackle": {"name": "Investida", "element": MonsterData.Element.NORMAL, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 100, "rank": 100},
+	&"scratch": {"name": "Arranhao", "element": MonsterData.Element.NORMAL, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 100, "rank": 100},
+	&"sting": {"name": "Ferroada", "element": MonsterData.Element.NORMAL, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 100, "rank": 100},
+	&"quick_strike": {"name": "Investida Rapida", "element": MonsterData.Element.NORMAL, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 100, "rank": 100},
+	&"bite": {"name": "Mordida", "element": MonsterData.Element.NORMAL, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 110, "rank": 110},
+	&"claw": {"name": "Garra", "element": MonsterData.Element.NORMAL, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 110, "rank": 110},
+	&"headbutt": {"name": "Cabecada", "element": MonsterData.Element.NORMAL, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 110, "rank": 110},
+	&"wood_punch": {"name": "Soco de Madeira", "element": MonsterData.Element.NORMAL, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 110, "rank": 110},
+	&"bamboo_strike": {"name": "Golpe de Bambu", "element": MonsterData.Element.NORMAL, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 110, "rank": 110},
+	&"roll": {"name": "Rolamento", "element": MonsterData.Element.NORMAL, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 130, "rank": 130},
+	&"night_pounce": {"name": "Bote Noturno", "element": MonsterData.Element.NORMAL, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 140, "rank": 140},
+	&"slam": {"name": "Pancada", "element": MonsterData.Element.NORMAL, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 150, "rank": 150},
+	&"fury_strike": {"name": "Golpe Feroz", "element": MonsterData.Element.NORMAL, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 190, "rank": 190},
+	&"roar": {"name": "Rugido", "element": MonsterData.Element.NORMAL, "kind": Kind.WEAKEN, "category": Category.STATUS, "power": 0, "rank": 115},
+	&"trunk_stance": {"name": "Postura de Tronco", "element": MonsterData.Element.NORMAL, "kind": Kind.FORTIFY, "category": Category.STATUS, "power": 0, "rank": 999},
 	# Fogo
-	&"ember": {"name": "Brasa", "element": MonsterData.Element.FIRE, "kind": Kind.DAMAGE, "power": 120, "rank": 120},
-	&"smoke": {"name": "Fumaca", "element": MonsterData.Element.FIRE, "kind": Kind.WEAKEN, "power": 0, "rank": 115},
-	&"flame": {"name": "Labareda", "element": MonsterData.Element.FIRE, "kind": Kind.DAMAGE, "power": 160, "rank": 160},
-	&"inferno": {"name": "Inferno", "element": MonsterData.Element.FIRE, "kind": Kind.DAMAGE, "power": 200, "rank": 200},
+	&"ember": {"name": "Brasa", "element": MonsterData.Element.FIRE, "kind": Kind.DAMAGE, "category": Category.SPECIAL, "power": 120, "rank": 120},
+	&"fireball": {"name": "Bola de Fogo", "element": MonsterData.Element.FIRE, "kind": Kind.DAMAGE, "category": Category.SPECIAL, "power": 120, "rank": 120},
+	&"fire_breath": {"name": "Sopro de Fogo", "element": MonsterData.Element.FIRE, "kind": Kind.DAMAGE, "category": Category.SPECIAL, "power": 120, "rank": 120},
+	&"ember_fangs": {"name": "Presas em Brasa", "element": MonsterData.Element.FIRE, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 120, "rank": 120},
+	&"flame_claw": {"name": "Garra Flamejante", "element": MonsterData.Element.FIRE, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 120, "rank": 120},
+	&"magma_spit": {"name": "Cuspe de Magma", "element": MonsterData.Element.FIRE, "kind": Kind.DAMAGE, "category": Category.SPECIAL, "power": 150, "rank": 150},
+	&"flame": {"name": "Labareda", "element": MonsterData.Element.FIRE, "kind": Kind.DAMAGE, "category": Category.SPECIAL, "power": 160, "rank": 160},
+	&"flamethrower": {"name": "Lanca-chamas", "element": MonsterData.Element.FIRE, "kind": Kind.DAMAGE, "category": Category.SPECIAL, "power": 160, "rank": 160},
+	&"blazing_rush": {"name": "Investida Flamejante", "element": MonsterData.Element.FIRE, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 170, "rank": 170},
+	&"eruption_dig": {"name": "Erupcao Subterranea", "element": MonsterData.Element.FIRE, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 190, "rank": 190},
+	&"inferno": {"name": "Inferno", "element": MonsterData.Element.FIRE, "kind": Kind.DAMAGE, "category": Category.SPECIAL, "power": 200, "rank": 200},
+	&"fire_blast": {"name": "Explosao de Fogo", "element": MonsterData.Element.FIRE, "kind": Kind.DAMAGE, "category": Category.SPECIAL, "power": 200, "rank": 200},
+	&"smoke": {"name": "Fumaca", "element": MonsterData.Element.FIRE, "kind": Kind.WEAKEN, "category": Category.STATUS, "power": 0, "rank": 115},
 	# Agua
-	&"water_jet": {"name": "Jato d'Agua", "element": MonsterData.Element.WATER, "kind": Kind.DAMAGE, "power": 120, "rank": 120},
-	&"mist": {"name": "Nevoa", "element": MonsterData.Element.WATER, "kind": Kind.HEAL, "power": 0, "rank": 115},
-	&"wave": {"name": "Onda", "element": MonsterData.Element.WATER, "kind": Kind.DAMAGE, "power": 160, "rank": 160},
-	&"tidal": {"name": "Maremoto", "element": MonsterData.Element.WATER, "kind": Kind.DAMAGE, "power": 200, "rank": 200},
+	&"water_jet": {"name": "Jato d'Agua", "element": MonsterData.Element.WATER, "kind": Kind.DAMAGE, "category": Category.SPECIAL, "power": 120, "rank": 120},
+	&"surge": {"name": "Onda", "element": MonsterData.Element.WATER, "kind": Kind.DAMAGE, "category": Category.SPECIAL, "power": 120, "rank": 120},
+	&"whirlpool": {"name": "Redemoinho", "element": MonsterData.Element.WATER, "kind": Kind.DAMAGE, "category": Category.SPECIAL, "power": 120, "rank": 120},
+	&"pincer": {"name": "Pinca d'Agua", "element": MonsterData.Element.WATER, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 150, "rank": 150},
+	&"wave": {"name": "Vagalhao", "element": MonsterData.Element.WATER, "kind": Kind.DAMAGE, "category": Category.SPECIAL, "power": 160, "rank": 160},
+	&"crushing_claw": {"name": "Pinca Esmagadora", "element": MonsterData.Element.WATER, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 190, "rank": 190},
+	&"tidal": {"name": "Maremoto", "element": MonsterData.Element.WATER, "kind": Kind.DAMAGE, "category": Category.SPECIAL, "power": 200, "rank": 200},
+	&"mist": {"name": "Nevoa", "element": MonsterData.Element.WATER, "kind": Kind.HEAL, "category": Category.STATUS, "power": 0, "rank": 115},
+	&"shell": {"name": "Carapaca", "element": MonsterData.Element.WATER, "kind": Kind.FORTIFY, "category": Category.STATUS, "power": 0, "rank": 999},
 	# Grama
-	&"razor_leaf": {"name": "Folha Navalha", "element": MonsterData.Element.GRASS, "kind": Kind.DAMAGE, "power": 120, "rank": 120},
-	&"bark": {"name": "Casca Dura", "element": MonsterData.Element.GRASS, "kind": Kind.GUARD, "power": 0, "rank": 115},
-	&"vine_whip": {"name": "Chicote de Cipo", "element": MonsterData.Element.GRASS, "kind": Kind.DAMAGE, "power": 160, "rank": 160},
-	&"leaf_storm": {"name": "Tempestade de Folhas", "element": MonsterData.Element.GRASS, "kind": Kind.DAMAGE, "power": 200, "rank": 200},
+	&"razor_leaf": {"name": "Folha Navalha", "element": MonsterData.Element.GRASS, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 120, "rank": 120},
+	&"leaf_cut": {"name": "Corte de Folha", "element": MonsterData.Element.GRASS, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 120, "rank": 120},
+	&"leaf_gust": {"name": "Rajada de Folhas", "element": MonsterData.Element.GRASS, "kind": Kind.DAMAGE, "category": Category.SPECIAL, "power": 120, "rank": 120},
+	&"petal_rain": {"name": "Chuva de Petalas", "element": MonsterData.Element.GRASS, "kind": Kind.DAMAGE, "category": Category.SPECIAL, "power": 120, "rank": 120},
+	&"vine_whip": {"name": "Chicote de Cipo", "element": MonsterData.Element.GRASS, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 160, "rank": 160},
+	&"leaf_blade": {"name": "Lamina de Folha", "element": MonsterData.Element.GRASS, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 160, "rank": 160},
+	&"green_beam": {"name": "Raio Verde", "element": MonsterData.Element.GRASS, "kind": Kind.DAMAGE, "category": Category.SPECIAL, "power": 160, "rank": 160},
+	&"razor_storm": {"name": "Tempestade Cortante", "element": MonsterData.Element.GRASS, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 200, "rank": 200},
+	&"leaf_storm": {"name": "Tempestade de Folhas", "element": MonsterData.Element.GRASS, "kind": Kind.DAMAGE, "category": Category.SPECIAL, "power": 200, "rank": 200},
+	&"bark": {"name": "Casca Dura", "element": MonsterData.Element.GRASS, "kind": Kind.GUARD, "category": Category.STATUS, "power": 0, "rank": 115},
+	&"photosynthesis": {"name": "Fotossintese", "element": MonsterData.Element.GRASS, "kind": Kind.HEAL, "category": Category.STATUS, "power": 0, "rank": 115},
 }
 
-## Elemento -> [[nivel, ataque], ...] (em ordem de nivel).
+## Lumon -> [[nivel, ataque], ...] (em ordem de nivel).
+const LUMON_LEARNSETS := {
+	&"varkhan": [[1, &"scratch"], [1, &"fireball"], [5, &"smoke"], [10, &"flamethrower"], [15, &"fire_blast"]],
+	&"sylvarn": [[1, &"tackle"], [1, &"leaf_cut"], [5, &"slam"], [10, &"leaf_blade"], [15, &"razor_storm"]],
+	&"nerith": [[1, &"sting"], [1, &"water_jet"], [5, &"mist"], [10, &"wave"], [15, &"tidal"]],
+	&"kaedron": [[1, &"wood_punch"], [1, &"trunk_stance"], [5, &"slam"], [10, &"roar"], [15, &"fury_strike"]],
+	&"caldrak": [[1, &"bite"], [1, &"ember_fangs"], [5, &"magma_spit"], [10, &"slam"], [15, &"eruption_dig"]],
+	&"zarveth": [[1, &"quick_strike"], [1, &"fire_breath"], [5, &"smoke"], [10, &"flamethrower"], [15, &"inferno"]],
+	&"draeven": [[1, &"bite"], [1, &"flame_claw"], [5, &"roar"], [10, &"slam"], [15, &"blazing_rush"]],
+	&"verdaryn": [[1, &"tackle"], [1, &"leaf_gust"], [5, &"photosynthesis"], [10, &"green_beam"], [15, &"leaf_storm"]],
+	&"elarion": [[1, &"tackle"], [1, &"petal_rain"], [5, &"photosynthesis"], [10, &"green_beam"], [15, &"leaf_storm"]],
+	&"thalassor": [[1, &"headbutt"], [1, &"surge"], [5, &"slam"], [10, &"wave"], [15, &"tidal"]],
+	&"nymbryalis": [[1, &"claw"], [1, &"shell"], [5, &"pincer"], [10, &"slam"], [15, &"crushing_claw"]],
+	&"myrthalis": [[1, &"tackle"], [1, &"whirlpool"], [5, &"leaf_gust"], [10, &"wave"], [15, &"tidal"]],
+	&"morvane": [[1, &"claw"], [1, &"night_pounce"], [5, &"roar"], [10, &"slam"], [15, &"fury_strike"]],
+	&"ravok": [[1, &"bamboo_strike"], [1, &"roll"], [5, &"roar"], [10, &"slam"], [15, &"fury_strike"]],
+}
+
+## Elemento -> [[nivel, ataque], ...]: lista antiga, para Lumons fora de
+## LUMON_LEARNSETS (em ordem de nivel).
 const LEARNSETS := {
 	MonsterData.Element.NORMAL: [[6, &"roar"], [10, &"slam"], [15, &"fury_strike"]],
 	MonsterData.Element.FIRE: [[3, &"ember"], [6, &"smoke"], [10, &"flame"], [15, &"inferno"]],
 	MonsterData.Element.WATER: [[3, &"water_jet"], [6, &"mist"], [10, &"wave"], [15, &"tidal"]],
 	MonsterData.Element.GRASS: [[3, &"razor_leaf"], [6, &"bark"], [10, &"vine_whip"], [15, &"leaf_storm"]],
 }
+
+
+## Desligado so' pelos validadores antigos (tools/legacy_combat_fixture.gd):
+## sem as listas por Lumon, todos usam Investida + a lista do elemento.
+static var lumon_learnsets_enabled: bool = true
 
 
 static func has_move(move_id: StringName) -> bool:
@@ -78,6 +140,15 @@ static func move_rank(move_id: StringName) -> int:
 	return int(get_move(move_id).get("rank", 0))
 
 
+## Categoria do golpe (fisico, especial ou de status).
+static func move_category(move_id: StringName) -> Category:
+	return get_move(move_id).get("category", Category.PHYSICAL)
+
+
+static func is_special(move_id: StringName) -> bool:
+	return move_category(move_id) == Category.SPECIAL
+
+
 static func is_damage(move_id: StringName) -> bool:
 	return move_kind(move_id) == Kind.DAMAGE
 
@@ -92,12 +163,17 @@ static func move_summary(move_id: StringName) -> String:
 			return "%s  Defesa +" % element
 		Kind.WEAKEN:
 			return "%s  Ataque -" % element
-	return "%s  Poder %d" % [element, move_power(move_id)]
+		Kind.FORTIFY:
+			return "%s  Defesa + (%d turnos)" % [element, LumonProgression.config().fortify_turns]
+	return "%s  %s %d" % [element, "Esp." if is_special(move_id) else "Fis.", move_power(move_id)]
 
 
-## Ataques que um Lumon aprende em cada nivel: [[nivel, ataque], ...] em ordem
-## (Investida no nivel 1; elementos na ordem principal -> secundario).
+## Ataques que um Lumon aprende em cada nivel: [[nivel, ataque], ...] em ordem.
+## A lista propria do Lumon (LUMON_LEARNSETS) ou, sem ela, Investida no nivel
+## 1 e as listas dos elementos (principal -> secundario).
 static func learnset(monster: MonsterData) -> Array:
+	if lumon_learnsets_enabled and monster != null and LUMON_LEARNSETS.has(monster.id):
+		return (LUMON_LEARNSETS[monster.id] as Array).duplicate(true)
 	var entries: Array = [[1, TACKLE]]
 	if monster == null:
 		return entries

@@ -2,7 +2,7 @@ extends Control
 ## Cena de batalha por turnos (Etapa 6).
 ##
 ## A interface apenas exibe o estado de BattleManager e encaminha os cliques
-## dos botoes Atacar/Defender; toda regra (dano, defesa, turnos, vitoria e
+## dos comandos Ataque/Itens/Fugir (2026-12-20); toda regra (dano, defesa, turnos, vitoria e
 ## derrota) vive em scripts/combat/battle_manager.gd e a decisao do adversario
 ## em scripts/combat/battle_ai.gd. O monstro do jogador vem de GameState
 ## (escolha da Etapa 5); o adversario e' configurado por opponent_id.
@@ -192,7 +192,7 @@ var inventory: Inventory
 @onready var _message_label: Label = $LogPanel/MessageLabel
 @onready var _turn_label: Label = $LogPanel/TurnLabel
 @onready var _attack_button: Button = $ActionPanel/AttackButton
-@onready var _defend_button: Button = $ActionPanel/DefendButton
+@onready var _flee_button: Button = $ActionPanel/FleeButton
 @onready var _result_label: Label = $ActionPanel/ResultLabel
 @onready var _return_button: Button = $ActionPanel/ReturnButton
 
@@ -225,13 +225,14 @@ var _xp_result: Dictionary = {}
 func _ready() -> void:
 	theme = UiTheme.shared()
 	UiTheme.style_button(_attack_button, 9, UiTheme.BUTTON_RADIUS_ROUNDED)
-	UiTheme.style_button(_defend_button, 9, UiTheme.BUTTON_RADIUS_ROUNDED)
+	UiTheme.style_button(_flee_button, 9, UiTheme.BUTTON_RADIUS_ROUNDED)
 	UiTheme.style_button(_return_button, 9, UiTheme.BUTTON_RADIUS_ROUNDED)
 	_item_button = Button.new()
 	_item_button.name = "ItemButton"
 	_item_button.focus_mode = Control.FOCUS_NONE
 	$ActionPanel.add_child(_item_button)
-	$ActionPanel.move_child(_item_button, _defend_button.get_index() + 1)
+	# Ordem dos comandos: Ataque, Itens, Fugir.
+	$ActionPanel.move_child(_item_button, _attack_button.get_index() + 1)
 	UiTheme.style_button(_item_button, 9, UiTheme.BUTTON_RADIUS_ROUNDED)
 	_item_button.pressed.connect(_on_item_pressed)
 	for i in LumonProgression.config().max_moves:
@@ -250,7 +251,7 @@ func _ready() -> void:
 	$ActionPanel.add_child(_move_back_button)
 	_move_back_button.pressed.connect(close_moves)
 	_attack_button.pressed.connect(_on_attack_pressed)
-	_defend_button.pressed.connect(_on_defend_pressed)
+	_flee_button.pressed.connect(_on_flee_pressed)
 	_return_button.pressed.connect(_on_return_pressed)
 	_apply_layout()
 	_setup_sprites()
@@ -337,7 +338,7 @@ func get_error_message() -> String:
 	return _error_message
 
 
-## "Atacar": com um ataque so', ataca direto; com mais, abre a lista.
+## "Ataque": abre a lista de golpes do Lumon (com um golpe so', ataca direto).
 func _on_attack_pressed() -> void:
 	var player: BattleMonster = _manager.get_player()
 	if player != null and player.moves.size() > 1:
@@ -376,8 +377,18 @@ func _on_move_pressed(index: int) -> void:
 	use_move(index)
 
 
-func _on_defend_pressed() -> void:
-	_request_player_action(BattleManager.ACTION_DEFEND)
+func _on_flee_pressed() -> void:
+	flee()
+
+
+## Comando "Fugir": tenta sair da batalha. Falhando, o adversario age.
+func flee() -> void:
+	if _resolving or _manager == null or not _manager.is_player_turn():
+		return
+	_resolving = true
+	_moves_open = false
+	_refresh_ui()
+	await _after_player_result(_manager.player_flee())
 
 
 func _on_item_pressed() -> void:
@@ -601,13 +612,13 @@ func _refresh_actions() -> void:
 	var finished: bool = _manager.is_finished()
 	var player_can_act: bool = _manager.is_player_turn() and not _resolving
 	_attack_button.disabled = not player_can_act
-	_defend_button.disabled = not player_can_act
+	_flee_button.disabled = not player_can_act
 	_item_button.text = "Itens (%d)" % get_potion_count()
 	_item_button.disabled = not player_can_act or not _can_use_potion()
 	# No fim da batalha o painel de comandos mostra so' o resultado e o "Voltar".
 	var moves_open: bool = _moves_open and not finished
 	_attack_button.visible = not finished and not moves_open
-	_defend_button.visible = not finished and not moves_open
+	_flee_button.visible = not finished and not moves_open
 	_item_button.visible = not finished and not moves_open
 	var player: BattleMonster = _manager.get_player()
 	for index in _move_buttons.size():
@@ -634,6 +645,9 @@ func _refresh_actions() -> void:
 				_result_label.text = "Vitoria! %s ganhou %d de XP." % [_manager.get_player().display_name,
 					int(_xp_result["xp"])]
 			_result_label.add_theme_color_override("font_color", Palette.TEXT_GOLD)
+		elif _manager.get_outcome() == BattleManager.Outcome.FLED:
+			_result_label.text = "Voce fugiu da batalha."
+			_result_label.add_theme_color_override("font_color", Palette.TEXT_LIGHT)
 		else:
 			_result_label.text = "Derrota... %s foi derrotado." % _manager.get_player().display_name
 			_result_label.add_theme_color_override("font_color", Palette.TEXT_DANGER)
@@ -651,7 +665,7 @@ func _show_unavailable(message: String) -> void:
 	_message_label.add_theme_color_override("font_color", Palette.TEXT_DIM)
 	_turn_label.text = "Batalha nao iniciada"
 	_attack_button.disabled = true
-	_defend_button.disabled = true
+	_flee_button.disabled = true
 	_result_label.visible = false
 	_result_label.text = ""
 	_return_button.visible = false
@@ -732,7 +746,7 @@ func _apply_layout() -> void:
 	action_panel.add_child(command)
 	action_panel.move_child(command, 0)
 	var i := 0
-	for button: Button in [_attack_button, _defend_button, _item_button]:
+	for button: Button in [_attack_button, _item_button, _flee_button]:
 		_place(button, Rect2(22, 8 + i * COMMAND_ROW, ACTION_PANEL_RECT.size.x - 52, COMMAND_ROW - 4))
 		_style_command(button)
 		i += 1

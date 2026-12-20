@@ -263,16 +263,19 @@ func _create_card(monster: MonsterData) -> PanelContainer:
 
 	var stats := GridContainer.new()
 	stats.name = "Stats"
-	stats.columns = 2
+	# Seis atributos em 3 linhas de 2 pares (rotulo, valor).
+	stats.columns = 4
 	stats.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stats.add_theme_constant_override("h_separation", 8)
 	stats.add_theme_constant_override("v_separation", 1)
 	stats.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	content.add_child(stats)
 	_add_stat_row(stats, "HP", monster.base_hp)
-	_add_stat_row(stats, "ATQ", monster.base_attack)
+	_add_stat_row(stats, "SPD", monster.base_speed)
+	_add_stat_row(stats, "ATK", monster.base_attack)
+	_add_stat_row(stats, "ATK SP", monster.base_sp_attack)
 	_add_stat_row(stats, "DEF", monster.base_defense)
-	_add_stat_row(stats, "VEL", monster.base_speed)
+	_add_stat_row(stats, "DEF SP", monster.base_sp_defense)
 	return card
 
 
@@ -299,10 +302,11 @@ func _make_label(node_name: String, text: String, font_size: int, color: Color) 
 
 
 func _add_stat_row(grid: GridContainer, key: String, value: int) -> void:
-	var key_label := _make_label("Stat" + key, key, UiTheme.FONT_SIZE_SMALL, Palette.TEXT_DIM)
+	var node_key := key.replace(" ", "")
+	var key_label := _make_label("Stat" + node_key, key, UiTheme.FONT_SIZE_SMALL, Palette.TEXT_DIM)
 	key_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	grid.add_child(key_label)
-	var value_label := _make_label("Stat" + key + "Value", str(value), UiTheme.FONT_SIZE_SMALL, Palette.TEXT_GOLD)
+	var value_label := _make_label("Stat" + node_key + "Value", str(value), UiTheme.FONT_SIZE_SMALL, Palette.TEXT_GOLD)
 	value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	value_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	value_label.custom_minimum_size = Vector2(18, 0)

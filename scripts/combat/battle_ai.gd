@@ -48,6 +48,10 @@ static func choose_move(self_monster: BattleMonster, opponent: BattleMonster) ->
 	var heal := _find_kind(self_monster, MoveCatalog.Kind.HEAL)
 	if heal != &"" and self_monster.get_hp_ratio() <= DEFEND_HP_RATIO and self_monster.last_action != ACTION_MOVE:
 		return heal
+	# Defensores: ergue a defesa de 5 turnos sempre que ela nao esta ativa.
+	var fortify := _find_kind(self_monster, MoveCatalog.Kind.FORTIFY)
+	if fortify != &"" and not self_monster.is_fortified() and self_monster.last_action != ACTION_MOVE:
+		return fortify
 	if self_monster.hp == self_monster.max_hp and self_monster.last_action == &"":
 		var weaken := _find_kind(self_monster, MoveCatalog.Kind.WEAKEN)
 		if weaken != &"" and opponent != null and opponent.attack_stage == 0:

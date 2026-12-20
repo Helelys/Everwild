@@ -232,15 +232,15 @@ offset_top = 10.0
 offset_right = 216.0
 offset_bottom = 38.0
 focus_mode = 0
-text = "Atacar"
+text = "Ataque"
 
-[node name="DefendButton" type="Button" parent="ActionPanel"]
+[node name="FleeButton" type="Button" parent="ActionPanel"]
 offset_left = 12.0
 offset_top = 44.0
 offset_right = 216.0
 offset_bottom = 72.0
 focus_mode = 0
-text = "Defender"
+text = "Fugir"
 
 [node name="ResultLabel" type="Label" parent="ActionPanel"]
 visible = false

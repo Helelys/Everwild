@@ -26,6 +26,8 @@ const ACTION_DEFEND: StringName = &"defend"
 const ACTION_ITEM: StringName = &"item"
 ## Ataque de status (cura, defesa +, ataque -): os de dano voltam ACTION_ATTACK.
 const ACTION_MOVE: StringName = &"move"
+## Fugir da batalha (chance pela velocidade; ver ProgressionConfig.flee_min_chance).
+const ACTION_FLEE: StringName = &"flee"
 const SIDE_PLAYER: StringName = &"player"
 const SIDE_OPPONENT: StringName = &"opponent"
 
@@ -34,7 +36,8 @@ const DEFEND_DAMAGE_MULTIPLIER: float = 0.5
 ## Dano minimo de qualquer ataque (mesmo apos a defesa).
 const MIN_DAMAGE: int = 1
 
-enum Outcome { ONGOING, PLAYER_VICTORY, PLAYER_DEFEAT }
+## FLED: o jogador fugiu (sem vencedor, sem XP).
+enum Outcome { ONGOING, PLAYER_VICTORY, PLAYER_DEFEAT, FLED }
 
 var _player: BattleMonster
 var _opponent: BattleMonster
@@ -42,6 +45,23 @@ var _current_side: StringName = &""
 var _outcome: Outcome = Outcome.ONGOING
 var _turn_count: int = 0
 var _log: Array[String] = []
+## Sorteio da fuga (os testes fixam a semente com set_rng_seed).
+var _rng := RandomNumberGenerator.new()
+
+
+## Fixa a semente do sorteio da fuga (testes deterministicos).
+func set_rng_seed(seed_value: int) -> void:
+	_rng.seed = seed_value
+
+
+## Chance de fugir (0..1): mais rapido ou igual sempre foge; mais lento, a
+## razao das velocidades (nunca abaixo de flee_min_chance).
+static func flee_chance(runner: BattleMonster, chaser: BattleMonster) -> float:
+	if runner == null or chaser == null:
+		return 0.0
+	if runner.speed >= chaser.speed:
+		return 1.0
+	return clampf(float(runner.speed) / float(maxi(1, chaser.speed)), LumonProgression.config().flee_min_chance, 1.0)
 
 
 ## Dano base do ataque: max(1, ataque - defesa).
@@ -60,12 +80,17 @@ static func attack_damage(attacker: BattleMonster, defender: BattleMonster) -> i
 	return move_damage(attacker, defender, MoveCatalog.TACKLE)
 
 
-## Dano de um ataque: dano base (ataque - defesa, com os estagios) x poder/100
-## x vantagem elemental, arredondado (minimo 1); depois a reducao de Defender.
+## Dano de um ataque: dano base (golpe fisico: ATK - DEF; especial: ATK SP -
+## DEF SP; com os estagios) x poder/100 x vantagem elemental, arredondado
+## (minimo 1); depois a reducao de Defender.
 static func move_damage(attacker: BattleMonster, defender: BattleMonster, move_id: StringName) -> int:
 	if attacker == null or defender == null:
 		return 0
-	var base: int = base_damage(attacker.effective_attack(), defender.effective_defense())
+	var base: int
+	if MoveCatalog.is_special(move_id):
+		base = base_damage(attacker.effective_sp_attack(), defender.effective_sp_defense())
+	else:
+		base = base_damage(attacker.effective_attack(), defender.effective_defense())
 	var multiplier: float = float(MoveCatalog.move_power(move_id)) / 100.0 \
 		* LumonProgression.effectiveness(MoveCatalog.move_element(move_id), defender.get_elements())
 	var damage: int = maxi(MIN_DAMAGE, int(round(float(base) * multiplier)))
@@ -86,6 +111,8 @@ func start(player: BattleMonster, opponent: BattleMonster) -> bool:
 	_player.last_action = &""
 	_opponent.defending = false
 	_opponent.last_action = &""
+	_player.fortify_turns = 0
+	_opponent.fortify_turns = 0
 	_outcome = Outcome.ONGOING
 	_turn_count = 0
 	_log.clear()
@@ -208,7 +235,9 @@ func player_use_item(item_name: String, heal: int) -> Dictionary:
 	var before: int = _player.hp
 	_player.hp = mini(_player.max_hp, _player.hp + heal)
 	var healed: int = _player.hp - before
-	var messages: Array[String] = ["%s usou %s e recuperou %d de vida." % [_player.display_name, item_name, healed]]
+	var messages: Array[String] = []
+	_tick_fortify(_player, messages)
+	messages.append("%s usou %s e recuperou %d de vida." % [_player.display_name, item_name, healed])
 	_current_side = SIDE_OPPONENT
 	_turn_count += 1
 	_player.last_action = ACTION_ITEM
@@ -232,6 +261,51 @@ func player_use_item(item_name: String, heal: int) -> Dictionary:
 		"turn_count": _turn_count,
 	}
 	turn_changed.emit(_get_side_monster(_current_side))
+	return result
+
+
+## Turno do jogador: tenta fugir. Conseguindo, a batalha acaba (Outcome.FLED,
+## sem XP); falhando, o turno passa para o adversario.
+func player_flee() -> Dictionary:
+	if _outcome != Outcome.ONGOING:
+		return _fail(SIDE_PLAYER, ACTION_FLEE, &"battle_over", "A batalha ja terminou.")
+	if _current_side != SIDE_PLAYER:
+		return _fail(SIDE_PLAYER, ACTION_FLEE, &"not_your_turn", "Nao e' o turno do jogador.")
+	if _player == null or _opponent == null or _player.is_defeated():
+		return _fail(SIDE_PLAYER, ACTION_FLEE, &"invalid_state", "Estado da batalha invalido.")
+	var messages: Array[String] = []
+	_tick_fortify(_player, messages)
+	var chance := flee_chance(_player, _opponent)
+	var escaped: bool = chance >= 1.0 or _rng.randf() < chance
+	if escaped:
+		_outcome = Outcome.FLED
+		messages.append("%s fugiu da batalha!" % _player.display_name)
+	else:
+		messages.append("%s tentou fugir, mas nao conseguiu!" % _player.display_name)
+		_current_side = SIDE_OPPONENT
+	_turn_count += 1
+	_player.last_action = ACTION_FLEE
+	for text: String in messages:
+		_add_message(text)
+	var result := {
+		"performed": true,
+		"side": SIDE_PLAYER,
+		"action": ACTION_FLEE,
+		"escaped": escaped,
+		"chance": chance,
+		"actor": _player,
+		"target": _opponent,
+		"damage": 0,
+		"messages": messages,
+		"battle_over": is_finished(),
+		"outcome": _outcome,
+		"next_side": _current_side,
+		"turn_count": _turn_count,
+	}
+	if escaped:
+		battle_finished.emit(_outcome)
+	else:
+		turn_changed.emit(_get_side_monster(_current_side))
 	return result
 
 
@@ -302,6 +376,9 @@ func _resolve(side: StringName, action: StringName, move_id: StringName) -> Dict
 	var actor_had_defense: bool = actor.defending
 	var multiplier: float = 1.0
 	var healed: int = 0
+	# A defesa de 5 turnos conta um turno a cada acao do proprio Lumon (usar de
+	# novo renova o efeito em _apply_status).
+	_tick_fortify(actor, messages)
 	if action == ACTION_ATTACK:
 		damage = move_damage(actor, target, move_id)
 		multiplier = LumonProgression.effectiveness(MoveCatalog.move_element(move_id), target.get_elements())
@@ -389,6 +466,15 @@ func _apply_status(actor: BattleMonster, target: BattleMonster, move_id: StringN
 			else:
 				actor.defense_stage += 1
 				messages.append("%s usa %s: a defesa subiu!" % [actor.display_name, move_name])
+		MoveCatalog.Kind.FORTIFY:
+			var renewed := actor.is_fortified()
+			actor.fortify_turns = LumonProgression.config().fortify_turns
+			if renewed:
+				messages.append("%s usa %s de novo: a defesa reforcada vale mais %d turnos." % [actor.display_name,
+					move_name, actor.fortify_turns])
+			else:
+				messages.append("%s usa %s: a defesa subiu por %d turnos!" % [actor.display_name, move_name,
+					actor.fortify_turns])
 		MoveCatalog.Kind.WEAKEN:
 			if target.attack_stage <= -2:
 				messages.append("%s usa %s, mas o ataque de %s nao cai mais." % [actor.display_name, move_name, target.display_name])
@@ -396,6 +482,15 @@ func _apply_status(actor: BattleMonster, target: BattleMonster, move_id: StringN
 				target.attack_stage -= 1
 				messages.append("%s usa %s: o ataque de %s caiu!" % [actor.display_name, move_name, target.display_name])
 	return 0
+
+
+## Conta um turno da defesa de 5 turnos do Lumon que esta agindo.
+func _tick_fortify(monster: BattleMonster, messages: Array[String]) -> void:
+	if monster == null or monster.fortify_turns <= 0:
+		return
+	monster.fortify_turns -= 1
+	if monster.fortify_turns == 0:
+		messages.append("A defesa reforcada de %s acabou." % monster.display_name)
 
 
 ## Mensagem extra no historico (ex.: XP e nivel no fim da batalha).
