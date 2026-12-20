@@ -14,9 +14,14 @@ extends CanvasLayer
 
 ## Reemitido quando o jogador confirma o monstro inicial (ver monster_selection).
 signal monster_selected(monster_id: StringName)
+## "Usar" num item da mochila (main.gd decide o que fazer; ex.: fincar o totem).
+signal item_use_requested(item_id: StringName)
+## Pedido do painel do totem para arranca-lo do chao (main.gd).
+signal totem_pull_requested(totem: FarmTotem)
 
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const ChestPanelScript := preload("res://scripts/ui/chest_panel.gd")
+const TotemPanelScript := preload("res://scripts/ui/totem_panel.gd")
 const TOGGLE_INVENTORY_ACTION: StringName = &"toggle_inventory"
 const TOGGLE_SOULS_ACTION: StringName = &"toggle_souls"
 const CANCEL_ACTION: StringName = &"ui_cancel"
@@ -36,6 +41,8 @@ var _last_reward: Dictionary = {}
 var _day := 1
 ## Painel do bau da cabana (montado por codigo em _ready).
 var _chest_panel: Control
+## Painel do totem de plantacao (montado por codigo em _ready).
+var _totem_panel: Control
 
 
 func _ready() -> void:
@@ -50,6 +57,11 @@ func _ready() -> void:
 	_chest_panel = ChestPanelScript.new()
 	_chest_panel.name = "ChestPanel"
 	add_child(_chest_panel)
+	_totem_panel = TotemPanelScript.new()
+	_totem_panel.name = "TotemPanel"
+	add_child(_totem_panel)
+	_totem_panel.connect(&"pull_requested", func(totem: FarmTotem) -> void: totem_pull_requested.emit(totem))
+	_inventory_panel.connect(&"use_requested", func(item_id: StringName) -> void: item_use_requested.emit(item_id))
 
 
 ## Aplica o tema compartilhado (Etapa V1) as raizes de UI. O tema cobre o que
@@ -70,6 +82,7 @@ func bind(inventory: Inventory, economy: Economy, soul_inventory: SoulInventory 
 	_sell_panel.bind(_inventory, _economy)
 	_chest_panel.bind(_inventory)
 	_soul_inventory = soul_inventory if soul_inventory != null else GameState.get_soul_inventory()
+	_totem_panel.bind(_inventory, _soul_inventory)
 	if not _soul_inventory.changed.is_connected(_on_souls_changed):
 		_soul_inventory.changed.connect(_on_souls_changed)
 	if _soul_panel.has_method("bind"):
@@ -97,6 +110,33 @@ func open_chest_panel(chest: Chest) -> void:
 	_sell_panel.close()
 	_soul_panel.close()
 	_chest_panel.open(chest)
+
+
+## Abre o painel do totem (chamado pelo totem ao pressionar E).
+func open_totem_panel(totem: FarmTotem) -> void:
+	if _totem_panel == null or _totem_panel.is_open():
+		return
+	_inventory_panel.close()
+	_sell_panel.close()
+	_soul_panel.close()
+	_chest_panel.close()
+	_totem_panel.open(totem)
+
+
+func close_totem_panel() -> void:
+	_totem_panel.close()
+
+
+func is_totem_panel_open() -> bool:
+	return _totem_panel != null and _totem_panel.is_open()
+
+
+func get_totem_panel() -> Control:
+	return _totem_panel
+
+
+func get_inventory_panel() -> Control:
+	return _inventory_panel
 
 
 func is_chest_panel_open() -> bool:
@@ -157,7 +197,8 @@ func get_monster_selection() -> Control:
 
 ## True quando algum painel sobreposto (inventario/venda/almas) esta aberto.
 func is_panel_open() -> bool:
-	return is_inventory_open() or is_sell_panel_open() or is_soul_panel_open() or is_chest_panel_open()
+	return is_inventory_open() or is_sell_panel_open() or is_soul_panel_open() or is_chest_panel_open() \
+		or is_totem_panel_open()
 
 
 func toggle_inventory() -> void:
@@ -218,6 +259,7 @@ func close_panels() -> void:
 	_sell_panel.close()
 	close_soul_panel()
 	_chest_panel.close()
+	_totem_panel.close()
 
 
 ## Exibe a recompensa de uma batalha: mensagem no painel de almas e aviso
@@ -252,6 +294,13 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		elif event.is_action_pressed(INTERACT_ACTION) or event.is_action_pressed(TOGGLE_INVENTORY_ACTION) \
 				or event.is_action_pressed(TOGGLE_SOULS_ACTION):
+			get_viewport().set_input_as_handled()
+		return
+	if _totem_panel.is_open():
+		if event.is_action_pressed(CANCEL_ACTION) or event.is_action_pressed(INTERACT_ACTION):
+			_totem_panel.close()
+			get_viewport().set_input_as_handled()
+		elif event.is_action_pressed(TOGGLE_INVENTORY_ACTION) or event.is_action_pressed(TOGGLE_SOULS_ACTION):
 			get_viewport().set_input_as_handled()
 		return
 	if _chest_panel.is_open():

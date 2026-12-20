@@ -4,11 +4,15 @@ extends RefCounted
 ## assets/environment/cliff_atlas.png + TileSet com colisao em todos os tiles
 ## (camada World = bit 1) em assets/environment/cliff_tileset.tres.
 ##
-## Visao 3/4 de cima: a parede de cima mostra a face de terra inteira (3 tiles
-## de altura); as laterais mostram so' a beirada inclinada; a de baixo, so' a
-## borda do platô. O gramado do plato copia os tiles de grama do chao
-## (tileset_atlas.png, linha 0) para emendar sem costura. Cores: rampa DIRT_*,
-## WOOD_* nas rachaduras, ROCK_* nas pedras e GRASS_*/LEAF_* na grama. Nenhum
+## V2 (2026-12-20): paredao de rocha em camadas, no estilo dos RPGs de GBA.
+## O topo e' rocha com "telhas" em V (padrao de 8 px que emenda nos 4 lados);
+## a beirada tem um contorno escuro grosso e irregular; a face de cima mostra
+## estrias verticais (luz a esquerda, sombra a direita) quebradas em alturas
+## diferentes, escurecendo para baixo, com pedregulho e sombra no pe'. As
+## laterais mostram a encosta vista de lado (faixas horizontais) e a de baixo
+## so' a borda do plato. A grama do pe' copia os tiles do chao
+## (tileset_atlas.png, linha 0). Cores: rampa DIRT_*, WOOD_SHADE/WOOD_DEEP no
+## contorno e nas rachaduras, ROCK_* no pedregulho, GRASS_* na grama. Nenhum
 ## hex novo.
 
 const Palette := preload("res://scripts/art/palette.gd")
@@ -65,6 +69,19 @@ static func build_tileset() -> TileSet:
 
 # ------------------------------------------------------------------ desenho
 
+const OUTLINE := Palette.WOOD_DEEP
+const CRACK := Palette.WOOD_SHADE
+## Rampa da rocha, do mais claro ao mais escuro.
+const RAMP: Array[Color] = [Palette.DIRT_LIGHT, Palette.DIRT_BASE, Palette.DIRT_DARK, Palette.DIRT_SHADOW,
+	Palette.WOOD_MID, Palette.WOOD_SHADE, Palette.WOOD_DEEP]
+## Centros dos dois "^" de cada tile de 16x16 (o segundo deslocado meio tile
+## nos dois eixos): o padrao emenda nos quatro lados.
+const CHEVRONS: Array[Vector2i] = [Vector2i(8, 1), Vector2i(0, 9)]
+## Meia largura de cada "^" e grossura do traco claro.
+const CHEVRON_HALF := 5
+const CHEVRON_STROKE := 4
+
+
 static func _hash(x: int, y: int, s: int) -> int:
 	var n: int = x * 374761393 + y * 668265263 + s * 2147483647
 	n = (n ^ (n >> 13)) * 1274126177
@@ -75,162 +92,139 @@ static func _grass(tile: Image, ground: Image, variant: int) -> void:
 	tile.blit_rect(ground, Rect2i(variant * T, 0, T, T), Vector2i.ZERO)
 
 
-## Face de terra em "pilares" irregulares: cada variante corta os 16 px em
-## colunas de larguras diferentes (luz a esquerda, sombra a direita), com
-## rachaduras horizontais soltas e pedras embutidas.
-const COLUMN_CUTS := {1: [0, 5, 11], 2: [0, 6, 10], 3: [0, 4, 9, 13], 4: [0, 7, 12], 5: [0, 5, 9], 7: [0, 3, 8, 12]}
+## Tom da rampa deslocado (`shift` > 0 escurece), preso nas pontas.
+static func _tone(index: int, shift: int) -> Color:
+	return RAMP[clampi(index + shift, 0, RAMP.size() - 1)]
 
 
-static func _earth(tile: Image, seed: int, x0: int = 0, x1: int = T, y0: int = 0, y1: int = T) -> void:
-	var cuts: Array = COLUMN_CUTS.get(seed, [0, 6, 11])
+## Indice da rampa no ponto (x, y) do padrao de "^": traco claro (braco
+## esquerdo mais claro que o direito), sulco escuro embaixo e fundo no meio.
+## `rotated` gira o padrao 90 graus (encostas laterais).
+static func _chevron_index(x: int, y: int, rotated: bool = false) -> int:
+	var px: int = y if rotated else x
+	var py: int = x if rotated else y
+	for c: Vector2i in CHEVRONS:
+		var dx: int = posmod(px - c.x + 8, 16) - 8
+		if absi(dx) > CHEVRON_HALF:
+			continue
+		var rel: int = posmod(py - c.y, 16) - absi(dx)
+		if rel >= 0 and rel < CHEVRON_STROKE:
+			if rel == 0 or dx < 0:
+				return 0
+			return 1
+		if rel == CHEVRON_STROKE:
+			return 3
+	return 2
+
+
+## Topo de rocha: "^" claros sobre fundo mais escuro.
+static func _rock_top(tile: Image, _variant: int, y0: int = 0, y1: int = T) -> void:
 	for y in range(y0, y1):
-		for x in range(x0, x1):
-			var start: int = 0
-			var end: int = T
-			var col: int = 0
-			for i in cuts.size():
-				if x >= int(cuts[i]):
-					start = int(cuts[i])
-					col = i
-					end = int(cuts[i + 1]) if i + 1 < cuts.size() else T
-			var cx: int = x - start
-			var w: int = end - start
-			var c: Color = Palette.DIRT_BASE
-			if cx == 0:
-				c = Palette.DIRT_SHADOW
-			elif cx == 1:
-				c = Palette.DIRT_LIGHT
-			elif cx >= w - 2:
-				c = Palette.DIRT_DARK
-			if _hash(col + seed * 7, y, 11) % 13 == 0 and cx > 0:
-				c = Palette.WOOD_SHADE
-			elif _hash(col + seed * 7, y - 1, 11) % 13 == 0 and cx > 0 and cx < w - 2:
-				c = Palette.DIRT_LIGHT
-			tile.set_pixel(x, y, c)
-	if (seed % 3) != 1 and y1 - y0 >= 8:
-		var px: int = x0 + 2 + _hash(seed, 9, 1) % maxi(1, x1 - x0 - 7)
-		var py: int = y0 + 2 + _hash(9, seed, 2) % maxi(1, y1 - y0 - 6)
-		for dy in 3:
-			for dx in 4:
-				if (dx == 0 or dx == 3) and (dy == 0 or dy == 2):
-					continue
-				var rc: Color = Palette.ROCK_MID
-				if dy == 0:
-					rc = Palette.ROCK_LIGHT
-				elif dy == 2 or dx == 3:
-					rc = Palette.ROCK_DARK
-				tile.set_pixel(px + dx, py + dy, rc)
-		for dx in range(1, 3):
-			tile.set_pixel(px + dx, py + 3, Palette.WOOD_SHADE)
-
-
-## Grama do plato (mais escura que o chao: le' como terreno alto).
-static func _plateau(tile: Image, ground: Image, variant: int) -> void:
-	_grass(tile, ground, variant)
-	for y in T:
 		for x in T:
-			var c: Color = tile.get_pixel(x, y)
-			if c.is_equal_approx(Palette.GRASS_LIGHT):
-				tile.set_pixel(x, y, Palette.GRASS_BASE)
-			elif c.is_equal_approx(Palette.GRASS_BASE):
-				tile.set_pixel(x, y, Palette.GRASS_DARK)
-	for k in 3:
-		var tx: int = 2 + _hash(variant, k, 4) % 12
-		var ty: int = 3 + _hash(k, variant, 6) % 10
-		tile.set_pixel(tx, ty, Palette.LEAF_MID)
-		tile.set_pixel(tx, ty - 1, Palette.LEAF_LIGHT)
+			tile.set_pixel(x, y, _tone(_chevron_index(x, y), 0))
 
 
-## Faixa lateral de terra (laterais e borda de baixo), `w` px de largura.
-static func _side_band(tile: Image, w: int, right_wall: bool) -> void:
-	for y in T:
-		for k in w:
-			var x: int = (T - w + k) if not right_wall else (w - 1 - k)
-			var c: Color = Palette.DIRT_BASE
-			if k == 0:
-				c = Palette.LEAF_OUTLINE
-			elif k == 1:
-				c = Palette.DIRT_LIGHT
-			elif k >= w - 3:
-				c = Palette.DIRT_DARK
-			if k == w - 1:
-				c = Palette.DIRT_SHADOW
-			if (y + (4 if right_wall else 0)) % 6 == 0 and k >= 2:
-				c = Palette.WOOD_SHADE
-			tile.set_pixel(x, y, c)
-
-
-## Beirada de grama que sobra por cima da face (tufos pendurados).
-static func _lip(tile: Image, ground: Image, height: int, seed: int) -> void:
-	var top := Image.create(T, T, false, Image.FORMAT_RGBA8)
-	_plateau(top, ground, 0)
-	for y in height:
+## Face de rocha em [y0, y1): o mesmo padrao de "^", na sombra (`shift` tons
+## mais escuro; a face de baixo e' a mais escura).
+static func _face(tile: Image, _seed: int, y0: int, y1: int, shift: int) -> void:
+	for y in range(y0, y1):
 		for x in T:
-			tile.set_pixel(x, y, top.get_pixel(x, y))
+			tile.set_pixel(x, y, _tone(_chevron_index(x, y), shift))
+
+
+## Contorno grosso e irregular da beirada (linhas y0..y0+1 ou y0..y0+2).
+static func _rim(tile: Image, y0: int, seed: int) -> int:
+	var deepest: int = y0
 	for x in T:
-		var hang: int = height + (1 if _hash(x, seed, 7) % 3 == 0 else 0)
-		for y in range(height - 1, hang + 1):
-			if y < T:
-				tile.set_pixel(x, y, Palette.LEAF_MID if y < hang else Palette.LEAF_OUTLINE)
-		if hang + 1 < T:
-			tile.set_pixel(x, hang + 1, Palette.WOOD_SHADE)
+		var bottom: int = y0 + 1 + (1 if _hash(x / 3, seed, 7) % 3 == 0 else 0)
+		for y in range(y0, bottom + 1):
+			tile.set_pixel(x, y, OUTLINE)
+		deepest = maxi(deepest, bottom)
+	return deepest
+
+
+## Encosta lateral vista de lado: faixa de `w` px na borda de dentro do tile
+## com o padrao de "^" girado (aponta para dentro da fazenda), contorno no
+## alto da encosta e no pe'. `right_wall`: parede da direita (encosta a
+## esquerda do tile, pega mais luz); senao a da esquerda (mais na sombra).
+static func _side_band(tile: Image, w: int, right_wall: bool, y0: int = 0, y1: int = T) -> void:
+	var shift: int = 1 if right_wall else 2
+	for y in range(y0, y1):
+		for k in w:
+			# k = 0 no pe' da encosta (encostado na grama), w-1 no alto.
+			var x: int = k if right_wall else (T - 1 - k)
+			var c: Color
+			if k == w - 1 or k == 0:
+				c = OUTLINE
+			else:
+				# rocha empilhada: um degrau claro a cada 8 linhas, com sombra
+				# embaixo; os degraus encurtam perto do pe' da encosta.
+				var row: int = posmod(y + (3 if right_wall else 0) - k / 3, 8)
+				var idx: int = [0, 1, 1, 1, 1, 2, 3, 2][row]
+				if k == w - 2:
+					idx = 0
+				elif k <= 2 and idx == 0:
+					idx = 1
+				c = _tone(idx, shift)
+			tile.set_pixel(x, y, c)
+
+
+## Pe' da parede: contorno com "calombos" de rocha e sombra na grama.
+static func _foot(tile: Image, ground: Image, y0: int) -> void:
+	var grass := Image.create(T, T, false, Image.FORMAT_RGBA8)
+	_grass(grass, ground, 1)
+	for x in T:
+		var bulge: int = 1 if (x >= 2 and x <= 6) or (x >= 10 and x <= 12) else 0
+		var top: int = y0 + bulge
+		for y in range(y0, T):
+			var c: Color = grass.get_pixel(x, y)
+			if y < top:
+				c = _tone(3, 0)
+			elif y == top:
+				c = OUTLINE
+			elif y <= top + 2 - (1 if x % 5 == 0 else 0):
+				c = Palette.GRASS_DARK
+			tile.set_pixel(x, y, c)
 
 
 static func _draw_tile(tile: Image, i: int, ground: Image) -> void:
 	match i:
 		Tile.PLATEAU:
-			_plateau(tile, ground, 0)
+			_rock_top(tile, 0)
 		Tile.PLATEAU_B:
-			_plateau(tile, ground, 2)
+			_rock_top(tile, 1)
 		Tile.FACE_TOP:
-			_earth(tile, 1)
-			_lip(tile, ground, 5, 1)
-		Tile.FACE_MID_A:
-			_earth(tile, 2)
-		Tile.FACE_MID_B:
-			_earth(tile, 4)
-		Tile.FACE_MID_C:
-			_earth(tile, 7)
-		Tile.FACE_BOT:
-			_grass(tile, ground, 1)
-			_earth(tile, 3, 0, T, 0, 11)
-			# pe' da parede: pedregulho e sombra sobre a grama
+			_rock_top(tile, 0, 0, 4)
 			for x in T:
-				var top: int = 11 + (_hash(x, 4, 1) % 2)
-				for y in range(10, top):
-					tile.set_pixel(x, y, Palette.DIRT_SHADOW)
-				for y in range(top, mini(top + 2, T)):
-					tile.set_pixel(x, y, Palette.GRASS_DARK)
-				tile.set_pixel(x, 10, Palette.WOOD_SHADE)
+				# quina do plato pegando luz, logo antes do contorno
+				tile.set_pixel(x, 4, Palette.DIRT_LIGHT)
+			_face(tile, 1, 5, T, 2)
+			_rim(tile, 5, 1)
+		Tile.FACE_MID_A, Tile.FACE_MID_B, Tile.FACE_MID_C:
+			_face(tile, 2, 0, T, 2)
+		Tile.FACE_BOT:
+			_face(tile, 3, 0, 8, 2)
+			_face(tile, 3, 8, 11, 3)
+			_foot(tile, ground, 11)
 		Tile.SIDE_L, Tile.SIDE_R, Tile.SIDE_R_END, Tile.SIDE_R_START:
-			_plateau(tile, ground, 3)
+			_rock_top(tile, 0)
 			var right_wall: bool = i != Tile.SIDE_L
-			_side_band(tile, 13, right_wall)
+			_side_band(tile, 11, right_wall)
 			if i == Tile.SIDE_R_END:
-				# parede da direita termina sobre a passagem: mostra a face
-				_earth(tile, 5, 0, T, 6, T)
+				# a parede da direita termina sobre a passagem: mostra a face
+				_face(tile, 5, 4, 13, 2)
+				_rim(tile, 4, 5)
 				for x in T:
-					tile.set_pixel(x, 5, Palette.LEAF_OUTLINE)
-					tile.set_pixel(x, T - 1, Palette.WOOD_SHADE)
+					for y in range(13, T):
+						tile.set_pixel(x, y, OUTLINE if y == 13 else _tone(3, 0))
 			elif i == Tile.SIDE_R_START:
 				for x in T:
-					tile.set_pixel(x, 0, Palette.LEAF_OUTLINE)
+					tile.set_pixel(x, 0, OUTLINE)
+					tile.set_pixel(x, 1, Palette.DIRT_LIGHT)
 		Tile.BOTTOM_LIP, Tile.CORNER_BL, Tile.CORNER_BR:
-			_plateau(tile, ground, 1)
-			var rows: Array[Color] = [Palette.LEAF_OUTLINE, Palette.DIRT_LIGHT, Palette.DIRT_LIGHT, Palette.DIRT_BASE,
-				Palette.DIRT_BASE, Palette.DIRT_BASE, Palette.DIRT_DARK, Palette.DIRT_DARK, Palette.DIRT_SHADOW]
-			for x in T:
-				for y in rows.size():
-					var c: Color = rows[y]
-					if y >= 2 and (x + y) % 7 == 0:
-						c = Palette.WOOD_SHADE
-					tile.set_pixel(x, y, c)
+			_rock_top(tile, 1)
 			if i != Tile.BOTTOM_LIP:
-				var right: bool = i == Tile.CORNER_BR
-				var band := Image.create(T, T, false, Image.FORMAT_RGBA8)
-				band.fill(Color(0, 0, 0, 0))
-				_side_band(band, 13, right)
-				for y in T:
-					for x in T:
-						if band.get_pixel(x, y).a > 0.5:
-							tile.set_pixel(x, y, band.get_pixel(x, y))
+				_side_band(tile, 11, i == Tile.CORNER_BR, 0, 2)
+			for x in T:
+				tile.set_pixel(x, 0, OUTLINE)
+				tile.set_pixel(x, 1, OUTLINE if _hash(x / 3, 2, 8) % 3 == 0 else Palette.DIRT_LIGHT)

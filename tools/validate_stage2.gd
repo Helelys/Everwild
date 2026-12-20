@@ -9,6 +9,7 @@ extends SceneTree
 ##
 ## Uso: godot --headless --path . --script res://tools/validate_stage2.gd
 
+const TestFarmFixture := preload("res://tools/test_farm_fixture.gd")
 const MAIN_SCENE_PATH := "res://scenes/main.tscn"
 const CropData = preload("res://scripts/farming/crop_data.gd")
 const Plot = preload("res://scripts/farming/plot.gd")
@@ -101,6 +102,7 @@ func _wait_physics(frames: int) -> void:
 
 func _check_structure() -> void:
 	_field = _world.get_node_or_null("FarmingField") as Node2D
+	TestFarmFixture.seed_legacy_grid(_field)
 	_check(_field != null, "FarmingField presente em DemoWorld")
 	if _field == null:
 		return

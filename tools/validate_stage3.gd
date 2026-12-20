@@ -8,6 +8,7 @@ extends SceneTree
 ##
 ## Uso: godot --headless --path . --script res://tools/validate_stage3.gd
 
+const TestFarmFixture := preload("res://tools/test_farm_fixture.gd")
 const MAIN_SCENE_PATH := "res://scenes/main.tscn"
 const CropData = preload("res://scripts/farming/crop_data.gd")
 const Plot = preload("res://scripts/farming/plot.gd")
@@ -23,7 +24,7 @@ const GRID_COLUMNS := 3
 const GRID_ROWS := 3
 # Lote reservado para o fluxo completo (fora da grade 3x3, no canteiro).
 const FLOW_CELL := Vector2i(36, 26)
-const SELL_BOX_CELL := Vector2i(38, 26)
+const SELL_BOX_CELL := Vector2i(28, 8)  # ao lado (direita) da casa, desde 2026-12-20
 const ROCK_CELL := Vector2i(16, 20)
 const TREE_CELL := Vector2i(36, 20)
 
@@ -124,6 +125,7 @@ func _wait_physics(frames: int) -> void:
 
 func _check_structure() -> void:
 	_field = _world.get_node_or_null("FarmingField") as Node2D
+	TestFarmFixture.seed_legacy_grid(_field)
 	var entities := _world.get_node_or_null("Entities") as Node2D
 	_check(_field != null and entities != null, "FarmingField e Entities presentes em DemoWorld")
 	if _field == null or entities == null:
@@ -629,6 +631,8 @@ func _check_sell_panel_ui() -> void:
 
 
 func _check_inventory_ui() -> void:
+	# A fixture deu sementes para o plantio a mao; esta parte confere a mochila vazia.
+	_inventory.remove_item(ItemData.CARROT_SEEDS, _inventory.get_count(ItemData.CARROT_SEEDS))
 	_check(not _ui.is_inventory_open() and not _inventory_panel.visible,
 		"painel de inventario comeca fechado")
 	await _press_key(KEY_I)

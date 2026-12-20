@@ -28,6 +28,11 @@ extends Node2D
 ## nunca reinicia esses sistemas nem o estado das plantacoes.
 
 const Palette := preload("res://scripts/art/palette.gd")
+const ItemData := preload("res://scripts/inventory/item_data.gd")
+const FarmTotemScript := preload("res://scripts/farming/farm_totem.gd")
+## Totem a quantas celulas a frente do jogador (o campo 3x3 fica todo a frente).
+const TOTEM_DISTANCE: int = 2
+const TOTEM_TILE: int = 16
 const SELL_BOX_GROUP: StringName = &"sell_boxes"
 const CHEST_GROUP: StringName = &"chests"
 const FARM_FIELD_NODE: String = "FarmingField"
@@ -74,6 +79,8 @@ func _ready() -> void:
 	_economy.bind_inventory(_inventory)
 	_ui.bind(_inventory, _economy, GameState.get_soul_inventory())
 	_ui.monster_selected.connect(_on_monster_selected)
+	_ui.item_use_requested.connect(_on_item_use_requested)
+	_ui.totem_pull_requested.connect(_on_totem_pull_requested)
 	_energy.energy_changed.connect(_on_energy_changed)
 	_on_energy_changed(_energy.get_energy(), _energy.get_max())
 	_regions.region_changed.connect(_on_region_changed)
@@ -167,6 +174,9 @@ func _end_day(passed_out: bool) -> void:
 			_economy.remove_coins(lost)
 	for plot in get_tree().get_nodes_in_group(PLOT_GROUP):
 		plot.call("advance_day")
+	# De manha as criaturas dos totens colhem, replantam e regam.
+	for totem in get_tree().get_nodes_in_group(FarmTotemScript.GROUP):
+		totem.call("advance_day")
 	if passed_out:
 		_energy.restore_after_pass_out()
 	else:
@@ -265,6 +275,19 @@ func _connect_region(region: Node2D) -> void:
 		var on_harvested := Callable(self, "_on_harvested")
 		if not field.is_connected(&"harvested", on_harvested):
 			field.connect(&"harvested", on_harvested)
+		if field.has_method("bind_inventory"):
+			field.call("bind_inventory", _inventory)
+		var on_field_message := Callable(_ui, "show_notice").bind(3.5)
+		if field.has_signal("message") and not field.is_connected(&"message", on_field_message):
+			field.connect(&"message", on_field_message)
+	var on_pickup := Callable(self, "_on_pickup_requested")
+	for node in get_tree().get_nodes_in_group(TablePickup.GROUP):
+		if region.is_ancestor_of(node) and not node.is_connected(&"pickup_requested", on_pickup):
+			node.connect(&"pickup_requested", on_pickup)
+	var open_totem := Callable(_ui, "open_totem_panel")
+	for node in get_tree().get_nodes_in_group(FarmTotemScript.GROUP):
+		if region.is_ancestor_of(node) and not node.is_connected(&"interaction_requested", open_totem):
+			node.connect(&"interaction_requested", open_totem)
 	var open_sell := Callable(_ui, "open_sell_panel")
 	for node in get_tree().get_nodes_in_group(SELL_BOX_GROUP):
 		if not region.is_ancestor_of(node):
@@ -284,6 +307,117 @@ func _connect_region(region: Node2D) -> void:
 		var on_encounter := Callable(self, "_on_wild_encounter_requested")
 		if not encounters.is_connected(&"encounter_triggered", on_encounter):
 			encounters.connect(&"encounter_triggered", on_encounter)
+
+
+## Itens em cima da mesa (sementes e totem) vao para a mochila.
+func _on_pickup_requested(pickup: TablePickup) -> void:
+	if pickup == null or pickup.is_collected():
+		return
+	var names: Array[String] = []
+	for item_id: StringName in pickup.items.keys():
+		var amount: int = int(pickup.items[item_id])
+		var added: int = _inventory.add_item(item_id, amount)
+		if added > 0:
+			names.append("%d %s" % [added, ItemData.display_name(item_id)])
+	pickup.collect()
+	_ui.show_notice("Pegou: %s." % ", ".join(names) if not names.is_empty() else "Mochila cheia!")
+
+
+## "Usar" na mochila. Hoje so' o totem e' usavel.
+func _on_item_use_requested(item_id: StringName) -> void:
+	if item_id == ItemData.FARM_TOTEM:
+		var result := place_totem()
+		_ui.show_notice(String(result.get("message", "")))
+		if result.get("performed", false):
+			_ui.close_panels()
+
+
+## Celula onde o totem seria fincado (TOTEM_DISTANCE a frente do jogador).
+func get_totem_target_cell() -> Vector2i:
+	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Node2D
+	if player == null:
+		return Vector2i.ZERO
+	var cell := Vector2i(floori(player.global_position.x / TOTEM_TILE), floori(player.global_position.y / TOTEM_TILE))
+	return cell + _player_facing_cell(player) * TOTEM_DISTANCE
+
+
+## Finca o totem a frente do jogador: precisa estar na fazenda, ter um totem
+## na mochila e um espaco 3x3 livre (sem lotes, totens ou obstaculos).
+func place_totem() -> Dictionary:
+	if not _inventory.has_item(ItemData.FARM_TOTEM):
+		return {"performed": false, "message": "Voce nao tem um totem."}
+	var region := _regions.get_current_instance()
+	var field := region.find_child(FARM_FIELD_NODE, true, false) as Node2D if region != null else null
+	if field == null:
+		return {"performed": false, "message": "O totem so' pode ser fincado na fazenda."}
+	var center := get_totem_target_cell()
+	var reason := _totem_area_blocker(region, field, center)
+	if not reason.is_empty():
+		return {"performed": false, "message": reason}
+	var totem := FarmTotemScript.new() as FarmTotem
+	totem.name = "FarmTotem_%d_%d" % [center.x, center.y]
+	var entities := region.get_node_or_null(RegionBase.ENTITIES_NODE)
+	(entities if entities != null else region).add_child(totem)
+	totem.setup(field, center)
+	totem.interaction_requested.connect(Callable(_ui, "open_totem_panel"))
+	_inventory.remove_item(ItemData.FARM_TOTEM, 1)
+	return {"performed": true, "message": "Totem fincado! Coloque um rubi e sementes nele.", "totem": totem}
+
+
+## Motivo para nao fincar o totem em `center` ("" quando o espaco 3x3 esta livre).
+func _totem_area_blocker(region: Node2D, field: Node2D, center: Vector2i) -> String:
+	var map_rect: Rect2 = region.call("get_map_rect") if region.has_method("get_map_rect") else Rect2()
+	var space := region.get_world_2d().direct_space_state
+	var shape := RectangleShape2D.new()
+	shape.size = Vector2(TOTEM_TILE - 2, TOTEM_TILE - 2)
+	var player := get_tree().get_first_node_in_group(PLAYER_GROUP)
+	for dy in range(-1, 2):
+		for dx in range(-1, 2):
+			var cell := center + Vector2i(dx, dy)
+			var middle := Vector2(cell * TOTEM_TILE) + Vector2(TOTEM_TILE, TOTEM_TILE) * 0.5
+			if map_rect.size != Vector2.ZERO and not map_rect.grow(-TOTEM_TILE).has_point(middle):
+				return "Muito perto da borda da fazenda."
+			if field.call("get_plot_at", cell) != null:
+				return "Ja' existe plantacao aqui."
+			var query := PhysicsShapeQueryParameters2D.new()
+			query.shape = shape
+			query.transform = Transform2D(0.0, middle)
+			query.collision_mask = 1
+			query.collide_with_areas = false
+			if player is CollisionObject2D:
+				query.exclude = [(player as CollisionObject2D).get_rid()]
+			if not space.intersect_shape(query, 1).is_empty():
+				return "Precisa de um espaco livre de 3x3 a frente."
+	return ""
+
+
+func _player_facing_cell(player: Node2D) -> Vector2i:
+	var animator := player.get_node_or_null("Sprite")
+	var facing := "down"
+	if animator != null and animator.has_method("get_facing"):
+		facing = String(animator.call("get_facing"))
+	match facing:
+		"up":
+			return Vector2i.UP
+		"left":
+			return Vector2i.LEFT
+		"right":
+			return Vector2i.RIGHT
+	return Vector2i.DOWN
+
+
+## Arranca um totem vazio: o campo some e o totem volta para a mochila.
+func _on_totem_pull_requested(totem: FarmTotem) -> void:
+	if totem == null or not is_instance_valid(totem) or not totem.can_pull():
+		return
+	if _inventory.add_item(ItemData.FARM_TOTEM, 1) < 1:
+		_ui.show_notice("Mochila cheia! Libere um espaco para guardar o totem.")
+		return
+	totem.pull()
+	_ui.close_totem_panel()
+	totem.get_parent().remove_child(totem)
+	totem.queue_free()
+	_ui.show_notice("Totem arrancado. O chao voltou ao normal.")
 
 
 func _on_harvested(item_id: StringName, amount: int) -> void:

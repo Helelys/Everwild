@@ -135,16 +135,37 @@ func _check_main() -> void:
 	var rustle := grass.get_node_or_null("RustlePlayer") as AudioStreamPlayer
 	_check(rustle != null and rustle.bus == &"SFX", "farfalhar toca no barramento de efeitos (SFX)")
 	player = regions.get_player() as Node2D
-	var cell: Vector2 = grass.get_patch_cells()[0]
+	# Comeca na celula (e direcao) com a fileira de capim mais comprida:
+	# andando 0.5 s o jogador nao pode sair da moita antes do segundo passo.
+	var cells: Array = grass.get_patch_cells()
+	var cell: Vector2 = cells[0]
+	var walk_dir := Vector2.RIGHT
+	var best := -1
+	for candidate in cells:
+		for dir: Vector2 in [Vector2.RIGHT, Vector2.LEFT, Vector2.DOWN, Vector2.UP]:
+			var run := 0
+			while cells.has(Vector2(candidate) + dir * (run + 1)):
+				run += 1
+			if run > best:
+				best = run
+				cell = candidate
+				walk_dir = dir
+	var walk_action: StringName = {Vector2.RIGHT: &"move_right", Vector2.LEFT: &"move_left",
+		Vector2.DOWN: &"move_down", Vector2.UP: &"move_up"}[walk_dir]
 	var tile := float(grass.tile_size)
 	player.global_position = grass.to_global(cell * tile + Vector2(tile, tile) * 0.5)
 	await _physics(4)
 	var before := grass.get_rustle_count()
 	_check(before == 0, "parado no capim: sem som")
-	Input.action_press(&"move_right")
+	Input.action_press(walk_action)
 	await _physics(4)
 	var first := grass.get_rustle_count()
-	await _physics(30)
+	# O farfalhar conta tempo de quadro (_process): espera 0.5 s dele, e nao
+	# 30 quadros de fisica, que sem janela podem passar em menos tempo.
+	var elapsed := 0.0
+	while elapsed < 0.5:
+		await process_frame
+		elapsed += root.get_process_delta_time()
 	Input.action_release(&"move_right")
 	var walking := grass.get_rustle_count()
 	_check(first >= 1, "comecou a andar no capim: farfalhar na hora")

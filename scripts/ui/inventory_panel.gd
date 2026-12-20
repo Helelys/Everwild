@@ -28,6 +28,8 @@ const COUNT_MARGIN := UiTheme.SLOT_MARGIN - 3
 
 ## A aba pedida pelo jogador (BackpackUi.TAB_MONSTERS abre os monstros).
 signal tab_requested(tab: StringName)
+## O jogador clicou em "Usar" num item usavel (ex.: fincar o totem).
+signal use_requested(item_id: StringName)
 
 var _inventory: Inventory
 var _frame: Control
@@ -38,6 +40,7 @@ var _day_label: Label
 var _coins_label: Label
 var _souls_label: Label
 var _selected := -1
+var _use_button: Button
 
 
 func _ready() -> void:
@@ -185,6 +188,17 @@ func _build() -> void:
 	_empty_label.size = _detail_label.size
 	_frame.add_child(_empty_label)
 
+	_use_button = Button.new()
+	_use_button.name = "UseButton"
+	_use_button.text = "Usar"
+	_use_button.focus_mode = Control.FOCUS_NONE
+	_use_button.visible = false
+	UiTheme.style_button(_use_button, UiTheme.FONT_SIZE_SMALL)
+	_use_button.position = Vector2(FRAME_SIZE.x - 62, DIVIDER_Y + 46)
+	_use_button.size = Vector2(48, 16)
+	_use_button.pressed.connect(use_selected)
+	_frame.add_child(_use_button)
+
 	var footer := BackpackUi.ink_label("FooterHint", "I / Esc: fechar   R: monstros",
 		UiTheme.FONT_SIZE_SMALL, Palette.WOOD_MID)
 	footer.position = Vector2(14, FRAME_SIZE.y - 18)
@@ -219,10 +233,40 @@ func _create_slot(index: int) -> Control:
 
 func _on_slot_input(event: InputEvent, index: int) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		_selected = index
-		for child_index in _grid.get_child_count():
-			_grid.get_child(child_index).set("highlighted", child_index == _selected)
-		_show_detail(index)
+		select_slot(index)
+
+
+## Seleciona o espaco (como o clique). Usado tambem pelos testes.
+func select_slot(index: int) -> void:
+	_selected = index
+	for child_index in _grid.get_child_count():
+		_grid.get_child(child_index).set("highlighted", child_index == _selected)
+	_show_detail(index)
+	_refresh_use_button()
+
+
+## Item do espaco selecionado, ou &"" sem selecao.
+func get_selected_item() -> StringName:
+	var slot = _inventory.get_slot(_selected) if _inventory != null and _selected >= 0 else null
+	return slot["id"] if slot != null else &""
+
+
+func is_use_available() -> bool:
+	return _use_button != null and _use_button.visible
+
+
+## "Usar" no item selecionado (emite use_requested).
+func use_selected() -> void:
+	var item_id := get_selected_item()
+	if item_id != &"" and ItemData.is_usable(item_id):
+		use_requested.emit(item_id)
+
+
+func _refresh_use_button() -> void:
+	if _use_button == null:
+		return
+	var item_id := get_selected_item()
+	_use_button.visible = item_id != &"" and ItemData.is_usable(item_id)
 
 
 func _show_detail(index: int) -> void:
@@ -254,3 +298,4 @@ func _refresh() -> void:
 		count_label.text = str(slot["count"]) if slot != null and int(slot["count"]) > 1 else ""
 	_empty_label.visible = get_slot_count() == 0
 	_show_detail(_selected)
+	_refresh_use_button()

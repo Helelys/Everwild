@@ -9,12 +9,28 @@ extends RefCounted
 ## (ou com 0) nao podem ser vendidos.
 
 const CARROT: StringName = &"carrot"
+## Semente de cenoura: plantar (a mao ou pelo totem) gasta 1.
+const CARROT_SEEDS: StringName = &"carrot_seeds"
+## Totem de plantacao: fincado no chao, cria um campo 3x3 (ver farm_totem.gd).
+const FARM_TOTEM: StringName = &"farm_totem"
 
 const ITEMS := {
 	CARROT: {
 		"display_name": "Cenoura",
 		"icon": "res://assets/farming/harvest_carrot.png",
 		"sell_price": 20,
+	},
+	CARROT_SEEDS: {
+		"display_name": "Sementes de cenoura",
+		"icon": "res://assets/farming/seeds_carrot.png",
+		"sell_price": 0,
+	},
+	FARM_TOTEM: {
+		"display_name": "Totem de plantacao",
+		"icon": "res://assets/farming/farm_totem_icon.png",
+		"sell_price": 0,
+		## "usable": a mochila mostra o botao "Usar" para este item.
+		"usable": true,
 	},
 }
 
@@ -41,6 +57,11 @@ static func icon(item_id: StringName) -> Texture2D:
 	if path.is_empty():
 		return null
 	return load(path) as Texture2D
+
+
+## True quando a mochila oferece "Usar" para o item (ex.: fincar o totem).
+static func is_usable(item_id: StringName) -> bool:
+	return bool(_item(item_id).get("usable", false))
 
 
 static func sell_price(item_id: StringName) -> int:

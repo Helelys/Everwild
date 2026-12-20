@@ -182,8 +182,8 @@ func _check_main() -> void:
 
 	# Dormir na cama: roca cresce, dia seguinte, sem penalidade.
 	var field := farm.get_node("FarmingField")
-	var plot = field.get_plot_at(Vector2i(34, 25))
-	plot.prepare()
+	# A fazenda nao tem lotes prontos: cria um como o totem faria (ja' arado).
+	var plot = field.add_plot(Vector2i(34, 25))
 	plot.plant(CropData.CARROT)
 	plot.water()
 	_economy.add_coins(500)

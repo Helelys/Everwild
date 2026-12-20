@@ -40,7 +40,7 @@ const PATHS: Array[Rect2i] = [
 ## clareira da porteira, ponto inicial e as props de referencia dos testes.
 const CLEAR_RECTS: Array[Rect2i] = [
 	Rect2i(18, 3, 12, 10),    # casa e quintal
-	Rect2i(29, 23, 13, 7),    # roca (33..36 x 25..27) e caixa de vendas (38,26)
+	Rect2i(29, 23, 13, 7),    # roca (33..36 x 25..27); a caixa de vendas fica em (28,8), na area da casa
 	Rect2i(51, 18, 7, 8),     # porteira da floresta e spawn from_forest
 	Rect2i(21, 17, 9, 8),     # clareira do spawn default (25,22)
 	Rect2i(14, 19, 5, 5),     # pedra de referencia (16,20) e acesso por baixo

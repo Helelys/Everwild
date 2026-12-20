@@ -378,7 +378,7 @@ const FARM_ROWS := 3
 const FARM_MARGIN := 1                # corredor de grama livre ao redor do canteiro
 # --- Caixa de vendas (celula do mapa) ---
 # Logo a leste do canteiro, na grama livre (fora do corredor e das trilhas).
-const SELL_BOX_CELL := Vector2i(38, 26)
+const SELL_BOX_CELL := Vector2i(28, 8)  # ao lado (direita) da casa
 
 var _rng := RandomNumberGenerator.new()
 var _forest_rng := RandomNumberGenerator.new()

@@ -1,0 +1,337 @@
+extends Control
+## Painel do totem de plantacao (abre com E olhando para o totem).
+##
+## Em cima: o rubi da criatura que cuida do campo (com o que ela faz) e os
+## botoes para colocar um rubi da lista de monstros ou retirar o atual. Embaixo:
+## sementes guardadas no totem (colocar as da mochila / retirar), a colheita
+## guardada (pegar) e "Arrancar totem" - so' com o totem vazio; quem tira o
+## totem do chao e o devolve a mochila e' main.gd (sinal pull_requested).
+## Fecha com E/Esc (game_ui.gd), pelo X ou quando o jogador se afasta.
+
+## Pedido para arrancar o totem (vazio) do chao.
+signal pull_requested(totem: FarmTotem)
+
+const ItemData := preload("res://scripts/inventory/item_data.gd")
+const Palette := preload("res://scripts/art/palette.gd")
+const UiTheme := preload("res://scripts/ui/ui_theme.gd")
+const BackpackUi := preload("res://scripts/ui/backpack_ui.gd")
+
+const FRAME_SIZE := Vector2(272, 176)
+const DIVIDER_Y := 78
+const SOUL_SLOT := Vector2(36, 36)
+## Margem interna (horizontal, vertical) dos botoes do painel.
+const BUTTON_MARGIN := Vector2(4, 1)
+## Altura dos botoes do painel.
+const BUTTON_HEIGHT := 16.0
+
+var _inventory: Inventory
+var _souls: SoulInventory
+var _totem: FarmTotem
+var _frame: Control
+var _soul_sprite: TextureRect
+var _soul_name: Label
+var _soul_work: Label
+var _soul_buttons: HBoxContainer
+var _remove_soul: Button
+var _seeds_label: Label
+var _add_seeds: Button
+var _take_seeds: Button
+var _harvest_label: Label
+var _take_harvest: Button
+var _pull: Button
+var _message: Label
+
+
+func _ready() -> void:
+	visible = false
+	theme = UiTheme.shared()
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_build()
+	_fit_buttons.call_deferred()
+
+
+## Os botoes recebem o tamanho antes de entrar na cena, quando o Godot ainda
+## mede o texto com a fonte padrao (maior) e trava a altura; aqui, ja na cena,
+## eles voltam para a altura da moldura.
+func _fit_buttons() -> void:
+	for button: Button in _frame.find_children("*", "Button", true, false):
+		if button.name != &"CloseButton":
+			button.size = Vector2(button.size.x, BUTTON_HEIGHT)
+
+
+func _process(_delta: float) -> void:
+	if visible and (_totem == null or not is_instance_valid(_totem) or not _totem.is_player_in_range()):
+		close()
+
+
+## Liga o painel a mochila e a lista de monstros (game_ui.gd).
+func bind(inventory: Inventory, souls: SoulInventory) -> void:
+	_inventory = inventory
+	_souls = souls
+	if _inventory != null and not _inventory.changed.is_connected(_refresh):
+		_inventory.changed.connect(_refresh)
+	if _souls != null and not _souls.changed.is_connected(_refresh):
+		_souls.changed.connect(_refresh)
+
+
+func open(totem: FarmTotem) -> void:
+	if totem == null:
+		return
+	if _totem != null and is_instance_valid(_totem) and _totem.changed.is_connected(_refresh):
+		_totem.changed.disconnect(_refresh)
+	_totem = totem
+	_totem.changed.connect(_refresh)
+	_message.text = ""
+	visible = true
+	_refresh()
+
+
+func close() -> void:
+	visible = false
+
+
+func is_open() -> bool:
+	return visible
+
+
+func get_totem() -> FarmTotem:
+	return _totem
+
+
+func get_message_text() -> String:
+	return _message.text
+
+
+# ------------------------------------------------------------------ acoes (tambem usadas pelos testes)
+
+## Coloca o rubi da criatura no totem.
+func insert_soul(monster_id: StringName) -> bool:
+	if _totem == null:
+		return false
+	return _show(_totem.insert_soul(monster_id))
+
+
+func remove_soul() -> bool:
+	if _totem == null:
+		return false
+	return _show(_totem.remove_soul())
+
+
+## Passa todas as sementes da mochila para o totem. Devolve quantas.
+func store_seeds() -> int:
+	if _totem == null or _inventory == null:
+		return 0
+	var amount := _inventory.get_count(ItemData.CARROT_SEEDS)
+	if amount <= 0:
+		_message.text = "Nao ha' sementes na mochila."
+		return 0
+	_inventory.remove_item(ItemData.CARROT_SEEDS, amount)
+	_totem.add_seeds(amount)
+	_message.text = "%d semente(s) no totem." % amount
+	return amount
+
+
+## Devolve as sementes do totem para a mochila. Devolve quantas voltaram.
+func take_seeds() -> int:
+	if _totem == null or _inventory == null:
+		return 0
+	var amount := _totem.take_seeds()
+	if amount <= 0:
+		_message.text = "Nada para retirar."
+		return 0
+	var added := _inventory.add_item(ItemData.CARROT_SEEDS, amount)
+	_totem.restore_seeds(amount - added)
+	_message.text = "%d semente(s) de volta na mochila." % added if added > 0 else "Nada para retirar."
+	return added
+
+
+## Pega a colheita guardada no totem. Devolve quantas entraram na mochila.
+func take_harvest() -> int:
+	if _totem == null or _inventory == null:
+		return 0
+	var amount := _totem.take_harvest()
+	if amount <= 0:
+		_message.text = "Ainda nao ha' colheita."
+		return 0
+	var added := _inventory.add_item(_totem.get_harvest_item(), amount)
+	_totem.restore_harvest(amount - added)
+	if added < amount:
+		_message.text = "Mochila cheia! Pegou %d." % added
+	else:
+		_message.text = "Pegou %d %s." % [added, ItemData.display_name(_totem.get_harvest_item())]
+	return added
+
+
+func request_pull() -> bool:
+	if _totem == null:
+		return false
+	if not _totem.can_pull():
+		_message.text = "Tire o rubi, as sementes e a colheita antes."
+		return false
+	pull_requested.emit(_totem)
+	return true
+
+
+# ------------------------------------------------------------------ montagem
+
+func _build() -> void:
+	_frame = BackpackUi.FrameArt.new()
+	_frame.name = "Frame"
+	_frame.divider_y = DIVIDER_Y
+	_frame.set_anchors_preset(Control.PRESET_CENTER)
+	_frame.offset_left = -FRAME_SIZE.x / 2.0
+	_frame.offset_right = FRAME_SIZE.x / 2.0
+	_frame.offset_top = -FRAME_SIZE.y / 2.0
+	_frame.offset_bottom = FRAME_SIZE.y / 2.0
+	_frame.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(_frame)
+	var close_button := BackpackUi.CloseArt.new()
+	close_button.name = "CloseButton"
+	close_button.tooltip_text = "Fechar (Esc)"
+	close_button.position = Vector2(FRAME_SIZE.x - BackpackUi.CLOSE_SIZE.x - 4, -BackpackUi.CLOSE_SIZE.y + 3)
+	close_button.size = BackpackUi.CLOSE_SIZE
+	close_button.focus_mode = Control.FOCUS_NONE
+	close_button.pressed.connect(close)
+	_frame.add_child(close_button)
+	var title := BackpackUi.ink_label("Title", "Totem de plantacao", UiTheme.FONT_SIZE_TITLE)
+	title.position = Vector2(12, 8)
+	title.size = Vector2(200, 12)
+	_frame.add_child(title)
+	# Rubi.
+	var slot := BackpackUi.make_slot("SoulSlot", SOUL_SLOT)
+	slot.position = Vector2(12, 24)
+	_frame.add_child(slot)
+	_soul_sprite = TextureRect.new()
+	_soul_sprite.name = "Sprite"
+	_soul_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_soul_sprite.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	_soul_sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_soul_sprite.position = Vector2(2, 2)
+	_soul_sprite.size = SOUL_SLOT - Vector2(4, 4)
+	slot.add_child(_soul_sprite)
+	_soul_name = BackpackUi.ink_label("SoulName", "", UiTheme.FONT_SIZE_SECTION)
+	_soul_name.position = Vector2(56, 24)
+	_soul_name.size = Vector2(150, 12)
+	_frame.add_child(_soul_name)
+	_soul_work = BackpackUi.ink_label("SoulWork", "", UiTheme.FONT_SIZE_SMALL, Palette.WOOD_SHADE)
+	_soul_work.position = Vector2(56, 37)
+	_soul_work.size = Vector2(200, 10)
+	_frame.add_child(_soul_work)
+	_remove_soul = _button("RemoveSoulButton", "Retirar rubi", remove_soul)
+	_remove_soul.position = Vector2(176, 24)
+	_remove_soul.size = Vector2(84, 16)
+	_frame.add_child(_remove_soul)
+	_soul_buttons = HBoxContainer.new()
+	_soul_buttons.name = "SoulButtons"
+	_soul_buttons.add_theme_constant_override("separation", 3)
+	_soul_buttons.position = Vector2(56, 50)
+	_soul_buttons.size = Vector2(204, 18)
+	_frame.add_child(_soul_buttons)
+	# Sementes.
+	var seeds_icon := _icon(ItemData.CARROT_SEEDS, Vector2(14, DIVIDER_Y + 10))
+	_frame.add_child(seeds_icon)
+	_seeds_label = BackpackUi.ink_label("SeedsLabel", "", UiTheme.FONT_SIZE_BODY)
+	_seeds_label.position = Vector2(34, DIVIDER_Y + 12)
+	_seeds_label.size = Vector2(90, 12)
+	_frame.add_child(_seeds_label)
+	_add_seeds = _button("AddSeedsButton", "Colocar", func() -> void: store_seeds())
+	_add_seeds.position = Vector2(128, DIVIDER_Y + 9)
+	_add_seeds.size = Vector2(64, 16)
+	_frame.add_child(_add_seeds)
+	_take_seeds = _button("TakeSeedsButton", "Retirar", func() -> void: take_seeds())
+	_take_seeds.position = Vector2(196, DIVIDER_Y + 9)
+	_take_seeds.size = Vector2(64, 16)
+	_frame.add_child(_take_seeds)
+	# Colheita.
+	_frame.add_child(_icon(ItemData.CARROT, Vector2(14, DIVIDER_Y + 32)))
+	_harvest_label = BackpackUi.ink_label("HarvestLabel", "", UiTheme.FONT_SIZE_BODY)
+	_harvest_label.position = Vector2(34, DIVIDER_Y + 34)
+	_harvest_label.size = Vector2(90, 12)
+	_frame.add_child(_harvest_label)
+	_take_harvest = _button("TakeHarvestButton", "Pegar colheita", func() -> void: take_harvest())
+	_take_harvest.position = Vector2(128, DIVIDER_Y + 31)
+	_take_harvest.size = Vector2(132, 16)
+	_frame.add_child(_take_harvest)
+	# Rodape.
+	_message = BackpackUi.ink_label("MessageLabel", "", UiTheme.FONT_SIZE_SMALL, Palette.WOOD_SHADE)
+	_message.position = Vector2(12, FRAME_SIZE.y - 24)
+	_message.size = Vector2(150, 12)
+	_frame.add_child(_message)
+	_pull = _button("PullButton", "Arrancar totem", func() -> void: request_pull())
+	_pull.position = Vector2(168, FRAME_SIZE.y - 28)
+	_pull.size = Vector2(92, 16)
+	_frame.add_child(_pull)
+
+
+func _button(button_name: String, text: String, action: Callable) -> Button:
+	var button := Button.new()
+	button.name = button_name
+	button.text = text
+	button.focus_mode = Control.FOCUS_NONE
+	UiTheme.style_button(button, UiTheme.FONT_SIZE_SMALL)
+	# Margens internas curtas: os botoes precisam caber nas medidas da moldura.
+	for state: StringName in [&"normal", &"hover", &"pressed", &"disabled"]:
+		var box := (button.get_theme_stylebox(state) as StyleBox).duplicate() as StyleBox
+		box.content_margin_left = BUTTON_MARGIN.x
+		box.content_margin_right = BUTTON_MARGIN.x
+		box.content_margin_top = BUTTON_MARGIN.y
+		box.content_margin_bottom = BUTTON_MARGIN.y
+		button.add_theme_stylebox_override(state, box)
+	button.clip_text = true
+	button.pressed.connect(func() -> void: action.call())
+	return button
+
+
+func _icon(item_id: StringName, at: Vector2) -> TextureRect:
+	var icon := TextureRect.new()
+	icon.name = "Icon_%s" % item_id
+	icon.texture = ItemData.icon(item_id)
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	icon.position = at
+	icon.size = Vector2(16, 16)
+	return icon
+
+
+func _show(result: Dictionary) -> bool:
+	_message.text = String(result.get("message", ""))
+	_refresh()
+	return bool(result.get("performed", false))
+
+
+func _refresh() -> void:
+	if _frame == null or _totem == null or not is_instance_valid(_totem):
+		return
+	var monster := _totem.get_monster()
+	_soul_sprite.texture = monster.sprite if monster != null else null
+	if monster != null:
+		_soul_name.text = "%s (%s)" % [monster.display_name, monster.get_element_name()]
+		_soul_work.text = "Cuida do campo: %s." % FarmTotem.describe_abilities(monster)
+	else:
+		_soul_name.text = "Sem rubi"
+		_soul_work.text = "Escolha uma criatura para cuidar do campo:"
+	_remove_soul.visible = monster != null
+	for child in _soul_buttons.get_children():
+		_soul_buttons.remove_child(child)
+		child.queue_free()
+	_soul_buttons.visible = monster == null
+	if monster == null and _souls != null:
+		for id: StringName in _souls.get_monster_ids():
+			var data := MonsterCatalog.get_monster(id)
+			if data == null:
+				continue
+			var button := _button("Soul_%s" % id, data.display_name, insert_soul.bind(id))
+			button.custom_minimum_size = Vector2(48, 16)
+			_soul_buttons.add_child(button)
+		if _souls.get_monster_ids().is_empty():
+			var none := BackpackUi.ink_label("NoSouls", "Nenhum rubi capturado ainda.", UiTheme.FONT_SIZE_SMALL, Palette.WOOD_SHADE)
+			_soul_buttons.add_child(none)
+	var bag_seeds := _inventory.get_count(ItemData.CARROT_SEEDS) if _inventory != null else 0
+	_seeds_label.text = "Sementes: %d" % _totem.get_seed_count()
+	_add_seeds.disabled = bag_seeds <= 0
+	_add_seeds.tooltip_text = "Colocar as %d da mochila" % bag_seeds
+	_take_seeds.disabled = _totem.get_seed_count() <= 0
+	_harvest_label.text = "Colheita: %d" % _totem.get_harvest_count()
+	_take_harvest.disabled = _totem.get_harvest_count() <= 0
+	_pull.disabled = not _totem.can_pull()

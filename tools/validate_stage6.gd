@@ -12,6 +12,7 @@ extends SceneTree
 ##
 ## Uso: godot --headless --path . --script res://tools/validate_stage6.gd
 
+const TestFarmFixture := preload("res://tools/test_farm_fixture.gd")
 const MAIN_SCENE_PATH := "res://scenes/main.tscn"
 const BATTLE_SCENE_PATH := "res://scenes/combat/battle_scene.tscn"
 const BATTLE_TEST_SCENE_PATH := "res://scenes/combat/battle_test.tscn"
@@ -859,6 +860,10 @@ func _check_world_state_untouched() -> void:
 		"nenhuma cena/canal de batalha permanente na interface principal")
 	var farm := regions.get_instance(RegionCatalog.FARM_ID)
 	_farm_field = farm.get_node_or_null("FarmingField") if farm != null else null
+	TestFarmFixture.seed_legacy_grid(_farm_field)
+	# Esta etapa planta direto pelo lote; as sementes da fixture nao entram na conta da mochila.
+	if _farm_field != null and _inventory != null:
+		_inventory.remove_item(ItemData.CARROT_SEEDS, _inventory.get_count(ItemData.CARROT_SEEDS))
 	_check(_farm_field != null, "FarmingField presente na fazenda")
 	if _farm_field == null:
 		return

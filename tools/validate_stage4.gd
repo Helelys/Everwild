@@ -9,6 +9,7 @@ extends SceneTree
 ##
 ## Uso: godot --headless --path . --script res://tools/validate_stage4.gd
 
+const TestFarmFixture := preload("res://tools/test_farm_fixture.gd")
 const MAIN_SCENE_PATH := "res://scenes/main.tscn"
 const CropData = preload("res://scripts/farming/crop_data.gd")
 const Plot = preload("res://scripts/farming/plot.gd")
@@ -224,6 +225,7 @@ func _check_farm() -> void:
 	_check(_camera.limit_left == 0 and _camera.limit_top == 0 and _camera.limit_right == 960 and _camera.limit_bottom == 672,
 		"limites da camera da fazenda = mapa (L:%d T:%d R:%d B:%d)" % [_camera.limit_left, _camera.limit_top, _camera.limit_right, _camera.limit_bottom])
 	_farm_field = _farm.get_node_or_null("FarmingField")
+	TestFarmFixture.seed_legacy_grid(_farm_field)
 	_check(_farm_field != null, "FarmingField presente na fazenda")
 	var plots := 0
 	if _farm_field != null:

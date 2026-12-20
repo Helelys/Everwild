@@ -5,9 +5,7 @@
 [ext_resource type="TileSet" path="res://assets/environment/cliff_tileset.tres" id="3_aj4bo"]
 [ext_resource type="Script" path="res://scripts/farming/farming_field.gd" id="3_r3cmv"]
 [ext_resource type="Texture2D" path="res://assets/farming/plot_cursor.png" id="4_v3i0t"]
-[ext_resource type="PackedScene" path="res://scenes/farming/plot.tscn" id="5_aj4bo"]
 [ext_resource type="PackedScene" path="res://scenes/objects/sell_box.tscn" id="7_4qghh"]
-[ext_resource type="Script" path="res://scripts/farming/plot.gd" id="7_breen"]
 [ext_resource type="Script" path="res://scripts/objects/sell_box.gd" id="9_4qghh"]
 [ext_resource type="PackedScene" path="res://scenes/world/region_exit.tscn" id="9_re3sy"]
 [ext_resource type="Script" path="res://scripts/world/region_exit.gd" id="11_5h0mm"]
@@ -43,71 +41,11 @@ visible = false
 z_index = 5
 texture = ExtResource("4_v3i0t")
 
-[node name="Plot_001" type="StaticBody2D" parent="FarmingField" unique_id=28811928 instance=ExtResource("5_aj4bo")]
-position = Vector2(536, 408)
-collision_mask = 0
-script = ExtResource("7_breen")
-
-[node name="Plot_002" type="StaticBody2D" parent="FarmingField" unique_id=1215830510 instance=ExtResource("5_aj4bo")]
-position = Vector2(552, 408)
-collision_mask = 0
-script = ExtResource("7_breen")
-
-[node name="Plot_003" type="StaticBody2D" parent="FarmingField" unique_id=1156172652 instance=ExtResource("5_aj4bo")]
-position = Vector2(568, 408)
-collision_mask = 0
-script = ExtResource("7_breen")
-
-[node name="Plot_004" type="StaticBody2D" parent="FarmingField" unique_id=631061903 instance=ExtResource("5_aj4bo")]
-position = Vector2(584, 408)
-collision_mask = 0
-script = ExtResource("7_breen")
-
-[node name="Plot_005" type="StaticBody2D" parent="FarmingField" unique_id=390501544 instance=ExtResource("5_aj4bo")]
-position = Vector2(536, 424)
-collision_mask = 0
-script = ExtResource("7_breen")
-
-[node name="Plot_006" type="StaticBody2D" parent="FarmingField" unique_id=854182585 instance=ExtResource("5_aj4bo")]
-position = Vector2(552, 424)
-collision_mask = 0
-script = ExtResource("7_breen")
-
-[node name="Plot_007" type="StaticBody2D" parent="FarmingField" unique_id=1279440970 instance=ExtResource("5_aj4bo")]
-position = Vector2(568, 424)
-collision_mask = 0
-script = ExtResource("7_breen")
-
-[node name="Plot_008" type="StaticBody2D" parent="FarmingField" unique_id=1006346830 instance=ExtResource("5_aj4bo")]
-position = Vector2(584, 424)
-collision_mask = 0
-script = ExtResource("7_breen")
-
-[node name="Plot_009" type="StaticBody2D" parent="FarmingField" unique_id=998507816 instance=ExtResource("5_aj4bo")]
-position = Vector2(536, 440)
-collision_mask = 0
-script = ExtResource("7_breen")
-
-[node name="Plot_010" type="StaticBody2D" parent="FarmingField" unique_id=1709084927 instance=ExtResource("5_aj4bo")]
-position = Vector2(552, 440)
-collision_mask = 0
-script = ExtResource("7_breen")
-
-[node name="Plot_011" type="StaticBody2D" parent="FarmingField" unique_id=222089419 instance=ExtResource("5_aj4bo")]
-position = Vector2(568, 440)
-collision_mask = 0
-script = ExtResource("7_breen")
-
-[node name="Plot_012" type="StaticBody2D" parent="FarmingField" unique_id=1925381686 instance=ExtResource("5_aj4bo")]
-position = Vector2(584, 440)
-collision_mask = 0
-script = ExtResource("7_breen")
-
 [node name="Entities" type="Node2D" parent="." unique_id=1691814533]
 y_sort_enabled = true
 
 [node name="SellBox" type="StaticBody2D" parent="Entities" unique_id=481949245 groups=["sell_boxes"] instance=ExtResource("7_4qghh")]
-position = Vector2(616, 429)
+position = Vector2(456, 141)
 collision_mask = 0
 script = ExtResource("9_4qghh")
 

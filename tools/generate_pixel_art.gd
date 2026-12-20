@@ -5,6 +5,7 @@ extends SceneTree
 ## Image do Godot. Uso:
 ##   godot --headless --path . --script res://tools/generate_pixel_art.gd
 
+const GrassArt := preload("res://tools/grass_art.gd")
 const CHARACTER_SHEET_PATH := "res://assets/characters/player/player_sheet.png"
 const TREE_PATH := "res://assets/environment/props/tree.png"
 const ROCK_PATH := "res://assets/environment/props/rock.png"
@@ -282,22 +283,8 @@ func _blit_tile(atlas: Image, tile: Image, cell: Vector2i) -> void:
 
 
 func _grass_tile(variant: int) -> Image:
-	var img := _new_tile()
-	img.fill(Palette.GRASS_BASE)
-	for y in 16:
-		for x in 16:
-			var h := _hash(x, y, 31 + variant * 7) % 100
-			if h < 7:
-				_plot(img, x, y, Palette.GRASS_LIGHT)
-			elif h < 13:
-				_plot(img, x, y, Palette.GRASS_DARK)
-	# Pequenos tufos de grama (2 pixels verticais).
-	for i in 2:
-		var tx := _hash(i, 3, 91 + variant) % 16
-		var ty := 2 + _hash(i, 5, 57 + variant) % 11
-		_plot(img, tx, ty, Palette.GRASS_LIGHT)
-		_plot(img, tx, ty + 1, Palette.GRASS_LIGHT)
-	return img
+	# Grama V2 (2026-12-20): ver tools/grass_art.gd.
+	return GrassArt.farm_ground(variant)
 
 
 func _dirt_tile(mask: int, seed: int, grass_base: Color = Palette.GRASS_BASE,
@@ -416,27 +403,7 @@ func _flower_head(img: Image, cx: int, cy: int, petal: Color, center: Color) -> 
 
 
 func _tall_grass_tile(variant: int) -> Image:
-	var img := _new_tile()
-	var colors: Array[Color] = [Palette.TALL_GRASS_LIGHT, Palette.TALL_GRASS_MID, Palette.TALL_GRASS_DARK]
-	# cada lamina: [x, altura, inclinacao (-1/0/1)]
-	var blades: Array = []
-	if variant == 0:
-		blades = [[3, 6, 0], [5, 4, 1], [7, 7, 0], [9, 5, 1], [11, 8, -1], [13, 5, 0]]
-	else:
-		blades = [[4, 5, -1], [6, 8, 1], [8, 3, 0], [10, 6, -1], [12, 4, 1], [14, 6, 0]]
-	for i in blades.size():
-		var blade: Array = blades[i]
-		var base_x: int = blade[0]
-		var height: int = blade[1]
-		var lean: int = blade[2]
-		var color: Color = colors[i % colors.size()]
-		for j in height:
-			var y := 15 - j
-			var x := base_x
-			if j >= height - 2:
-				x += lean
-			_plot(img, x, y, color)
-	return img
+	return GrassArt.farm_tuft(variant)
 
 
 func _pebble_tile(variant: int) -> Image:
@@ -836,21 +803,7 @@ func _build_forest_atlas() -> void:
 
 
 func _forest_grass_tile(variant: int) -> Image:
-	var img := _new_tile()
-	img.fill(Palette.FOREST_GRASS_BASE)
-	for y in 16:
-		for x in 16:
-			var h := _hash(x, y, 1701 + variant * 13) % 100
-			if h < 8:
-				_plot(img, x, y, Palette.FOREST_GRASS_LIGHT)
-			elif h < 15:
-				_plot(img, x, y, Palette.FOREST_GRASS_DARK)
-	for i in 2:
-		var tx := _hash(i, 3, 1711 + variant) % 16
-		var ty := 2 + _hash(i, 5, 1721 + variant) % 11
-		_plot(img, tx, ty, Palette.FOREST_GRASS_LIGHT)
-		_plot(img, tx, ty + 1, Palette.FOREST_GRASS_DARK)
-	return img
+	return GrassArt.forest_ground(variant)
 
 
 func _forest_moss_tile(variant: int) -> Image:
@@ -962,62 +915,11 @@ func _mushroom_tile(variant: int) -> Image:
 
 
 func _forest_tall_grass_tile(variant: int) -> Image:
-	var img := _new_tile()
-	var colors: Array[Color] = [Palette.FOREST_BLADE_LIGHT, Palette.FOREST_BLADE_MID, Palette.FOREST_BLADE_DARK]
-	var blades: Array = []
-	if variant == 0:
-		blades = [[3, 7, 0], [5, 5, 1], [7, 8, 0], [9, 6, 1], [11, 9, -1], [13, 6, 0]]
-	else:
-		blades = [[4, 6, -1], [6, 9, 1], [8, 4, 0], [10, 7, -1], [12, 5, 1], [14, 7, 0]]
-	for i in blades.size():
-		var blade: Array = blades[i]
-		var base_x: int = blade[0]
-		var height: int = blade[1]
-		var lean: int = blade[2]
-		var color: Color = colors[i % colors.size()]
-		for j in height:
-			var y := 15 - j
-			var x := base_x
-			if j >= height - 2:
-				x += lean
-			_plot(img, x, y, color)
-		_plot(img, base_x, 15 - height + 1, Palette.FOREST_GRASS_LIGHT)
-	return img
+	return GrassArt.forest_tuft(variant)
 
 
 func _forest_dense_grass_tile(variant: int) -> Image:
-	# Capim alto das manchas de encontro (reforma da HUD/capim): touceiras cheias
-	# em leque, em duas fileiras - a de tras mais escura e alta, a da frente mais
-	# clara - sobre uma base fechada de folhagem. As cores sao da rampa de folha
-	# da fazenda (LEAF_*), mais saturada que o chao da floresta, entao a mancha
-	# de encontro salta aos olhos. Tufos que passam da borda dao a volta (x % 16),
-	# entao os tiles lado a lado formam um campo continuo.
-	var img := _new_tile()
-	# Base fechada e opaca (o capim cobre o chao inteiro, como nas manchas de
-	# encontro classicas): fileiras de tiles nao deixam faixa de chao entre si.
-	# O alto do tile e' um tom mais fundo, o que separa as fileiras de touceiras.
-	for x in 16:
-		var deep: int = 2 + _hash(x, variant, 2101) % 2
-		for y in 16:
-			_plot(img, x, y, Palette.FOREST_LEAF_DARK if y < deep else Palette.LEAF_DARK)
-	var shift: int = (variant % 3) - 1
-	# Fileira de tras: 2 touceiras altas (pontas nas linhas 1..3).
-	for k in 2:
-		var cx: int = 4 + k * 8 + shift + (_hash(k, variant, 2111) % 2)
-		var top_y: int = _hash(k, variant, 2129) % 2
-		_grass_tuft(img, cx, 11, top_y, Palette.LEAF_MID, Palette.LEAF_DARK, Palette.LEAF_LIGHT)
-	# Fileira da frente: 3 touceiras mais claras (pontas nas linhas 5..7).
-	for k in 3:
-		var fx: int = 1 + k * 6 - shift + (_hash(k, variant, 2137) % 2)
-		var front_y: int = 4 + _hash(k, variant, 2141) % 3
-		_grass_tuft(img, fx, 16, front_y, Palette.LEAF_LIGHT, Palette.LEAF_MID, Palette.LEAF_HIGHLIGHT)
-	# Vaos escuros entre as touceiras da frente, no pe' do capim (profundidade).
-	for k in 3:
-		var gx: int = posmod(4 + k * 6 - shift + _hash(k, variant, 2153) % 2, 16)
-		var gy: int = 12 + _hash(k, variant, 2161) % 3
-		_plot(img, gx, gy, Palette.LEAF_OUTLINE)
-		_plot(img, gx, gy + 1, Palette.LEAF_OUTLINE)
-	return img
+	return GrassArt.encounter(variant)
 
 
 ## Touceira em leque: 5 folhas saindo de (cx, base_y) - a central mais alta, as

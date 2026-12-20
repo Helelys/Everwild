@@ -15,6 +15,12 @@ extends Node2D
 ## escuta este sinal para guardar o item no inventario, sem duplicar a logica
 ## de colheita (que continua toda em plot.gd).
 signal harvested(item_id: StringName, amount: int)
+## Aviso curto para a HUD (ex.: "Voce precisa de sementes").
+signal message(text: String)
+
+const PlotScene := preload("res://scenes/farming/plot.tscn")
+const ItemData := preload("res://scripts/inventory/item_data.gd")
+const Plot := preload("res://scripts/farming/plot.gd")
 
 const TILE_SIZE: int = 16
 const INTERACT_ACTION: StringName = &"interact"
@@ -36,6 +42,9 @@ var _player: Node2D
 var _animator: Node
 var _plots: Dictionary = {}       # Vector2i (celula) -> lote
 var _target_plot: Node2D
+## Mochila do jogador: plantar a mao gasta 1 semente dela. Sem mochila ligada
+## (cenas de teste isoladas) o plantio a mao continua livre, como antes.
+var _inventory: Inventory
 
 
 func _ready() -> void:
@@ -63,12 +72,57 @@ func _physics_process(_delta: float) -> void:
 	_update_selection()
 
 
+## Liga a mochila do jogador (main.gd): o plantio a mao passa a gastar sementes.
+func bind_inventory(inventory: Inventory) -> void:
+	_inventory = inventory
+
+
+## Cria um lote na celula (o totem cria ja' arado). Devolve o lote, ou o que
+## ja' existia na celula. prepared = false deixa o chao normal (testes).
+func add_plot(cell: Vector2i, prepared: bool = true) -> Node2D:
+	if _plots.has(cell):
+		return _plots[cell]
+	var plot := PlotScene.instantiate() as Node2D
+	plot.name = "Plot_%d_%d" % [cell.x, cell.y]
+	add_child(plot)
+	plot.global_position = Vector2(cell * TILE_SIZE) + Vector2(TILE_SIZE, TILE_SIZE) * 0.5
+	if prepared:
+		plot.call("prepare")
+	_plots[cell] = plot
+	_target_plot = null
+	return plot
+
+
+## Tira o lote da celula (o chao volta ao normal). Devolve false sem lote.
+func remove_plot(cell: Vector2i) -> bool:
+	var plot: Node2D = _plots.get(cell, null)
+	if plot == null:
+		return false
+	_plots.erase(cell)
+	if _target_plot == plot:
+		_target_plot = null
+	remove_child(plot)
+	plot.queue_free()
+	_update_selection()
+	return true
+
+
+func get_plot_count() -> int:
+	return _plots.size()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed(INTERACT_ACTION):
 		return
 	_update_selection()
 	if _target_plot == null:
 		return
+	if _inventory != null and int(_target_plot.get("state")) == Plot.State.PREPARED:
+		if not _inventory.has_item(ItemData.CARROT_SEEDS):
+			message.emit("Voce precisa de sementes para plantar.")
+			get_viewport().set_input_as_handled()
+			return
+		_inventory.remove_item(ItemData.CARROT_SEEDS, 1)
 	var result: Dictionary = _target_plot.interact()
 	if result.get("performed", false):
 		if result.get("action", &"") == &"harvest":

@@ -37,13 +37,17 @@ const EXPECTED_DUPLICATE_GROUPS := 10
 ## LEAF_* (ja usada nos PNGs) no lugar de FOREST_BLADE_*/SHADOW_CANOPY.
 ## 249 -> 220 em 2026-12-19: icones do catalogo refeitos no estilo V5
 ## (tools/v5_icon.gd); as criaturas compartilham mais cores com o resto do jogo.
-const EXPECTED_BASELINE_COLORS := 220
+## 220 -> 223 em 2026-12-19: sementes e totem de plantacao (tools/generate_totem_art.gd)
+## usam 3 tokens da paleta que nenhum PNG usava (sem hex novo).
+const EXPECTED_BASELINE_COLORS := 223
 ## 36 -> 42 em 2026-12-19: cabana, cama, mesa, bau, tapete e cabin_atlas.png.
 ## 42 -> 43 em 2026-12-19: cliff_atlas.png (parede de terra da fazenda V2).
-const EXPECTED_PNG_COUNT := 43
+## 43 -> 46 em 2026-12-19: seeds_carrot.png, farm_totem_icon.png e farm_totem.png.
+const EXPECTED_PNG_COUNT := 46
 ## Cores unicas fora das criaturas (ambiente/personagem/UI); +1 com a cabana.
 ## 131 -> 129 em 2026-12-19: capim alto com a rampa LEAF_* (ver acima).
-const EXPECTED_OTHER_PNG_COLORS := 129
+## 129 -> 132 em 2026-12-19: arte do totem e das sementes (ver acima).
+const EXPECTED_OTHER_PNG_COLORS := 132
 ## Cores unicas nos 14 icones de assets/monsters/. 120 -> 133 em 2026-12-19 com
 ## os icones V5 (rampas V2 das criaturas + tokens da paleta, sem hex novo).
 const EXPECTED_MONSTER_PNG_COLORS := 133
