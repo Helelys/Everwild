@@ -22,6 +22,8 @@ signal totem_pull_requested(totem: FarmTotem)
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const ChestPanelScript := preload("res://scripts/ui/chest_panel.gd")
 const TotemPanelScript := preload("res://scripts/ui/totem_panel.gd")
+const DialogBoxScript := preload("res://scripts/ui/dialog_box.gd")
+const ShopPanelScript := preload("res://scripts/ui/shop_panel.gd")
 const TOGGLE_INVENTORY_ACTION: StringName = &"toggle_inventory"
 const TOGGLE_SOULS_ACTION: StringName = &"toggle_souls"
 const CANCEL_ACTION: StringName = &"ui_cancel"
@@ -43,6 +45,9 @@ var _day := 1
 var _chest_panel: Control
 ## Painel do totem de plantacao (montado por codigo em _ready).
 var _totem_panel: Control
+## Caixa de dialogo dos moradores e painel da venda/hospital (por codigo).
+var _dialog_box: Control
+var _shop_panel: Control
 
 
 func _ready() -> void:
@@ -62,6 +67,12 @@ func _ready() -> void:
 	add_child(_totem_panel)
 	_totem_panel.connect(&"pull_requested", func(totem: FarmTotem) -> void: totem_pull_requested.emit(totem))
 	_inventory_panel.connect(&"use_requested", func(item_id: StringName) -> void: item_use_requested.emit(item_id))
+	_shop_panel = ShopPanelScript.new()
+	_shop_panel.name = "ShopPanel"
+	add_child(_shop_panel)
+	_dialog_box = DialogBoxScript.new()
+	_dialog_box.name = "DialogBox"
+	add_child(_dialog_box)
 
 
 ## Aplica o tema compartilhado (Etapa V1) as raizes de UI. O tema cobre o que
@@ -83,6 +94,9 @@ func bind(inventory: Inventory, economy: Economy, soul_inventory: SoulInventory 
 	_chest_panel.bind(_inventory)
 	_soul_inventory = soul_inventory if soul_inventory != null else GameState.get_soul_inventory()
 	_totem_panel.bind(_inventory, _soul_inventory)
+	_shop_panel.bind(_inventory, _economy)
+	if _soul_panel.has_method("bind_items"):
+		_soul_panel.call("bind_items", _inventory)
 	if not _soul_inventory.changed.is_connected(_on_souls_changed):
 		_soul_inventory.changed.connect(_on_souls_changed)
 	if _soul_panel.has_method("bind"):
@@ -137,6 +151,34 @@ func get_totem_panel() -> Control:
 
 func get_inventory_panel() -> Control:
 	return _inventory_panel
+
+
+## Conversa com um morador (main.gd). O sinal `finished` da caixa avisa o fim.
+func open_dialog(speaker: String, lines: PackedStringArray) -> void:
+	close_panels()
+	_dialog_box.open(speaker, lines)
+
+
+func is_dialog_open() -> bool:
+	return _dialog_box != null and _dialog_box.is_open()
+
+
+func get_dialog_box() -> Control:
+	return _dialog_box
+
+
+## Venda ou hospital (depois da conversa com o balconista).
+func open_shop_panel(title: String, stock: Array[StringName], hospital: bool = false) -> void:
+	close_panels()
+	_shop_panel.open(title, stock, hospital)
+
+
+func is_shop_panel_open() -> bool:
+	return _shop_panel != null and _shop_panel.is_open()
+
+
+func get_shop_panel() -> Control:
+	return _shop_panel
 
 
 func is_chest_panel_open() -> bool:
@@ -198,7 +240,7 @@ func get_monster_selection() -> Control:
 ## True quando algum painel sobreposto (inventario/venda/almas) esta aberto.
 func is_panel_open() -> bool:
 	return is_inventory_open() or is_sell_panel_open() or is_soul_panel_open() or is_chest_panel_open() \
-		or is_totem_panel_open()
+		or is_totem_panel_open() or is_dialog_open() or is_shop_panel_open()
 
 
 func toggle_inventory() -> void:
@@ -260,6 +302,8 @@ func close_panels() -> void:
 	close_soul_panel()
 	_chest_panel.close()
 	_totem_panel.close()
+	if _shop_panel != null:
+		_shop_panel.close()
 
 
 ## Exibe a recompensa de uma batalha: mensagem no painel de almas e aviso
@@ -284,6 +328,24 @@ func _input(event: InputEvent) -> void:
 	# tela esta aberta, mas deixa passar o mouse (cartoes e botoes da selecao).
 	if _monster_selection.is_open():
 		if event is InputEventKey:
+			get_viewport().set_input_as_handled()
+		return
+	# Conversa: E/Enter/espaco avancam, Esc fecha; nada vaza para o mundo.
+	if _dialog_box.is_open():
+		if event.is_action_pressed(CANCEL_ACTION):
+			_dialog_box.close()
+			get_viewport().set_input_as_handled()
+		elif event.is_action_pressed(INTERACT_ACTION) or event.is_action_pressed(&"ui_accept"):
+			_dialog_box.advance()
+			get_viewport().set_input_as_handled()
+		elif event.is_action_pressed(TOGGLE_INVENTORY_ACTION) or event.is_action_pressed(TOGGLE_SOULS_ACTION):
+			get_viewport().set_input_as_handled()
+		return
+	if _shop_panel.is_open():
+		if event.is_action_pressed(CANCEL_ACTION) or event.is_action_pressed(INTERACT_ACTION):
+			_shop_panel.close()
+			get_viewport().set_input_as_handled()
+		elif event.is_action_pressed(TOGGLE_INVENTORY_ACTION) or event.is_action_pressed(TOGGLE_SOULS_ACTION):
 			get_viewport().set_input_as_handled()
 		return
 	# Tratado antes de qualquer _unhandled_input (lotes/caixa de vendas), para

@@ -21,7 +21,8 @@ const FOREST_SIZE := Vector2i(90, 70)
 const FARM_MAP_RECT := Rect2(0, 0, 960, 672)
 const FOREST_MAP_RECT := Rect2(0, 0, 1440, 1120)
 const FARM_DEFAULT_SPAWN := Vector2(408, 362)
-const FARM_FROM_FOREST_SPAWN := Vector2(872, 344)
+## Desde a cidade (2026-12-20) a floresta fica ao sul da fazenda.
+const FARM_FROM_FOREST_SPAWN := Vector2(512, 616)
 const FOREST_FROM_FARM_SPAWN := Vector2(104, 568)
 const FARM_PLOT_CELL := Vector2i(34, 25)
 const FARM_PLOT2_CELL := Vector2i(35, 25)
@@ -189,7 +190,7 @@ func _press_interact() -> void:
 func _check_registry() -> void:
 	var regions: Array[RegionData] = _regions.get_regions()
 	# 2 -> 3 em 2026-12-19: o interior da cabana da fazenda virou regiao.
-	_check(regions.size() == 3, "catalogo com 3 regioes (encontradas: %d)" % regions.size())
+	_check(regions.size() == 9, "catalogo com 9 regioes: fazenda, floresta, cabana, cidade e 5 interiores (encontradas: %d)" % regions.size())
 	var farm_data: RegionData = _regions.get_region_data(&"farm")
 	var forest_data: RegionData = _regions.get_region_data(&"forest")
 	_check(farm_data != null and farm_data.display_name == "Fazenda"
@@ -239,7 +240,7 @@ func _check_farm() -> void:
 	_check(_farm.get_spawn_position(&"default").distance_to(FARM_DEFAULT_SPAWN) < 0.5, "spawn default em %s" % FARM_DEFAULT_SPAWN)
 	_check(_farm.get_spawn_position(&"from_forest").distance_to(FARM_FROM_FOREST_SPAWN) < 0.5, "spawn from_forest em %s" % FARM_FROM_FOREST_SPAWN)
 	_check(_farm.get_spawn_facing(&"default").dot(Vector2.DOWN) > 0.99, "spawn default olhando para baixo")
-	_check(_farm.get_spawn_facing(&"from_forest").dot(Vector2.LEFT) > 0.99, "spawn from_forest olhando para a esquerda")
+	_check(_farm.get_spawn_facing(&"from_forest").dot(Vector2.UP) > 0.99, "spawn from_forest olhando para cima (para dentro)")
 	_check(not _farm.has_spawn(&"inexistente"), "has_spawn recusa ponto desconhecido")
 	_check(_farm.get_spawn_position(&"inexistente").distance_to(FARM_DEFAULT_SPAWN) < 0.5, "spawn desconhecido cai no default da fazenda")
 	# Saida para a floresta.
@@ -249,7 +250,7 @@ func _check_farm() -> void:
 		_check(_farm_gate.is_in_group("region_exits"), "porteira da fazenda no grupo region_exits")
 		_check(_farm_gate.target_region == &"forest" and _farm_gate.target_spawn == &"from_farm",
 			"porteira da fazenda aponta para forest/from_farm")
-		_check((_farm_gate as Node2D).position.distance_to(Vector2(920, 368)) < 0.5,
+		_check((_farm_gate as Node2D).position.distance_to(Vector2(512, 662)) < 0.5,
 			"porteira da fazenda na posicao esperada (%s)" % (_farm_gate as Node2D).position)
 		_check(_farm_gate.collision_layer == 1 and _farm_gate.get_node_or_null("CollisionShape2D") != null,
 			"porteira da fazenda e' obstaculo solido na camada World")
@@ -266,6 +267,9 @@ func _check_farm() -> void:
 	for y in FARM_SIZE.y:
 		for x in FARM_SIZE.x:
 			if x != 0 and y != 0 and x != FARM_SIZE.x - 1 and y != FARM_SIZE.y - 1:
+				continue
+			# passagem do sul para a floresta (2026-12-20)
+			if y == FARM_SIZE.y - 1 and x >= 30 and x <= 33:
 				continue
 			rim_cells += 1
 			if cliffs != null and cliffs.get_cell_source_id(Vector2i(x, y)) != -1:
@@ -313,13 +317,13 @@ func _check_farm_exit_gate() -> void:
 	await _press_interact()
 	_check(_regions.get_current_region_id() == &"farm", "E longe da porteira nao troca de regiao")
 	# Perto, porem olhando para o lado oposto: sem prompt e sem transicao.
-	await _place_player(_farm_gate.global_position + Vector2(-20, -14), Vector2.LEFT)
+	await _place_player(_farm_gate.global_position + Vector2(0, -22), Vector2.UP)
 	_check(not _farm_gate.can_interact(), "porteira da fazenda exige olhar na direcao dela (de costas: sem interacao)")
 	_check(prompt != null and not prompt.visible, "indicador E da porteira oculto quando o jogador olha para o lado oposto")
 	await _press_interact()
 	_check(_regions.get_current_region_id() == &"farm", "E de costas para a porteira nao troca de regiao")
 	# Perto e olhando para a porteira: prompt visivel.
-	await _place_player(_farm_gate.global_position + Vector2(-20, -14), Vector2.RIGHT)
+	await _place_player(_farm_gate.global_position + Vector2(0, -22), Vector2.DOWN)
 	_check(_farm_gate.can_interact(), "porteira da fazenda interage em alcance e olhando para ela")
 	_check(prompt != null and prompt.visible, "indicador E visivel diante da porteira da fazenda")
 
@@ -327,7 +331,7 @@ func _check_farm_exit_gate() -> void:
 func _check_transition_to_forest() -> void:
 	if _farm_gate == null:
 		return
-	await _place_player(_farm_gate.global_position + Vector2(-20, -14), Vector2.RIGHT)
+	await _place_player(_farm_gate.global_position + Vector2(0, -22), Vector2.DOWN)
 	await _press_interact()
 	await _wait_physics(4)
 	_forest = _regions.get_current_instance() as RegionBase
@@ -699,7 +703,7 @@ func _check_transition_back_to_farm() -> void:
 	_check(_player.get_parent() == farm_entities, "jogador reparentado de volta para Entities da fazenda (Y-sort)")
 	_check(_player.global_position.distance_to(FARM_FROM_FOREST_SPAWN) < 0.5,
 		"jogador posicionado proximo a saida da fazenda (%s)" % _player.global_position)
-	_check(_animator.get_facing() == "left", "jogador olhando para dentro da fazenda no retorno")
+	_check(_animator.get_facing() == "up", "jogador olhando para dentro da fazenda no retorno")
 	_check(_farm.visible and _farm.process_mode == Node.PROCESS_MODE_INHERIT, "fazenda reativada (visivel e processando)")
 	_check(not _forest.visible and _forest.process_mode == Node.PROCESS_MODE_DISABLED,
 		"floresta desativada e preservada em memoria")
@@ -716,7 +720,7 @@ func _check_transition_back_to_farm() -> void:
 	_check(center.distance_to(expected) < 4.0,
 		"camera enquadrada na fazenda apos o retorno (centro=%s, esperado~%s)" % [center, expected])
 	# Limites do mapa da fazenda: camera para na borda leste.
-	await _place_player(_farm_gate.global_position + Vector2(-20, -14), Vector2.RIGHT)
+	await _place_player(_farm_gate.global_position + Vector2(0, -22), Vector2.DOWN)
 	await _wait_physics(50)
 	center = _camera.get_screen_center_position()
 	expected = _expected_camera_center(_player.global_position, _camera)
@@ -794,7 +798,7 @@ func _check_second_roundtrip() -> void:
 		return
 	# Segunda entrada: a mesma instancia da floresta e' reaproveitada.
 	_forest_before_second_trip = _forest
-	await _place_player(_farm_gate.global_position + Vector2(-20, -14), Vector2.RIGHT)
+	await _place_player(_farm_gate.global_position + Vector2(0, -22), Vector2.DOWN)
 	await _press_interact()
 	await _wait_physics(4)
 	_check(_regions.get_current_region_id() == &"forest", "segunda entrada na floresta funciona")

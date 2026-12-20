@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/town/counter_shop.png" id="1_2xh2i"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_pj3v2"]
+size = Vector2(60, 10)
+
+[node name="CounterShop" type="StaticBody2D" unique_id=785632692]
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=633288722]
+texture = ExtResource("1_2xh2i")
+offset = Vector2(0, -12)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=797090880]
+position = Vector2(0, -5)
+shape = SubResource("RectangleShape2D_pj3v2")

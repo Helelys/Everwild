@@ -28,6 +28,14 @@ const ROCK_SCENE := "res://scenes/world/props/rock.tscn"
 ## porteira da floresta nas linhas 20..23 da coluna 58.
 const TOP_ROWS := 5
 const EXIT_GAP_ROWS := Vector2i(20, 23)
+## Passagem no paredao de baixo (colunas) para a floresta, ao sul da roca.
+const SOUTH_GAP_COLS := Vector2i(30, 33)
+## Porteiras: a leste a cidade (2026-12-20), ao sul a floresta.
+const TOWN_GATE := Vector2(920, 368)
+const FOREST_GATE := Vector2(512, 662)
+const FROM_TOWN_SPAWN := Vector2(872, 344)
+const FROM_FOREST_SPAWN := Vector2(512, 616)
+const GATE_SCENE := "res://scenes/world/region_exit.tscn"
 
 ## Trilhas de terra (em tiles).
 const PATHS: Array[Rect2i] = [
@@ -35,19 +43,21 @@ const PATHS: Array[Rect2i] = [
 	Rect2i(23, 9, 2, 12),     # da porta da casa ate a trilha principal
 	Rect2i(20, 11, 8, 2),     # quintal na frente da casa
 	Rect2i(31, 23, 2, 6),     # descida ate a roca
+	Rect2i(31, 29, 2, 13),    # da roca ate a passagem da floresta (sul)
 ]
 ## Areas sem arvores (alem das trilhas): casa, roca + caixa de vendas,
 ## clareira da porteira, ponto inicial e as props de referencia dos testes.
 const CLEAR_RECTS: Array[Rect2i] = [
 	Rect2i(18, 3, 12, 10),    # casa e quintal
 	Rect2i(29, 23, 13, 7),    # roca (33..36 x 25..27); a caixa de vendas fica em (28,8), na area da casa
-	Rect2i(51, 18, 7, 8),     # porteira da floresta e spawn from_forest
+	Rect2i(51, 18, 7, 8),     # porteira da cidade e spawn from_town
+	Rect2i(27, 33, 10, 7),    # porteira da floresta (sul) e spawn from_forest
 	Rect2i(21, 17, 9, 8),     # clareira do spawn default (25,22)
 	Rect2i(14, 19, 5, 5),     # pedra de referencia (16,20) e acesso por baixo
 	Rect2i(34, 19, 5, 5),     # arvore de referencia (36,20) e acesso por baixo
 ]
 const REFERENCE_PROPS := {"Rock_": Vector2i(16, 20), "Tree_": Vector2i(36, 20)}
-const KEEP := [&"Player", &"Cabin", &"SellBox", &"ExitToForest"]
+const KEEP := [&"Player", &"Cabin", &"SellBox", &"ExitToTown", &"ExitToForest"]
 
 # Atlas do chao (ver generate_resources.gd / cabin_layout.gd).
 const GRASS_VARIANTS := 4
@@ -64,6 +74,8 @@ static func apply(root: Node2D) -> Dictionary:
 	var entities := root.get_node("Entities") as Node2D
 	var ground := root.get_node("Ground") as TileMapLayer
 	var decor := root.get_node("Decor") as TileMapLayer
+
+	_place_gates(root, entities)
 
 	# 1) Props antigas saem (menos as de referencia e os objetos fixos).
 	var kept_refs := {}
@@ -198,10 +210,60 @@ static func _paint_cliffs(cliffs: TileMapLayer) -> Dictionary:
 	_put(cliffs, wall, Vector2i(0, bottom), CliffArt.Tile.PLATEAU)
 	_put(cliffs, wall, Vector2i(1, bottom), CliffArt.Tile.CORNER_BL)
 	for x in range(2, SIZE.x - 2):
-		_put(cliffs, wall, Vector2i(x, bottom), CliffArt.Tile.BOTTOM_LIP)
+		if x >= SOUTH_GAP_COLS.x and x <= SOUTH_GAP_COLS.y:
+			cliffs.erase_cell(Vector2i(x, SIZE.y - 1))
+			wall.erase(Vector2i(x, SIZE.y - 1))
+			continue
+		# Pontas da passagem do sul: os cantos de baixo, como fim de parede.
+		var tile: int = CliffArt.Tile.BOTTOM_LIP
+		if x == SOUTH_GAP_COLS.x - 1:
+			tile = CliffArt.Tile.CORNER_BR
+		elif x == SOUTH_GAP_COLS.y + 1:
+			tile = CliffArt.Tile.CORNER_BL
+		_put(cliffs, wall, Vector2i(x, bottom), tile)
 	_put(cliffs, wall, Vector2i(SIZE.x - 2, bottom), CliffArt.Tile.CORNER_BR)
 	_put(cliffs, wall, Vector2i(SIZE.x - 1, bottom), CliffArt.Tile.PLATEAU)
 	return wall
+
+
+## Porteira leste (cidade) e porteira sul (floresta), com os pontos de chegada.
+static func _place_gates(root: Node2D, entities: Node2D) -> void:
+	var east := entities.get_node_or_null(^"ExitToTown") as Node2D
+	if east == null:
+		east = entities.get_node_or_null(^"ExitToForest") as Node2D
+		if east != null and east.position.distance_to(TOWN_GATE) > 1.0:
+			east = null
+	if east == null:
+		east = (load(GATE_SCENE) as PackedScene).instantiate() as Node2D
+		entities.add_child(east)
+		east.owner = root
+	east.name = "ExitToTown"
+	east.position = TOWN_GATE
+	east.set("target_region", &"town")
+	east.set("target_spawn", &"from_farm")
+	var south := entities.get_node_or_null(^"ExitToForest") as Node2D
+	if south == null:
+		south = (load(GATE_SCENE) as PackedScene).instantiate() as Node2D
+		south.name = "ExitToForest"
+		entities.add_child(south)
+		south.owner = root
+	south.position = FOREST_GATE
+	south.set("target_region", &"forest")
+	south.set("target_spawn", &"from_farm")
+	var spawns := root.get_node("Spawns") as Node2D
+	_spawn(root, spawns, &"from_town", FROM_TOWN_SPAWN, PI)
+	_spawn(root, spawns, &"from_forest", FROM_FOREST_SPAWN, -PI * 0.5)
+
+
+static func _spawn(root: Node2D, spawns: Node2D, id: StringName, pos: Vector2, facing: float) -> void:
+	var marker := spawns.get_node_or_null(NodePath(String(id))) as Marker2D
+	if marker == null:
+		marker = Marker2D.new()
+		marker.name = String(id)
+		spawns.add_child(marker)
+		marker.owner = root
+	marker.position = pos
+	marker.rotation = facing
 
 
 static func _put(cliffs: TileMapLayer, wall: Dictionary, cell: Vector2i, tile: int) -> void:

@@ -1,0 +1,131 @@
+extends Control
+## Caixa de dialogo dos moradores (embaixo da tela, moldura de madeira).
+##
+## Mostra uma fala por vez com efeito de maquina de escrever; E, Enter ou um
+## clique revelam a fala inteira e, no segundo toque, passam para a proxima.
+## Depois da ultima fala emite `finished` (main.gd devolve o controle ao
+## jogador ou abre a loja/hospital). Esc fecha na hora.
+
+## Fim da conversa (ultima fala lida ou Esc).
+signal finished
+
+const Palette := preload("res://scripts/art/palette.gd")
+const UiTheme := preload("res://scripts/ui/ui_theme.gd")
+const BackpackUi := preload("res://scripts/ui/backpack_ui.gd")
+
+const BOX_SIZE := Vector2(336, 70)
+const BOTTOM_MARGIN := 10.0
+## Letras por segundo do efeito de maquina de escrever.
+const CHARS_PER_SECOND := 60.0
+
+var _frame: Control
+var _name_label: Label
+var _text_label: Label
+var _hint: Label
+var _lines: PackedStringArray = PackedStringArray()
+var _index := 0
+var _shown := 0.0
+
+
+func _ready() -> void:
+	visible = false
+	theme = UiTheme.shared()
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_frame = BackpackUi.FrameArt.new()
+	_frame.name = "Frame"
+	_frame.divider_y = -1
+	_frame.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_frame.offset_left = -BOX_SIZE.x / 2.0
+	_frame.offset_right = BOX_SIZE.x / 2.0
+	_frame.offset_top = -BOX_SIZE.y - BOTTOM_MARGIN
+	_frame.offset_bottom = -BOTTOM_MARGIN
+	_frame.mouse_filter = Control.MOUSE_FILTER_STOP
+	_frame.gui_input.connect(_on_frame_input)
+	add_child(_frame)
+	_name_label = BackpackUi.ink_label("NameLabel", "", UiTheme.FONT_SIZE_SECTION, Palette.WOOD_SHADE)
+	_name_label.position = Vector2(14, 8)
+	_name_label.size = Vector2(200, 12)
+	_frame.add_child(_name_label)
+	_text_label = BackpackUi.ink_label("TextLabel", "", UiTheme.FONT_SIZE_BODY)
+	_text_label.position = Vector2(14, 23)
+	_text_label.size = Vector2(BOX_SIZE.x - 28, 34)
+	_text_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_frame.add_child(_text_label)
+	_hint = BackpackUi.ink_label("HintLabel", "E: continuar", UiTheme.FONT_SIZE_SMALL, Palette.WOOD_MID)
+	_hint.position = Vector2(BOX_SIZE.x - 114, BOX_SIZE.y - 16)
+	_hint.size = Vector2(100, 10)
+	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_frame.add_child(_hint)
+
+
+## Abre a conversa com as falas do morador.
+func open(speaker: String, lines: PackedStringArray) -> void:
+	_lines = lines if not lines.is_empty() else PackedStringArray(["..."])
+	_index = 0
+	_name_label.text = speaker
+	visible = true
+	_show_line()
+
+
+func close() -> void:
+	if not visible:
+		return
+	visible = false
+	finished.emit()
+
+
+func is_open() -> bool:
+	return visible
+
+
+func get_speaker() -> String:
+	return _name_label.text
+
+
+## Fala atual (inteira, mesmo durante a maquina de escrever).
+func get_current_line() -> String:
+	return _lines[_index] if _index < _lines.size() else ""
+
+
+func get_line_index() -> int:
+	return _index
+
+
+func is_line_complete() -> bool:
+	return _text_label.visible_characters < 0 or _text_label.visible_characters >= _text_label.text.length()
+
+
+## E/clique: completa a fala ou passa para a proxima (fecha depois da ultima).
+func advance() -> void:
+	if not visible:
+		return
+	if not is_line_complete():
+		_text_label.visible_characters = -1
+		return
+	_index += 1
+	if _index >= _lines.size():
+		close()
+		return
+	_show_line()
+
+
+func _show_line() -> void:
+	_text_label.text = _lines[_index]
+	_text_label.visible_characters = 0
+	_shown = 0.0
+	_hint.text = "E: continuar" if _index < _lines.size() - 1 else "E: fechar"
+
+
+func _process(delta: float) -> void:
+	if not visible or is_line_complete():
+		return
+	_shown += delta * CHARS_PER_SECOND
+	_text_label.visible_characters = mini(int(_shown), _text_label.text.length())
+	if _text_label.visible_characters >= _text_label.text.length():
+		_text_label.visible_characters = -1
+
+
+func _on_frame_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		advance()

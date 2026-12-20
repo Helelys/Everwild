@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/npc/npc.gd" id="1_84hc2"]
+[ext_resource type="SpriteFrames" path="res://assets/characters/npc/lauro_frames.tres" id="2_bgitj"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_01k3j"]
+size = Vector2(10, 6)
+
+[node name="Npc" type="StaticBody2D" unique_id=547631243]
+collision_mask = 0
+script = ExtResource("1_84hc2")
+lines = PackedStringArray()
+
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=295516945]
+sprite_frames = ExtResource("2_bgitj")
+animation = &"idle_down"
+offset = Vector2(0, -12)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=528490334]
+position = Vector2(0, -3)
+shape = SubResource("RectangleShape2D_01k3j")
+
+[node name="Prompt" type="Label" parent="." unique_id=1823055658]
+visible = false
+offset_left = -20.0
+offset_top = -40.0
+offset_right = 20.0
+offset_bottom = -26.0
+theme_override_font_sizes/font_size = 8
+theme_override_colors/font_color = Color(1, 0.9019608, 0.5019608, 1)
+theme_override_colors/font_outline_color = Color(0.16862746, 0.12156863, 0.101960786, 1)
+theme_override_constants/outline_size = 2
+text = "E"
+horizontal_alignment = 1
+vertical_alignment = 1

@@ -13,16 +13,53 @@ extends RefCounted
 const FARM_ID: StringName = &"farm"
 const FOREST_ID: StringName = &"forest"
 const CABIN_ID: StringName = &"cabin"
+const TOWN_ID: StringName = &"town"
+const SHOP_ID: StringName = &"shop"
+const HOSPITAL_ID: StringName = &"hospital"
+const HOUSE_A_ID: StringName = &"house_a"
+const HOUSE_B_ID: StringName = &"house_b"
+const HOUSE_C_ID: StringName = &"house_c"
 
 const FARM_SCENE_PATH := "res://scenes/world/demo_world.tscn"
 const FOREST_SCENE_PATH := "res://scenes/world/regions/forest.tscn"
 const CABIN_SCENE_PATH := "res://scenes/world/regions/cabin_interior.tscn"
+const TOWN_SCENE_PATH := "res://scenes/world/regions/town.tscn"
+
+## Interiores da cidade (cenas geradas por tools/generate_town.gd): id -> nome.
+const TOWN_INTERIORS := {
+	SHOP_ID: "Venda do Lauro",
+	HOSPITAL_ID: "Hospital da Vila",
+	HOUSE_A_ID: "Casa da Dona Rosa",
+	HOUSE_B_ID: "Casa do Tito",
+	HOUSE_C_ID: "Casa do Seu Bento",
+}
 
 
 ## Monta o catalogo completo (uma RegionData nova a cada chamada).
 static func build_all() -> Array[RegionData]:
-	var regions: Array[RegionData] = [_build_farm(), _build_forest(), _build_cabin()]
+	var regions: Array[RegionData] = [_build_farm(), _build_forest(), _build_cabin(), _build_town()]
+	for id: StringName in TOWN_INTERIORS:
+		regions.append(_build_interior(id))
 	return regions
+
+
+## Cidade a leste da fazenda (venda, hospital e casas). Sem encontros.
+static func _build_town() -> RegionData:
+	var data := RegionData.new()
+	data.id = TOWN_ID
+	data.display_name = "Vila"
+	data.scene_path = TOWN_SCENE_PATH
+	data.encounters = _encounters(TOWN_ID)
+	return data
+
+
+static func _build_interior(id: StringName) -> RegionData:
+	var data := RegionData.new()
+	data.id = id
+	data.display_name = TOWN_INTERIORS[id]
+	data.scene_path = "res://scenes/world/regions/%s_interior.tscn" % String(id)
+	data.encounters = _encounters(id)
+	return data
 
 
 static func _build_farm() -> RegionData:

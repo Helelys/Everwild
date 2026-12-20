@@ -1,6 +1,6 @@
-[gd_resource type="TileSet" format=3 uid="uid://rh1pad858vxu"]
+[gd_resource type="TileSet" format=3]
 
-[ext_resource type="Texture2D" uid="uid://ct5mu8uyga4c0" path="res://assets/environment/cliff_atlas.png" id="1_hwaeo"]
+[ext_resource type="Texture2D" path="res://assets/environment/cliff_atlas.png" id="1_hwaeo"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ec4jq"]
 texture = ExtResource("1_hwaeo")

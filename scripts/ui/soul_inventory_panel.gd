@@ -8,11 +8,14 @@ extends Control
 ## altera. A aba "Mochila" pede a game_ui.gd para trocar de painel.
 
 const Palette := preload("res://scripts/art/palette.gd")
+const ItemData := preload("res://scripts/inventory/item_data.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const BackpackUi := preload("res://scripts/ui/backpack_ui.gd")
 const MonsterSelectionScript := preload("res://scripts/ui/monster_selection.gd")
 
-const FRAME_SIZE := Vector2(268, 200)
+const FRAME_SIZE := Vector2(268, 226)
+## Faixa do monstro parceiro (vida + "Usar pocao"), acima do rodape.
+const PARTNER_STRIP_Y := 190.0
 const DIVIDER_Y := 92
 const SLOT_SIZE := Vector2(36, 36)
 const SLOT_GAP := 8
@@ -37,6 +40,9 @@ var _stats_label: Label
 var _description: Label
 var _empty_label: Label
 var _selected := 0
+var _items: Inventory
+var _partner_label: Label
+var _potion_button: Button
 
 
 func _ready() -> void:
@@ -57,10 +63,41 @@ func bind(soul_inventory: SoulInventory) -> void:
 	_rebuild()
 
 
+## Liga a mochila (pocoes do botao "Usar pocao"), feito por game_ui.gd.
+func bind_items(items: Inventory) -> void:
+	_items = items
+	if _items != null and not _items.changed.is_connected(_refresh_partner):
+		_items.changed.connect(_refresh_partner)
+	_refresh_partner()
+
+
+## "Usar pocao" no parceiro (mesma regra da mochila). Devolve o resultado.
+func use_potion() -> Dictionary:
+	var result := PartnerCare.use_potion(_items)
+	show_message(String(result.get("message", "")), bool(result.get("performed", false)))
+	_refresh_partner()
+	return result
+
+
+func get_partner_text() -> String:
+	return _partner_label.text if _partner_label != null else ""
+
+
+func _refresh_partner() -> void:
+	if _partner_label == null:
+		return
+	var monster := GameState.get_selected_monster()
+	_partner_label.text = "Parceiro: %s   %s" % [monster.display_name, PartnerCare.hp_text()] if monster != null else ""
+	var potions := _items.get_count(ItemData.POTION) if _items != null else 0
+	_potion_button.text = "Usar pocao (%d)" % potions
+	_potion_button.disabled = monster == null or potions <= 0 or GameState.is_monster_hp_full()
+
+
 func open() -> void:
 	visible = true
 	_message.text = ""
 	_rebuild()
+	_refresh_partner()
 
 
 func close() -> void:
@@ -213,6 +250,30 @@ func _build() -> void:
 	_empty_label.size = Vector2(FRAME_SIZE.x - INFO_X - 12, 50)
 	_empty_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_frame.add_child(_empty_label)
+	# Com autowrap, o tamanho definido antes de entrar na cena se perde (o
+	# Label cresce numa linha so' e vaza da moldura): reaplica depois.
+	(func() -> void:
+		_description.size = Vector2(FRAME_SIZE.x - INFO_X - 12, 44)
+		_empty_label.size = Vector2(FRAME_SIZE.x - INFO_X - 12, 50)).call_deferred()
+
+	_partner_label = BackpackUi.ink_label("PartnerLabel", "", UiTheme.FONT_SIZE_BODY)
+	_partner_label.position = Vector2(14, PARTNER_STRIP_Y)
+	_partner_label.size = Vector2(150, 12)
+	_frame.add_child(_partner_label)
+	_potion_button = Button.new()
+	_potion_button.name = "PotionButton"
+	_potion_button.focus_mode = Control.FOCUS_NONE
+	UiTheme.style_button(_potion_button, UiTheme.FONT_SIZE_SMALL)
+	for state: StringName in [&"normal", &"hover", &"pressed", &"disabled"]:
+		var box := (_potion_button.get_theme_stylebox(state) as StyleBox).duplicate() as StyleBox
+		box.content_margin_top = 1
+		box.content_margin_bottom = 1
+		_potion_button.add_theme_stylebox_override(state, box)
+	_potion_button.position = Vector2(FRAME_SIZE.x - 104, PARTNER_STRIP_Y - 2)
+	_potion_button.size = Vector2(90, 16)
+	_potion_button.pressed.connect(func() -> void: use_potion())
+	_frame.add_child(_potion_button)
+	(func() -> void: _potion_button.size = Vector2(90, 16)).call_deferred()
 
 	var footer := BackpackUi.ink_label("FooterHint", "R / Esc: fechar   I: mochila",
 		UiTheme.FONT_SIZE_SMALL, Palette.WOOD_MID)

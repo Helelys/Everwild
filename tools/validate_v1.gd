@@ -43,11 +43,15 @@ const EXPECTED_BASELINE_COLORS := 223
 ## 36 -> 42 em 2026-12-19: cabana, cama, mesa, bau, tapete e cabin_atlas.png.
 ## 42 -> 43 em 2026-12-19: cliff_atlas.png (parede de terra da fazenda V2).
 ## 43 -> 46 em 2026-12-19: seeds_carrot.png, farm_totem_icon.png e farm_totem.png.
-const EXPECTED_PNG_COUNT := 46
+## 46 -> 66 em 2026-12-20: cidade (venda, hospital, 3 casas, poco, balcoes,
+## prateleiras, vaso), pocao e as 7 folhas dos moradores.
+const EXPECTED_PNG_COUNT := 66
 ## Cores unicas fora das criaturas (ambiente/personagem/UI); +1 com a cabana.
 ## 131 -> 129 em 2026-12-19: capim alto com a rampa LEAF_* (ver acima).
 ## 129 -> 132 em 2026-12-19: arte do totem e das sementes (ver acima).
-const EXPECTED_OTHER_PNG_COLORS := 132
+## 132 -> 133 em 2026-12-20: a arte da cidade usa uma cor que antes so' as
+## criaturas usavam (o total continua 223, sem hex novo).
+const EXPECTED_OTHER_PNG_COLORS := 133
 ## Cores unicas nos 14 icones de assets/monsters/. 120 -> 133 em 2026-12-19 com
 ## os icones V5 (rampas V2 das criaturas + tokens da paleta, sem hex novo).
 const EXPECTED_MONSTER_PNG_COLORS := 133
@@ -480,7 +484,7 @@ func _check_palette_audit() -> void:
 			and int(pngs["unique_total"]) == EXPECTED_BASELINE_COLORS,
 		"criterio (b): baseline de %d cores sem regressao (alerta: alvo 128 — D-16)" % EXPECTED_BASELINE_COLORS)
 	_check(int(pngs["other_png_total"]) == EXPECTED_OTHER_PNG_COLORS and int(pngs["monster_png_total"]) == EXPECTED_MONSTER_PNG_COLORS,
-		"corte de cores: %d em ambiente/personagem/UI + %d nas criaturas" % [EXPECTED_OTHER_PNG_COLORS, EXPECTED_MONSTER_PNG_COLORS])
+		"corte de cores: %d em ambiente/personagem/UI + %d nas criaturas (encontradas: %d + %d)" % [EXPECTED_OTHER_PNG_COLORS, EXPECTED_MONSTER_PNG_COLORS, int(pngs["other_png_total"]), int(pngs["monster_png_total"])])
 	var summary := AuditCore.format_report(data, false)
 	var detail := AuditCore.format_report(data, true)
 	_check(summary.contains("FAIL=0") and detail.length() > summary.length(),

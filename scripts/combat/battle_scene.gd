@@ -44,6 +44,7 @@ signal return_requested(outcome: int)
 
 const Palette := preload("res://scripts/art/palette.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
+const ItemData := preload("res://scripts/inventory/item_data.gd")
 const BattleField := preload("res://scripts/combat/battle_field.gd")
 const MAX_LOG_LINES: int = 4
 ## Animacoes dos SpriteFrames (mesmos nomes em todas as criaturas animadas).
@@ -158,7 +159,7 @@ const PORTRAIT_FOCUS := {
 	MonsterCatalog.KAEDRON_ID: Vector2i(47, 36),
 }
 ## Altura de cada opcao do painel de comandos.
-const COMMAND_ROW := 30
+const COMMAND_ROW := 26
 const ELEMENT_COLORS := {
 	MonsterData.Element.FIRE: Palette.ELEM_FIRE,
 	MonsterData.Element.GRASS: Palette.ELEM_GRASS,
@@ -170,6 +171,9 @@ const ELEMENT_COLORS := {
 @export var opponent_id: StringName = MonsterCatalog.KAEDRON_ID
 ## Intervalo (segundos) antes do turno automatico do adversario.
 @export var action_delay: float = 0.6
+## Mochila do jogador (main.gd passa antes de abrir): o comando "Itens" gasta
+## pocoes dela. Sem mochila (testes da batalha), "Itens" fica desativado.
+var inventory: Inventory
 
 @onready var _enemy_sprite: TextureRect = $EnemyPanel/EnemySprite
 @onready var _enemy_anim: AnimatedSprite2D = $EnemyPanel/EnemyAnim
@@ -199,6 +203,11 @@ var _frames_cache: Dictionary = {}
 var _enemy_portrait: TextureRect
 var _player_portrait: TextureRect
 var _portrait_keys: Dictionary = {}
+## Comando "Itens" (criado por codigo, abaixo de Atacar e Defender).
+var _item_button: Button
+## True quando o monstro do jogador veio de GameState: a vida dele volta para
+## GameState no fim da batalha.
+var _uses_game_state: bool = false
 
 
 func _ready() -> void:
@@ -206,6 +215,13 @@ func _ready() -> void:
 	UiTheme.style_button(_attack_button, 9, UiTheme.BUTTON_RADIUS_ROUNDED)
 	UiTheme.style_button(_defend_button, 9, UiTheme.BUTTON_RADIUS_ROUNDED)
 	UiTheme.style_button(_return_button, 9, UiTheme.BUTTON_RADIUS_ROUNDED)
+	_item_button = Button.new()
+	_item_button.name = "ItemButton"
+	_item_button.focus_mode = Control.FOCUS_NONE
+	$ActionPanel.add_child(_item_button)
+	$ActionPanel.move_child(_item_button, _defend_button.get_index() + 1)
+	UiTheme.style_button(_item_button, 9, UiTheme.BUTTON_RADIUS_ROUNDED)
+	_item_button.pressed.connect(_on_item_pressed)
 	_attack_button.pressed.connect(_on_attack_pressed)
 	_defend_button.pressed.connect(_on_defend_pressed)
 	_return_button.pressed.connect(_on_return_pressed)
@@ -223,18 +239,28 @@ func start_from_game_state() -> bool:
 	if player_monster == null:
 		_show_unavailable("Nenhum monstro escolhido. Confirme a selecao inicial antes de batalhar.")
 		return false
+	if GameState.is_monster_fainted():
+		_show_unavailable("%s esta sem forcas. Cure-o no hospital da cidade." % player_monster.display_name)
+		return false
 	var opponent_monster: MonsterData = MonsterCatalog.get_monster(opponent_id)
 	if opponent_monster == null:
 		_show_unavailable("Adversario '%s' nao existe no catalogo." % opponent_id)
 		return false
-	return start_battle(player_monster, opponent_monster)
+	_uses_game_state = true
+	return start_battle(player_monster, opponent_monster, GameState.get_monster_hp())
 
 
 ## Inicia a batalha com dois monstros do catalogo (usado pelos testes e,
 ## futuramente, pelos encontros). Cria copias de batalha: o catalogo nao muda.
-func start_battle(player_monster: MonsterData, opponent_monster: MonsterData) -> bool:
+## `player_hp` >= 1 faz o monstro do jogador entrar com essa vida (a que
+## sobrou da batalha anterior); -1 = vida cheia.
+func start_battle(player_monster: MonsterData, opponent_monster: MonsterData, player_hp: int = -1) -> bool:
 	var player_copy: BattleMonster = BattleMonster.from_monster_data(player_monster)
 	var opponent_copy: BattleMonster = BattleMonster.from_monster_data(opponent_monster)
+	if player_copy != null and player_hp >= 1:
+		player_copy.hp = mini(player_hp, player_copy.max_hp)
+	if not _manager.battle_finished.is_connected(_on_battle_finished):
+		_manager.battle_finished.connect(_on_battle_finished)
 	if not _manager.start(player_copy, opponent_copy):
 		_show_unavailable("Nao foi possivel iniciar a batalha.")
 		return false
@@ -286,6 +312,44 @@ func _on_attack_pressed() -> void:
 
 func _on_defend_pressed() -> void:
 	_request_player_action(BattleManager.ACTION_DEFEND)
+
+
+func _on_item_pressed() -> void:
+	use_potion()
+
+
+## Comando "Itens": gasta 1 pocao da mochila e cura o monstro do jogador (o
+## turno passa para o adversario). Devolve false se nao deu para usar.
+func use_potion() -> bool:
+	if _resolving or not _manager.is_player_turn() or not _can_use_potion():
+		return false
+	var result: Dictionary = _manager.player_use_item(ItemData.display_name(ItemData.POTION),
+		ItemData.heal_amount(ItemData.POTION))
+	if not bool(result.get("performed", false)):
+		_refresh_ui()
+		return false
+	inventory.remove_item(ItemData.POTION, 1)
+	_resolving = true
+	_refresh_ui()
+	await _wait_delay(action_delay)
+	_finish_enemy_turn()
+	return true
+
+
+## Pocoes na mochila (0 sem mochila).
+func get_potion_count() -> int:
+	return inventory.get_count(ItemData.POTION) if inventory != null else 0
+
+
+func _can_use_potion() -> bool:
+	var player: BattleMonster = _manager.get_player()
+	return get_potion_count() > 0 and player != null and player.hp < player.max_hp
+
+
+## Fim da batalha: a vida que sobrou volta para GameState (0 na derrota).
+func _on_battle_finished(_outcome: int) -> void:
+	if _uses_game_state and _manager.get_player() != null:
+		GameState.set_monster_hp(_manager.get_player().hp)
 
 
 func _on_return_pressed() -> void:
@@ -428,9 +492,12 @@ func _refresh_actions() -> void:
 	var player_can_act: bool = _manager.is_player_turn() and not _resolving
 	_attack_button.disabled = not player_can_act
 	_defend_button.disabled = not player_can_act
+	_item_button.text = "Itens (%d)" % get_potion_count()
+	_item_button.disabled = not player_can_act or not _can_use_potion()
 	# No fim da batalha o painel de comandos mostra so' o resultado e o "Voltar".
 	_attack_button.visible = not finished
 	_defend_button.visible = not finished
+	_item_button.visible = not finished
 	_return_button.visible = finished
 	_return_button.disabled = not finished
 	if finished:
@@ -531,13 +598,13 @@ func _apply_layout() -> void:
 	command.size = ACTION_PANEL_RECT.size
 	var rows: Array[float] = []
 	for i in 2:
-		rows.append(10.0 + float(i + 1) * COMMAND_ROW - 3.0)
+		rows.append(8.0 + float(i + 1) * COMMAND_ROW - 2.0)
 	command.rows_y = rows
 	action_panel.add_child(command)
 	action_panel.move_child(command, 0)
 	var i := 0
-	for button: Button in [_attack_button, _defend_button]:
-		_place(button, Rect2(22, 10 + i * COMMAND_ROW, ACTION_PANEL_RECT.size.x - 52, COMMAND_ROW - 4))
+	for button: Button in [_attack_button, _defend_button, _item_button]:
+		_place(button, Rect2(22, 8 + i * COMMAND_ROW, ACTION_PANEL_RECT.size.x - 52, COMMAND_ROW - 4))
 		_style_command(button)
 		i += 1
 	_place(_result_label, Rect2(20, 7, ACTION_PANEL_RECT.size.x - 44, 26))

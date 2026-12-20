@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/town/house_b.png" id="1_ea310"]
+[ext_resource type="PackedScene" path="res://scenes/world/door.tscn" id="2_4r27t"]
+[ext_resource type="Script" path="res://scripts/world/region_exit.gd" id="3_apb3m"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_j0yo3"]
+size = Vector2(80, 36)
+
+[node name="HouseB" type="StaticBody2D" unique_id=1827508334]
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=22895377]
+texture = ExtResource("1_ea310")
+offset = Vector2(0, -44)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1531830569]
+position = Vector2(0, -18)
+shape = SubResource("RectangleShape2D_j0yo3")
+
+[node name="Door" type="StaticBody2D" parent="." unique_id=1559313309 groups=["region_exits"] instance=ExtResource("2_4r27t")]
+position = Vector2(0, 2)
+collision_layer = 0
+collision_mask = 0
+script = ExtResource("3_apb3m")
+target_region = &"house_b"
+target_spawn = &"from_town"

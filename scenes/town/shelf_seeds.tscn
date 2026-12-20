@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/town/shelf_seeds.png" id="1_8xgl7"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_jxoqs"]
+size = Vector2(28, 8)
+
+[node name="ShelfSeeds" type="StaticBody2D" unique_id=692925005]
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1094251047]
+texture = ExtResource("1_8xgl7")
+offset = Vector2(0, -16)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=675052392]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_jxoqs")

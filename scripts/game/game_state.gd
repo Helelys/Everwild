@@ -20,6 +20,9 @@ static var _selection_confirmed: bool = false
 static var _soul_inventory: SoulInventory = SoulInventory.new()
 static var _player_level: int = 1
 static var _player_xp: int = 0
+## Vida atual do monstro parceiro (-1 = cheia). A vida continua de uma batalha
+## para a outra; com 0 ele nao luta ate ser curado (hospital ou pocao).
+static var _monster_hp: int = -1
 
 
 ## Registra o monstro escolhido pelo jogador (chamado pela selecao inicial).
@@ -29,6 +32,7 @@ static func confirm_monster_selection(monster_id: StringName) -> bool:
 		return false
 	_selected_monster_id = monster_id
 	_selection_confirmed = true
+	_monster_hp = -1
 	return true
 
 
@@ -54,6 +58,7 @@ static func get_selected_monster() -> MonsterData:
 static func clear_selection() -> void:
 	_selected_monster_id = &""
 	_selection_confirmed = false
+	_monster_hp = -1
 
 
 ## Bau de almas da partida (capacidade 5); fonte unica para paineis e testes.
@@ -105,3 +110,48 @@ static func add_battle_xp(amount: int) -> int:
 static func reset_progress() -> void:
 	_player_level = 1
 	_player_xp = 0
+
+
+# ------------------------------------------------------------ vida do parceiro
+
+## Vida maxima do monstro parceiro (0 sem monstro escolhido).
+static func get_monster_max_hp() -> int:
+	var monster := get_selected_monster()
+	return maxi(1, monster.base_hp) if monster != null else 0
+
+
+## Vida atual do monstro parceiro (cheia ate a primeira batalha).
+static func get_monster_hp() -> int:
+	var maximum := get_monster_max_hp()
+	if _monster_hp < 0:
+		return maximum
+	return clampi(_monster_hp, 0, maximum)
+
+
+## Grava a vida do parceiro (fim da batalha). Fica entre 0 e o maximo.
+static func set_monster_hp(hp: int) -> void:
+	_monster_hp = clampi(hp, 0, get_monster_max_hp())
+
+
+## True quando o parceiro esta sem vida e nao pode lutar.
+static func is_monster_fainted() -> bool:
+	return get_selected_monster() != null and get_monster_hp() <= 0
+
+
+## True quando o parceiro esta com a vida cheia.
+static func is_monster_hp_full() -> bool:
+	return get_monster_hp() >= get_monster_max_hp()
+
+
+## Cura o parceiro em `amount` pontos. Devolve quanto curou de fato.
+static func heal_monster(amount: int) -> int:
+	if get_selected_monster() == null or amount <= 0:
+		return 0
+	var before := get_monster_hp()
+	set_monster_hp(before + amount)
+	return get_monster_hp() - before
+
+
+## Cura completa (hospital). Devolve quanto curou.
+static func heal_monster_full() -> int:
+	return heal_monster(get_monster_max_hp())

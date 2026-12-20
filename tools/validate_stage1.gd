@@ -115,7 +115,7 @@ func _check_world(world: Node) -> void:
 	if cliffs != null:
 		for y in 42:
 			for x in 60:
-				if x == 0 or y == 0 or x == 59 or y == 41:
+				if (x == 0 or y == 0 or x == 59 or y == 41) and not (y == 41 and x >= 30 and x <= 33):
 					rim += 1
 					if cliffs.get_cell_source_id(Vector2i(x, y)) != -1:
 						walled += 1

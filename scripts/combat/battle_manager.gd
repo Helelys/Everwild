@@ -22,6 +22,8 @@ signal battle_finished(outcome: int)
 
 const ACTION_ATTACK: StringName = &"attack"
 const ACTION_DEFEND: StringName = &"defend"
+## Usar um item de cura (pocao): devolve vida ao monstro do jogador e passa o turno.
+const ACTION_ITEM: StringName = &"item"
 const SIDE_PLAYER: StringName = &"player"
 const SIDE_OPPONENT: StringName = &"opponent"
 
@@ -174,6 +176,47 @@ func player_attack() -> Dictionary:
 ## Turno do jogador: defesa (reduz o proximo dano recebido em 50%).
 func player_defend() -> Dictionary:
 	return perform_action(SIDE_PLAYER, ACTION_DEFEND)
+
+
+## Turno do jogador: usa um item de cura (`heal` pontos de vida) e passa o
+## turno. Recusa com a vida cheia (o item nao deve ser gasto a toa).
+func player_use_item(item_name: String, heal: int) -> Dictionary:
+	if _outcome != Outcome.ONGOING:
+		return _fail(SIDE_PLAYER, ACTION_ITEM, &"battle_over", "A batalha ja terminou.")
+	if _current_side != SIDE_PLAYER:
+		return _fail(SIDE_PLAYER, ACTION_ITEM, &"not_your_turn", "Nao e' o turno do jogador.")
+	if _player == null or _player.is_defeated():
+		return _fail(SIDE_PLAYER, ACTION_ITEM, &"invalid_state", "Estado da batalha invalido.")
+	if heal <= 0 or _player.hp >= _player.max_hp:
+		return _fail(SIDE_PLAYER, ACTION_ITEM, &"no_effect", "%s ja esta com a vida cheia." % _player.display_name)
+	var before: int = _player.hp
+	_player.hp = mini(_player.max_hp, _player.hp + heal)
+	var healed: int = _player.hp - before
+	var messages: Array[String] = ["%s usou %s e recuperou %d de vida." % [_player.display_name, item_name, healed]]
+	_current_side = SIDE_OPPONENT
+	_turn_count += 1
+	_player.last_action = ACTION_ITEM
+	for text: String in messages:
+		_add_message(text)
+	var result := {
+		"performed": true,
+		"side": SIDE_PLAYER,
+		"action": ACTION_ITEM,
+		"actor": _player,
+		"target": _player,
+		"damage": 0,
+		"healed": healed,
+		"defended": false,
+		"target_hp_before": before,
+		"target_hp_after": _player.hp,
+		"messages": messages,
+		"battle_over": false,
+		"outcome": _outcome,
+		"next_side": _current_side,
+		"turn_count": _turn_count,
+	}
+	turn_changed.emit(_get_side_monster(_current_side))
+	return result
 
 
 ## Turno automatico do adversario (acao escolhida por BattleAI).

@@ -50,7 +50,9 @@ const PLOT_GROUP: StringName = &"plots"
 ## Ponto da cabana ao lado da cama (acordar e partida nova).
 const BED_SPAWN: StringName = &"bed"
 ## Regioes cobertas (luz de dentro de casa, sem o escuro da noite).
-const INDOOR_REGIONS: Array[StringName] = [&"cabin"]
+const INDOOR_REGIONS: Array[StringName] = [&"cabin", &"shop", &"hospital", &"house_a", &"house_b", &"house_c"]
+## Intervalo minimo (s) entre avisos de "parceiro sem forcas" no capim.
+const FAINTED_NOTICE_COOLDOWN: float = 6.0
 ## Duracao (s) de cada metade do escurecer ao dormir.
 const SLEEP_FADE: float = 0.6
 
@@ -67,6 +69,8 @@ var _battle_return_position: Vector2 = Vector2.ZERO
 var _battle_return_position_valid: bool = false
 var _reward_manager: SoulRewardManager = SoulRewardManager.new()
 var _sleeping: bool = false
+var _last_fainted_notice: float = -100.0
+var _talking_npc: Npc
 var _fade: ColorRect
 ## Energia do jogador (barra na HUD). Criada em _ready; regras em energy.tres.
 var _energy: PlayerEnergy
@@ -302,11 +306,54 @@ func _connect_region(region: Node2D) -> void:
 	for node in get_tree().get_nodes_in_group(BED_GROUP):
 		if region.is_ancestor_of(node) and not node.is_connected(&"sleep_requested", on_sleep):
 			node.connect(&"sleep_requested", on_sleep)
+	var on_talk := Callable(self, "_on_npc_talk_requested")
+	for node in get_tree().get_nodes_in_group(Npc.GROUP):
+		if region.is_ancestor_of(node) and not node.is_connected(&"talk_requested", on_talk):
+			node.connect(&"talk_requested", on_talk)
 	var encounters := region.find_child(ENCOUNTER_NODE_NAME, true, false)
 	if encounters != null and encounters.has_signal("encounter_triggered"):
 		var on_encounter := Callable(self, "_on_wild_encounter_requested")
 		if not encounters.is_connected(&"encounter_triggered", on_encounter):
 			encounters.connect(&"encounter_triggered", on_encounter)
+
+
+## Conversa com um morador: o jogador para, a caixa mostra as falas e, se o
+## morador tiver um servico (venda/hospital), o painel abre em seguida.
+func _on_npc_talk_requested(npc: Npc) -> void:
+	if npc == null or has_active_battle() or _ui.is_panel_open() or _ui.is_monster_selection_open():
+		if npc != null:
+			npc.end_talk()
+		return
+	_set_player_control(false)
+	_talking_npc = npc
+	var box: Control = _ui.get_dialog_box()
+	if not box.is_connected(&"finished", _on_dialog_finished):
+		box.connect(&"finished", _on_dialog_finished)
+	_ui.open_dialog(npc.npc_name, npc.lines)
+
+
+func _on_dialog_finished() -> void:
+	var npc := _talking_npc
+	if npc != null and is_instance_valid(npc) and npc.has_service():
+		var panel: Control = _ui.get_shop_panel()
+		if not panel.is_connected(&"closed", _on_service_closed):
+			panel.connect(&"closed", _on_service_closed)
+		_ui.open_shop_panel(npc.service_title, npc.stock, npc.service == Npc.SERVICE_HOSPITAL)
+		return
+	_on_service_closed()
+
+
+func _on_service_closed() -> void:
+	if _talking_npc != null and is_instance_valid(_talking_npc):
+		_talking_npc.end_talk()
+	_talking_npc = null
+	if not has_active_battle() and not _sleeping:
+		_set_player_control(true)
+
+
+## Morador conversando agora (null fora de conversa).
+func get_talking_npc() -> Npc:
+	return _talking_npc
 
 
 ## Itens em cima da mesa (sementes e totem) vao para a mochila.
@@ -323,8 +370,11 @@ func _on_pickup_requested(pickup: TablePickup) -> void:
 	_ui.show_notice("Pegou: %s." % ", ".join(names) if not names.is_empty() else "Mochila cheia!")
 
 
-## "Usar" na mochila. Hoje so' o totem e' usavel.
+## "Usar" na mochila: fincar o totem ou dar uma pocao ao parceiro.
 func _on_item_use_requested(item_id: StringName) -> void:
+	if item_id == ItemData.POTION:
+		_ui.show_notice(String(PartnerCare.use_potion(_inventory).get("message", "")))
+		return
 	if item_id == ItemData.FARM_TOTEM:
 		var result := place_totem()
 		_ui.show_notice(String(result.get("message", "")))
@@ -475,6 +525,7 @@ func _on_wild_encounter_requested(monster_id: StringName) -> void:
 	battle.name = WILD_BATTLE_NODE_NAME
 	battle.set("opponent_id", monster_id)
 	battle.set("action_delay", BATTLE_ACTION_DELAY)
+	battle.set("inventory", _inventory)
 	battle.connect(&"return_requested", _on_wild_battle_return_requested)
 	_set_player_control(false)
 	_ui.add_child(battle)
@@ -490,7 +541,20 @@ func _can_start_wild_battle(monster_id: StringName) -> bool:
 		return false
 	if _ui.is_monster_selection_open() or _ui.is_panel_open():
 		return false
+	if GameState.is_monster_fainted():
+		_notify_fainted()
+		return false
 	return true
+
+
+## Aviso (no maximo a cada FAINTED_NOTICE_COOLDOWN s) de que o parceiro esta
+## sem forcas e por isso o capim nao abre batalha.
+func _notify_fainted() -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	if now - _last_fainted_notice < FAINTED_NOTICE_COOLDOWN:
+		return
+	_last_fainted_notice = now
+	_ui.show_notice("%s esta sem forcas! Cure-o no hospital da cidade." % GameState.get_selected_monster().display_name)
 
 
 func _cancel_current_encounter() -> void:
@@ -520,6 +584,9 @@ func _on_wild_battle_return_requested(outcome: int) -> void:
 	_play_region_music()
 	if outcome == BattleManager.Outcome.PLAYER_VICTORY:
 		_resolve_wild_victory(monster_id)
+	elif outcome == BattleManager.Outcome.PLAYER_DEFEAT and GameState.get_selected_monster() != null:
+		_last_fainted_notice = Time.get_ticks_msec() / 1000.0
+		_ui.show_notice("%s desmaiou! Leve-o ao hospital da cidade." % GameState.get_selected_monster().display_name)
 	var node := _current_encounter_node()
 	if node != null and node.has_method("notify_battle_finished"):
 		node.call("notify_battle_finished")

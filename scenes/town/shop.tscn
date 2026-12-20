@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/town/shop.png" id="1_42qwa"]
+[ext_resource type="PackedScene" path="res://scenes/world/door.tscn" id="2_acst5"]
+[ext_resource type="Script" path="res://scripts/world/region_exit.gd" id="3_5vpbe"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_nu25w"]
+size = Vector2(96, 36)
+
+[node name="Shop" type="StaticBody2D" unique_id=119242837]
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1146704381]
+texture = ExtResource("1_42qwa")
+offset = Vector2(0, -44)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1727133705]
+position = Vector2(0, -18)
+shape = SubResource("RectangleShape2D_nu25w")
+
+[node name="Door" type="StaticBody2D" parent="." unique_id=1559313309 groups=["region_exits"] instance=ExtResource("2_acst5")]
+position = Vector2(25, 2)
+collision_layer = 0
+collision_mask = 0
+script = ExtResource("3_5vpbe")
+target_region = &"shop"
+target_spawn = &"from_town"
+
+[node name="SignLabel" type="Label" parent="." unique_id=380059911]
+offset_left = -5.0
+offset_top = -47.0
+offset_right = 59.0
+offset_bottom = -21.0
+theme_override_font_sizes/font_size = 6
+theme_override_colors/font_color = Color(0.2901961, 0.18431373, 0.10980392, 1)
+text = "VENDA"
+horizontal_alignment = 1
+vertical_alignment = 1
