@@ -4,6 +4,7 @@ extends SceneTree
 ## Uso: godot --headless --path . --script res://tools/generate_resources.gd
 
 const PLAYER_FRAMES_PATH := "res://assets/characters/player/player_frames.tres"
+const SwingArt := preload("res://tools/player_swing_art.gd")
 const GROUND_TILESET_PATH := "res://assets/environment/ground_tileset.tres"
 const WORLD_SCENE_PATH := "res://scenes/world/demo_world.tscn"
 const CabinLayout := preload("res://tools/cabin_layout.gd")
@@ -450,6 +451,9 @@ func _build_sprite_frames() -> void:
 		frames.set_animation_loop(walk_name, true)
 		for column in WALK_COLUMNS:
 			frames.add_frame(walk_name, _atlas_texture(sheet, column, row), 1.0)
+	# Golpes de ferramenta com o corpo inteiro (2026-12-20).
+	if ResourceLoader.exists(SwingArt.SHEET_PATH):
+		SwingArt.add_animations(frames, load(SwingArt.SHEET_PATH) as Texture2D)
 	_save_resource(frames, PLAYER_FRAMES_PATH)
 
 

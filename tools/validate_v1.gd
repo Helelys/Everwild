@@ -52,7 +52,8 @@ const EXPECTED_BASELINE_COLORS := 223
 ## 72 desde 2026-12-20: centro de pesquisa (lab.png) e a pesquisadora (iara_sheet.png).
 ## 73 desde 2026-12-20: + icone de trofeu das conquistas (assets/ui/trophy.png).
 ## 75 desde 2026-12-20: + icones de madeira e pedra (assets/items/wood.png, stone.png).
-const EXPECTED_PNG_COUNT := 75
+## 76 desde 2026-12-20: + folha de golpe do protagonista (player_swing_sheet.png).
+const EXPECTED_PNG_COUNT := 76
 ## Cores unicas fora das criaturas (ambiente/personagem/UI); +1 com a cabana.
 ## 131 -> 129 em 2026-12-19: capim alto com a rampa LEAF_* (ver acima).
 ## 129 -> 132 em 2026-12-19: arte do totem e das sementes (ver acima).

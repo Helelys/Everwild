@@ -21,6 +21,9 @@ const RUN_ANIMATION_SCALE: float = 1.65
 var _facing: String = DIRECTION_DOWN
 var _is_moving: bool = false
 var _is_running: bool = false
+## Acao em curso (golpe de ferramenta): enquanto toca, andar/parado nao trocam
+## a animacao.
+var _action: StringName = &""
 
 
 ## Atualiza a direção "olhada" pelo personagem a partir do vetor de entrada.
@@ -45,7 +48,8 @@ func set_running(running: bool) -> void:
 	if running == _is_running:
 		return
 	_is_running = running
-	speed_scale = RUN_ANIMATION_SCALE if running else 1.0
+	if _action == &"":
+		speed_scale = RUN_ANIMATION_SCALE if running else 1.0
 
 
 func is_running() -> bool:
@@ -63,7 +67,33 @@ func _facing_for(direction: Vector2) -> String:
 	return DIRECTION_DOWN if direction.y > 0.0 else DIRECTION_UP
 
 
+## Toca uma animacao de acao (sem repetir) com duracao total `duration` (s).
+func play_action(animation_name: StringName, duration: float) -> void:
+	if not sprite_frames.has_animation(animation_name):
+		return
+	_action = animation_name
+	var total := 0.0
+	for i in sprite_frames.get_frame_count(animation_name):
+		total += sprite_frames.get_frame_duration(animation_name, i)
+	total /= maxf(0.001, sprite_frames.get_animation_speed(animation_name))
+	speed_scale = total / maxf(0.05, duration)
+	play(animation_name)
+
+
+## Fim da acao: volta para parado/andando na direcao atual.
+func end_action() -> void:
+	_action = &""
+	speed_scale = RUN_ANIMATION_SCALE if _is_running else 1.0
+	_play_current_animation()
+
+
+func is_in_action() -> bool:
+	return _action != &""
+
+
 func _play_current_animation() -> void:
+	if _action != &"":
+		return
 	var prefix: String = WALK_PREFIX if _is_moving else IDLE_PREFIX
 	var animation_name: StringName = StringName(prefix + _facing)
 	if animation != animation_name or not is_playing():

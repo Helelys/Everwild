@@ -1,91 +1,57 @@
 class_name ToolSwing
-extends Node2D
-## Golpe de ferramenta do jogador (2026-12-20): um machadinho (arvores) ou
-## uma picareta (pedras) desenhados em pixel art, que giram num arco a frente
-## do jogador. So' cores da paleta. Player.swing_tool() toca o golpe.
-
-const Palette := preload("res://scripts/art/palette.gd")
+extends Node
+## Golpe de ferramenta do jogador (2026-12-20, refeito): toca no proprio
+## sprite do protagonista a animacao de golpe com o corpo inteiro
+## ("axe_down", "pickaxe_left"... de tools/player_swing_art.gd): prepara,
+## levanta a ferramenta acima da cabeca, golpeia inclinando o corpo e
+## recupera. Avisa o impacto no quadro do golpe e o fim da animacao.
 
 const TOOL_AXE: StringName = &"axe"
 const TOOL_PICKAXE: StringName = &"pickaxe"
+## Quadro em que a ferramenta acerta (igual a player_swing_art.IMPACT_FRAME).
+const IMPACT_FRAME := 2
 
-## Emitido no instante do impacto (impact_ratio do golpe).
+## Emitido no instante do impacto.
 signal impact
 ## Emitido quando o golpe termina.
 signal finished
 
 var tool: StringName = TOOL_AXE
 var _swinging: bool = false
-
-## Arco (graus) por direcao: de onde a ferramenta sai e onde termina.
-const ARCS := {
-	"down": [-150.0, 10.0],
-	"up": [-30.0, -190.0],
-	"left": [-60.0, -200.0],
-	"right": [-120.0, 20.0],
-}
-## Ponto de giro (a mao) por direcao, relativo aos pes do jogador.
-const HANDS := {
-	"down": Vector2(3, -9),
-	"up": Vector2(-3, -16),
-	"left": Vector2(-3, -9),
-	"right": Vector2(3, -9),
-}
+var _animator: PlayerAnimator
+var _impact_sent: bool = false
 
 
-func _ready() -> void:
-	visible = false
+func setup(animator: PlayerAnimator) -> void:
+	_animator = animator
+	_animator.frame_changed.connect(_on_frame_changed)
+	_animator.animation_finished.connect(_on_animation_finished)
 
 
 func is_swinging() -> bool:
 	return _swinging
 
 
-## Toca o golpe para `facing` ("down", "up", "left", "right").
-func play(tool_id: StringName, facing: String, duration: float, impact_ratio: float) -> void:
+## Toca o golpe de `tool_id` para `facing`, durando `duration` segundos.
+func play(tool_id: StringName, facing: String, duration: float) -> void:
 	tool = tool_id
 	_swinging = true
-	var arc: Array = ARCS.get(facing, ARCS["down"])
-	position = HANDS.get(facing, HANDS["down"])
-	# Sempre por cima do corpo, para o golpe ficar visivel em qualquer direcao.
-	z_index = 1
-	rotation_degrees = arc[0]
-	visible = true
-	queue_redraw()
-	var wind := duration * impact_ratio
-	var tween := create_tween()
-	tween.tween_property(self, "rotation_degrees", arc[1], wind).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
-	tween.tween_callback(func() -> void: impact.emit())
-	tween.tween_interval(duration - wind)
-	tween.tween_callback(_end)
+	_impact_sent = false
+	_animator.play_action(StringName("%s_%s" % [tool_id, facing]), duration)
 
 
-func _end() -> void:
-	visible = false
+func _on_frame_changed() -> void:
+	if _swinging and not _impact_sent and _animator.frame >= IMPACT_FRAME:
+		_impact_sent = true
+		impact.emit()
+
+
+func _on_animation_finished() -> void:
+	if not _swinging:
+		return
+	if not _impact_sent:
+		_impact_sent = true
+		impact.emit()
 	_swinging = false
+	_animator.end_action()
 	finished.emit()
-
-
-func _r(x: float, y: float, w: float, h: float, color: Color) -> void:
-	draw_rect(Rect2(x, y, w, h), color)
-
-
-## A ferramenta aponta para +x a partir da mao (0,0): cabo de 12 px e a
-## cabeca na ponta.
-func _draw() -> void:
-	# Cabo de madeira com contorno.
-	_r(0, -1.5, 12, 3, Palette.INK_DARK)
-	_r(0, -0.5, 11, 1, Palette.WOOD_LIGHT)
-	if tool == TOOL_PICKAXE:
-		# Cabeca de picareta: barra curva de pedra cinza, pontas para os dois lados.
-		_r(9, -7, 4, 14, Palette.INK_DARK)
-		_r(10, -6, 2, 12, Palette.ROCK_LIGHT)
-		_r(11, -6, 1, 12, Palette.ROCK_MID)
-		_r(8, -8, 2, 2, Palette.INK_DARK)
-		_r(8, 6, 2, 2, Palette.INK_DARK)
-	else:
-		# Cabeca de machadinho: lamina larga de um lado, com fio claro.
-		_r(9, -6, 5, 8, Palette.INK_DARK)
-		_r(10, -5, 3, 6, Palette.ROCK_MID)
-		_r(10, -5, 1, 6, Palette.ROCK_LIGHT)
-		_r(13, -5, 1, 6, Palette.TEXT_LIGHT)

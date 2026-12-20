@@ -32,10 +32,16 @@ func _run() -> void:
 	player.global_position = tree.global_position + Vector2(14, -1)
 	_face(player, Vector2.LEFT)
 	await _settle(player)
+	# Os quatro tempos do golpe, um por captura.
 	main.call("use_tool")
-	await create_timer(CONFIG.swing_duration * 0.5, true, true).timeout
-	await _capture("coleta_machadinho")
-	await create_timer(CONFIG.swing_duration, true, true).timeout
+	var animator: AnimatedSprite2D = player.get_node("Sprite")
+	animator.pause()
+	for f in 4:
+		animator.frame = f
+		await _physics(2)
+		await _capture("coleta_machadinho_%d" % f)
+	animator.play()
+	await create_timer(CONFIG.swing_duration + 0.1, true, true).timeout
 	for i in CONFIG.tree_hits - 1:
 		main.call("use_tool")
 		await create_timer(CONFIG.swing_duration + 0.05, true, true).timeout
@@ -47,8 +53,15 @@ func _run() -> void:
 	_face(player, Vector2.RIGHT)
 	await _settle(player)
 	main.call("use_tool")
-	await create_timer(CONFIG.swing_duration * 0.5, true, true).timeout
-	await _capture("coleta_picareta")
+	var anim2: AnimatedSprite2D = player.get_node("Sprite")
+	anim2.pause()
+	anim2.frame = 1
+	await _physics(2)
+	await _capture("coleta_picareta_alto")
+	anim2.frame = 2
+	await _physics(2)
+	await _capture("coleta_picareta_golpe")
+	anim2.play()
 	await create_timer(2.5, true, true).timeout
 	main.get_node("GameUI").toggle_inventory()
 	await _physics(6)

@@ -11,6 +11,9 @@ const MAIN_SCENE_PATH := "res://scenes/main.tscn"
 const EXPECTED_ANIMATION_FRAMES := {
 	"idle_down": 2, "idle_left": 2, "idle_right": 2, "idle_up": 2,
 	"walk_down": 4, "walk_left": 4, "walk_right": 4, "walk_up": 4,
+	# Golpes com o corpo inteiro (2026-12-20): 4 tempos por ferramenta e direcao.
+	"axe_down": 4, "axe_left": 4, "axe_right": 4, "axe_up": 4,
+	"pickaxe_down": 4, "pickaxe_left": 4, "pickaxe_right": 4, "pickaxe_up": 4,
 }
 const MAP_CELLS := 60 * 42
 const ROCK_CELL := Vector2i(16, 20)
@@ -147,7 +150,7 @@ func _check_sprite_frames() -> void:
 	if frames == null:
 		return
 	var names: PackedStringArray = frames.get_animation_names()
-	_check(names.size() == EXPECTED_ANIMATION_FRAMES.size(), "8 animacoes no SpriteFrames (encontradas: %d)" % names.size())
+	_check(names.size() == EXPECTED_ANIMATION_FRAMES.size(), "16 animacoes no SpriteFrames (encontradas: %d)" % names.size())
 	for animation: String in EXPECTED_ANIMATION_FRAMES:
 		var expected_count: int = EXPECTED_ANIMATION_FRAMES[animation]
 		var has_animation := frames.has_animation(animation)

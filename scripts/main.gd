@@ -173,14 +173,13 @@ func use_tool() -> Dictionary:
 	var target := get_gather_target()
 	var config: GatheringConfig = GATHERING_CONFIG
 	if target == null:
-		player.swing_tool(ToolSwing.TOOL_AXE, config.swing_duration, config.impact_ratio, func() -> void: pass)
+		player.swing_tool(ToolSwing.TOOL_AXE, config.swing_duration, func() -> void: pass)
 		return {"performed": false, "message": ""}
 	if not _energy.spend(config.energy_per_hit):
 		return {"performed": false, "message": TIRED_NOTICE}
 	var kind := Gathering.kind_of(target)
 	var tool := ToolSwing.TOOL_AXE if kind == Gathering.KIND_WOOD else ToolSwing.TOOL_PICKAXE
-	player.swing_tool(tool, config.swing_duration, config.impact_ratio,
-		func() -> void: _on_tool_impact(target))
+	player.swing_tool(tool, config.swing_duration, func() -> void: _on_tool_impact(target))
 	return {"performed": true, "message": "", "kind": kind, "target": target}
 
 

@@ -31,6 +31,7 @@ func _ready() -> void:
 	_tool_swing = ToolSwing.new()
 	_tool_swing.name = "ToolSwing"
 	add_child(_tool_swing)
+	_tool_swing.setup(_animator)
 
 
 func _physics_process(delta: float) -> void:
@@ -54,20 +55,16 @@ func is_control_enabled() -> bool:
 
 
 ## Golpeia com `tool` (ToolSwing.TOOL_AXE ou TOOL_PICKAXE) na direcao em que o
-## jogador olha; ele fica parado durante o golpe. `on_impact` e' chamado no
-## instante em que a ferramenta acerta. Devolve false se ja' estava golpeando.
-func swing_tool(tool: StringName, duration: float, impact_ratio: float, on_impact: Callable) -> bool:
+## jogador olha: o corpo inteiro faz o golpe (animacao propria) e ele fica
+## parado. `on_impact` e' chamado no quadro em que a ferramenta acerta.
+## Devolve false se ja' estava golpeando.
+func swing_tool(tool: StringName, duration: float, on_impact: Callable) -> bool:
 	if is_swinging():
 		return false
 	velocity = Vector2.ZERO
 	_animator.set_moving(false)
 	_tool_swing.impact.connect(on_impact, CONNECT_ONE_SHOT)
-	_tool_swing.play(tool, _animator.get_facing(), duration, impact_ratio)
-	# Pequeno avanco do corpo no golpe.
-	var tween := create_tween()
-	var lean := _facing_vector() * 1.0
-	tween.tween_property(_animator, "position", lean, duration * impact_ratio)
-	tween.tween_property(_animator, "position", Vector2.ZERO, duration * (1.0 - impact_ratio))
+	_tool_swing.play(tool, _animator.get_facing(), duration)
 	return true
 
 
@@ -78,17 +75,6 @@ func is_swinging() -> bool:
 func get_tool_swing() -> ToolSwing:
 	return _tool_swing
 
-
-## Vetor unitario da direcao em que o jogador olha.
-func _facing_vector() -> Vector2:
-	match _animator.get_facing():
-		"up":
-			return Vector2.UP
-		"left":
-			return Vector2.LEFT
-		"right":
-			return Vector2.RIGHT
-	return Vector2.DOWN
 
 
 func _apply_acceleration(current: Vector2, input_direction: Vector2, delta: float,

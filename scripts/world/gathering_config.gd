@@ -13,9 +13,9 @@ extends Resource
 @export var wood_max: int = 5
 @export var stone_min: int = 2
 @export var stone_max: int = 3
-## Duracao do golpe (s); o impacto acontece em impact_ratio do golpe.
-@export var swing_duration: float = 0.32
-@export_range(0.0, 1.0, 0.05) var impact_ratio: float = 0.55
+## Duracao do golpe com o corpo inteiro (s); o impacto e' o 3o quadro da
+## animacao (tools/player_swing_art.gd).
+@export var swing_duration: float = 0.45
 ## Alcance do golpe: distancia (px) a frente dos pes do jogador.
 @export var reach: float = 14.0
 ## Itens no chao: raio de atracao, raio de coleta, velocidade maxima e
