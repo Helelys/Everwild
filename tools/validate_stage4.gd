@@ -464,27 +464,29 @@ func _check_forest_visuals() -> void:
 		"pedras variadas (%d comuns + %d com musgo)" % [counts["Rock"], counts["RockMossy"]])
 	_check(counts["BushForest"] > 10 and counts["RockMossy"] > 10,
 		"variedades exclusivas da floresta presentes (bush_forest e rock_mossy)")
+	# Grama V3 (2026-12-20): o chao da floresta e' terra (atlas proprio) e a
+	# grama, o musgo e as folhas secas sao um PNG por cima (GrassOverlay); as
+	# celulas de cada tipo ficam guardadas como meta no GrassOverlay.
 	var ground := _forest.get_node("Ground") as TileMapLayer
-	var grass := 0
 	var dirt := 0
-	var moss := 0
-	var litter := 0
 	for cell: Vector2i in ground.get_used_cells():
 		var coords: Vector2i = ground.get_cell_atlas_coords(cell)
-		if coords.y == 1 or (coords.y == 0 and coords.x >= 8):
+		if coords.y == 0 and coords.x >= 8 and coords.x < 12:
 			dirt += 1
-		elif coords.y == 0 and coords.x < 4:
-			grass += 1
-		elif coords.y == 0 and coords.x < 6:
-			moss += 1
-		elif coords.y == 0 and coords.x < 8:
-			litter += 1
-	_check(dirt > 250, "caminhos de terra sinuosos pintados (%d tiles de terra)" % dirt)
-	_check(grass > 2500, "grama da floresta predominante (%d tiles)" % grass)
-	_check(moss > 100, "manchas de musgo no chao (%d tiles)" % moss)
-	_check(litter > 100, "manchas de folhagem seca no chao (%d tiles)" % litter)
-	_check(dirt + grass + moss + litter == FOREST_SIZE.x * FOREST_SIZE.y,
-		"todos os tiles do chao usam o atlas proprio da floresta")
+	_check(dirt == FOREST_SIZE.x * FOREST_SIZE.y, "chao da floresta todo de terra lisa do atlas proprio (%d tiles)" % dirt)
+	var overlay := _forest.get_node_or_null("GrassOverlay") as Sprite2D
+	_check(overlay != null and overlay.texture != null
+		and Vector2i(overlay.texture.get_size()) == FOREST_SIZE * 16 and overlay.get_index() == ground.get_index() + 1,
+		"GrassOverlay (PNG da grama) cobre o mapa, logo acima do Ground")
+	if overlay != null:
+		var grass: int = (overlay.get_meta(&"grass_cells", PackedVector2Array()) as PackedVector2Array).size()
+		var moss: int = (overlay.get_meta(&"moss_cells", PackedVector2Array()) as PackedVector2Array).size()
+		var litter: int = (overlay.get_meta(&"litter_cells", PackedVector2Array()) as PackedVector2Array).size()
+		var path_cells: int = FOREST_SIZE.x * FOREST_SIZE.y - grass - moss - litter
+		_check(path_cells > 250, "caminhos de terra sinuosos (%d celulas sem grama)" % path_cells)
+		_check(grass > 2500, "grama da floresta predominante (%d celulas)" % grass)
+		_check(moss > 100, "manchas de musgo no chao (%d celulas)" % moss)
+		_check(litter > 100, "manchas de folhagem seca no chao (%d celulas)" % litter)
 	var decor := _forest.get_node("Decor") as TileMapLayer
 	_check(decor.get_used_cells().size() > 150, "decoracoes da floresta espalhadas (%d)" % decor.get_used_cells().size())
 	var shadows := _forest.get_node("Shadows") as Node2D
@@ -640,11 +642,15 @@ func _check_forest_connectivity() -> void:
 		if cell.x == 0 or cell.y == 0 or cell.x == FOREST_SIZE.x - 1 or cell.y == FOREST_SIZE.y - 1:
 			rim_reached += 1
 	_check(rim_reached == 0, "muro da floresta impede alcancar a borda do mapa (%d celulas da borda alcancadas)" % rim_reached)
-	var ground := _forest.get_node("Ground") as TileMapLayer
+	# Trilha = celula sem grama, musgo nem folhas (metas do GrassOverlay).
+	var covered := {}
+	var overlay := _forest.get_node("GrassOverlay")
+	for key: StringName in [&"grass_cells", &"moss_cells", &"litter_cells"]:
+		for c: Vector2 in overlay.get_meta(key, PackedVector2Array()) as PackedVector2Array:
+			covered[Vector2i(c)] = true
 	var dirt_reachable := 0
 	for cell: Vector2i in reachable:
-		var coords: Vector2i = ground.get_cell_atlas_coords(cell)
-		if coords.y == 1 or (coords.y == 0 and coords.x >= 8):
+		if not covered.has(cell):
 			dirt_reachable += 1
 	_check(dirt_reachable > 150, "caminhos de terra sao alcancaveis a pe (%d celulas de terra)" % dirt_reachable)
 

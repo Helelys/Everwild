@@ -7,6 +7,7 @@ const PLAYER_FRAMES_PATH := "res://assets/characters/player/player_frames.tres"
 const GROUND_TILESET_PATH := "res://assets/environment/ground_tileset.tres"
 const WORLD_SCENE_PATH := "res://scenes/world/demo_world.tscn"
 const CabinLayout := preload("res://tools/cabin_layout.gd")
+const GrassOverlay := preload("res://tools/grass_overlay.gd")
 
 const PLAYER_SHEET_PATH := "res://assets/characters/player/player_sheet.png"
 const GROUND_TEXTURE_PATH := "res://assets/environment/tileset_atlas.png"
@@ -930,6 +931,10 @@ func _build_forest_scene() -> void:
 	# Etapa 7: manchas de capim alto (encontros selvagens) por cima do decor.
 	_place_forest_grass_encounter(root, _paint_forest_grass_patches(decor))
 	_place_forest_spawns(root)
+	# Grama V3 (2026-12-20): chao vira terra, grama/musgo/folhas e o capim alto
+	# viram PNGs por cima (tools/grass_overlay.gd; os PNGs vem de
+	# tools/generate_grass_overlay.gd -- art, que le' estas celulas da cena).
+	GrassOverlay.apply_forest(root, Vector2i(FOREST_WIDTH, FOREST_HEIGHT), GrassOverlay.forest_cells(root), 20261221)
 
 	var packed := PackedScene.new()
 	var pack_err := packed.pack(root)

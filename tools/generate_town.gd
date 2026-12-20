@@ -18,6 +18,7 @@ const CabinArt := preload("res://tools/cabin_art.gd")
 const CabinLayout := preload("res://tools/cabin_layout.gd")
 const CliffArt := preload("res://tools/cliff_art.gd")
 const FarmLayout := preload("res://tools/farm_layout_v2.gd")
+const GrassOverlay := preload("res://tools/grass_overlay.gd")
 const Palette := preload("res://scripts/art/palette.gd")
 
 const TILE := 16
@@ -358,6 +359,8 @@ func _build_town() -> void:
 				continue
 			if rng.randf() < (0.14 if FarmLayout._near_path(cell, path) else 0.06):
 				decor.set_cell(cell, 0, FarmLayout.DECOR[rng.randi_range(0, FarmLayout.DECOR.size() - 1)])
+	# Grama V3: chao de terra + o PNG da grama (tools/grass_overlay.gd).
+	GrassOverlay.apply(root, SIZE, path, SEED, GrassOverlay.TOWN_PNG)
 	for child in root.get_children():
 		_own_local(child, root)
 	_save_scene(root, TOWN_SCENE)

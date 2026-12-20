@@ -659,27 +659,41 @@ func _check_patches(cells: PackedVector2Array) -> void:
 		"is_in_patch_cell/is_in_patch_at reconhecem as manchas de capim")
 
 
-## Confere os tiles de capim alto na camada Decor (linha 2, colunas 8..15).
+## Grama V3 (2026-12-20): o capim alto e' um PNG transparente (TallGrass)
+## acima do Decor; confere que ele cobre cada celula das manchas e nada fora
+## delas, e que os tiles antigos de capim sairam do Decor.
 func _check_forest_grass(cells: PackedVector2Array) -> void:
 	var decor := _forest.get_node_or_null("Decor") as TileMapLayer
-	_check(decor != null, "camada Decor da floresta presente")
-	if decor == null:
+	var tall := _forest.get_node_or_null("TallGrass") as Sprite2D
+	_check(decor != null and tall != null and tall.texture != null, "camada Decor e capim alto (TallGrass) presentes")
+	if decor == null or tall == null or tall.texture == null:
 		return
-	var in_patch := 0
-	var tiles_ok := true
-	for cell: Vector2 in cells:
-		if _is_grass_tile(decor, Vector2i(cell)):
-			in_patch += 1
-		else:
-			tiles_ok = false
-	var decor_grass := 0
+	var old_tiles := 0
 	for used: Vector2i in decor.get_used_cells():
 		if _is_grass_tile(decor, used):
-			decor_grass += 1
-	_check(tiles_ok and in_patch == EXPECTED_PATCH_CELLS,
-		"cada celula de capim alto tem o tile de capim fechado (linha 2, colunas 8..15) no Decor")
-	_check(decor_grass == EXPECTED_PATCH_CELLS and decor.get_cell_source_id(PATCH_CENTERS[0]) != -1,
-		"capim alto aparece so' nas 70 celulas das manchas (tiles de capim no Decor: %d)" % decor_grass)
+			old_tiles += 1
+	_check(old_tiles == 0 and tall.get_index() == decor.get_index() + 1,
+		"capim alto saiu do Decor (tiles antigos: %d) e o TallGrass fica logo acima dele" % old_tiles)
+	var img := tall.texture.get_image()
+	var covered := 0
+	for cell: Vector2 in cells:
+		if img.get_pixel(int(cell.x) * 16 + 8, int(cell.y) * 16 + 8).a > 0.5:
+			covered += 1
+	var outside := 0
+	var far := Vector2i(8, 8)
+	for y in range(0, img.get_height(), 16):
+		for x in range(0, img.get_width(), 16):
+			var c := Vector2i(x / 16, y / 16)
+			var near := false
+			for p: Vector2 in cells:
+				if absi(int(p.x) - c.x) <= 1 and absi(int(p.y) - c.y) <= 1:
+					near = true
+					break
+			if not near and img.get_pixel(x + far.x, y + far.y).a > 0.0:
+				outside += 1
+	_check(covered == cells.size() and covered == EXPECTED_PATCH_CELLS,
+		"o PNG do capim cobre o centro das %d celulas das manchas (%d cobertas)" % [EXPECTED_PATCH_CELLS, covered])
+	_check(outside == 0, "capim alto so' nas manchas (celulas longe delas com capim: %d)" % outside)
 
 
 func _is_grass_tile(decor: TileMapLayer, cell: Vector2i) -> bool:

@@ -13,6 +13,7 @@ extends RefCounted
 ## fixa, entao rodar de novo da' o mesmo mapa.
 
 const CliffArt := preload("res://tools/cliff_art.gd")
+const GrassOverlay := preload("res://tools/grass_overlay.gd")
 const TILE := 16
 const SIZE := Vector2i(60, 42)
 const SEED := 20261219
@@ -170,6 +171,9 @@ static func apply(root: Node2D) -> Dictionary:
 			var chance: float = 0.12 if _near_path(cell, path) else 0.05
 			if rng.randf() < chance:
 				decor.set_cell(cell, 0, DECOR[rng.randi_range(0, DECOR.size() - 1)])
+	# 7) Grama V3: chao de terra + o PNG da grama por cima (tools/grass_overlay.gd;
+	#    o PNG vem de tools/generate_grass_overlay.gd -- art).
+	GrassOverlay.apply(root, SIZE, path, SEED, GrassOverlay.FARM_PNG)
 	return counts
 
 

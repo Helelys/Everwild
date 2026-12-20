@@ -45,7 +45,11 @@ const EXPECTED_BASELINE_COLORS := 223
 ## 43 -> 46 em 2026-12-19: seeds_carrot.png, farm_totem_icon.png e farm_totem.png.
 ## 46 -> 66 em 2026-12-20: cidade (venda, hospital, 3 casas, poco, balcoes,
 ## prateleiras, vaso), pocao e as 7 folhas dos moradores.
-const EXPECTED_PNG_COUNT := 66
+## 66 -> 68 em 2026-12-20: grama V3 em PNG por cima da terra (farm_grass.png e
+## town_grass.png, so' cores que ja' existiam).
+## 68 -> 70 em 2026-12-20: grama V3 da floresta (forest_grass.png, com musgo e
+## folhas secas) e o capim alto das manchas (forest_tall_grass.png).
+const EXPECTED_PNG_COUNT := 70
 ## Cores unicas fora das criaturas (ambiente/personagem/UI); +1 com a cabana.
 ## 131 -> 129 em 2026-12-19: capim alto com a rampa LEAF_* (ver acima).
 ## 129 -> 132 em 2026-12-19: arte do totem e das sementes (ver acima).
