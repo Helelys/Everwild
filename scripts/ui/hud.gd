@@ -33,6 +33,13 @@ const EnergyBarScript := preload("res://scripts/ui/energy_bar.gd")
 ## Tamanho e posicao da barra (coordenadas da tela base 640x360).
 const ENERGY_BAR_SIZE := Vector2(14, 64)
 const ENERGY_BAR_MARGIN := 6
+const HudPlateScript := preload("res://scripts/ui/hud_plate.gd")
+const Palette := preload("res://scripts/art/palette.gd")
+## Placa da missao atual, embaixo do relogio (tela base 640x360).
+const QUEST_RECT := Rect2(452, 34, 182, 38)
+
+var _quest_plate: Control
+var _quest_label: Label
 
 
 func _ready() -> void:
@@ -47,6 +54,7 @@ func _ready() -> void:
 	_energy_bar.position = Vector2(640 - ENERGY_BAR_SIZE.x - ENERGY_BAR_MARGIN,
 		360 - ENERGY_BAR_SIZE.y - ENERGY_BAR_MARGIN)
 	add_child(_energy_bar)
+	_build_quest_plate()
 	# Opcoes > Jogo > "Mostrar dicas de teclas" liga/desliga a placa de dicas.
 	var settings := GameSettings.instance(self)
 	if settings != null:
@@ -54,6 +62,46 @@ func _ready() -> void:
 		settings.setting_changed.connect(func(key: StringName, value: Variant) -> void:
 			if key == &"show_hints":
 				_apply_hints(bool(value)))
+
+
+## Placa "Missao" (escondida enquanto nao ha missao ativa).
+func _build_quest_plate() -> void:
+	_quest_plate = HudPlateScript.new()
+	_quest_plate.name = "QuestPlate"
+	_quest_plate.position = QUEST_RECT.position
+	_quest_plate.size = QUEST_RECT.size
+	add_child(_quest_plate)
+	var title := Label.new()
+	title.name = "QuestTitle"
+	title.text = "Missao"
+	title.position = Vector2(7, 3)
+	title.size = Vector2(QUEST_RECT.size.x - 14, 10)
+	title.add_theme_font_size_override("font_size", 7)
+	title.add_theme_color_override("font_color", Palette.WOOD_SHADE)
+	title.add_theme_constant_override("outline_size", 0)
+	_quest_plate.add_child(title)
+	_quest_label = Label.new()
+	_quest_label.name = "QuestLabel"
+	_quest_label.position = Vector2(7, 13)
+	_quest_label.size = Vector2(QUEST_RECT.size.x - 14, 22)
+	_quest_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_quest_label.add_theme_font_size_override("font_size", 7)
+	_quest_label.add_theme_color_override("font_color", Palette.HUD_INK)
+	_quest_label.add_theme_constant_override("outline_size", 0)
+	_quest_label.add_theme_constant_override("line_spacing", -2)
+	_quest_plate.add_child(_quest_label)
+	_quest_plate.visible = false
+
+
+## Mostra o objetivo da missao atual; texto vazio esconde a placa.
+func show_quest(text: String) -> void:
+	_quest_label.text = text
+	_quest_plate.visible = not text.is_empty()
+
+
+## Objetivo mostrado agora ("" sem missao).
+func get_quest_text() -> String:
+	return _quest_label.text if _quest_plate.visible else ""
 
 
 func _apply_hints(show: bool) -> void:

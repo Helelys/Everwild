@@ -19,11 +19,16 @@ const PLAYER_ANIMATOR_NODE: String = "Sprite"
 const SERVICE_NONE: StringName = &""
 const SERVICE_SHOP: StringName = &"shop"
 const SERVICE_HOSPITAL: StringName = &"hospital"
+## Centro de pesquisa: na primeira conversa abre a escolha do Lumon inicial.
+const SERVICE_RESEARCH: StringName = &"research"
 
 ## Nome mostrado na caixa de dialogo.
 @export var npc_name: String = "Morador"
 ## Falas, na ordem.
 @export var lines: PackedStringArray = PackedStringArray()
+## Falas depois que o servico de pesquisa ja foi usado (inicial escolhido);
+## vazio = sempre as mesmas falas.
+@export var lines_after: PackedStringArray = PackedStringArray()
 ## Servico aberto depois das falas (SERVICE_*); vazio = so' conversa.
 @export var service: StringName = SERVICE_NONE
 ## Titulo do painel do servico (ex.: "Venda do Seu Lauro").

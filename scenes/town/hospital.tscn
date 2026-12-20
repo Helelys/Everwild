@@ -7,14 +7,14 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ntjey"]
 size = Vector2(96, 36)
 
-[node name="Hospital" type="StaticBody2D" unique_id=2110880999]
+[node name="Hospital" type="StaticBody2D" unique_id=923185035]
 collision_mask = 0
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=1824363620]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1492463092]
 texture = ExtResource("1_doub4")
 offset = Vector2(0, -48)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1262404596]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1646242632]
 position = Vector2(0, -18)
 shape = SubResource("RectangleShape2D_ntjey")
 
@@ -26,7 +26,7 @@ script = ExtResource("3_1y1pt")
 target_region = &"hospital"
 target_spawn = &"from_town"
 
-[node name="SignLabel" type="Label" parent="." unique_id=753722606]
+[node name="SignLabel" type="Label" parent="." unique_id=825638469]
 offset_left = -32.0
 offset_top = -71.5
 offset_right = 32.0

@@ -61,7 +61,10 @@ const BUILDINGS: Array = [
 		"sign": ["HOSPITAL", Rect2(-26, -64, 52, 11)]},
 	{"id": "HouseA", "art": "house_a", "base": Vector2(632, 224), "door_x": 0, "region": &"house_a"},
 	{"id": "HouseB", "art": "house_b", "base": Vector2(200, 480), "door_x": 0, "region": &"house_b"},
-	{"id": "HouseC", "art": "house_c", "base": Vector2(600, 480), "door_x": 0, "region": &"house_c"},
+	# A antiga casa do Seu Bento virou o centro de pesquisa (2026-12-20); a
+	# regiao continua sendo house_c.
+	{"id": "HouseC", "art": "lab", "base": Vector2(600, 480), "door_x": 0, "region": &"house_c",
+		"sign": ["PESQUISA", Rect2(-18, -39, 36, 10)]},
 ]
 
 ## Trilhas de terra (tiles): estrada leste-oeste, ramais ate as portas e a praca.
@@ -99,8 +102,16 @@ const NPCS: Array = [
 			"Dizem que de noite aparecem Lumons diferentes na floresta..."]},
 	{"id": &"tito", "name": "Tito", "region": &"house_b", "pos": Vector2(216, 112),
 		"lines": ["Ei! Voce e' o novo fazendeiro?", "Leve sempre pocoes quando for para a floresta. Confia em mim!"]},
-	{"id": &"bento", "name": "Seu Bento", "region": &"house_c", "pos": Vector2(216, 112),
-		"lines": ["Hmm? Ah, visita!", "Na minha epoca a gente plantava tudo a mao. Hoje tem totem pra tudo!"]},
+	# Pesquisadora: na primeira conversa entrega o Lumon inicial (servico
+	# "research"); depois disso usa as falas de `lines_after`.
+	{"id": &"iara", "name": "Professora Iara", "region": &"house_c", "pos": Vector2(160, 76), "range": 46.0,
+		"service": &"research", "title": "Centro de Pesquisa", "stock": [],
+		"lines": ["Ah, voce deve ser o novo fazendeiro! Eu sou a Professora Iara.",
+			"Eu estudo os Lumons, as criaturas que vivem por aqui.",
+			"Ninguem deve andar pelo capim alto sem um Lumon. Tenho quatro filhotes que precisam de um lar.",
+			"Escolha um deles para ser o seu parceiro!"],
+		"lines_after": ["Como vai o seu Lumon? Cuide bem dele!",
+			"Lumons ficam mais fortes a cada batalha. Na floresta, ao sul da sua fazenda, voce encontra outros."]},
 	{"id": &"lia", "name": "Lia", "region": &"town", "pos": Vector2(344, 424),
 		"lines": ["A agua deste poco e' a mais fresca da regiao.",
 			"A floresta fica ao sul da sua fazenda. Cuidado no capim alto!"]},
@@ -136,6 +147,7 @@ func _build_art() -> void:
 	_save_png(TownArt.hospital(), ART_DIR + "hospital.png")
 	for i in 3:
 		_save_png(TownArt.house(i), ART_DIR + "house_%s.png" % ["a", "b", "c"][i])
+	_save_png(TownArt.lab(), ART_DIR + "lab.png")
 	_save_png(TownArt.well(), ART_DIR + "well.png")
 	_save_png(TownArt.counter(false), ART_DIR + "counter_shop.png")
 	_save_png(TownArt.counter(true), ART_DIR + "counter_hospital.png")
@@ -202,6 +214,8 @@ func _add_npc(parent: Node, npc: Dictionary) -> Node2D:
 		for item: StringName in npc.stock:
 			stock.append(item)
 		node.set("stock", stock)
+	if npc.has("lines_after"):
+		node.set("lines_after", PackedStringArray(npc.lines_after))
 	node.set("frames", load(NPC_DIR + "%s_frames.tres" % npc.id))
 	parent.add_child(node)
 	return node
@@ -444,6 +458,11 @@ func _build_interior(building: Dictionary) -> void:
 			_instance(entities, BED_SCENE, "BedB", Vector2(104, 82))
 			_instance(entities, SCENE_DIR + "shelf_potions.tscn", "Shelf", Vector2(232, 64))
 			_instance(entities, SCENE_DIR + "counter_hospital.tscn", "Counter", Vector2(160, 100))
+		&"house_c":
+			# Centro de pesquisa: estantes de livros e a bancada da pesquisadora.
+			_instance(entities, SCENE_DIR + "shelf_books.tscn", "ShelfLeft", Vector2(96, 64))
+			_instance(entities, SCENE_DIR + "shelf_books.tscn", "ShelfRight", Vector2(224, 64))
+			_instance(entities, SCENE_DIR + "counter_shop.tscn", "Counter", Vector2(160, 100))
 		_:
 			var rug := Sprite2D.new()
 			rug.name = "Rug"

@@ -25,6 +25,7 @@ func _run() -> void:
 	var regions = main.get_node("Regions")
 	var ui = main.get_node("GameUI")
 	# partida nova: comeca na cabana; escolhe o inicial pela tela de selecao
+	ui.open_monster_selection()  # sem Lumon, a selecao so abre pela pesquisadora
 	var selection = ui.get_monster_selection()
 	selection.select_option(MonsterCatalog.VARKHAN_ID)
 	selection.request_confirmation()

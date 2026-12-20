@@ -7,14 +7,14 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_nu25w"]
 size = Vector2(96, 36)
 
-[node name="Shop" type="StaticBody2D" unique_id=119242837]
+[node name="Shop" type="StaticBody2D" unique_id=527318930]
 collision_mask = 0
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=1146704381]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1547423266]
 texture = ExtResource("1_42qwa")
 offset = Vector2(0, -44)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1727133705]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1539150639]
 position = Vector2(0, -18)
 shape = SubResource("RectangleShape2D_nu25w")
 
@@ -26,7 +26,7 @@ script = ExtResource("3_5vpbe")
 target_region = &"shop"
 target_spawn = &"from_town"
 
-[node name="SignLabel" type="Label" parent="." unique_id=380059911]
+[node name="SignLabel" type="Label" parent="." unique_id=2079808119]
 offset_left = -5.0
 offset_top = -47.0
 offset_right = 59.0

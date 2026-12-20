@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/town/lab.png" id="1_mo0ur"]
+[ext_resource type="PackedScene" path="res://scenes/world/door.tscn" id="2_yeh3b"]
+[ext_resource type="Script" path="res://scripts/world/region_exit.gd" id="3_htxcl"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_qt72b"]
+size = Vector2(80, 36)
+
+[node name="HouseC" type="StaticBody2D" unique_id=805972382]
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1179276618]
+texture = ExtResource("1_mo0ur")
+offset = Vector2(0, -44)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=372789855]
+position = Vector2(0, -18)
+shape = SubResource("RectangleShape2D_qt72b")
+
+[node name="Door" type="StaticBody2D" parent="." unique_id=1559313309 groups=["region_exits"] instance=ExtResource("2_yeh3b")]
+position = Vector2(0, 2)
+collision_layer = 0
+collision_mask = 0
+script = ExtResource("3_htxcl")
+target_region = &"house_c"
+target_spawn = &"from_town"
+
+[node name="SignLabel" type="Label" parent="." unique_id=1614244176]
+offset_left = -32.0
+offset_top = -47.0
+offset_right = 32.0
+offset_bottom = -21.0
+theme_override_font_sizes/font_size = 6
+theme_override_colors/font_color = Color(0.2901961, 0.18431373, 0.10980392, 1)
+text = "PESQUISA"
+horizontal_alignment = 1
+vertical_alignment = 1

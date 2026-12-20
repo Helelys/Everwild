@@ -35,7 +35,7 @@ func _run() -> void:
 	_check_catalog()
 	_check_game_state()
 
-	print("--- Parte 1: nova partida abre a selecao inicial ---")
+	print("--- Parte 1: nova partida sem Lumon; a pesquisadora abre a selecao ---")
 	var main_scene: PackedScene = load(MAIN_SCENE_PATH)
 	_check(main_scene != null, "cena principal carregada")
 	if main_scene == null:
@@ -69,8 +69,15 @@ func _run() -> void:
 	_check(not GameState.is_selection_confirmed(), "nova partida comeca sem monstro confirmado")
 	_check(GameState.get_selected_monster_id().is_empty() and GameState.get_selected_monster() == null,
 		"GameState sem escolha antes da confirmacao")
+	# Desde 2026-12-20 a selecao nao abre sozinha: a primeira missao manda
+	# falar com a Professora Iara, no centro de pesquisa da cidade.
+	_check(not _ui.is_monster_selection_open(), "nova partida nao abre a selecao sozinha")
+	_check(_player.is_control_enabled(), "jogador livre para ir ate a cidade")
+	_check(bool(_main.call("is_first_quest_active"))
+		and not String(_ui.get_hud().call("get_quest_text")).is_empty(), "primeira missao ativa na HUD")
+	await _talk_to_researcher()
 	_check(_ui.is_monster_selection_open() and _selection.is_open(),
-		"selecao inicial aberta automaticamente em uma nova partida")
+		"conversar com a pesquisadora abre a selecao inicial")
 	_check(not _player.is_control_enabled(), "jogador bloqueado enquanto a selecao esta aberta")
 	_check(not _ui.is_inventory_open() and not _ui.is_sell_panel_open(),
 		"inventario e venda fechados durante a selecao")
@@ -99,6 +106,23 @@ func _run() -> void:
 	else:
 		print("%d VERIFICACAO(OES) FALHARAM" % _failures)
 	_finish()
+
+
+## Vai ao centro de pesquisa e conversa com a Professora Iara ate o fim.
+func _talk_to_researcher() -> void:
+	_regions.change_region(RegionCatalog.HOUSE_C_ID, &"from_town")
+	await _wait_physics(3)
+	var iara := _regions.get_current_instance().find_child("Npc_Iara", true, false) as Npc
+	_check(iara != null and iara.service == Npc.SERVICE_RESEARCH, "Professora Iara no centro de pesquisa")
+	if iara == null:
+		return
+	_main.call("_on_npc_talk_requested", iara)
+	var box: Control = _ui.get_dialog_box()
+	var guard := 0
+	while box.is_open() and guard < 40:
+		box.advance()
+		guard += 1
+	await _wait_physics(2)
 
 
 func _finish() -> void:

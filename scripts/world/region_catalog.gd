@@ -31,7 +31,7 @@ const TOWN_INTERIORS := {
 	HOSPITAL_ID: "Hospital da Vila",
 	HOUSE_A_ID: "Casa da Dona Rosa",
 	HOUSE_B_ID: "Casa do Tito",
-	HOUSE_C_ID: "Casa do Seu Bento",
+	HOUSE_C_ID: "Centro de Pesquisa",
 }
 
 

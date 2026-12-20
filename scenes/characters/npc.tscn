@@ -6,21 +6,22 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_01k3j"]
 size = Vector2(10, 6)
 
-[node name="Npc" type="StaticBody2D" unique_id=547631243]
+[node name="Npc" type="StaticBody2D" unique_id=914884374]
 collision_mask = 0
 script = ExtResource("1_84hc2")
 lines = PackedStringArray()
+lines_after = PackedStringArray()
 
-[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=295516945]
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=649580551]
 sprite_frames = ExtResource("2_bgitj")
 animation = &"idle_down"
 offset = Vector2(0, -12)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=528490334]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=687254799]
 position = Vector2(0, -3)
 shape = SubResource("RectangleShape2D_01k3j")
 
-[node name="Prompt" type="Label" parent="." unique_id=1823055658]
+[node name="Prompt" type="Label" parent="." unique_id=662732332]
 visible = false
 offset_left = -20.0
 offset_top = -40.0

@@ -53,6 +53,11 @@ const BED_SPAWN: StringName = &"bed"
 const INDOOR_REGIONS: Array[StringName] = [&"cabin", &"shop", &"hospital", &"house_a", &"house_b", &"house_c"]
 ## Intervalo minimo (s) entre avisos de "parceiro sem forcas" no capim.
 const FAINTED_NOTICE_COOLDOWN: float = 6.0
+## Primeira missao (2026-12-20): a partida comeca sem Lumon; a Professora
+## Iara, no centro de pesquisa da cidade, entrega o inicial.
+const FIRST_QUEST_TEXT := "Va a cidade e fale com a Professora Iara no Centro de Pesquisa."
+const FIRST_QUEST_NOTICE := "Nova missao: va a cidade, a leste da fazenda."
+const NO_LUMON_NOTICE := "Sem um Lumon, e' perigoso andar no capim alto!"
 ## Duracao (s) de cada metade do escurecer ao dormir.
 const SLEEP_FADE: float = 0.6
 
@@ -225,21 +230,40 @@ func _fade_to(alpha: float) -> void:
 	await tween.finished
 
 
-## Nova partida: sem monstro confirmado em GameState, a selecao inicial aparece
-## e o jogador fica parado ate escolher. So e' chamada aqui (ao carregar o jogo):
-## trocar de regiao nunca reabre a selecao.
+## Nova partida: sem Lumon confirmado em GameState, o jogador acorda na cabana
+## e recebe a primeira missao (ir a cidade falar com a pesquisadora, que abre
+## a escolha do inicial). So e' chamada aqui (ao carregar o jogo).
 func _begin_new_game_if_needed() -> void:
+	_refresh_quest()
 	if GameState.is_selection_confirmed():
 		return
 	# Partida nova: acorda dentro da cabana, ao lado da cama. Deferido para
 	# rodar depois do inicio (tambem deferido) do RegionManager.
 	_regions.change_region.call_deferred(RegionCatalog.CABIN_ID, BED_SPAWN)
-	_set_player_control(false)
-	_ui.open_monster_selection()
+	_ui.show_notice(FIRST_QUEST_NOTICE, 5.0)
+
+
+## Placa de missao da HUD: a primeira missao fica ativa ate escolher o inicial.
+func _refresh_quest() -> void:
+	_ui.show_quest(FIRST_QUEST_TEXT if not GameState.is_selection_confirmed() else "")
+
+
+## True enquanto a primeira missao (pegar o Lumon inicial) nao foi cumprida.
+func is_first_quest_active() -> bool:
+	return not GameState.is_selection_confirmed()
 
 
 func _on_monster_selected(monster_id: StringName) -> void:
-	if GameState.confirm_monster_selection(monster_id):
+	if not GameState.confirm_monster_selection(monster_id):
+		return
+	_refresh_quest()
+	var monster := GameState.get_selected_monster()
+	if monster != null:
+		_ui.show_notice("%s agora e' o seu parceiro! Missao cumprida." % monster.display_name, 4.5)
+	if _talking_npc != null and is_instance_valid(_talking_npc):
+		_talking_npc.end_talk()
+	_talking_npc = null
+	if not has_active_battle() and not _sleeping:
 		_set_player_control(true)
 
 
@@ -332,11 +356,23 @@ func _on_npc_talk_requested(npc: Npc) -> void:
 	var box: Control = _ui.get_dialog_box()
 	if not box.is_connected(&"finished", _on_dialog_finished):
 		box.connect(&"finished", _on_dialog_finished)
-	_ui.open_dialog(npc.npc_name, npc.lines)
+	var lines := npc.lines
+	if npc.service == Npc.SERVICE_RESEARCH and GameState.is_selection_confirmed() \
+			and not npc.lines_after.is_empty():
+		lines = npc.lines_after
+	_ui.open_dialog(npc.npc_name, lines)
 
 
 func _on_dialog_finished() -> void:
 	var npc := _talking_npc
+	if npc != null and is_instance_valid(npc) and npc.service == Npc.SERVICE_RESEARCH:
+		# Pesquisadora: na primeira conversa abre a escolha do inicial; o
+		# jogador fica parado ate escolher (_on_monster_selected libera).
+		if not GameState.is_selection_confirmed():
+			_ui.open_monster_selection()
+			return
+		_on_service_closed()
+		return
 	if npc != null and is_instance_valid(npc) and npc.has_service():
 		var panel: Control = _ui.get_shop_panel()
 		if not panel.is_connected(&"closed", _on_service_closed):
@@ -547,6 +583,7 @@ func _can_start_wild_battle(monster_id: StringName) -> bool:
 	if not MonsterCatalog.has_monster(monster_id):
 		return false
 	if not GameState.is_selection_confirmed() or GameState.get_selected_monster() == null:
+		_notify_no_lumon()
 		return false
 	if _ui.is_monster_selection_open() or _ui.is_panel_open():
 		return false
@@ -564,6 +601,16 @@ func _notify_fainted() -> void:
 		return
 	_last_fainted_notice = now
 	_ui.show_notice("%s esta sem forcas! Cure-o no hospital da cidade." % GameState.get_selected_monster().display_name)
+
+
+## Aviso (com o mesmo intervalo do de "sem forcas") de que, sem Lumon, o
+## capim alto nao abre batalha.
+func _notify_no_lumon() -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	if now - _last_fainted_notice < FAINTED_NOTICE_COOLDOWN:
+		return
+	_last_fainted_notice = now
+	_ui.show_notice(NO_LUMON_NOTICE)
 
 
 func _cancel_current_encounter() -> void:

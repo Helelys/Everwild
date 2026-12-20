@@ -27,6 +27,8 @@ func _run() -> void:
 	await _frames(6)
 	await _capture("01_inicio_cabana_selecao")
 
+	ui.open_monster_selection()  # sem Lumon, a selecao so abre pela pesquisadora
+
 	var selection = ui.get_monster_selection()
 	selection.select_option(MonsterCatalog.VARKHAN_ID)
 	selection.request_confirmation()

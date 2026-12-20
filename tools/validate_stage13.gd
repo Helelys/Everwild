@@ -95,6 +95,7 @@ func _check_game() -> void:
 	_inventory = _main.get_node("Inventory") as Inventory
 	_economy = _main.get_node("Economy") as Economy
 	_player = _regions.get_player() as Player
+	_ui.open_monster_selection()
 	var selection = _ui.get_monster_selection()
 	selection.select_option(MonsterCatalog.VARKHAN_ID)
 	selection.request_confirmation()

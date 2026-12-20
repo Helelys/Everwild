@@ -202,6 +202,11 @@ func get_hud() -> Control:
 	return _hud
 
 
+## Placa da missao atual na HUD ("" esconde).
+func show_quest(text: String) -> void:
+	_hud.show_quest(text)
+
+
 ## Aviso temporario no topo da HUD.
 func show_notice(text: String, seconds: float = 3.5) -> void:
 	_hud.show_notice(text, seconds)

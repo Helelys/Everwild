@@ -151,6 +151,9 @@ func _check_main() -> void:
 	_check(_regions.get_current_region_id() == RegionCatalog.CABIN_ID and _regions.get_current_spawn_id() == &"bed",
 		"partida nova comeca dentro da cabana, ao lado da cama")
 	_check(String(_ui.get_hud().call("get_displayed_clock")) == "Dia 1 6:00", "relogio na HUD: Dia 1 6:00")
+	# Sem Lumon a selecao so' abre pela pesquisadora (2026-12-20): abre-se
+	# aqui como ela faria.
+	_ui.open_monster_selection()
 	var start_minute := _clock.minute
 	await _wait_physics(4)
 	_check(_clock.paused and _clock.minute == start_minute, "com a selecao inicial aberta o tempo nao anda")

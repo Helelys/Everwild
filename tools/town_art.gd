@@ -43,6 +43,10 @@ const NPCS := {
 	&"bento": {"hair": Palette.CARROT_DARK, "hair_dark": Palette.BARK_BROWN,
 		"shirt": Palette.GOLD, "shirt_dark": Palette.GOLD_SHADE,
 		"overall": Palette.ROCK_MID, "overall_dark": Palette.ROCK_DARK, "overall_light": Palette.ROCK_LIGHT},
+	# Pesquisadora do centro de pesquisa (2026-12-20): jaleco branco.
+	&"iara": {"hair": Palette.WOOD_DEEP, "hair_dark": Palette.INK_DARK,
+		"shirt": Palette.BLUEBELL_MID, "shirt_dark": Palette.BLUEBELL_DARK,
+		"overall": Palette.PETAL_WHITE, "overall_dark": Palette.MUSHROOM_STEM_SHADE, "overall_light": Palette.PETAL_WHITE},
 	&"lia": {"hair": Palette.C_BAND, "hair_dark": Palette.SOIL_EDGE,
 		"shirt": Palette.PETAL_WHITE, "shirt_dark": Palette.MUSHROOM_STEM_SHADE,
 		"overall": Palette.CARROT_ORANGE, "overall_dark": Palette.CARROT_DARK, "overall_light": Palette.CARROT_LIGHT,
@@ -70,6 +74,20 @@ static func house(variant: int) -> Image:
 	# So' a area do telhado (a floreira tambem usa a cor das telhas claras).
 	_swap(img, Rect2i(0, CabinArt.ROOF_TOP, CabinArt.CABIN_SIZE.x, CabinArt.ROOF_BOTTOM - CabinArt.ROOF_TOP),
 		{Palette.C_BAND: roof[0], Palette.BERRY: roof[1], Palette.SOIL_EDGE: roof[2]})
+	return img
+
+
+## Centro de pesquisa (2026-12-20): a cabana com telhado de ardosia cinza e
+## uma placa sobre a porta (o nome e' um Label na cena).
+static func lab() -> Image:
+	var img := CabinArt.cabin()
+	_swap(img, Rect2i(0, CabinArt.ROOF_TOP, CabinArt.CABIN_SIZE.x, CabinArt.ROOF_BOTTOM - CabinArt.ROOF_TOP),
+		{Palette.C_BAND: Palette.ROCK_MID, Palette.BERRY: Palette.ROCK_LIGHT, Palette.SOIL_EDGE: Palette.ROCK_DARK})
+	_rect(img, 30, 49, 36, 10, Palette.WOOD_DEEP)
+	_rect(img, 31, 50, 34, 8, Palette.WOOD_LIGHT)
+	_rect(img, 31, 57, 34, 1, Palette.WOOD_MID)
+	for p in [Vector2i(32, 51), Vector2i(63, 51)]:
+		_rect(img, p.x, p.y, 1, 1, Palette.GOLD)
 	return img
 
 

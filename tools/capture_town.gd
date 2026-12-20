@@ -23,6 +23,7 @@ func _run() -> void:
 	await _physics(8)
 	var regions = main.get_node("Regions")
 	var ui = main.get_node("GameUI")
+	ui.open_monster_selection()  # sem Lumon, a selecao so abre pela pesquisadora
 	var selection = ui.get_monster_selection()
 	selection.select_option(MonsterCatalog.VARKHAN_ID)
 	selection.request_confirmation()
