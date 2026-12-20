@@ -21,7 +21,7 @@ const TAB_ICONS := {
 	TAB_BAG: "res://assets/farming/harvest_carrot.png",
 	TAB_MONSTERS: "res://assets/ui/ruby.png",
 }
-const TAB_HINTS := {TAB_BAG: "Mochila (I)", TAB_MONSTERS: "Monstros (R)"}
+const TAB_HINTS := {TAB_BAG: "Mochila (I)", TAB_MONSTERS: "Lumons (R)"}
 
 
 ## Moldura centralizada no painel. Emite tab_pressed(tab) via o sinal do

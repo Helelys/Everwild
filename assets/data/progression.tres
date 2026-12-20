@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ProgressionConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/lumon/progression_config.gd" id="1_cfg"]
+
+[resource]
+script = ExtResource("1_cfg")
+max_level = 20
+xp_base = 10
+xp_per_level = 10
+reward_base = 8
+reward_per_level = 6
+stat_growth = 0.1
+super_effective = 2.0
+not_effective = 0.5
+max_moves = 4
+heal_ratio = 0.3
+stage_multipliers = PackedFloat32Array(0.5, 0.75, 1, 1.5, 2)
+wild_day_levels = Vector2i(1, 6)
+wild_night_levels = Vector2i(3, 8)

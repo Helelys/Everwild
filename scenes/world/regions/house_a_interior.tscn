@@ -69,7 +69,7 @@ position = Vector2(216, 112)
 collision_mask = 0
 script = ExtResource("10_g2i51")
 npc_name = "Dona Rosa"
-lines = PackedStringArray("Bom dia! Eu cuido das flores da praca.", "Dizem que de noite aparecem monstros diferentes na floresta...")
+lines = PackedStringArray("Bom dia! Eu cuido das flores da praca.", "Dizem que de noite aparecem Lumons diferentes na floresta...")
 frames = ExtResource("11_7ovlt")
 
 [node name="ExitToTown" type="StaticBody2D" parent="Entities" unique_id=1559313309 groups=["region_exits"] instance=ExtResource("12_hyic3")]

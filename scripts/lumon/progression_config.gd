@@ -1,0 +1,29 @@
+class_name ProgressionConfig
+extends Resource
+## Numeros da progressao dos Lumons (XP, nivel, atributos, elementos e o nivel
+## dos selvagens). Instancia padrao: res://assets/data/progression.tres.
+## Formulas em LumonProgression (scripts/lumon/lumon_progression.gd).
+
+## Nivel maximo de um Lumon.
+@export_range(1, 99) var max_level: int = 20
+## XP para sair do nivel N: xp_base + xp_per_level * N (nivel 1 -> 2: 20).
+@export var xp_base: int = 10
+@export var xp_per_level: int = 10
+## XP por vitoria contra um Lumon de nivel N: reward_base + reward_per_level * N.
+@export var reward_base: int = 8
+@export var reward_per_level: int = 6
+## Crescimento dos atributos por nivel (fracao do valor base): no nivel N o
+## atributo vale base + floor(base * growth * (N - 1)).
+@export var stat_growth: float = 0.1
+## Multiplicadores de dano: com vantagem e com desvantagem elemental.
+@export var super_effective: float = 2.0
+@export var not_effective: float = 0.5
+## Ataques que um Lumon carrega na batalha.
+@export_range(1, 8) var max_moves: int = 4
+## Fracao da vida maxima curada por um ataque de cura.
+@export var heal_ratio: float = 0.3
+## Multiplicador de ataque/defesa por estagio (-2..+2) dos ataques de status.
+@export var stage_multipliers: PackedFloat32Array = PackedFloat32Array([0.5, 0.75, 1.0, 1.5, 2.0])
+## Nivel dos Lumons selvagens: de dia e de noite (minimo, maximo).
+@export var wild_day_levels: Vector2i = Vector2i(1, 6)
+@export var wild_night_levels: Vector2i = Vector2i(3, 8)

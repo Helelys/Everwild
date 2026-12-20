@@ -12,7 +12,7 @@ const ItemData := preload("res://scripts/inventory/item_data.gd")
 static func use_potion(inventory: Inventory) -> Dictionary:
 	var monster := GameState.get_selected_monster()
 	if monster == null:
-		return {"performed": false, "message": "Voce ainda nao tem um monstro parceiro."}
+		return {"performed": false, "message": "Voce ainda nao tem um Lumon parceiro."}
 	if inventory == null or inventory.get_count(ItemData.POTION) <= 0:
 		return {"performed": false, "message": "Voce nao tem pocoes. Compre no hospital da cidade."}
 	if GameState.is_monster_hp_full():
@@ -28,7 +28,7 @@ static func use_potion(inventory: Inventory) -> Dictionary:
 static func heal_at_hospital() -> Dictionary:
 	var monster := GameState.get_selected_monster()
 	if monster == null:
-		return {"performed": false, "message": "Voce ainda nao tem um monstro parceiro."}
+		return {"performed": false, "message": "Voce ainda nao tem um Lumon parceiro."}
 	if GameState.is_monster_hp_full():
 		return {"performed": false, "message": "%s ja esta em plena forma!" % monster.display_name}
 	GameState.heal_monster_full()

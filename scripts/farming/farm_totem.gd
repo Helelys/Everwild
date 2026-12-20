@@ -181,7 +181,7 @@ func remove_soul() -> Dictionary:
 	if not has_soul():
 		return _fail("O totem esta' sem rubi.")
 	if _souls == null or _souls.is_full():
-		return _fail("Sua lista de monstros esta' cheia.")
+		return _fail("Sua lista de Lumons esta' cheia.")
 	var name := get_monster().display_name
 	_souls.add_soul(_soul_id)
 	_soul_id = &""

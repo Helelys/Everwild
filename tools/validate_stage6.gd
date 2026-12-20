@@ -761,8 +761,8 @@ func _check_battle_scene_ui() -> void:
 		and not empty_battle.get_node("ActionPanel/ReturnButton").visible
 		and not empty_battle.get_node("ActionPanel/ResultLabel").visible,
 		"acoes bloqueadas quando a batalha nao pode iniciar")
-	_check(String(empty_battle.get_error_message()).contains("Nenhum monstro escolhido")
-		and empty_battle.get_node("LogPanel/MessageLabel").text.contains("Nenhum monstro escolhido"),
+	_check(String(empty_battle.get_error_message()).contains("Nenhum Lumon escolhido")
+		and empty_battle.get_node("LogPanel/MessageLabel").text.contains("Nenhum Lumon escolhido"),
 		"aviso explica que falta a escolha inicial")
 	empty_battle.queue_free()
 	await _wait_frames(2)

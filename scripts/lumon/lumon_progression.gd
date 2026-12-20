@@ -1,0 +1,146 @@
+class_name LumonProgression
+extends RefCounted
+## Regras de progressao dos Lumons: atributos por nivel, XP, vantagem
+## elemental, ataques aprendidos e o nivel dos selvagens. Funcoes puras: os
+## numeros vem de ProgressionConfig (assets/data/progression.tres); os testes
+## podem passar outra config por set_config().
+##
+## Vantagem elemental: Fogo > Grama > Agua > Fogo. Normal nao tem vantagem nem
+## desvantagem. Contra Lumon de dois elementos os multiplicadores se somam por
+## multiplicacao (2 x 0,5 = 1).
+
+const DEFAULT_CONFIG_PATH := "res://assets/data/progression.tres"
+
+## Quem cada elemento vence.
+const BEATS := {
+	MonsterData.Element.FIRE: MonsterData.Element.GRASS,
+	MonsterData.Element.GRASS: MonsterData.Element.WATER,
+	MonsterData.Element.WATER: MonsterData.Element.FIRE,
+}
+
+static var _config: ProgressionConfig
+
+
+static func config() -> ProgressionConfig:
+	if _config == null:
+		_config = load(DEFAULT_CONFIG_PATH) as ProgressionConfig
+		if _config == null:
+			_config = ProgressionConfig.new()
+	return _config
+
+
+## Troca a config (testes); null volta para a padrao.
+static func set_config(value: ProgressionConfig) -> void:
+	_config = value
+
+
+static func max_level() -> int:
+	return config().max_level
+
+
+static func clamp_level(level: int) -> int:
+	return clampi(level, 1, max_level())
+
+
+# ---------------------------------------------------------------- atributos
+
+## Atributo no nivel: base + floor(base * crescimento * (nivel - 1)).
+static func stat_at(base: int, level: int) -> int:
+	var lv := clamp_level(level)
+	return maxi(1, base + int(floor(float(base) * config().stat_growth * float(lv - 1))))
+
+
+static func max_hp_at(monster: MonsterData, level: int) -> int:
+	return stat_at(monster.base_hp, level) if monster != null else 0
+
+
+# ---------------------------------------------------------------- XP
+
+## XP para sair do nivel (0 no nivel maximo).
+static func xp_to_next(level: int) -> int:
+	if level >= max_level():
+		return 0
+	return config().xp_base + config().xp_per_level * maxi(1, level)
+
+
+## XP ganha ao vencer um Lumon do nivel informado.
+static func xp_reward(enemy_level: int) -> int:
+	return config().reward_base + config().reward_per_level * clamp_level(enemy_level)
+
+
+# ---------------------------------------------------------------- elementos
+
+## Multiplicador de um ataque do elemento `attack_element` contra os elementos
+## do alvo (1.0 neutro, 2.0 vantagem, 0.5 desvantagem; produto nos duplos).
+static func effectiveness(attack_element: MonsterData.Element, target_elements: Array) -> float:
+	var total := 1.0
+	for target: MonsterData.Element in target_elements:
+		if BEATS.get(attack_element, -1) == target:
+			total *= config().super_effective
+		elif BEATS.get(target, -1) == attack_element:
+			total *= config().not_effective
+	return total
+
+
+## Texto da batalha para o multiplicador ("" quando neutro).
+static func effectiveness_text(multiplier: float) -> String:
+	if multiplier > 1.0:
+		return "E' super eficaz!"
+	if multiplier < 1.0:
+		return "Nao e' muito eficaz..."
+	return ""
+
+
+## Multiplicador de ataque/defesa do estagio (-2..+2).
+static func stage_multiplier(stage: int) -> float:
+	var table := config().stage_multipliers
+	var index := clampi(stage + 2, 0, table.size() - 1)
+	return table[index] if table.size() > 0 else 1.0
+
+
+# ---------------------------------------------------------------- ataques
+
+## Ataques que o Lumon tem ao chegar no nivel (aprendendo em ordem e soltando
+## o mais fraco quando passa do limite).
+static func moves_at(monster: MonsterData, level: int) -> Array[StringName]:
+	var moves: Array[StringName] = []
+	for entry: Array in MoveCatalog.learnset(monster):
+		if int(entry[0]) > level:
+			break
+		learn(moves, entry[1])
+	return moves
+
+
+## Ataques novos ao passar de `from_level` para `to_level` (exclusivo/inclusivo).
+static func moves_learned_between(monster: MonsterData, from_level: int, to_level: int) -> Array[StringName]:
+	var learned: Array[StringName] = []
+	for entry: Array in MoveCatalog.learnset(monster):
+		var lv := int(entry[0])
+		if lv > from_level and lv <= to_level:
+			learned.append(entry[1])
+	return learned
+
+
+## Coloca o ataque na lista; se passar do limite, tira o de menor rank (o mais
+## antigo no empate). Devolve o ataque que saiu (&"" se nenhum).
+static func learn(moves: Array[StringName], move_id: StringName) -> StringName:
+	if moves.has(move_id) or not MoveCatalog.has_move(move_id):
+		return &""
+	moves.append(move_id)
+	if moves.size() <= config().max_moves:
+		return &""
+	var weakest := 0
+	for i in range(1, moves.size()):
+		if MoveCatalog.move_rank(moves[i]) < MoveCatalog.move_rank(moves[weakest]):
+			weakest = i
+	var dropped := moves[weakest]
+	moves.remove_at(weakest)
+	return dropped
+
+
+# ---------------------------------------------------------------- selvagens
+
+## Nivel de um Lumon selvagem (faixa de dia ou de noite).
+static func roll_wild_level(rng: RandomNumberGenerator, night: bool) -> int:
+	var span: Vector2i = config().wild_night_levels if night else config().wild_day_levels
+	return clamp_level(rng.randi_range(mini(span.x, span.y), maxi(span.x, span.y)))

@@ -183,7 +183,7 @@ func _refresh() -> void:
 	_refresh_buttons()
 	var monster := get_selected_monster()
 	if monster == null:
-		_message.text = "Nenhum monstro disponivel."
+		_message.text = "Nenhum Lumon disponivel."
 		return
 	if _confirmation_pending:
 		_message.text = "Confirmar %s (%s) como seu companheiro?" % [monster.display_name, monster.get_element_name()]

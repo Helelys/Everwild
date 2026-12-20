@@ -27,7 +27,48 @@ static func choose_action(self_monster: BattleMonster, opponent: BattleMonster) 
 	# Nao repete a acao anterior: depois de Defender, volta a atacar.
 	if self_monster.last_action == ACTION_DEFEND:
 		return ACTION_ATTACK
-	# Vida baixa: reduz o proximo dano. Acima do limite prioriza atacar.
+	# Vida baixa: quem sabe curar cura (choose_move); os outros se defendem.
 	if self_monster.get_hp_ratio() <= DEFEND_HP_RATIO:
+		if _find_kind(self_monster, MoveCatalog.Kind.HEAL) != &"" and self_monster.last_action != ACTION_MOVE:
+			return ACTION_ATTACK
 		return ACTION_DEFEND
 	return ACTION_ATTACK
+
+
+## Codigo dos ataques de status (igual a BattleManager.ACTION_MOVE).
+const ACTION_MOVE: StringName = &"move"
+
+
+## Qual ataque usar quando choose_action devolve "attack" (deterministico):
+## cura com a vida baixa; um ataque de status na primeira acao (vida cheia e
+## estagio ainda em 0); no resto, o de maior dano contra o adversario.
+static func choose_move(self_monster: BattleMonster, opponent: BattleMonster) -> StringName:
+	if self_monster == null or self_monster.moves.is_empty():
+		return MoveCatalog.TACKLE
+	var heal := _find_kind(self_monster, MoveCatalog.Kind.HEAL)
+	if heal != &"" and self_monster.get_hp_ratio() <= DEFEND_HP_RATIO and self_monster.last_action != ACTION_MOVE:
+		return heal
+	if self_monster.hp == self_monster.max_hp and self_monster.last_action == &"":
+		var weaken := _find_kind(self_monster, MoveCatalog.Kind.WEAKEN)
+		if weaken != &"" and opponent != null and opponent.attack_stage == 0:
+			return weaken
+		var guard := _find_kind(self_monster, MoveCatalog.Kind.GUARD)
+		if guard != &"" and self_monster.defense_stage == 0:
+			return guard
+	var best := &""
+	var best_damage := -1
+	for move_id: StringName in self_monster.moves:
+		if not MoveCatalog.is_damage(move_id):
+			continue
+		var damage := BattleManager.move_damage(self_monster, opponent, move_id)
+		if damage > best_damage:
+			best_damage = damage
+			best = move_id
+	return best if best != &"" else self_monster.moves[0]
+
+
+static func _find_kind(monster: BattleMonster, kind: MoveCatalog.Kind) -> StringName:
+	for move_id: StringName in monster.moves:
+		if MoveCatalog.move_kind(move_id) == kind:
+			return move_id
+	return &""

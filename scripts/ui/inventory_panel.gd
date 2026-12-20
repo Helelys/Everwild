@@ -67,7 +67,7 @@ func set_summary(day: int, coins: int, souls_text: String) -> void:
 		return
 	_day_label.text = "Dia %d" % maxi(day, 1)
 	_coins_label.text = "%d moedas" % coins
-	_souls_label.text = "Monstros: %s" % souls_text
+	_souls_label.text = "Lumons: %s" % souls_text
 
 
 func toggle() -> void:
@@ -173,7 +173,7 @@ func _build() -> void:
 	_coins_label.position = Vector2(84, DIVIDER_Y + 35)
 	_coins_label.size = Vector2(160, 10)
 	_frame.add_child(_coins_label)
-	_souls_label = BackpackUi.ink_label("SoulsLabel", "Monstros: 0/5", UiTheme.FONT_SIZE_BODY)
+	_souls_label = BackpackUi.ink_label("SoulsLabel", "Lumons: 0/5", UiTheme.FONT_SIZE_BODY)
 	_souls_label.position = Vector2(70, DIVIDER_Y + 48)
 	_souls_label.size = Vector2(180, 10)
 	_frame.add_child(_souls_label)
@@ -199,7 +199,7 @@ func _build() -> void:
 	_use_button.pressed.connect(use_selected)
 	_frame.add_child(_use_button)
 
-	var footer := BackpackUi.ink_label("FooterHint", "I / Esc: fechar   R: monstros",
+	var footer := BackpackUi.ink_label("FooterHint", "I / Esc: fechar   R: Lumons",
 		UiTheme.FONT_SIZE_SMALL, Palette.WOOD_MID)
 	footer.position = Vector2(14, FRAME_SIZE.y - 18)
 	footer.size = Vector2(FRAME_SIZE.x - 28, 10)

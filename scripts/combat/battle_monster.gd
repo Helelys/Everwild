@@ -29,6 +29,13 @@ var attack: int = 1
 var defense: int = 1
 ## Velocidade (copia de MonsterData.base_speed): define quem comeca.
 var speed: int = 1
+## Nivel do Lumon (1..20): os atributos acima ja vem escalados pelo nivel.
+var level: int = 1
+## Ataques que o Lumon leva para a batalha (ids de MoveCatalog, ate 4).
+var moves: Array[StringName] = []
+## Estagios dos ataques de status (-2..+2): multiplicam ataque e defesa.
+var attack_stage: int = 0
+var defense_stage: int = 0
 ## True enquanto o efeito de Defender estiver ativo (proximo dano reduzido).
 var defending: bool = false
 ## Ultima acao executada (&"", &"attack" ou &"defend"): a IA nao repete Defender.
@@ -36,8 +43,11 @@ var last_action: StringName = &""
 
 
 ## Cria a copia de batalha a partir dos dados do catalogo (o recurso original
-## nunca e' modificado). Devolve null se os dados forem invalidos.
-static func from_monster_data(data: MonsterData) -> BattleMonster:
+## nunca e' modificado), no nivel informado: atributos escalados por
+## LumonProgression e, sem `known_moves`, os ataques que ele sabe no nivel.
+## Devolve null se os dados forem invalidos.
+static func from_monster_data(data: MonsterData, at_level: int = 1,
+		known_moves: Array[StringName] = []) -> BattleMonster:
 	if data == null:
 		return null
 	var monster := BattleMonster.new()
@@ -47,11 +57,16 @@ static func from_monster_data(data: MonsterData) -> BattleMonster:
 	monster.has_secondary_element = data.is_dual_element()
 	monster.secondary_element = data.secondary_element
 	monster.sprite = data.sprite
-	monster.max_hp = maxi(1, data.base_hp)
+	monster.level = LumonProgression.clamp_level(at_level)
+	monster.max_hp = LumonProgression.stat_at(maxi(1, data.base_hp), monster.level)
 	monster.hp = monster.max_hp
-	monster.attack = maxi(1, data.base_attack)
-	monster.defense = maxi(1, data.base_defense)
-	monster.speed = maxi(1, data.base_speed)
+	monster.attack = LumonProgression.stat_at(maxi(1, data.base_attack), monster.level)
+	monster.defense = LumonProgression.stat_at(maxi(1, data.base_defense), monster.level)
+	monster.speed = LumonProgression.stat_at(maxi(1, data.base_speed), monster.level)
+	if known_moves.is_empty():
+		monster.moves = LumonProgression.moves_at(data, monster.level)
+	else:
+		monster.moves = known_moves.duplicate()
 	monster.defending = false
 	return monster
 
@@ -78,6 +93,16 @@ func get_element_names() -> Array[String]:
 
 func get_element_name() -> String:
 	return " / ".join(get_element_names())
+
+
+## Ataque com o estagio aplicado (minimo 1).
+func effective_attack() -> int:
+	return maxi(1, int(round(float(attack) * LumonProgression.stage_multiplier(attack_stage))))
+
+
+## Defesa com o estagio aplicado (minimo 1).
+func effective_defense() -> int:
+	return maxi(1, int(round(float(defense) * LumonProgression.stage_multiplier(defense_stage))))
 
 
 func is_defeated() -> bool:

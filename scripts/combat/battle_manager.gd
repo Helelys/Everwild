@@ -24,6 +24,8 @@ const ACTION_ATTACK: StringName = &"attack"
 const ACTION_DEFEND: StringName = &"defend"
 ## Usar um item de cura (pocao): devolve vida ao monstro do jogador e passa o turno.
 const ACTION_ITEM: StringName = &"item"
+## Ataque de status (cura, defesa +, ataque -): os de dano voltam ACTION_ATTACK.
+const ACTION_MOVE: StringName = &"move"
 const SIDE_PLAYER: StringName = &"player"
 const SIDE_OPPONENT: StringName = &"opponent"
 
@@ -55,9 +57,18 @@ static func defended_damage(damage: int) -> int:
 
 ## Dano final de um ataque (considera se o defensor esta se defendendo).
 static func attack_damage(attacker: BattleMonster, defender: BattleMonster) -> int:
+	return move_damage(attacker, defender, MoveCatalog.TACKLE)
+
+
+## Dano de um ataque: dano base (ataque - defesa, com os estagios) x poder/100
+## x vantagem elemental, arredondado (minimo 1); depois a reducao de Defender.
+static func move_damage(attacker: BattleMonster, defender: BattleMonster, move_id: StringName) -> int:
 	if attacker == null or defender == null:
 		return 0
-	var damage: int = base_damage(attacker.attack, defender.defense)
+	var base: int = base_damage(attacker.effective_attack(), defender.effective_defense())
+	var multiplier: float = float(MoveCatalog.move_power(move_id)) / 100.0 \
+		* LumonProgression.effectiveness(MoveCatalog.move_element(move_id), defender.get_elements())
+	var damage: int = maxi(MIN_DAMAGE, int(round(float(base) * multiplier)))
 	if defender.defending:
 		return defended_damage(damage)
 	return damage
@@ -173,6 +184,11 @@ func player_attack() -> Dictionary:
 	return perform_action(SIDE_PLAYER, ACTION_ATTACK)
 
 
+## Turno do jogador: usa um dos ataques que o Lumon conhece.
+func player_use_move(move_id: StringName) -> Dictionary:
+	return perform_move(SIDE_PLAYER, move_id)
+
+
 ## Turno do jogador: defesa (reduz o proximo dano recebido em 50%).
 func player_defend() -> Dictionary:
 	return perform_action(SIDE_PLAYER, ACTION_DEFEND)
@@ -226,6 +242,8 @@ func enemy_take_turn() -> Dictionary:
 	if _current_side != SIDE_OPPONENT:
 		return _fail(SIDE_OPPONENT, &"", &"not_your_turn", "Nao e' o turno do adversario.")
 	var action: StringName = BattleAI.choose_action(_opponent, _player)
+	if action == ACTION_ATTACK:
+		return perform_move(SIDE_OPPONENT, BattleAI.choose_move(_opponent, _player))
 	return perform_action(SIDE_OPPONENT, action)
 
 
@@ -240,6 +258,38 @@ func perform_action(side: StringName, action: StringName) -> Dictionary:
 		return _fail(side, action, &"not_your_turn", "Nao e' o turno deste monstro.")
 	if action != ACTION_ATTACK and action != ACTION_DEFEND:
 		return _fail(side, action, &"invalid_action", "Acao invalida.")
+	if action == ACTION_ATTACK:
+		# "Atacar" sem escolher: o ataque basico (Investida, se ele souber).
+		return perform_move(side, _basic_move(_get_side_monster(side)))
+	return _resolve(side, action, &"")
+
+
+## Usa um ataque do Lumon do lado informado (precisa ser um que ele conhece).
+func perform_move(side: StringName, move_id: StringName) -> Dictionary:
+	if _outcome != Outcome.ONGOING:
+		return _fail(side, ACTION_ATTACK, &"battle_over", "A batalha ja terminou.")
+	if side != SIDE_PLAYER and side != SIDE_OPPONENT:
+		return _fail(side, ACTION_ATTACK, &"invalid_side", "Lado invalido.")
+	if side != _current_side:
+		return _fail(side, ACTION_ATTACK, &"not_your_turn", "Nao e' o turno deste Lumon.")
+	var user: BattleMonster = _get_side_monster(side)
+	if user == null or not MoveCatalog.has_move(move_id) \
+			or (not user.moves.is_empty() and not user.moves.has(move_id)):
+		return _fail(side, ACTION_ATTACK, &"invalid_move", "Ataque desconhecido.")
+	var action: StringName = ACTION_ATTACK if MoveCatalog.is_damage(move_id) else ACTION_MOVE
+	return _resolve(side, action, move_id)
+
+
+func _basic_move(monster: BattleMonster) -> StringName:
+	if monster == null or monster.moves.is_empty() or monster.moves.has(MoveCatalog.TACKLE):
+		return MoveCatalog.TACKLE
+	for move_id: StringName in monster.moves:
+		if MoveCatalog.is_damage(move_id):
+			return move_id
+	return monster.moves[0]
+
+
+func _resolve(side: StringName, action: StringName, move_id: StringName) -> Dictionary:
 	var actor: BattleMonster = _get_side_monster(side)
 	var target: BattleMonster = _get_side_monster(_other_side(side))
 	if actor == null or target == null or actor.is_defeated() or target.is_defeated():
@@ -250,14 +300,26 @@ func perform_action(side: StringName, action: StringName) -> Dictionary:
 	var defended: bool = false
 	var target_hp_before: int = target.hp
 	var actor_had_defense: bool = actor.defending
+	var multiplier: float = 1.0
+	var healed: int = 0
 	if action == ACTION_ATTACK:
-		damage = attack_damage(actor, target)
+		damage = move_damage(actor, target, move_id)
+		multiplier = LumonProgression.effectiveness(MoveCatalog.move_element(move_id), target.get_elements())
 		# O efeito de Defender do alvo e' consumido por este unico ataque.
 		defended = target.consume_defense()
 		target.take_damage(damage)
 		if defended:
 			messages.append("%s estava se defendendo: dano reduzido em 50%%." % target.display_name)
-		messages.append("%s ataca %s e causa %d de dano!" % [actor.display_name, target.display_name, damage])
+		if move_id == MoveCatalog.TACKLE:
+			messages.append("%s ataca %s e causa %d de dano!" % [actor.display_name, target.display_name, damage])
+		else:
+			messages.append("%s usa %s em %s e causa %d de dano!" % [actor.display_name,
+				MoveCatalog.move_name(move_id), target.display_name, damage])
+		var note := LumonProgression.effectiveness_text(multiplier)
+		if note != "":
+			messages.append(note)
+	elif action == ACTION_MOVE:
+		healed = _apply_status(actor, target, move_id, messages)
 	else:
 		# Defender apenas ativa o efeito (nao cura e nao acumula).
 		actor.start_defending()
@@ -286,6 +348,9 @@ func perform_action(side: StringName, action: StringName) -> Dictionary:
 		"performed": true,
 		"side": side,
 		"action": action,
+		"move": move_id,
+		"effectiveness": multiplier,
+		"healed": healed,
 		"actor": actor,
 		"target": target,
 		"damage": damage,
@@ -303,6 +368,39 @@ func perform_action(side: StringName, action: StringName) -> Dictionary:
 	else:
 		turn_changed.emit(_get_side_monster(_current_side))
 	return result
+
+
+## Ataques de status. Devolve a vida curada (0 nos outros).
+func _apply_status(actor: BattleMonster, target: BattleMonster, move_id: StringName, messages: Array[String]) -> int:
+	var move_name := MoveCatalog.move_name(move_id)
+	match MoveCatalog.move_kind(move_id):
+		MoveCatalog.Kind.HEAL:
+			var amount := maxi(1, int(round(float(actor.max_hp) * LumonProgression.config().heal_ratio)))
+			var before := actor.hp
+			actor.hp = mini(actor.max_hp, actor.hp + amount)
+			if actor.hp > before:
+				messages.append("%s usa %s e recupera %d de vida." % [actor.display_name, move_name, actor.hp - before])
+			else:
+				messages.append("%s usa %s, mas a vida ja esta cheia." % [actor.display_name, move_name])
+			return actor.hp - before
+		MoveCatalog.Kind.GUARD:
+			if actor.defense_stage >= 2:
+				messages.append("%s usa %s, mas a defesa nao sobe mais." % [actor.display_name, move_name])
+			else:
+				actor.defense_stage += 1
+				messages.append("%s usa %s: a defesa subiu!" % [actor.display_name, move_name])
+		MoveCatalog.Kind.WEAKEN:
+			if target.attack_stage <= -2:
+				messages.append("%s usa %s, mas o ataque de %s nao cai mais." % [actor.display_name, move_name, target.display_name])
+			else:
+				target.attack_stage -= 1
+				messages.append("%s usa %s: o ataque de %s caiu!" % [actor.display_name, move_name, target.display_name])
+	return 0
+
+
+## Mensagem extra no historico (ex.: XP e nivel no fim da batalha).
+func add_note(text: String) -> void:
+	_add_message(text)
 
 
 func _other_side(side: StringName) -> StringName:

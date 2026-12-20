@@ -189,7 +189,7 @@ func _build() -> void:
 		func(tab: StringName) -> void: tab_requested.emit(tab), close)
 	_close_button = _frame.get_node("CloseButton") as Button
 
-	var title := BackpackUi.ink_label("Title", "Monstros capturados", UiTheme.FONT_SIZE_SECTION)
+	var title := BackpackUi.ink_label("Title", "Lumons capturados", UiTheme.FONT_SIZE_SECTION)
 	title.position = Vector2(14, 9)
 	title.size = Vector2(180, 12)
 	_frame.add_child(title)
@@ -244,7 +244,7 @@ func _build() -> void:
 	_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_frame.add_child(_description)
 	_empty_label = BackpackUi.ink_label("EmptyLabel",
-		"Nenhum monstro capturado ainda. Vença batalhas no capim alto para achar rubis de almas.",
+		"Nenhum Lumon capturado ainda. Vença batalhas no capim alto para achar rubis de almas.",
 		UiTheme.FONT_SIZE_BODY, Palette.WOOD_SHADE)
 	_empty_label.position = Vector2(INFO_X, DIVIDER_Y + 24)
 	_empty_label.size = Vector2(FRAME_SIZE.x - INFO_X - 12, 50)

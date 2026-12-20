@@ -71,12 +71,15 @@ var _reward_manager: SoulRewardManager = SoulRewardManager.new()
 var _sleeping: bool = false
 var _last_fainted_notice: float = -100.0
 var _talking_npc: Npc
+## Sorteio do nivel dos Lumons selvagens (LumonProgression.roll_wild_level).
+var _wild_rng := RandomNumberGenerator.new()
 var _fade: ColorRect
 ## Energia do jogador (barra na HUD). Criada em _ready; regras em energy.tres.
 var _energy: PlayerEnergy
 
 
 func _ready() -> void:
+	_wild_rng.randomize()
 	_energy = PlayerEnergy.new()
 	_energy.name = "Energy"
 	add_child(_energy)
@@ -524,6 +527,7 @@ func _on_wild_encounter_requested(monster_id: StringName) -> void:
 	_battle = battle
 	battle.name = WILD_BATTLE_NODE_NAME
 	battle.set("opponent_id", monster_id)
+	battle.set("opponent_level", LumonProgression.roll_wild_level(_wild_rng, _clock.is_night()))
 	battle.set("action_delay", BATTLE_ACTION_DELAY)
 	battle.set("inventory", _inventory)
 	battle.connect(&"return_requested", _on_wild_battle_return_requested)

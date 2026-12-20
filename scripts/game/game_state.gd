@@ -23,6 +23,10 @@ static var _player_xp: int = 0
 ## Vida atual do monstro parceiro (-1 = cheia). A vida continua de uma batalha
 ## para a outra; com 0 ele nao luta ate ser curado (hospital ou pocao).
 static var _monster_hp: int = -1
+## Nivel, XP (dentro do nivel) e ataques do Lumon parceiro (LumonProgression).
+static var _monster_level: int = 1
+static var _monster_xp: int = 0
+static var _monster_moves: Array[StringName] = []
 
 
 ## Registra o monstro escolhido pelo jogador (chamado pela selecao inicial).
@@ -32,7 +36,7 @@ static func confirm_monster_selection(monster_id: StringName) -> bool:
 		return false
 	_selected_monster_id = monster_id
 	_selection_confirmed = true
-	_monster_hp = -1
+	_reset_partner()
 	return true
 
 
@@ -58,7 +62,7 @@ static func get_selected_monster() -> MonsterData:
 static func clear_selection() -> void:
 	_selected_monster_id = &""
 	_selection_confirmed = false
-	_monster_hp = -1
+	_reset_partner()
 
 
 ## Bau de almas da partida (capacidade 5); fonte unica para paineis e testes.
@@ -117,7 +121,7 @@ static func reset_progress() -> void:
 ## Vida maxima do monstro parceiro (0 sem monstro escolhido).
 static func get_monster_max_hp() -> int:
 	var monster := get_selected_monster()
-	return maxi(1, monster.base_hp) if monster != null else 0
+	return LumonProgression.max_hp_at(monster, _monster_level) if monster != null else 0
 
 
 ## Vida atual do monstro parceiro (cheia ate a primeira batalha).
@@ -155,3 +159,81 @@ static func heal_monster(amount: int) -> int:
 ## Cura completa (hospital). Devolve quanto curou.
 static func heal_monster_full() -> int:
 	return heal_monster(get_monster_max_hp())
+
+
+# ------------------------------------------------------------ nivel do parceiro
+
+static func _reset_partner() -> void:
+	_monster_hp = -1
+	_monster_level = 1
+	_monster_xp = 0
+	_monster_moves.clear()
+	if get_selected_monster() != null:
+		_monster_moves = LumonProgression.moves_at(get_selected_monster(), 1)
+
+
+## Nivel do Lumon parceiro (1..20).
+static func get_monster_level() -> int:
+	return _monster_level
+
+
+## XP dentro do nivel atual.
+static func get_monster_xp() -> int:
+	return _monster_xp
+
+
+## XP que falta juntar para o proximo nivel (0 no maximo).
+static func get_monster_xp_to_next() -> int:
+	return LumonProgression.xp_to_next(_monster_level)
+
+
+## Ataques que o parceiro leva para a batalha (copia).
+static func get_monster_moves() -> Array[StringName]:
+	if _monster_moves.is_empty() and get_selected_monster() != null:
+		_monster_moves = LumonProgression.moves_at(get_selected_monster(), _monster_level)
+	return _monster_moves.duplicate()
+
+
+## Coloca o parceiro num nivel (testes/depuracao): atributos e ataques do nivel,
+## vida cheia.
+static func set_monster_level(level: int) -> void:
+	_monster_level = LumonProgression.clamp_level(level)
+	_monster_xp = 0
+	_monster_hp = -1
+	_monster_moves.clear()
+	if get_selected_monster() != null:
+		_monster_moves = LumonProgression.moves_at(get_selected_monster(), _monster_level)
+
+
+## Soma XP ao parceiro e sobe de nivel quantas vezes couber. A cada nivel a
+## vida maxima cresce e a vida atual sobe junto; ataques novos entram na lista
+## (o mais fraco sai se passar de 4). Devolve {xp, levels, level, learned,
+## forgotten} com os ataques aprendidos e esquecidos.
+static func add_monster_xp(amount: int) -> Dictionary:
+	var result := {"xp": 0, "levels": 0, "level": _monster_level,
+		"learned": [] as Array[StringName], "forgotten": [] as Array[StringName]}
+	var monster := get_selected_monster()
+	if monster == null or amount <= 0 or _monster_level >= LumonProgression.max_level():
+		return result
+	result["xp"] = amount
+	_monster_xp += amount
+	var moves := get_monster_moves()
+	while _monster_level < LumonProgression.max_level() and _monster_xp >= get_monster_xp_to_next():
+		_monster_xp -= get_monster_xp_to_next()
+		var old_max := get_monster_max_hp()
+		var old_hp := get_monster_hp()
+		_monster_level += 1
+		result["levels"] = int(result["levels"]) + 1
+		if _monster_hp >= 0:
+			_monster_hp = clampi(old_hp + get_monster_max_hp() - old_max, 0, get_monster_max_hp())
+		for move_id: StringName in LumonProgression.moves_learned_between(monster, _monster_level - 1, _monster_level):
+			var dropped := LumonProgression.learn(moves, move_id)
+			if moves.has(move_id):
+				(result["learned"] as Array).append(move_id)
+			if dropped != &"" and dropped != move_id:
+				(result["forgotten"] as Array).append(dropped)
+	if _monster_level >= LumonProgression.max_level():
+		_monster_xp = 0
+	_monster_moves = moves
+	result["level"] = _monster_level
+	return result

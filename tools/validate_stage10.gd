@@ -115,7 +115,7 @@ func _check_inventory_panel() -> void:
 	panel.call("set_summary", 4, 250, "2/5")
 	_check((panel.get_node("Frame/DayLabel") as Label).text == "Dia 4"
 		and (panel.get_node("Frame/CoinsLabel") as Label).text == "250 moedas"
-		and (panel.get_node("Frame/SoulsLabel") as Label).text == "Monstros: 2/5",
+		and (panel.get_node("Frame/SoulsLabel") as Label).text == "Lumons: 2/5",
 		"resumo mostra dia, moedas e monstros capturados")
 	_check(panel.get_node_or_null("Frame/Tab_bag") != null and panel.get_node_or_null("Frame/Tab_monsters") != null
 		and panel.get_node_or_null("Frame/CloseButton") != null,

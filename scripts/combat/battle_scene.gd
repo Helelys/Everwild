@@ -169,6 +169,8 @@ const ELEMENT_COLORS := {
 
 ## Monstro adversario (id do catalogo). Controlado nos testes e pelos encontros da floresta.
 @export var opponent_id: StringName = MonsterCatalog.KAEDRON_ID
+## Nivel do Lumon adversario (main.gd sorteia pelos selvagens de dia/noite).
+@export var opponent_level: int = 1
 ## Intervalo (segundos) antes do turno automatico do adversario.
 @export var action_delay: float = 0.6
 ## Mochila do jogador (main.gd passa antes de abrir): o comando "Itens" gasta
@@ -208,6 +210,16 @@ var _item_button: Button
 ## True quando o monstro do jogador veio de GameState: a vida dele volta para
 ## GameState no fim da batalha.
 var _uses_game_state: bool = false
+## Lista de ataques (aberta por "Atacar" quando o Lumon sabe mais de um).
+var _move_buttons: Array[Button] = []
+var _move_back_button: Button
+var _moves_open: bool = false
+## Nivel ao lado da vida de cada lado e a barra de XP do jogador.
+var _enemy_level_label: Label
+var _player_level_label: Label
+var _xp_bar: ProgressBar
+## Resultado do XP da vitoria (GameState.add_monster_xp).
+var _xp_result: Dictionary = {}
 
 
 func _ready() -> void:
@@ -222,6 +234,21 @@ func _ready() -> void:
 	$ActionPanel.move_child(_item_button, _defend_button.get_index() + 1)
 	UiTheme.style_button(_item_button, 9, UiTheme.BUTTON_RADIUS_ROUNDED)
 	_item_button.pressed.connect(_on_item_pressed)
+	for i in LumonProgression.config().max_moves:
+		var move_button := Button.new()
+		move_button.name = "MoveButton%d" % i
+		move_button.focus_mode = Control.FOCUS_NONE
+		move_button.visible = false
+		$ActionPanel.add_child(move_button)
+		move_button.pressed.connect(_on_move_pressed.bind(i))
+		_move_buttons.append(move_button)
+	_move_back_button = Button.new()
+	_move_back_button.name = "MoveBackButton"
+	_move_back_button.text = "Voltar"
+	_move_back_button.focus_mode = Control.FOCUS_NONE
+	_move_back_button.visible = false
+	$ActionPanel.add_child(_move_back_button)
+	_move_back_button.pressed.connect(close_moves)
 	_attack_button.pressed.connect(_on_attack_pressed)
 	_defend_button.pressed.connect(_on_defend_pressed)
 	_return_button.pressed.connect(_on_return_pressed)
@@ -237,7 +264,7 @@ func _ready() -> void:
 func start_from_game_state() -> bool:
 	var player_monster: MonsterData = GameState.get_selected_monster()
 	if player_monster == null:
-		_show_unavailable("Nenhum monstro escolhido. Confirme a selecao inicial antes de batalhar.")
+		_show_unavailable("Nenhum Lumon escolhido. Confirme a selecao inicial antes de batalhar.")
 		return false
 	if GameState.is_monster_fainted():
 		_show_unavailable("%s esta sem forcas. Cure-o no hospital da cidade." % player_monster.display_name)
@@ -247,16 +274,20 @@ func start_from_game_state() -> bool:
 		_show_unavailable("Adversario '%s' nao existe no catalogo." % opponent_id)
 		return false
 	_uses_game_state = true
-	return start_battle(player_monster, opponent_monster, GameState.get_monster_hp())
+	return start_battle(player_monster, opponent_monster, GameState.get_monster_hp(),
+		GameState.get_monster_level(), GameState.get_monster_moves(), opponent_level)
 
 
 ## Inicia a batalha com dois monstros do catalogo (usado pelos testes e,
 ## futuramente, pelos encontros). Cria copias de batalha: o catalogo nao muda.
 ## `player_hp` >= 1 faz o monstro do jogador entrar com essa vida (a que
 ## sobrou da batalha anterior); -1 = vida cheia.
-func start_battle(player_monster: MonsterData, opponent_monster: MonsterData, player_hp: int = -1) -> bool:
-	var player_copy: BattleMonster = BattleMonster.from_monster_data(player_monster)
-	var opponent_copy: BattleMonster = BattleMonster.from_monster_data(opponent_monster)
+func start_battle(player_monster: MonsterData, opponent_monster: MonsterData, player_hp: int = -1,
+		player_level: int = 1, player_moves: Array[StringName] = [], enemy_level: int = 1) -> bool:
+	var player_copy: BattleMonster = BattleMonster.from_monster_data(player_monster, player_level, player_moves)
+	var opponent_copy: BattleMonster = BattleMonster.from_monster_data(opponent_monster, enemy_level)
+	_xp_result = {}
+	_moves_open = false
 	if player_copy != null and player_hp >= 1:
 		player_copy.hp = mini(player_hp, player_copy.max_hp)
 	if not _manager.battle_finished.is_connected(_on_battle_finished):
@@ -306,8 +337,43 @@ func get_error_message() -> String:
 	return _error_message
 
 
+## "Atacar": com um ataque so', ataca direto; com mais, abre a lista.
 func _on_attack_pressed() -> void:
+	var player: BattleMonster = _manager.get_player()
+	if player != null and player.moves.size() > 1:
+		open_moves()
+		return
 	_request_player_action(BattleManager.ACTION_ATTACK)
+
+
+## Abre a lista de ataques no painel de comandos (no turno do jogador).
+func open_moves() -> void:
+	if _resolving or not _manager.is_player_turn():
+		return
+	_moves_open = true
+	_refresh_ui()
+
+
+func close_moves() -> void:
+	_moves_open = false
+	_refresh_ui()
+
+
+func is_moves_open() -> bool:
+	return _moves_open
+
+
+## Usa o ataque da posicao `index` da lista (botao ou testes).
+func use_move(index: int) -> void:
+	var player: BattleMonster = _manager.get_player()
+	if player == null or index < 0 or index >= player.moves.size():
+		return
+	_moves_open = false
+	_request_player_move(player.moves[index])
+
+
+func _on_move_pressed(index: int) -> void:
+	use_move(index)
 
 
 func _on_defend_pressed() -> void:
@@ -346,10 +412,30 @@ func _can_use_potion() -> bool:
 	return get_potion_count() > 0 and player != null and player.hp < player.max_hp
 
 
-## Fim da batalha: a vida que sobrou volta para GameState (0 na derrota).
-func _on_battle_finished(_outcome: int) -> void:
-	if _uses_game_state and _manager.get_player() != null:
-		GameState.set_monster_hp(_manager.get_player().hp)
+## Fim da batalha: a vida que sobrou volta para GameState (0 na derrota) e,
+## na vitoria, o parceiro ganha XP (pode subir de nivel e aprender ataques).
+func _on_battle_finished(outcome: int) -> void:
+	_moves_open = false
+	if not _uses_game_state or _manager.get_player() == null:
+		return
+	var player: BattleMonster = _manager.get_player()
+	GameState.set_monster_hp(player.hp)
+	if outcome != BattleManager.Outcome.PLAYER_VICTORY:
+		return
+	_xp_result = GameState.add_monster_xp(LumonProgression.xp_reward(_manager.get_opponent().level))
+	if int(_xp_result.get("xp", 0)) > 0:
+		_manager.add_note("%s ganhou %d de XP." % [player.display_name, int(_xp_result["xp"])])
+	if int(_xp_result.get("levels", 0)) > 0:
+		_manager.add_note("%s subiu para o nivel %d!" % [player.display_name, int(_xp_result["level"])])
+	for move_id: StringName in _xp_result.get("learned", []):
+		_manager.add_note("%s aprendeu %s!" % [player.display_name, MoveCatalog.move_name(move_id)])
+	for move_id: StringName in _xp_result.get("forgotten", []):
+		_manager.add_note("%s esqueceu %s." % [player.display_name, MoveCatalog.move_name(move_id)])
+
+
+## XP ganho nesta batalha (vazio antes da vitoria).
+func get_xp_result() -> Dictionary:
+	return _xp_result
 
 
 func _on_return_pressed() -> void:
@@ -371,6 +457,19 @@ func _request_player_action(action: StringName) -> void:
 		result = _manager.player_attack()
 	else:
 		result = _manager.player_defend()
+	await _after_player_result(result)
+
+
+## Usa um ataque da lista e, se a batalha continuar, o turno do adversario.
+func _request_player_move(move_id: StringName) -> void:
+	if _resolving or _manager == null or not _manager.is_player_turn():
+		return
+	_resolving = true
+	_refresh_ui()
+	await _after_player_result(_manager.player_use_move(move_id))
+
+
+func _after_player_result(result: Dictionary) -> void:
 	_refresh_ui()
 	_play_action_anims(result)
 	if not result.get("performed", false) or _manager.is_finished():
@@ -469,6 +568,17 @@ func _refresh_side(monster: BattleMonster, sprite: TextureRect, anim: AnimatedSp
 	bar.value = float(monster.hp)
 	bar.add_theme_stylebox_override("fill", UiTheme.hp_fill(monster.get_hp_ratio()))
 	hp_label.text = "HP %d/%d" % [monster.hp, monster.max_hp]
+	var level_label: Label = _player_level_label if bar == _player_hp_bar else _enemy_level_label
+	if level_label != null:
+		var shown_level: int = monster.level
+		if bar == _player_hp_bar and _uses_game_state:
+			shown_level = GameState.get_monster_level()
+		level_label.text = "Nv. %d" % shown_level
+	if bar == _player_hp_bar and _xp_bar != null:
+		var level := GameState.get_monster_level() if _uses_game_state else monster.level
+		var needed := LumonProgression.xp_to_next(level)
+		_xp_bar.visible = _uses_game_state
+		_xp_bar.value = float(GameState.get_monster_xp()) / float(needed) if needed > 0 else 1.0
 
 
 func _refresh_messages() -> void:
@@ -495,15 +605,34 @@ func _refresh_actions() -> void:
 	_item_button.text = "Itens (%d)" % get_potion_count()
 	_item_button.disabled = not player_can_act or not _can_use_potion()
 	# No fim da batalha o painel de comandos mostra so' o resultado e o "Voltar".
-	_attack_button.visible = not finished
-	_defend_button.visible = not finished
-	_item_button.visible = not finished
+	var moves_open: bool = _moves_open and not finished
+	_attack_button.visible = not finished and not moves_open
+	_defend_button.visible = not finished and not moves_open
+	_item_button.visible = not finished and not moves_open
+	var player: BattleMonster = _manager.get_player()
+	for index in _move_buttons.size():
+		var button := _move_buttons[index]
+		var has_move: bool = player != null and index < player.moves.size()
+		button.visible = moves_open and has_move
+		button.disabled = not player_can_act
+		if has_move:
+			var move_id: StringName = player.moves[index]
+			button.text = "%s\n%s" % [MoveCatalog.move_name(move_id), MoveCatalog.move_summary(move_id)]
+			button.add_theme_color_override("font_color",
+				ELEMENT_COLORS.get(MoveCatalog.move_element(move_id), Palette.TEXT_LIGHT).lerp(Palette.TEXT_LIGHT, 0.45))
+	_move_back_button.visible = moves_open
 	_return_button.visible = finished
 	_return_button.disabled = not finished
 	if finished:
 		_result_label.visible = true
 		if _manager.get_outcome() == BattleManager.Outcome.PLAYER_VICTORY:
 			_result_label.text = "Vitoria! %s venceu a batalha." % _manager.get_player().display_name
+			if int(_xp_result.get("levels", 0)) > 0:
+				_result_label.text = "Vitoria! %s subiu para o nivel %d!" % [_manager.get_player().display_name,
+					int(_xp_result["level"])]
+			elif int(_xp_result.get("xp", 0)) > 0:
+				_result_label.text = "Vitoria! %s ganhou %d de XP." % [_manager.get_player().display_name,
+					int(_xp_result["xp"])]
 			_result_label.add_theme_color_override("font_color", Palette.TEXT_GOLD)
 		else:
 			_result_label.text = "Derrota... %s foi derrotado." % _manager.get_player().display_name
@@ -612,6 +741,61 @@ func _apply_layout() -> void:
 	_result_label.add_theme_font_size_override("font_size", UiTheme.FONT_SIZE_BODY)
 	_place(_return_button, Rect2(22, 10 + COMMAND_ROW, ACTION_PANEL_RECT.size.x - 52, COMMAND_ROW - 4))
 	_style_command(_return_button)
+	# Lista de ataques: grade 2x2 e "Voltar" embaixo.
+	var col_w: float = (ACTION_PANEL_RECT.size.x - 36.0) * 0.5
+	for index in _move_buttons.size():
+		var button := _move_buttons[index]
+		_place(button, Rect2(14 + (index % 2) * (col_w + 6.0), 6 + (index / 2) * 27, col_w, 25))
+		_style_move(button)
+	_place(_move_back_button, Rect2(14, 62, ACTION_PANEL_RECT.size.x - 36, 20))
+	_style_command(_move_back_button)
+	_move_back_button.add_theme_font_size_override("font_size", UiTheme.FONT_SIZE_BODY)
+	# Nivel de cada lado (na linha da vida) e a barra de XP do jogador.
+	_enemy_level_label = _level_label(enemy_panel, _enemy_hp_label)
+	_player_level_label = _level_label(player_panel, _player_hp_label)
+	_xp_bar = ProgressBar.new()
+	_xp_bar.name = "XpBar"
+	_xp_bar.show_percentage = false
+	_xp_bar.min_value = 0.0
+	_xp_bar.max_value = 1.0
+	_xp_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_xp_bar.add_theme_stylebox_override("background", UiTheme.hp_background())
+	var xp_fill := StyleBoxFlat.new()
+	xp_fill.bg_color = Palette.ELEM_WATER
+	_xp_bar.add_theme_stylebox_override("fill", xp_fill)
+	_place(_xp_bar, Rect2(_player_hp_bar.position.x, _player_hp_bar.position.y + 19, _player_hp_bar.size.x, 2))
+	player_panel.add_child(_xp_bar)
+
+
+## "Nv. N" a esquerda, na mesma linha do texto de vida.
+func _level_label(panel: Control, hp_label: Label) -> Label:
+	var label := Label.new()
+	label.name = "LevelLabel"
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_place(label, Rect2(hp_label.position.x, hp_label.position.y + 1, hp_label.size.x * 0.5, hp_label.size.y))
+	label.add_theme_font_size_override("font_size", UiTheme.FONT_SIZE_SMALL)
+	label.add_theme_color_override("font_color", Palette.TEXT_GOLD)
+	panel.add_child(label)
+	return label
+
+
+## Botao de ataque: nome em cima e o elemento/poder embaixo, com a cor do elemento.
+func _style_move(button: Button) -> void:
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.add_theme_font_size_override("font_size", UiTheme.FONT_SIZE_SMALL)
+	for state: String in ["normal", "hover", "pressed", "focus", "disabled"]:
+		var box := StyleBoxFlat.new()
+		box.bg_color = Palette.WOOD_DEEP if state != "hover" else Palette.WOOD_SHADE
+		box.border_color = Palette.GOLD_SHADE if state != "hover" else Palette.GOLD
+		box.set_border_width_all(1)
+		box.set_corner_radius_all(2)
+		box.content_margin_left = 4
+		box.content_margin_top = 1
+		box.content_margin_bottom = 1
+		button.add_theme_stylebox_override(state, box)
+	button.add_theme_color_override("font_color", Palette.TEXT_LIGHT)
+	button.add_theme_color_override("font_hover_color", Palette.TEXT_GOLD)
+	button.add_theme_color_override("font_disabled_color", Palette.TEXT_DISABLED)
 
 
 func _place(control: Control, rect: Rect2) -> void:
