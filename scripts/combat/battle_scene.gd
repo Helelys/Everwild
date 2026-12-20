@@ -119,7 +119,8 @@ const ANIM_LAYOUT := {
 	MonsterCatalog.THALASSOR_ID: {"scale": 1.0, "position": Vector2(120.0, 30.0)},
 	MonsterCatalog.NYMBRYALIS_ID: {"scale": 1.0, "position": Vector2(120.0, 30.0)},
 	MonsterCatalog.ZARVETH_ID: {"scale": 1.0, "position": Vector2(120.0, 30.0)},
-	MonsterCatalog.CALDRAK_ID: {"scale": 1.0, "position": Vector2(120.0, 30.0)},
+	# Caldrak (arte de referencia, 2026-12-20): quadro 128x128 como Nerith.
+	MonsterCatalog.CALDRAK_ID: {"scale": 1.0, "position": Vector2(120.0, 6.0)},
 	MonsterCatalog.MORVANE_ID: {"scale": 1.0, "position": Vector2(120.0, 30.0)},
 	MonsterCatalog.VERDARYN_ID: {"scale": 1.0, "position": Vector2(120.0, 30.0)},
 	MonsterCatalog.RAVOK_ID: {"scale": 1.0, "position": Vector2(120.0, 30.0)},
@@ -134,7 +135,6 @@ const FACES_RIGHT := {
 	MonsterCatalog.THALASSOR_ID: true,
 	MonsterCatalog.NYMBRYALIS_ID: true,
 	MonsterCatalog.ZARVETH_ID: true,
-	MonsterCatalog.CALDRAK_ID: true,
 	MonsterCatalog.MORVANE_ID: true,
 	MonsterCatalog.VERDARYN_ID: true,
 	MonsterCatalog.RAVOK_ID: true,

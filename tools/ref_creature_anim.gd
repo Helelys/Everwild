@@ -34,6 +34,8 @@ const CREATURES := {
 		"frame": 128, "feet": 120, "attack_dx": -6},
 	&"kaedron": {"poses": "res://art_src/pxl/out_kaedron/sprites/", "prefix": "ka_",
 		"frame": 96, "feet": 88, "attack_dx": -4},
+	&"caldrak": {"poses": "res://art_src/pxl/out_caldrak/sprites/", "prefix": "cd_",
+		"frame": 128, "feet": 120, "attack_dx": -8},
 }
 
 
