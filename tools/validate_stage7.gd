@@ -52,10 +52,14 @@ const DUAL_ELEMENTS := {
 ## descrever a arte aprovada (urso-panda do bambu, sapo samurai, ninja robo).
 const RAVOK_DESCRIPTION := "Urso-panda robusto e brincalhao que vive entre os bambus." \
 	+ " Forte, calmo e adora brincar com a haste."
-const MYRTHALIS_DESCRIPTION := "Sapo samurai dos brejos com armadura de vitoria-regia." \
-	+ " Disciplinado, luta com espada de bambu e lamina de agua."
-const DRAEVEN_DESCRIPTION := "Ninja robo de aco escuro, com fornalha incandescente no peito." \
-	+ " Bracos longos, cauda preensil e lenco de fumaca."
+## Em 2026-12-20 a Myrthalis ganhou a arte de referencia do usuario (raposa de
+## folhas e agua) e a descricao nova.
+const MYRTHALIS_DESCRIPTION := "Raposa dos brejos coberta de folhas, com cristais de agua no corpo" \
+	+ " e uma onda na cauda. Calma, cuida das nascentes da mata."
+## Em 2026-12-20 o Draeven ganhou a arte de referencia do usuario (fera de
+## chamas) e a descricao nova.
+const DRAEVEN_DESCRIPTION := "Fera de pelo escuro com uma juba de chamas e a cauda em fogo." \
+	+ " Orgulhosa e veloz, deixa brasas por onde passa."
 
 var _failures := 0
 var _catalog_snapshot: Dictionary = {}

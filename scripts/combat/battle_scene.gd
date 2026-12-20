@@ -116,9 +116,12 @@ const ANIM_LAYOUT := {
 	# Sylvarn e Kaedron (arte de referencia): quadros 128 e 96, como Nerith e Varkhan.
 	MonsterCatalog.SYLVARN_ID: {"scale": 1.0, "position": Vector2(120.0, 6.0)},
 	MonsterCatalog.KAEDRON_ID: {"scale": 1.0, "position": Vector2(120.0, 22.0)},
-	MonsterCatalog.THALASSOR_ID: {"scale": 1.0, "position": Vector2(120.0, 30.0)},
-	MonsterCatalog.NYMBRYALIS_ID: {"scale": 1.0, "position": Vector2(120.0, 30.0)},
-	MonsterCatalog.ZARVETH_ID: {"scale": 1.0, "position": Vector2(120.0, 30.0)},
+	# Thalassor (arte de referencia, 2026-12-20): quadro 128x128 como Caldrak.
+	MonsterCatalog.THALASSOR_ID: {"scale": 1.0, "position": Vector2(120.0, 6.0)},
+	# Nymbryalis (arte de referencia, 2026-12-20): quadro 128x128 como Caldrak.
+	MonsterCatalog.NYMBRYALIS_ID: {"scale": 1.0, "position": Vector2(120.0, 6.0)},
+	# Zarveth (arte de referencia, 2026-12-20): quadro 128x128 como Caldrak.
+	MonsterCatalog.ZARVETH_ID: {"scale": 1.0, "position": Vector2(120.0, 6.0)},
 	# Caldrak (arte de referencia, 2026-12-20): quadro 128x128 como Nerith.
 	MonsterCatalog.CALDRAK_ID: {"scale": 1.0, "position": Vector2(120.0, 6.0)},
 	# Morvane (arte de referencia, 2026-12-20): quadro 128x128 como Caldrak.
@@ -129,18 +132,15 @@ const ANIM_LAYOUT := {
 	MonsterCatalog.RAVOK_ID: {"scale": 1.0, "position": Vector2(120.0, 6.0)},
 	# Elarion (arte de referencia, 2026-12-20): quadro 128x128 como Caldrak.
 	MonsterCatalog.ELARION_ID: {"scale": 1.0, "position": Vector2(120.0, 6.0)},
-	MonsterCatalog.MYRTHALIS_ID: {"scale": 1.0, "position": Vector2(120.0, 30.0)},
-	MonsterCatalog.DRAEVEN_ID: {"scale": 1.0, "position": Vector2(120.0, 30.0)},
+	# Myrthalis (arte de referencia, 2026-12-20): quadro 128x128 como Caldrak.
+	MonsterCatalog.MYRTHALIS_ID: {"scale": 1.0, "position": Vector2(120.0, 6.0)},
+	# Draeven (arte de referencia, 2026-12-20): quadro 128x128 como Caldrak.
+	MonsterCatalog.DRAEVEN_ID: {"scale": 1.0, "position": Vector2(120.0, 6.0)},
 }
 ## Criaturas desenhadas de perfil, olhando para a direita (para o adversario
 ## quando estao do lado do jogador). Do lado do adversario elas sao espelhadas
 ## com flip_h (PX-09 permite) para olharem para o jogador.
 const FACES_RIGHT := {
-	MonsterCatalog.THALASSOR_ID: true,
-	MonsterCatalog.NYMBRYALIS_ID: true,
-	MonsterCatalog.ZARVETH_ID: true,
-	MonsterCatalog.MYRTHALIS_ID: true,
-	MonsterCatalog.DRAEVEN_ID: true,
 }
 ## HUD flutuante (coordenadas da tela base 640x360).
 const ENEMY_PANEL_RECT := Rect2(396, 8, 236, 60)

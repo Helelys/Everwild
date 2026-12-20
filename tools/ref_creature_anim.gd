@@ -44,6 +44,16 @@ const CREATURES := {
 		"frame": 128, "feet": 120, "attack_dx": -8},
 	&"ravok": {"poses": "res://art_src/pxl/out_ravok/sprites/", "prefix": "rv_",
 		"frame": 128, "feet": 120, "attack_dx": -8},
+	&"myrthalis": {"poses": "res://art_src/pxl/out_myrthalis/sprites/", "prefix": "my_",
+		"frame": 128, "feet": 120, "attack_dx": -8},
+	&"draeven": {"poses": "res://art_src/pxl/out_draeven/sprites/", "prefix": "dv_",
+		"frame": 128, "feet": 120, "attack_dx": -8},
+	&"thalassor": {"poses": "res://art_src/pxl/out_thalassor/sprites/", "prefix": "th_",
+		"frame": 128, "feet": 120, "attack_dx": -6},
+	&"nymbryalis": {"poses": "res://art_src/pxl/out_nymbryalis/sprites/", "prefix": "ny_",
+		"frame": 128, "feet": 120, "attack_dx": -6},
+	&"zarveth": {"poses": "res://art_src/pxl/out_zarveth/sprites/", "prefix": "zv_",
+		"frame": 128, "feet": 120, "attack_dx": -6},
 }
 
 
