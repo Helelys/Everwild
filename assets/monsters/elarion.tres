@@ -7,10 +7,8 @@
 script = ExtResource("1_ws13u")
 id = &"elarion"
 display_name = "Elarion"
-element = 2
-has_secondary_element = true
-secondary_element = 0
-description = "Gota de luz com aureola dourada. Dizem que nasce onde o sol beija o rio."
+element = 1
+description = "Espirito das flores do campo, coberto de folhas e com uma flor rosa na cabeca. Alegre, espalha petalas por onde corre."
 sprite = ExtResource("2_ragl1")
 base_hp = 24
 base_attack = 7

@@ -36,6 +36,14 @@ const CREATURES := {
 		"frame": 96, "feet": 88, "attack_dx": -4},
 	&"caldrak": {"poses": "res://art_src/pxl/out_caldrak/sprites/", "prefix": "cd_",
 		"frame": 128, "feet": 120, "attack_dx": -8},
+	&"verdaryn": {"poses": "res://art_src/pxl/out_verdaryn/sprites/", "prefix": "vd_",
+		"frame": 128, "feet": 120, "attack_dx": -8},
+	&"elarion": {"poses": "res://art_src/pxl/out_elarion/sprites/", "prefix": "el_",
+		"frame": 128, "feet": 120, "attack_dx": -8},
+	&"morvane": {"poses": "res://art_src/pxl/out_morvane/sprites/", "prefix": "mv_",
+		"frame": 128, "feet": 120, "attack_dx": -8},
+	&"ravok": {"poses": "res://art_src/pxl/out_ravok/sprites/", "prefix": "rv_",
+		"frame": 128, "feet": 120, "attack_dx": -8},
 }
 
 

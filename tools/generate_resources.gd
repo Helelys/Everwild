@@ -161,10 +161,9 @@ const MONSTER_SPECS: Array[Dictionary] = [
 	{
 		"id": &"elarion",
 		"display_name": "Elarion",
-		"element": "water",
-		"secondary_element": "fire",
+		"element": "grass",
 		"soul_chance": 45,
-		"description": "Gota de luz com aureola dourada. Dizem que nasce onde o sol beija o rio.",
+		"description": "Espirito das flores do campo, coberto de folhas e com uma flor rosa na cabeca. Alegre, espalha petalas por onde corre.",
 		"texture": "res://assets/monsters/elarion.png",
 		"resource": "res://assets/monsters/elarion.tres",
 		"hp": 24,

@@ -20,7 +20,7 @@ const FOREST_SCENE_PATH := "res://scenes/world/regions/forest.tscn"
 const EXPECTED_MONSTER_COUNT := 14
 const EXPECTED_STARTER_COUNT := 4
 const EXPECTED_WILD_COUNT := 10
-const EXPECTED_DUAL_COUNT := 3
+const EXPECTED_DUAL_COUNT := 2
 const EXPECTED_DAY_ENTRIES := 7
 const EXPECTED_NIGHT_ENTRIES := 6
 const EXPECTED_PATCH_CELLS := 70
@@ -42,9 +42,9 @@ const DAY_CHANCE := 1.0
 ## correcao de catalogo pos-Lote 2: virou criatura de elemento unico (Agua).
 ## Na correcao pos-Lote 4 o Draeven trocou o secundario Agua por Normal
 ## (continua dual, Fogo / Normal). Em 2026-12-19 a Nerith virou so' Agua
-## (agua-viva, pedido do usuario).
+## (agua-viva, pedido do usuario). Em 2026-12-20 o Elarion virou so' Grama
+## (arte de folhas e flores, pedido do usuario).
 const DUAL_ELEMENTS := {
-	MonsterCatalog.ELARION_ID: "Água / Fogo",
 	MonsterCatalog.MYRTHALIS_ID: "Água / Grama",
 	MonsterCatalog.DRAEVEN_ID: "Fogo / Normal",
 }
@@ -296,11 +296,11 @@ func _check_catalog() -> void:
 			labels_ok = false
 	_check(dual_ok and _count_dual() == EXPECTED_DUAL_COUNT
 		and all.size() - _count_dual() == EXPECTED_MONSTER_COUNT - EXPECTED_DUAL_COUNT,
-		"4 criaturas duais (Nerith, Elarion, Myrthalis, Draeven) e 10 de elemento unico")
+		"2 criaturas duais (Myrthalis, Draeven) e 12 de elemento unico")
 	_check(labels_ok and _element_name(MonsterCatalog.DRAEVEN_ID) == "Fogo / Normal"
 		and _element_name(MonsterCatalog.MYRTHALIS_ID) == "Água / Grama"
 		and _element_name(MonsterCatalog.RAVOK_ID) == "Normal"
-		and _element_name(MonsterCatalog.ELARION_ID) == "Água / Fogo"
+		and _element_name(MonsterCatalog.ELARION_ID) == "Grama"
 		and _element_name(MonsterCatalog.VARKHAN_ID) == "Fogo"
 		and _element_name(MonsterCatalog.KAEDRON_ID) == "Normal"
 		and _element_name(MonsterCatalog.THALASSOR_ID) == "Água"
@@ -583,6 +583,16 @@ func _check_game_state_progress() -> void:
 		"GameState expoe sempre o mesmo bau de almas da partida")
 	GameState.clear_souls()
 	_check(bag_b.is_empty(), "GameState.clear_souls esvazia o bau compartilhado")
+
+## Semente em que o primeiro selvagem diurno sai no nivel 1: a batalha do
+## Kaedron (nivel 1) fica deterministica.
+func _find_wild_level_seed() -> int:
+	for candidate in range(1, 5000):
+		var rng := RandomNumberGenerator.new()
+		rng.seed = candidate
+		if LumonProgression.roll_wild_level(rng, false) == 1:
+			return candidate
+	return 0
 
 func _find_reward_seed(chance: int) -> int:
 	for candidate in range(1, 5000):
@@ -1018,6 +1028,7 @@ func _check_main_flow() -> void:
 	_grass.check_interval = 0.1
 	_grass.set_night(false)
 	_grass.set_rng_seed(123)
+	_main.set_wild_level_seed(_find_wild_level_seed())
 	await _check_wild_victory()
 	await _check_wild_defeat()
 

@@ -121,10 +121,14 @@ const ANIM_LAYOUT := {
 	MonsterCatalog.ZARVETH_ID: {"scale": 1.0, "position": Vector2(120.0, 30.0)},
 	# Caldrak (arte de referencia, 2026-12-20): quadro 128x128 como Nerith.
 	MonsterCatalog.CALDRAK_ID: {"scale": 1.0, "position": Vector2(120.0, 6.0)},
-	MonsterCatalog.MORVANE_ID: {"scale": 1.0, "position": Vector2(120.0, 30.0)},
-	MonsterCatalog.VERDARYN_ID: {"scale": 1.0, "position": Vector2(120.0, 30.0)},
-	MonsterCatalog.RAVOK_ID: {"scale": 1.0, "position": Vector2(120.0, 30.0)},
-	MonsterCatalog.ELARION_ID: {"scale": 1.0, "position": Vector2(120.0, 30.0)},
+	# Morvane (arte de referencia, 2026-12-20): quadro 128x128 como Caldrak.
+	MonsterCatalog.MORVANE_ID: {"scale": 1.0, "position": Vector2(120.0, 6.0)},
+	# Verdaryn (arte de referencia, 2026-12-20): quadro 128x128 como Caldrak.
+	MonsterCatalog.VERDARYN_ID: {"scale": 1.0, "position": Vector2(120.0, 6.0)},
+	# Ravok (arte de referencia, 2026-12-20): quadro 128x128 como Caldrak.
+	MonsterCatalog.RAVOK_ID: {"scale": 1.0, "position": Vector2(120.0, 6.0)},
+	# Elarion (arte de referencia, 2026-12-20): quadro 128x128 como Caldrak.
+	MonsterCatalog.ELARION_ID: {"scale": 1.0, "position": Vector2(120.0, 6.0)},
 	MonsterCatalog.MYRTHALIS_ID: {"scale": 1.0, "position": Vector2(120.0, 30.0)},
 	MonsterCatalog.DRAEVEN_ID: {"scale": 1.0, "position": Vector2(120.0, 30.0)},
 }
@@ -135,10 +139,6 @@ const FACES_RIGHT := {
 	MonsterCatalog.THALASSOR_ID: true,
 	MonsterCatalog.NYMBRYALIS_ID: true,
 	MonsterCatalog.ZARVETH_ID: true,
-	MonsterCatalog.MORVANE_ID: true,
-	MonsterCatalog.VERDARYN_ID: true,
-	MonsterCatalog.RAVOK_ID: true,
-	MonsterCatalog.ELARION_ID: true,
 	MonsterCatalog.MYRTHALIS_ID: true,
 	MonsterCatalog.DRAEVEN_ID: true,
 }

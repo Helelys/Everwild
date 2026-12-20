@@ -143,8 +143,8 @@ func _check_moves() -> void:
 	var at15 := LumonProgression.moves_at(varkhan, 15)
 	_check(at15.size() == 4 and at15.has(&"inferno") and at15.has(&"flame") and not at15.has(&"tackle"),
 		"nivel 15: 4 ataques, Investida (mais fraca) saiu")
-	var dual := _monster(MonsterCatalog.ELARION_ID)
-	_check(dual != null and dual.is_dual_element(), "Elarion tem dois elementos")
+	var dual := _monster(MonsterCatalog.MYRTHALIS_ID)
+	_check(dual != null and dual.is_dual_element(), "Myrthalis tem dois elementos")
 	if dual != null:
 		var learned3 := LumonProgression.moves_learned_between(dual, 1, 3)
 		_check(learned3.size() == 2, "duplo aprende os ataques dos dois elementos (2 no nivel 3)")

@@ -492,6 +492,11 @@ func get_reward_manager() -> SoulRewardManager:
 	return _reward_manager
 
 
+## Fixa a semente do sorteio do nivel dos selvagens (testes deterministicos).
+func set_wild_level_seed(seed_value: int) -> void:
+	_wild_rng.seed = seed_value
+
+
 ## No de encontros (GrassEncounter) da regiao atual, ou null.
 func _current_encounter_node() -> Node:
 	var region := _regions.get_current_instance()
