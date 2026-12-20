@@ -101,9 +101,20 @@ func _ready() -> void:
 		_connect_region(current)
 	_clock.time_changed.connect(_on_time_changed)
 	_clock.day_ended.connect(_on_day_ended)
+	Achievements.add_listener(_on_achievement_unlocked)
 	_begin_new_game_if_needed()
 	_play_region_music()
 	_refresh_time_of_day()
+
+
+func _exit_tree() -> void:
+	Achievements.remove_listener(_on_achievement_unlocked)
+
+
+## Conquista nova: aviso dourado na HUD.
+func _on_achievement_unlocked(id: StringName) -> void:
+	if _ui != null and is_instance_valid(_ui):
+		_ui.show_achievement(id)
 
 
 func _process(_delta: float) -> void:
@@ -193,6 +204,7 @@ func _end_day(passed_out: bool) -> void:
 		_energy.restore_after_pass_out()
 	else:
 		_energy.refill()
+		Achievements.unlock(&"first_sleep")
 	if _regions.get_current_region_id() != RegionCatalog.CABIN_ID or _regions.get_current_spawn_id() != BED_SPAWN:
 		_regions.change_region(RegionCatalog.CABIN_ID, BED_SPAWN)
 	else:
@@ -237,6 +249,7 @@ func _begin_new_game_if_needed() -> void:
 	_refresh_quest()
 	if GameState.is_selection_confirmed():
 		return
+	Achievements.reset()
 	# Partida nova: acorda dentro da cabana, ao lado da cama. Deferido para
 	# rodar depois do inicio (tambem deferido) do RegionManager.
 	_regions.change_region.call_deferred(RegionCatalog.CABIN_ID, BED_SPAWN)
@@ -257,6 +270,7 @@ func _on_monster_selected(monster_id: StringName) -> void:
 	if not GameState.confirm_monster_selection(monster_id):
 		return
 	_refresh_quest()
+	Achievements.unlock(&"first_lumon")
 	var monster := GameState.get_selected_monster()
 	if monster != null:
 		_ui.show_notice("%s agora e' o seu parceiro! Missao cumprida." % monster.display_name, 4.5)
@@ -450,6 +464,7 @@ func place_totem() -> Dictionary:
 	totem.setup(field, center)
 	totem.interaction_requested.connect(Callable(_ui, "open_totem_panel"))
 	_inventory.remove_item(ItemData.FARM_TOTEM, 1)
+	Achievements.unlock(&"first_totem")
 	return {"performed": true, "message": "Totem fincado! Coloque um rubi e sementes nele.", "totem": totem}
 
 
@@ -511,6 +526,8 @@ func _on_totem_pull_requested(totem: FarmTotem) -> void:
 
 func _on_harvested(item_id: StringName, amount: int) -> void:
 	var added: int = _inventory.add_item(item_id, amount)
+	if added > 0:
+		Achievements.unlock(&"first_harvest")
 	if added < amount and _ui != null:
 		_ui.show_notice("Mochila cheia! %d item(ns) ficaram de fora." % (amount - added))
 
@@ -639,7 +656,12 @@ func _on_wild_battle_return_requested(outcome: int) -> void:
 	_set_player_control(true)
 	_play_region_music()
 	if outcome == BattleManager.Outcome.PLAYER_VICTORY:
+		Achievements.unlock(&"first_victory")
+		if _clock.is_night():
+			Achievements.unlock(&"night_victory")
 		_resolve_wild_victory(monster_id)
+	elif outcome == BattleManager.Outcome.FLED:
+		Achievements.unlock(&"first_flee")
 	elif outcome == BattleManager.Outcome.PLAYER_DEFEAT and GameState.get_selected_monster() != null:
 		_last_fainted_notice = Time.get_ticks_msec() / 1000.0
 		_ui.show_notice("%s desmaiou! Leve-o ao hospital da cidade." % GameState.get_selected_monster().display_name)
@@ -657,5 +679,9 @@ func _resolve_wild_victory(monster_id: StringName) -> void:
 	var result: Dictionary = _reward_manager.roll_reward(
 			monster_id, GameState.get_soul_inventory(), GameState.get_player_level())
 	GameState.add_battle_xp(SoulRewardManager.xp_reward_for(monster))
+	if bool(result.get("found", false)):
+		Achievements.unlock(&"first_soul")
+	if GameState.get_soul_inventory().is_full():
+		Achievements.unlock(&"full_chest")
 	if _ui.has_method("show_soul_reward"):
 		_ui.call("show_soul_reward", result)

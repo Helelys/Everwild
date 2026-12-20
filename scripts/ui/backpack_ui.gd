@@ -14,14 +14,16 @@ const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 ## Abas na ordem em que aparecem.
 const TAB_BAG: StringName = &"bag"
 const TAB_MONSTERS: StringName = &"monsters"
+const TAB_ACHIEVEMENTS: StringName = &"achievements"
 const TAB_SIZE := Vector2(26, 20)
 const TAB_GAP := 2
 const CLOSE_SIZE := Vector2(16, 16)
 const TAB_ICONS := {
 	TAB_BAG: "res://assets/farming/harvest_carrot.png",
 	TAB_MONSTERS: "res://assets/ui/ruby.png",
+	TAB_ACHIEVEMENTS: "res://assets/ui/trophy.png",
 }
-const TAB_HINTS := {TAB_BAG: "Mochila (I)", TAB_MONSTERS: "Lumons (R)"}
+const TAB_HINTS := {TAB_BAG: "Mochila (I)", TAB_MONSTERS: "Lumons (R)", TAB_ACHIEVEMENTS: "Conquistas"}
 
 
 ## Moldura centralizada no painel. Emite tab_pressed(tab) via o sinal do
@@ -39,7 +41,7 @@ static func build_frame(panel: Control, frame_size: Vector2, divider_y: int, act
 	frame.mouse_filter = Control.MOUSE_FILTER_STOP
 	panel.add_child(frame)
 	var x := 10
-	for tab: StringName in [TAB_BAG, TAB_MONSTERS]:
+	for tab: StringName in [TAB_BAG, TAB_MONSTERS, TAB_ACHIEVEMENTS]:
 		var button := TabArt.new()
 		button.name = "Tab_" + String(tab)
 		button.active = tab == active_tab

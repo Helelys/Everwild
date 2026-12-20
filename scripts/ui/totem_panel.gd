@@ -156,6 +156,8 @@ func take_harvest() -> int:
 		return 0
 	var added := _inventory.add_item(_totem.get_harvest_item(), amount)
 	_totem.restore_harvest(amount - added)
+	if added > 0:
+		Achievements.unlock(&"first_harvest")
 	if added < amount:
 		_message.text = "Mochila cheia! Pegou %d." % added
 	else:

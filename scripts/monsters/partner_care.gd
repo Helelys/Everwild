@@ -18,6 +18,7 @@ static func use_potion(inventory: Inventory) -> Dictionary:
 	if GameState.is_monster_hp_full():
 		return {"performed": false, "message": "%s ja esta com a vida cheia." % monster.display_name}
 	inventory.remove_item(ItemData.POTION, 1)
+	Achievements.unlock(&"first_potion")
 	var healed := GameState.heal_monster(ItemData.heal_amount(ItemData.POTION))
 	return {"performed": true, "healed": healed,
 		"message": "%s recuperou %d de vida (%d/%d)." % [monster.display_name, healed,

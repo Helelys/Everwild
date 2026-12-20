@@ -40,6 +40,15 @@ const QUEST_RECT := Rect2(452, 34, 182, 38)
 
 var _quest_plate: Control
 var _quest_label: Label
+## Aviso de conquista (2026-12-20): placa escura com o trofeu, logo abaixo do
+## aviso comum, no alto da tela. Varias conquistas seguidas fazem fila.
+const ACHIEVEMENT_RECT := Rect2(220, 32, 200, 30)
+const ACHIEVEMENT_DURATION: float = 4.0
+const TROPHY_ICON := preload("res://assets/ui/trophy.png")
+var _achievement_plate: Control
+var _achievement_name: Label
+var _achievement_queue: Array[String] = []
+var _achievement_remaining: float = 0.0
 
 
 func _ready() -> void:
@@ -55,6 +64,7 @@ func _ready() -> void:
 		360 - ENERGY_BAR_SIZE.y - ENERGY_BAR_MARGIN)
 	add_child(_energy_bar)
 	_build_quest_plate()
+	_build_achievement_plate()
 	# Opcoes > Jogo > "Mostrar dicas de teclas" liga/desliga a placa de dicas.
 	var settings := GameSettings.instance(self)
 	if settings != null:
@@ -93,6 +103,62 @@ func _build_quest_plate() -> void:
 	_quest_plate.visible = false
 
 
+func _build_achievement_plate() -> void:
+	_achievement_plate = HudPlateScript.new()
+	_achievement_plate.name = "AchievementPlate"
+	_achievement_plate.set("style", 1)
+	_achievement_plate.position = ACHIEVEMENT_RECT.position
+	_achievement_plate.size = ACHIEVEMENT_RECT.size
+	add_child(_achievement_plate)
+	var icon := TextureRect.new()
+	icon.name = "Trophy"
+	icon.texture = TROPHY_ICON
+	icon.position = Vector2(6, 7)
+	icon.size = Vector2(16, 16)
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_achievement_plate.add_child(icon)
+	var caption := Label.new()
+	caption.name = "Caption"
+	caption.text = "Conquista desbloqueada!"
+	caption.position = Vector2(26, 3)
+	caption.size = Vector2(ACHIEVEMENT_RECT.size.x - 32, 11)
+	caption.add_theme_font_size_override("font_size", 7)
+	caption.add_theme_color_override("font_color", Palette.GOLD)
+	caption.add_theme_constant_override("outline_size", 0)
+	_achievement_plate.add_child(caption)
+	_achievement_name = Label.new()
+	_achievement_name.name = "AchievementName"
+	_achievement_name.position = Vector2(26, 14)
+	_achievement_name.size = Vector2(ACHIEVEMENT_RECT.size.x - 32, 13)
+	_achievement_name.add_theme_font_size_override("font_size", 8)
+	_achievement_name.add_theme_color_override("font_color", Palette.TEXT_LIGHT)
+	_achievement_name.add_theme_constant_override("outline_size", 0)
+	_achievement_plate.add_child(_achievement_name)
+	_achievement_plate.visible = false
+
+
+## Mostra (ou poe na fila) o aviso de uma conquista nova.
+func show_achievement(title: String) -> void:
+	_achievement_queue.append(title)
+	if not _achievement_plate.visible:
+		_next_achievement()
+	set_process(true)
+
+
+## Titulo da conquista no aviso agora ("" sem aviso).
+func get_achievement_text() -> String:
+	return _achievement_name.text if _achievement_plate.visible else ""
+
+
+func _next_achievement() -> void:
+	if _achievement_queue.is_empty():
+		_achievement_plate.visible = false
+		return
+	_achievement_name.text = _achievement_queue.pop_front()
+	_achievement_remaining = ACHIEVEMENT_DURATION
+	_achievement_plate.visible = true
+
+
 ## Mostra o objetivo da missao atual; texto vazio esconde a placa.
 func show_quest(text: String) -> void:
 	_quest_label.text = text
@@ -111,12 +177,16 @@ func _apply_hints(show: bool) -> void:
 
 
 func _process(delta: float) -> void:
-	if _notice_remaining <= 0.0:
-		return
-	_notice_remaining = maxf(0.0, _notice_remaining - delta)
-	if _notice_remaining <= 0.0:
-		_set_notice_visible(false)
-		_notice_label.text = ""
+	if _achievement_plate != null and _achievement_plate.visible:
+		_achievement_remaining -= delta
+		if _achievement_remaining <= 0.0:
+			_next_achievement()
+	if _notice_remaining > 0.0:
+		_notice_remaining = maxf(0.0, _notice_remaining - delta)
+		if _notice_remaining <= 0.0:
+			_set_notice_visible(false)
+			_notice_label.text = ""
+	if _notice_remaining <= 0.0 and (_achievement_plate == null or not _achievement_plate.visible):
 		set_process(false)
 
 

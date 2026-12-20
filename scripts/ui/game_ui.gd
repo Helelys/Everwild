@@ -24,6 +24,7 @@ const ChestPanelScript := preload("res://scripts/ui/chest_panel.gd")
 const TotemPanelScript := preload("res://scripts/ui/totem_panel.gd")
 const DialogBoxScript := preload("res://scripts/ui/dialog_box.gd")
 const ShopPanelScript := preload("res://scripts/ui/shop_panel.gd")
+const AchievementsPanelScript := preload("res://scripts/ui/achievements_panel.gd")
 const TOGGLE_INVENTORY_ACTION: StringName = &"toggle_inventory"
 const TOGGLE_SOULS_ACTION: StringName = &"toggle_souls"
 const CANCEL_ACTION: StringName = &"ui_cancel"
@@ -48,6 +49,8 @@ var _totem_panel: Control
 ## Caixa de dialogo dos moradores e painel da venda/hospital (por codigo).
 var _dialog_box: Control
 var _shop_panel: Control
+## Aba de conquistas da mochila (por codigo).
+var _achievements_panel: Control
 
 
 func _ready() -> void:
@@ -70,6 +73,10 @@ func _ready() -> void:
 	_shop_panel = ShopPanelScript.new()
 	_shop_panel.name = "ShopPanel"
 	add_child(_shop_panel)
+	_achievements_panel = AchievementsPanelScript.new()
+	_achievements_panel.name = "AchievementsPanel"
+	add_child(_achievements_panel)
+	_achievements_panel.connect(&"tab_requested", _on_tab_requested)
 	_dialog_box = DialogBoxScript.new()
 	_dialog_box.name = "DialogBox"
 	add_child(_dialog_box)
@@ -245,19 +252,22 @@ func get_monster_selection() -> Control:
 ## True quando algum painel sobreposto (inventario/venda/almas) esta aberto.
 func is_panel_open() -> bool:
 	return is_inventory_open() or is_sell_panel_open() or is_soul_panel_open() or is_chest_panel_open() \
-		or is_totem_panel_open() or is_dialog_open() or is_shop_panel_open()
+		or is_totem_panel_open() or is_dialog_open() or is_shop_panel_open() or is_achievements_panel_open()
 
 
 func toggle_inventory() -> void:
 	if not _inventory_panel.is_open():
 		_soul_panel.close()
+		_achievements_panel.close()
 		_refresh_summary()
 	_inventory_panel.toggle()
 
 
 ## Abas da mochila: troca entre a mochila e os monstros capturados.
 func _on_tab_requested(tab: StringName) -> void:
-	if tab == &"monsters":
+	if tab == &"achievements":
+		open_achievements_panel()
+	elif tab == &"monsters":
 		open_soul_panel()
 	elif not _inventory_panel.is_open():
 		toggle_inventory()
@@ -277,6 +287,7 @@ func open_soul_panel() -> void:
 		return
 	_inventory_panel.close()
 	_sell_panel.close()
+	_achievements_panel.close()
 	_soul_panel.open()
 
 
@@ -300,11 +311,35 @@ func get_soul_panel() -> Control:
 	return _soul_panel
 
 
+## Aba de conquistas (pelas abas da mochila).
+func open_achievements_panel() -> void:
+	_inventory_panel.close()
+	_sell_panel.close()
+	close_soul_panel()
+	_achievements_panel.open()
+
+
+func is_achievements_panel_open() -> bool:
+	return _achievements_panel != null and _achievements_panel.is_open()
+
+
+func get_achievements_panel() -> Control:
+	return _achievements_panel
+
+
+## Aviso de conquista nova na HUD.
+func show_achievement(id: StringName) -> void:
+	_hud.show_achievement(Achievements.title(id))
+	if is_achievements_panel_open():
+		_achievements_panel.refresh()
+
+
 ## Fecha todos os paineis sobrepostos (usado antes de iniciar uma batalha).
 func close_panels() -> void:
 	_inventory_panel.close()
 	_sell_panel.close()
 	close_soul_panel()
+	_achievements_panel.close()
 	_chest_panel.close()
 	_totem_panel.close()
 	if _shop_panel != null:
@@ -375,6 +410,19 @@ func _input(event: InputEvent) -> void:
 			_chest_panel.close()
 			get_viewport().set_input_as_handled()
 		elif event.is_action_pressed(TOGGLE_INVENTORY_ACTION) or event.is_action_pressed(TOGGLE_SOULS_ACTION):
+			get_viewport().set_input_as_handled()
+		return
+	if _achievements_panel.is_open():
+		if event.is_action_pressed(CANCEL_ACTION):
+			_achievements_panel.close()
+			get_viewport().set_input_as_handled()
+		elif event.is_action_pressed(TOGGLE_INVENTORY_ACTION):
+			toggle_inventory()
+			get_viewport().set_input_as_handled()
+		elif event.is_action_pressed(TOGGLE_SOULS_ACTION):
+			open_soul_panel()
+			get_viewport().set_input_as_handled()
+		elif event.is_action_pressed(INTERACT_ACTION):
 			get_viewport().set_input_as_handled()
 		return
 	if _soul_panel.is_open():

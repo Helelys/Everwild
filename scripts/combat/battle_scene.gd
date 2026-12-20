@@ -406,6 +406,7 @@ func use_potion() -> bool:
 		_refresh_ui()
 		return false
 	inventory.remove_item(ItemData.POTION, 1)
+	Achievements.unlock(&"first_potion")
 	_resolving = true
 	_refresh_ui()
 	await _wait_delay(action_delay)

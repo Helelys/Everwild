@@ -236,4 +236,6 @@ static func add_monster_xp(amount: int) -> Dictionary:
 		_monster_xp = 0
 	_monster_moves = moves
 	result["level"] = _monster_level
+	if _monster_level >= 5:
+		Achievements.unlock(&"level_5")
 	return result

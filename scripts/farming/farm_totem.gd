@@ -169,6 +169,7 @@ func insert_soul(monster_id: StringName) -> Dictionary:
 		return _fail("Criatura desconhecida.")
 	_souls.remove_soul(monster_id)
 	_soul_id = monster_id
+	Achievements.unlock(&"totem_keeper")
 	_refresh_gem()
 	work()
 	changed.emit()

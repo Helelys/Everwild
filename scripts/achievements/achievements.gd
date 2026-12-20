@@ -1,0 +1,86 @@
+class_name Achievements
+extends RefCounted
+## Conquistas (2026-12-20): catalogo + registro do que ja' foi desbloqueado.
+##
+## Estado estatico, como GameState: qualquer sistema chama
+## Achievements.unlock(&"id") no momento em que a acao acontece; a primeira
+## vez devolve true e avisa os ouvintes (main.gd mostra o aviso na HUD). As
+## conquistas nao tem progresso parcial: cada uma e' um marco unico.
+## Sem salvamento ainda: o registro dura a sessao (reset() numa partida nova).
+
+## Ordem em que aparecem na aba de conquistas.
+const ORDER: Array[StringName] = [
+	&"first_lumon", &"first_totem", &"totem_keeper", &"first_harvest", &"first_sale",
+	&"first_purchase", &"first_victory", &"night_victory", &"first_soul", &"full_chest",
+	&"level_5", &"first_flee", &"first_potion", &"hospital_heal", &"first_sleep",
+]
+
+## Titulo e descricao de cada conquista.
+const CATALOG := {
+	&"first_lumon": {"title": "Parceiro de Jornada", "description": "Receba seu primeiro Lumon da Professora Iara."},
+	&"first_totem": {"title": "Raizes Firmes", "description": "Finque seu primeiro totem de plantacao."},
+	&"totem_keeper": {"title": "Guardiao da Roca", "description": "Coloque o rubi de um Lumon em um totem."},
+	&"first_harvest": {"title": "Primeira Colheita", "description": "Colha sua primeira cenoura."},
+	&"first_sale": {"title": "Primeira Venda", "description": "Venda algo na caixa de venda da fazenda."},
+	&"first_purchase": {"title": "Fregues da Vila", "description": "Compre algo na Venda do Lauro."},
+	&"first_victory": {"title": "Primeira Vitoria", "description": "Venca sua primeira batalha."},
+	&"night_victory": {"title": "Cria da Noite", "description": "Venca uma batalha depois das 20:00."},
+	&"first_soul": {"title": "Cacador de Rubis", "description": "Ganhe o rubi de um Lumon selvagem."},
+	&"full_chest": {"title": "Bau Cheio", "description": "Junte 5 rubis de Lumons ao mesmo tempo."},
+	&"level_5": {"title": "Crescendo Juntos", "description": "Leve seu Lumon ao nivel 5."},
+	&"first_flee": {"title": "Fuga Estrategica", "description": "Fuja de uma batalha."},
+	&"first_potion": {"title": "Primeiros Socorros", "description": "Use uma pocao no seu Lumon."},
+	&"hospital_heal": {"title": "Em Boas Maos", "description": "Cure seu Lumon no hospital da vila."},
+	&"first_sleep": {"title": "Bons Sonhos", "description": "Durma na sua cama e comece um novo dia."},
+}
+
+static var _unlocked: Dictionary = {}
+static var _listeners: Array[Callable] = []
+
+
+## Desbloqueia `id`. True so' na primeira vez (id desconhecido: false).
+static func unlock(id: StringName) -> bool:
+	if not CATALOG.has(id) or _unlocked.has(id):
+		return false
+	_unlocked[id] = true
+	for listener: Callable in _listeners.duplicate():
+		if listener.is_valid():
+			listener.call(id)
+		else:
+			_listeners.erase(listener)
+	return true
+
+
+static func is_unlocked(id: StringName) -> bool:
+	return _unlocked.has(id)
+
+
+static func unlocked_count() -> int:
+	return _unlocked.size()
+
+
+static func total() -> int:
+	return ORDER.size()
+
+
+static func title(id: StringName) -> String:
+	return String((CATALOG.get(id, {}) as Dictionary).get("title", ""))
+
+
+static func description(id: StringName) -> String:
+	return String((CATALOG.get(id, {}) as Dictionary).get("description", ""))
+
+
+## Ouvinte chamado com o id de cada conquista nova (ex.: aviso da HUD).
+static func add_listener(listener: Callable) -> void:
+	if not _listeners.has(listener):
+		_listeners.append(listener)
+
+
+static func remove_listener(listener: Callable) -> void:
+	_listeners.erase(listener)
+
+
+## Partida nova (e testes): zera o que foi desbloqueado.
+static func reset() -> void:
+	_unlocked.clear()

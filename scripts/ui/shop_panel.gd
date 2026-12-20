@@ -118,6 +118,8 @@ func buy(item_id: StringName, amount: int = 1) -> Dictionary:
 			var added := _inventory.add_item(item_id, count)
 			result = {"performed": added > 0, "bought": added, "cost": count * price,
 				"message": "Comprou %d %s por %d moedas." % [added, ItemData.display_name(item_id), count * price]}
+			if added > 0:
+				Achievements.unlock(&"first_purchase")
 	_show(result)
 	return result
 
@@ -125,6 +127,8 @@ func buy(item_id: StringName, amount: int = 1) -> Dictionary:
 ## Hospital: cura completa e gratis do parceiro.
 func heal() -> Dictionary:
 	var result := PartnerCare.heal_at_hospital()
+	if bool(result.get("performed", false)):
+		Achievements.unlock(&"hospital_heal")
 	_show(result)
 	return result
 

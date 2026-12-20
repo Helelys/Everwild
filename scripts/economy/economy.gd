@@ -71,6 +71,7 @@ func sell(item_id: StringName, quantity: int = 1) -> Dictionary:
 		return _fail("Estoque insuficiente de %s." % ItemData.display_name(item_id))
 	var total: int = price * quantity
 	_ensure_wallet().add_coins(total)
+	Achievements.unlock(&"first_sale")
 	return {
 		"performed": true,
 		"action": &"sell",
