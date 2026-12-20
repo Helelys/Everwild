@@ -32,6 +32,7 @@ func _run() -> void:
 	await _check_research_center()
 	await _check_talk_and_choose()
 	await _check_after_quest()
+	await _check_edge_exits()
 	_finish()
 
 
@@ -59,6 +60,36 @@ func _finish() -> void:
 	else:
 		print("%d VERIFICACAO(OES) FALHARAM" % _failures)
 		quit(1)
+
+
+## Saidas de borda (2026-12-20): sem porteiras; encostar na borda troca de mapa.
+func _check_edge_exits() -> void:
+	print("--- Saidas de borda ---")
+	for region_id: StringName in [RegionCatalog.FARM_ID, RegionCatalog.TOWN_ID, RegionCatalog.FOREST_ID]:
+		_regions.change_region(region_id, &"default")
+		await _wait_physics(2)
+		for exit in _regions.get_current_instance().find_children("ExitTo*", "", true, false):
+			var sprite := exit.get_node_or_null("Sprite") as Sprite2D
+			_check(bool(exit.get("walk_through")) and (sprite == null or not sprite.visible),
+				"%s/%s: sem porteira, troca ao encostar" % [region_id, exit.name])
+	_regions.change_region(RegionCatalog.FARM_ID, &"from_town")
+	await _wait_physics(3)
+	await _walk(&"move_right", RegionCatalog.TOWN_ID)
+	_check(_regions.get_current_region_id() == RegionCatalog.TOWN_ID and _regions.get_current_spawn_id() == &"from_farm",
+		"andar para o leste na fazenda leva a cidade")
+	await _walk(&"move_left", RegionCatalog.FARM_ID)
+	_check(_regions.get_current_region_id() == RegionCatalog.FARM_ID and _regions.get_current_spawn_id() == &"from_town",
+		"andar para o oeste na cidade volta a fazenda")
+
+
+func _walk(action: StringName, target: StringName) -> void:
+	Input.action_press(action)
+	var frames := 0
+	while _regions.get_current_region_id() != target and frames < 240:
+		await physics_frame
+		frames += 1
+	Input.action_release(action)
+	await _wait_physics(4)
 
 
 func _check_catalog() -> void:

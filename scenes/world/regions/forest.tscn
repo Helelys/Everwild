@@ -629,25 +629,12 @@ position = Vector2(1416, 523)
 scale = Vector2(0.82, 0.82)
 texture = ExtResource("3_ckpuo")
 
-[node name="Shadow_131" type="Sprite2D" parent="Shadows" unique_id=1704045784]
-position = Vector2(4, 541)
-scale = Vector2(0.82, 0.82)
-texture = ExtResource("3_ckpuo")
-
 [node name="Shadow_132" type="Sprite2D" parent="Shadows" unique_id=1288615569]
 position = Vector2(1399, 542)
 texture = ExtResource("3_ckpuo")
 
 [node name="Shadow_133" type="Sprite2D" parent="Shadows" unique_id=637826276]
 position = Vector2(1432, 540)
-texture = ExtResource("3_ckpuo")
-
-[node name="Shadow_134" type="Sprite2D" parent="Shadows" unique_id=69230870]
-position = Vector2(5, 557)
-texture = ExtResource("3_ckpuo")
-
-[node name="Shadow_135" type="Sprite2D" parent="Shadows" unique_id=1440059459]
-position = Vector2(5, 574)
 texture = ExtResource("3_ckpuo")
 
 [node name="Shadow_136" type="Sprite2D" parent="Shadows" unique_id=288553198]
@@ -2598,12 +2585,13 @@ texture = ExtResource("3_ckpuo")
 y_sort_enabled = true
 
 [node name="ExitToFarm" type="StaticBody2D" parent="Entities" unique_id=411626628 groups=["region_exits"] instance=ExtResource("4_ns54e")]
-position = Vector2(40, 576)
+position = Vector2(8, 560)
 collision_mask = 0
 script = ExtResource("5_2wjmv")
 target_region = &"farm"
 target_spawn = &"from_forest"
 sprite_texture = ExtResource("6_8f7eb")
+walk_through = true
 
 [node name="Pine_001" type="StaticBody2D" parent="Entities" unique_id=1400205534 instance=ExtResource("7_px14s")]
 position = Vector2(6, 12)
@@ -4573,14 +4561,6 @@ position = Vector2(1431, 523)
 scale = Vector2(-1, 1)
 collision_mask = 0
 
-[node name="Pine_125" type="StaticBody2D" parent="Entities" unique_id=1024685004 instance=ExtResource("7_px14s")]
-position = Vector2(6, 541)
-collision_mask = 0
-
-[node name="Tree_094" type="StaticBody2D" parent="Entities" unique_id=1380187582 instance=ExtResource("8_70nht")]
-position = Vector2(23, 539)
-collision_mask = 0
-
 [node name="TreeBig_219" type="StaticBody2D" parent="Entities" unique_id=1857318232 instance=ExtResource("9_7mydo")]
 position = Vector2(1401, 542)
 scale = Vector2(-1, 1)
@@ -4593,16 +4573,6 @@ collision_mask = 0
 
 [node name="TreeBig_220" type="StaticBody2D" parent="Entities" unique_id=1957788380 instance=ExtResource("9_7mydo")]
 position = Vector2(1434, 540)
-collision_mask = 0
-
-[node name="TreeBig_221" type="StaticBody2D" parent="Entities" unique_id=1056934925 instance=ExtResource("9_7mydo")]
-position = Vector2(7, 557)
-scale = Vector2(-1, 1)
-collision_mask = 0
-
-[node name="TreeBig_222" type="StaticBody2D" parent="Entities" unique_id=867658728 instance=ExtResource("9_7mydo")]
-position = Vector2(23, 556)
-scale = Vector2(-1, 1)
 collision_mask = 0
 
 [node name="Pine_127" type="StaticBody2D" parent="Entities" unique_id=926808191 instance=ExtResource("7_px14s")]
@@ -4619,30 +4589,12 @@ position = Vector2(1431, 556)
 scale = Vector2(-1, 1)
 collision_mask = 0
 
-[node name="TreeBig_223" type="StaticBody2D" parent="Entities" unique_id=1628692751 instance=ExtResource("9_7mydo")]
-position = Vector2(7, 574)
-collision_mask = 0
-
-[node name="TreeBig_224" type="StaticBody2D" parent="Entities" unique_id=2068241882 instance=ExtResource("9_7mydo")]
-position = Vector2(26, 573)
-scale = Vector2(-1, 1)
-collision_mask = 0
-
 [node name="Tree_095" type="StaticBody2D" parent="Entities" unique_id=182784535 instance=ExtResource("8_70nht")]
 position = Vector2(1417, 573)
 collision_mask = 0
 
 [node name="Tree_096" type="StaticBody2D" parent="Entities" unique_id=1125572211 instance=ExtResource("8_70nht")]
 position = Vector2(1433, 570)
-scale = Vector2(-1, 1)
-collision_mask = 0
-
-[node name="TreeBig_225" type="StaticBody2D" parent="Entities" unique_id=366354582 instance=ExtResource("9_7mydo")]
-position = Vector2(8, 588)
-collision_mask = 0
-
-[node name="TreeBig_226" type="StaticBody2D" parent="Entities" unique_id=1957853945 instance=ExtResource("9_7mydo")]
-position = Vector2(24, 590)
 scale = Vector2(-1, 1)
 collision_mask = 0
 

@@ -75,7 +75,8 @@ const PATHS: Array[Rect2i] = [
 	Rect2i(20, 23, 8, 5),
 ]
 const WELL_POSITION := Vector2(384, 424)
-const GATE_POSITION := Vector2(40, 368)
+## Saida de borda oeste (2026-12-20): faixa invisivel colada na borda.
+const GATE_POSITION := Vector2(8, 352)
 const FROM_FARM_SPAWN := Vector2(88, 344)
 
 ## Arvores e arbustos soltos (px, pes no chao).
@@ -358,6 +359,8 @@ func _build_town() -> void:
 	gate.position = GATE_POSITION
 	gate.set("target_region", FARM_ID)
 	gate.set("target_spawn", &"from_town")
+	gate.set("walk_through", true)
+	gate.set("trigger_size", Vector2(16, 64))
 	entities.add_child(gate)
 	for id in [&"default", &"from_farm"]:
 		var marker := Marker2D.new()

@@ -32,15 +32,19 @@ const EXIT_GAP_ROWS := Vector2i(20, 23)
 ## Passagem no paredao de baixo (colunas) para a floresta, ao sul da roca.
 const SOUTH_GAP_COLS := Vector2i(30, 33)
 ## Porteiras: a leste a cidade (2026-12-20), ao sul a floresta.
-const TOWN_GATE := Vector2(920, 368)
-const FOREST_GATE := Vector2(512, 662)
+## Saidas de borda (2026-12-20): faixas invisiveis coladas na borda do mapa,
+## no meio de cada passagem (leste: linhas 20..23; sul: colunas 30..33).
+const TOWN_GATE := Vector2(952, 352)
+const TOWN_GATE_TRIGGER := Vector2(16, 64)
+const FOREST_GATE := Vector2(512, 664)
+const FOREST_GATE_TRIGGER := Vector2(64, 16)
 const FROM_TOWN_SPAWN := Vector2(872, 344)
 const FROM_FOREST_SPAWN := Vector2(512, 616)
 const GATE_SCENE := "res://scenes/world/region_exit.tscn"
 
 ## Trilhas de terra (em tiles).
 const PATHS: Array[Rect2i] = [
-	Rect2i(6, 21, 52, 2),     # trilha principal leste-oeste ate a porteira
+	Rect2i(6, 21, 54, 2),     # trilha principal leste-oeste ate a borda leste (cidade)
 	Rect2i(23, 9, 2, 12),     # da porta da casa ate a trilha principal
 	Rect2i(20, 11, 8, 2),     # quintal na frente da casa
 	Rect2i(31, 23, 2, 6),     # descida ate a roca
@@ -201,9 +205,12 @@ static func _paint_cliffs(cliffs: TileMapLayer) -> Dictionary:
 	for y in range(TOP_ROWS, SIZE.y - 2):
 		_put(cliffs, wall, Vector2i(0, y), CliffArt.Tile.PLATEAU)
 		_put(cliffs, wall, Vector2i(1, y), CliffArt.Tile.SIDE_L)
-		_put(cliffs, wall, Vector2i(SIZE.x - 1, y), CliffArt.Tile.PLATEAU)
 		if y >= EXIT_GAP_ROWS.x and y <= EXIT_GAP_ROWS.y:
+			# Passagem aberta ate a borda (saida de borda para a cidade).
+			cliffs.erase_cell(Vector2i(SIZE.x - 1, y))
+			wall.erase(Vector2i(SIZE.x - 1, y))
 			continue
+		_put(cliffs, wall, Vector2i(SIZE.x - 1, y), CliffArt.Tile.PLATEAU)
 		var right: int = CliffArt.Tile.SIDE_R
 		if y == EXIT_GAP_ROWS.x - 1:
 			right = CliffArt.Tile.SIDE_R_END
@@ -245,6 +252,8 @@ static func _place_gates(root: Node2D, entities: Node2D) -> void:
 	east.position = TOWN_GATE
 	east.set("target_region", &"town")
 	east.set("target_spawn", &"from_farm")
+	east.set("walk_through", true)
+	east.set("trigger_size", TOWN_GATE_TRIGGER)
 	var south := entities.get_node_or_null(^"ExitToForest") as Node2D
 	if south == null:
 		south = (load(GATE_SCENE) as PackedScene).instantiate() as Node2D
@@ -254,6 +263,8 @@ static func _place_gates(root: Node2D, entities: Node2D) -> void:
 	south.position = FOREST_GATE
 	south.set("target_region", &"forest")
 	south.set("target_spawn", &"from_farm")
+	south.set("walk_through", true)
+	south.set("trigger_size", FOREST_GATE_TRIGGER)
 	var spawns := root.get_node("Spawns") as Node2D
 	_spawn(root, spawns, &"from_town", FROM_TOWN_SPAWN, PI)
 	_spawn(root, spawns, &"from_forest", FROM_FOREST_SPAWN, -PI * 0.5)

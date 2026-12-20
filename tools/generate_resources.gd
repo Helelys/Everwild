@@ -313,7 +313,10 @@ const FOREST_WIDTH := 90
 const FOREST_HEIGHT := 70
 const FOREST_MAP_SEED := 20240823
 const FOREST_BORDER_RINGS := 4
-const FOREST_GATE_POSITION := Vector2(2 * TILE_SIZE + 8, 36 * TILE_SIZE)  # base (40, 576)
+## Saida de borda oeste (2026-12-20): faixa invisivel nas linhas 33..36.
+const FOREST_GATE_POSITION := Vector2(8, 560)
+## Borda oeste aberta (sem arvores) na altura da saida.
+const FOREST_EDGE_EXIT_RECT := Rect2i(0, 33, 2, 4)
 const FOREST_GATE_TARGET_REGION := &"farm"
 const FOREST_GATE_TARGET_SPAWN := &"from_forest"
 const FOREST_ENTRY_RECT := Rect2i(2, 33, 8, 4)
@@ -1029,7 +1032,7 @@ func _is_forest_clearing(cell: Vector2i) -> bool:
 
 
 func _is_forest_open(cell: Vector2i) -> bool:
-	if _is_forest_path(cell) or FOREST_ENTRY_RECT.has_point(cell):
+	if _is_forest_path(cell) or FOREST_ENTRY_RECT.has_point(cell) or FOREST_EDGE_EXIT_RECT.has_point(cell):
 		return true
 	return _is_forest_clearing(cell)
 
@@ -1119,6 +1122,8 @@ func _place_forest_gate(entities: Node2D, root: Node2D) -> void:
 	gate.set("target_region", FOREST_GATE_TARGET_REGION)
 	gate.set("target_spawn", FOREST_GATE_TARGET_SPAWN)
 	gate.set("sprite_texture", load(GATE_FOREST_TEXTURE_PATH))
+	gate.set("walk_through", true)
+	gate.set("trigger_size", Vector2(16, 64))
 	entities.add_child(gate)
 	gate.owner = root
 	print("Saida da floresta -> %s em %s." % [FOREST_GATE_TARGET_REGION, gate.position])

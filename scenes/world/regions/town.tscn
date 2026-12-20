@@ -150,11 +150,12 @@ lines_after = PackedStringArray()
 frames = ExtResource("17_a2lg6")
 
 [node name="ExitToFarm" type="StaticBody2D" parent="Entities" unique_id=1641739936 groups=["region_exits"] instance=ExtResource("18_480sr")]
-position = Vector2(40, 368)
+position = Vector2(8, 352)
 collision_mask = 0
 script = ExtResource("19_we17k")
 target_region = &"farm"
 target_spawn = &"from_town"
+walk_through = true
 
 [node name="Spawns" type="Node2D" parent="." unique_id=732520441]
 

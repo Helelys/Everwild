@@ -28,6 +28,8 @@ const FARM_PLOT_CELL := Vector2i(34, 25)
 const FARM_PLOT2_CELL := Vector2i(35, 25)
 const FOREST_ENTRY_CELL := Vector2i(6, 35)
 const FOREST_ENTRY_RECT := Rect2i(2, 33, 8, 4)
+## Borda oeste aberta na altura da saida para a fazenda (2026-12-20).
+const FOREST_EDGE_EXIT := Rect2i(0, 33, 2, 4)
 # Clareiras principais: centro e raio (em tiles) garantidamente livre de props.
 const FOREST_CLEARINGS := [
 	{"center": Vector2i(34, 30), "free_radius": 6.0, "label": "clareira grande"},
@@ -166,6 +168,30 @@ func _place_player(target: Vector2, facing: Vector2) -> void:
 	await _wait_physics(3)
 
 
+## Saida de borda: invisivel, sem colisao solida, sem tecla E, com faixa de gatilho.
+func _check_edge_exit(exit: Node, label: String) -> void:
+	var sprite := exit.get_node_or_null("Sprite") as Sprite2D
+	var solid := exit.get_node_or_null("CollisionShape2D") as CollisionShape2D
+	_check(bool(exit.get("walk_through")), "saida da %s troca de mapa ao encostar" % label)
+	_check(sprite == null or not sprite.visible, "saida da %s sem porteira desenhada" % label)
+	_check(solid == null or solid.disabled, "saida da %s nao bloqueia o caminho" % label)
+	_check(exit.get_node_or_null("EdgeTrigger") is Area2D, "saida da %s com faixa de gatilho" % label)
+
+
+## Poe o jogador perto da saida e anda na direcao dela ate trocar de regiao.
+func _walk_into(exit: Node2D, offset: Vector2, action: String, target: StringName) -> void:
+	var facing := {"move_down": Vector2.DOWN, "move_up": Vector2.UP, "move_left": Vector2.LEFT,
+		"move_right": Vector2.RIGHT}[action] as Vector2
+	await _place_player(exit.global_position + offset, facing)
+	Input.action_press(action)
+	var frames := 0
+	while _regions.get_current_region_id() != target and frames < 180:
+		await physics_frame
+		frames += 1
+	Input.action_release(action)
+	await _wait_physics(4)
+
+
 func _press_interact() -> void:
 	var event := InputEventKey.new()
 	event.keycode = KEY_E
@@ -250,15 +276,12 @@ func _check_farm() -> void:
 		_check(_farm_gate.is_in_group("region_exits"), "porteira da fazenda no grupo region_exits")
 		_check(_farm_gate.target_region == &"forest" and _farm_gate.target_spawn == &"from_farm",
 			"porteira da fazenda aponta para forest/from_farm")
-		_check((_farm_gate as Node2D).position.distance_to(Vector2(512, 662)) < 0.5,
-			"porteira da fazenda na posicao esperada (%s)" % (_farm_gate as Node2D).position)
-		_check(_farm_gate.collision_layer == 1 and _farm_gate.get_node_or_null("CollisionShape2D") != null,
-			"porteira da fazenda e' obstaculo solido na camada World")
-		var sprite := _farm_gate.get_node_or_null("Sprite") as Sprite2D
-		_check(sprite != null and sprite.texture != null and sprite.texture.resource_path.ends_with("gate.png"),
-			"porteira da fazenda com textura propria (gate.png)")
-		var prompt := _farm_gate.get_node_or_null("Prompt") as Label
-		_check(prompt != null and not prompt.visible, "indicador E da porteira oculto com o jogador longe")
+		# Saida de borda desde 2026-12-20: sem porteira, troca ao encostar.
+		_check((_farm_gate as Node2D).position.distance_to(Vector2(512, 664)) < 0.5,
+			"saida da fazenda na borda sul (%s)" % (_farm_gate as Node2D).position)
+		_check_edge_exit(_farm_gate, "fazenda")
+		_check((_farm_gate.call("get_trigger_rect") as Rect2).end.y >= FARM_SIZE.y * TILE_SIZE,
+			"faixa da saida encosta na borda de baixo do mapa")
 	# Fechamento da borda da fazenda: parede de terra (camada Cliffs) desde a
 	# fazenda V2 (2026-12-19), no lugar da antiga muralha de arvores.
 	var cliffs := _farm.get_node_or_null("Cliffs") as TileMapLayer
@@ -270,6 +293,9 @@ func _check_farm() -> void:
 				continue
 			# passagem do sul para a floresta (2026-12-20)
 			if y == FARM_SIZE.y - 1 and x >= 30 and x <= 33:
+				continue
+			# passagem do leste para a cidade, aberta ate a borda (2026-12-20)
+			if x == FARM_SIZE.x - 1 and y >= 20 and y <= 23:
 				continue
 			rim_cells += 1
 			if cliffs != null and cliffs.get_cell_source_id(Vector2i(x, y)) != -1:
@@ -311,32 +337,22 @@ func _check_farm_exit_gate() -> void:
 		_check(false, "porteira da fazenda disponivel para o teste")
 		return
 	var prompt := _farm_gate.get_node_or_null("Prompt") as Label
+	# Perto da borda, parado e apertando E: nada acontece (so' andar troca).
+	await _place_player(_farm_gate.global_position + Vector2(0, -36), Vector2.DOWN)
 	_check(not _farm_gate.can_interact() and prompt != null and not prompt.visible,
-		"porteira sem interacao e sem prompt com o jogador longe")
-	await _place_player(FARM_DEFAULT_SPAWN, Vector2.DOWN)
+		"saida de borda sem tecla E e sem indicador")
 	await _press_interact()
-	_check(_regions.get_current_region_id() == &"farm", "E longe da porteira nao troca de regiao")
-	# Perto, porem olhando para o lado oposto: sem prompt e sem transicao.
-	await _place_player(_farm_gate.global_position + Vector2(0, -22), Vector2.UP)
-	_check(not _farm_gate.can_interact(), "porteira da fazenda exige olhar na direcao dela (de costas: sem interacao)")
-	_check(prompt != null and not prompt.visible, "indicador E da porteira oculto quando o jogador olha para o lado oposto")
-	await _press_interact()
-	_check(_regions.get_current_region_id() == &"farm", "E de costas para a porteira nao troca de regiao")
-	# Perto e olhando para a porteira: prompt visivel.
-	await _place_player(_farm_gate.global_position + Vector2(0, -22), Vector2.DOWN)
-	_check(_farm_gate.can_interact(), "porteira da fazenda interage em alcance e olhando para ela")
-	_check(prompt != null and prompt.visible, "indicador E visivel diante da porteira da fazenda")
+	await _wait_physics(3)
+	_check(_regions.get_current_region_id() == &"farm", "parado perto da borda o jogador continua na fazenda")
 
 
 func _check_transition_to_forest() -> void:
 	if _farm_gate == null:
 		return
-	await _place_player(_farm_gate.global_position + Vector2(0, -22), Vector2.DOWN)
-	await _press_interact()
-	await _wait_physics(4)
+	await _walk_into(_farm_gate, Vector2(0, -36), "move_down", &"forest")
 	_forest = _regions.get_current_instance() as RegionBase
 	_check(_regions.get_current_region_id() == &"forest",
-		"transicao fazenda -> floresta pela porteira (regiao atual: %s)" % _regions.get_current_region_id())
+		"andar ate a borda sul leva a floresta (regiao atual: %s)" % _regions.get_current_region_id())
 	_check(_regions.get_current_spawn_id() == &"from_farm", "ponto de entrada usado: from_farm")
 	_check(_forest != null and _forest == _regions.get_instance(&"forest"), "floresta instanciada pelo manager")
 	if _forest == null:
@@ -441,16 +457,12 @@ func _check_forest_structure() -> void:
 	if _forest_gate != null:
 		_check(_forest_gate.target_region == &"farm" and _forest_gate.target_spawn == &"from_forest",
 			"porteira da floresta aponta para farm/from_forest")
-		_check((_forest_gate as Node2D).position.distance_to(Vector2(40, 576)) < 0.5,
-			"porteira da floresta na posicao esperada (%s)" % (_forest_gate as Node2D).position)
-		_check(_forest_gate.is_in_group("region_exits"), "porteira da floresta no grupo region_exits")
-		_check(_forest_gate.collision_layer == 1 and _forest_gate.get_node_or_null("CollisionShape2D") != null,
-			"porteira da floresta e' obstaculo solido na camada World")
-		var sprite := _forest_gate.get_node_or_null("Sprite") as Sprite2D
-		_check(sprite != null and sprite.texture != null and sprite.texture.resource_path.ends_with("gate_forest.png"),
-			"porteira da floresta com textura propria (gate_forest.png)")
-		var prompt := _forest_gate.get_node_or_null("Prompt") as Label
-		_check(prompt != null and not prompt.visible, "indicador E da porteira da floresta oculto no spawn")
+		_check((_forest_gate as Node2D).position.distance_to(Vector2(8, 560)) < 0.5,
+			"saida da floresta na borda oeste (%s)" % (_forest_gate as Node2D).position)
+		_check(_forest_gate.is_in_group("region_exits"), "saida da floresta no grupo region_exits")
+		_check_edge_exit(_forest_gate, "floresta")
+		_check((_forest_gate.call("get_trigger_rect") as Rect2).position.x <= 0.0,
+			"faixa da saida encosta na borda esquerda do mapa")
 
 
 func _check_forest_visuals() -> void:
@@ -521,7 +533,7 @@ func _check_forest_borders() -> void:
 	for y in FOREST_SIZE.y:
 		for x in FOREST_SIZE.x:
 			var ring := mini(mini(x, FOREST_SIZE.x - 1 - x), mini(y, FOREST_SIZE.y - 1 - y))
-			if ring >= 2 or FOREST_ENTRY_RECT.has_point(Vector2i(x, y)):
+			if ring >= 2 or FOREST_ENTRY_RECT.has_point(Vector2i(x, y)) or FOREST_EDGE_EXIT.has_point(Vector2i(x, y)):
 				continue
 			total += 1
 			if not occupied.has(Vector2i(x, y)):
@@ -534,6 +546,12 @@ func _check_forest_borders() -> void:
 			if occupied.has(Vector2i(x, y)):
 				corridor_blocked += 1
 	_check(corridor_blocked == 0, "corredor de entrada da floresta livre de props")
+	var edge_blocked := 0
+	for x in range(0, 3):
+		for y in range(33, 37):
+			if occupied.has(Vector2i(x, y)):
+				edge_blocked += 1
+	_check(edge_blocked == 0, "borda oeste aberta na altura da saida para a fazenda")
 
 
 func _check_forest_camera() -> void:
@@ -561,20 +579,6 @@ func _check_forest_collisions() -> void:
 	_check(rock != null, "pedra isolada encontrada para o teste de colisao")
 	if rock != null:
 		await _check_blocked_by_prop(rock, "pedra da floresta")
-	if _forest_gate != null:
-		# Andar contra a porteira: bloqueia e NAO dispara transicao sozinha.
-		await _place_player(FOREST_FROM_FARM_SPAWN, Vector2.LEFT)
-		Input.action_press("move_left")
-		await _wait_physics(55)
-		var blocked_x := _player.global_position.x
-		await _wait_physics(25)
-		_check(_player.get_slide_collision_count() > 0, "movimento detectou colisao com a porteira da floresta")
-		_check(absf(_player.global_position.x - blocked_x) < 0.5, "jogador permanece bloqueado ao empurrar a porteira")
-		_check(_player.global_position.x >= (_forest_gate as Node2D).global_position.x + 18.0,
-			"jogador nao atravessa a porteira (x=%.1f, porteira=%.1f)" % [_player.global_position.x, (_forest_gate as Node2D).global_position.x])
-		Input.action_release("move_left")
-		await _wait_physics(15)
-		_check(_regions.get_current_region_id() == &"forest", "encostar na porteira nao troca de regiao sozinho")
 
 
 func _find_isolated_prop(prefixes: Array) -> Node2D:
@@ -639,9 +643,16 @@ func _check_forest_connectivity() -> void:
 	_check(reachable.size() > 800, "areas abertas exploraveis conectadas (%d celulas alcancaveis)" % reachable.size())
 	var rim_reached := 0
 	for cell: Vector2i in reachable:
+		if FOREST_EDGE_EXIT.has_point(cell):
+			continue  # saida de borda para a fazenda (2026-12-20)
 		if cell.x == 0 or cell.y == 0 or cell.x == FOREST_SIZE.x - 1 or cell.y == FOREST_SIZE.y - 1:
 			rim_reached += 1
-	_check(rim_reached == 0, "muro da floresta impede alcancar a borda do mapa (%d celulas da borda alcancadas)" % rim_reached)
+	_check(rim_reached == 0, "muro da floresta impede alcancar a borda do mapa fora da saida (%d celulas da borda alcancadas)" % rim_reached)
+	var exit_reached := 0
+	for cell: Vector2i in reachable:
+		if FOREST_EDGE_EXIT.has_point(cell) and cell.x == 0:
+			exit_reached += 1
+	_check(exit_reached > 0, "a saida da borda oeste e' alcancavel a pe")
 	# Trilha = celula sem grama, musgo nem folhas (metas do GrassOverlay).
 	var covered := {}
 	var overlay := _forest.get_node("GrassOverlay")
@@ -689,21 +700,11 @@ func _check_transition_back_to_farm() -> void:
 	if _forest_gate == null:
 		_check(false, "porteira da floresta disponivel para o retorno")
 		return
-	var prompt := _forest_gate.get_node_or_null("Prompt") as Label
-	# De costas para a porteira: sem prompt e sem transicao.
-	await _place_player(_forest_gate.global_position + Vector2(22, -8), Vector2.RIGHT)
-	_check(not _forest_gate.can_interact() and prompt != null and not prompt.visible,
-		"porteira da floresta exige olhar na direcao dela (de costas: sem interacao)")
-	await _press_interact()
-	_check(_regions.get_current_region_id() == &"forest", "E de costas na porteira da floresta nao troca de regiao")
-	# Olhando para a porteira: prompt visivel e retorno.
-	await _place_player(_forest_gate.global_position + Vector2(22, -8), Vector2.LEFT)
-	_check(_forest_gate.can_interact() and prompt != null and prompt.visible,
-		"indicador E visivel diante da porteira da floresta")
-	await _press_interact()
-	await _wait_physics(4)
+	# Andar para a esquerda a partir da chegada: encosta na borda e volta.
+	await _walk_into(_forest_gate, FOREST_FROM_FARM_SPAWN - (_forest_gate as Node2D).global_position,
+		"move_left", &"farm")
 	_check(_regions.get_current_region_id() == &"farm",
-		"transicao floresta -> fazenda pela porteira (regiao atual: %s)" % _regions.get_current_region_id())
+		"andar ate a borda oeste da floresta volta a fazenda (regiao atual: %s)" % _regions.get_current_region_id())
 	_check(_regions.get_current_spawn_id() == &"from_forest", "ponto de entrada usado no retorno: from_forest")
 	var farm_entities := _farm.get_node("Entities") as Node2D
 	_check(_player.get_parent() == farm_entities, "jogador reparentado de volta para Entities da fazenda (Y-sort)")
@@ -804,9 +805,7 @@ func _check_second_roundtrip() -> void:
 		return
 	# Segunda entrada: a mesma instancia da floresta e' reaproveitada.
 	_forest_before_second_trip = _forest
-	await _place_player(_farm_gate.global_position + Vector2(0, -22), Vector2.DOWN)
-	await _press_interact()
-	await _wait_physics(4)
+	await _walk_into(_farm_gate, Vector2(0, -36), "move_down", &"forest")
 	_check(_regions.get_current_region_id() == &"forest", "segunda entrada na floresta funciona")
 	_check(_regions.get_current_instance() == _forest_before_second_trip,
 		"cena da floresta reaproveitada (sem recarregar a regiao)")
@@ -815,9 +814,8 @@ func _check_second_roundtrip() -> void:
 	_check(_player.get_parent() == _forest.get_node("Entities"),
 		"jogador volta ao Y-sort da floresta na segunda entrada")
 	# Segundo retorno.
-	await _place_player(_forest_gate.global_position + Vector2(22, -8), Vector2.LEFT)
-	await _press_interact()
-	await _wait_physics(4)
+	await _walk_into(_forest_gate, FOREST_FROM_FARM_SPAWN - (_forest_gate as Node2D).global_position,
+		"move_left", &"farm")
 	_check(_regions.get_current_region_id() == &"farm"
 		and _player.global_position.distance_to(FARM_FROM_FOREST_SPAWN) < 0.5,
 		"segundo retorno para a fazenda funciona")
