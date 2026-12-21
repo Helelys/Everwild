@@ -19,81 +19,82 @@ const VIEW_BACK := 2
 ## a direita (1), embaixo (2) ou a esquerda (3).
 const ORIENTATIONS := 4
 const ORIENTATION_VIEWS: Array[int] = [VIEW_FRONT, VIEW_SIDE, VIEW_BACK, VIEW_SIDE]
-## Parte da altura do desenho que ocupa o chao (o resto e' altura do movel).
-const BED_DEPTH := 0.8
-const BENCH_SIDE_DEPTH := 0.75
+## Camas que ocupam 2x2 casas da grade; as outras, 1x2.
+const DOUBLE_BEDS: Array[StringName] = [&"bed_double_blue", &"bed_royal"]
+## Folga entre a colisao e a borda das casas, e fundo dos assentos (px).
+const CELL_MARGIN := 1
 const ARMCHAIR_DEPTH := 12
-const SEAT_DEPTH := 9
+const SEAT_DEPTH := 10
 
 const PIECES := {
 	&"bed_blue_diamond": {"name": "Cama de losangos", "kind": &"bed", "price": 180,
-		"views": [Vector2i(23, 38), Vector2i(30, 32), Vector2i(23, 34)]},
+		"views": [Vector2i(16, 31), Vector2i(26, 25), Vector2i(16, 27)]},
 	&"bed_green": {"name": "Cama verde", "kind": &"bed", "price": 150,
-		"views": [Vector2i(23, 38), Vector2i(30, 32), Vector2i(23, 34)]},
+		"views": [Vector2i(16, 30), Vector2i(25, 25), Vector2i(16, 27)]},
 	&"bed_red": {"name": "Cama vermelha", "kind": &"bed", "price": 150,
-		"views": [Vector2i(23, 38), Vector2i(32, 32), Vector2i(23, 34)]},
+		"views": [Vector2i(16, 31), Vector2i(27, 25), Vector2i(16, 28)]},
 	&"bed_cream": {"name": "Cama creme", "kind": &"bed", "price": 160,
-		"views": [Vector2i(23, 39), Vector2i(32, 32), Vector2i(23, 36)]},
+		"views": [Vector2i(16, 31), Vector2i(26, 25), Vector2i(16, 28)]},
 	&"bed_iron_blue": {"name": "Cama de ferro azul", "kind": &"bed", "price": 220,
-		"views": [Vector2i(23, 39), Vector2i(32, 32), Vector2i(23, 36)]},
+		"views": [Vector2i(16, 32), Vector2i(28, 25), Vector2i(16, 29)]},
 	&"bed_iron_purple": {"name": "Cama de ferro roxa", "kind": &"bed", "price": 240,
-		"views": [Vector2i(24, 40), Vector2i(32, 33), Vector2i(24, 38)]},
+		"views": [Vector2i(16, 31), Vector2i(26, 25), Vector2i(16, 29)]},
 	&"bed_double_blue": {"name": "Cama de casal", "kind": &"bed", "price": 450,
-		"views": [Vector2i(35, 40), Vector2i(32, 44), Vector2i(35, 38)]},
+		"views": [Vector2i(32, 37), Vector2i(29, 41), Vector2i(32, 35)]},
 	&"bed_royal": {"name": "Cama real", "kind": &"bed", "price": 900,
-		"views": [Vector2i(35, 43), Vector2i(31, 44), Vector2i(35, 38)]},
+		"views": [Vector2i(32, 40), Vector2i(29, 41), Vector2i(32, 35)]},
 	&"bed_leaf": {"name": "Cama da floresta", "kind": &"bed", "price": 260,
-		"views": [Vector2i(27, 40), Vector2i(31, 36), Vector2i(27, 37)]},
+		"views": [Vector2i(16, 28), Vector2i(25, 25), Vector2i(16, 25)]},
 	&"bed_cream_stripe": {"name": "Cama listrada", "kind": &"bed", "price": 200,
-		"views": [Vector2i(25, 38), Vector2i(31, 34), Vector2i(25, 36)]},
+		"views": [Vector2i(16, 28), Vector2i(25, 25), Vector2i(16, 26)]},
 	&"bed_pine": {"name": "Cama do pinheiro", "kind": &"bed", "price": 260,
-		"views": [Vector2i(25, 39), Vector2i(32, 34), Vector2i(25, 36)]},
+		"views": [Vector2i(16, 29), Vector2i(26, 25), Vector2i(16, 26)]},
 	&"bed_iron_violet": {"name": "Cama trancada roxa", "kind": &"bed", "price": 280,
-		"views": [Vector2i(27, 39), Vector2i(32, 36), Vector2i(27, 35)]},
+		"views": [Vector2i(16, 27), Vector2i(24, 25), Vector2i(16, 24)]},
 	&"bed_canopy_cream": {"name": "Dossel claro", "kind": &"bed", "price": 650,
-		"views": [Vector2i(28, 45), Vector2i(35, 44), Vector2i(28, 41)]},
+		"views": [Vector2i(16, 29), Vector2i(25, 32), Vector2i(16, 26)]},
 	&"bed_canopy_dark": {"name": "Dossel sombrio", "kind": &"bed", "price": 700,
-		"views": [Vector2i(29, 45), Vector2i(34, 45), Vector2i(29, 42)]},
+		"views": [Vector2i(16, 29), Vector2i(25, 32), Vector2i(16, 27)]},
 	&"bed_gold_green": {"name": "Cama nobre verde", "kind": &"bed", "price": 380,
-		"views": [Vector2i(28, 38), Vector2i(30, 37), Vector2i(28, 36)]},
+		"views": [Vector2i(16, 26), Vector2i(23, 25), Vector2i(16, 24)]},
 	&"bed_gold_star": {"name": "Cama da estrela", "kind": &"bed", "price": 400,
-		"views": [Vector2i(28, 38), Vector2i(34, 37), Vector2i(28, 36)]},
+		"views": [Vector2i(16, 25), Vector2i(25, 25), Vector2i(16, 23)]},
 	&"chair_wood": {"name": "Cadeira simples", "kind": &"chair", "price": 40,
-		"views": [Vector2i(18, 28), Vector2i(16, 28), Vector2i(18, 23)]},
+		"views": [Vector2i(14, 23), Vector2i(13, 23), Vector2i(14, 20)]},
 	&"chair_red": {"name": "Cadeira vermelha", "kind": &"chair", "price": 60,
-		"views": [Vector2i(19, 29), Vector2i(16, 29), Vector2i(19, 23)]},
+		"views": [Vector2i(14, 22), Vector2i(13, 22), Vector2i(14, 18)]},
 	&"chair_green": {"name": "Cadeira verde", "kind": &"chair", "price": 60,
-		"views": [Vector2i(19, 29), Vector2i(16, 29), Vector2i(19, 23)]},
+		"views": [Vector2i(14, 23), Vector2i(13, 23), Vector2i(14, 20)]},
 	&"chair_blue": {"name": "Cadeira azul", "kind": &"chair", "price": 60,
-		"views": [Vector2i(18, 29), Vector2i(16, 29), Vector2i(18, 23)]},
+		"views": [Vector2i(14, 23), Vector2i(13, 23), Vector2i(14, 20)]},
 	&"armchair_cream": {"name": "Poltrona rustica", "kind": &"armchair", "price": 180,
-		"views": [Vector2i(24, 27), Vector2i(24, 27), Vector2i(24, 27)]},
+		"views": [Vector2i(16, 19), Vector2i(16, 19), Vector2i(16, 19)]},
 	&"armchair_red": {"name": "Poltrona vermelha", "kind": &"armchair", "price": 200,
-		"views": [Vector2i(26, 29), Vector2i(26, 29), Vector2i(26, 29)]},
-	&"armchair_blue": {"name": "Poltrona azul", "kind": &"armchair", "price": 200,
-		"views": [Vector2i(25, 28), Vector2i(25, 28), Vector2i(25, 28)]},
-	&"armchair_green": {"name": "Poltrona verde", "kind": &"armchair", "price": 200,
-		"views": [Vector2i(25, 29), Vector2i(25, 29), Vector2i(25, 29)]},
-	&"throne": {"name": "Trono roxo", "kind": &"armchair", "price": 600,
-		"views": [Vector2i(25, 31), Vector2i(25, 31), Vector2i(25, 31)]},
-	&"stool_wood": {"name": "Banquinho", "kind": &"stool", "price": 25,
 		"views": [Vector2i(16, 18), Vector2i(16, 18), Vector2i(16, 18)]},
+	&"armchair_blue": {"name": "Poltrona azul", "kind": &"armchair", "price": 200,
+		"views": [Vector2i(16, 19), Vector2i(16, 19), Vector2i(16, 19)]},
+	&"armchair_green": {"name": "Poltrona verde", "kind": &"armchair", "price": 200,
+		"views": [Vector2i(16, 19), Vector2i(16, 19), Vector2i(16, 19)]},
+	&"throne": {"name": "Trono roxo", "kind": &"armchair", "price": 600,
+		"views": [Vector2i(16, 20), Vector2i(16, 20), Vector2i(16, 20)]},
+	&"stool_wood": {"name": "Banquinho", "kind": &"stool", "price": 25,
+		"views": [Vector2i(13, 15), Vector2i(13, 15), Vector2i(13, 15)]},
 	&"stool_green": {"name": "Banquinho verde", "kind": &"stool", "price": 35,
-		"views": [Vector2i(17, 17), Vector2i(17, 17), Vector2i(17, 17)]},
+		"views": [Vector2i(13, 14), Vector2i(13, 14), Vector2i(13, 14)]},
 	&"stool_red": {"name": "Banquinho verm.", "kind": &"stool", "price": 35,
-		"views": [Vector2i(15, 17), Vector2i(15, 17), Vector2i(15, 17)]},
+		"views": [Vector2i(13, 16), Vector2i(13, 16), Vector2i(13, 16)]},
 	&"stool_blue": {"name": "Banquinho azul", "kind": &"stool", "price": 35,
-		"views": [Vector2i(16, 17), Vector2i(16, 17), Vector2i(16, 17)]},
+		"views": [Vector2i(13, 15), Vector2i(13, 15), Vector2i(13, 15)]},
 	&"chair_carved": {"name": "Cadeira entalhada", "kind": &"chair", "price": 70,
-		"views": [Vector2i(17, 28), Vector2i(16, 28), Vector2i(17, 23)]},
+		"views": [Vector2i(14, 25), Vector2i(13, 25), Vector2i(14, 21)]},
 	&"chair_tall": {"name": "Cadeira alta", "kind": &"chair", "price": 70,
-		"views": [Vector2i(17, 29), Vector2i(16, 29), Vector2i(17, 24)]},
+		"views": [Vector2i(14, 24), Vector2i(13, 24), Vector2i(14, 21)]},
 	&"armchair_wood_green": {"name": "Poltrona de tabua", "kind": &"armchair", "price": 160,
-		"views": [Vector2i(22, 27), Vector2i(22, 27), Vector2i(22, 27)]},
+		"views": [Vector2i(16, 20), Vector2i(16, 20), Vector2i(16, 20)]},
 	&"bench_blue": {"name": "Banco azul", "kind": &"bench", "price": 150,
-		"views": [Vector2i(34, 25), Vector2i(18, 40), Vector2i(34, 19)]},
+		"views": [Vector2i(32, 24), Vector2i(15, 35), Vector2i(32, 19)]},
 	&"bench_red": {"name": "Banco vermelho", "kind": &"bench", "price": 170,
-		"views": [Vector2i(37, 26), Vector2i(18, 43), Vector2i(37, 18)]},
+		"views": [Vector2i(32, 23), Vector2i(15, 35), Vector2i(32, 17)]},
 }
 
 
@@ -146,17 +147,31 @@ static func view_size(id: StringName, orientation: int) -> Vector2i:
 	return (PIECES[id]["views"] as Array)[ORIENTATION_VIEWS[posmod(orientation, ORIENTATIONS)]]
 
 
-## Area do chao que o movel ocupa, relativa a base dele (centro embaixo).
-static func footprint(id: StringName, orientation: int) -> Rect2:
-	var size := view_size(id, orientation)
-	var sideways := orientation % 2 == 1
-	var area := Vector2(size.x - 4, SEAT_DEPTH)
+## Casas da grade (largura x altura) que o movel ocupa nesta direcao.
+static func cells(id: StringName, orientation: int) -> Vector2i:
+	var size := Vector2i.ONE
 	match kind_of(id):
 		KIND_BED:
-			area = Vector2(size.x - 2, roundi(size.y * BED_DEPTH))
+			size = Vector2i(2, 2) if DOUBLE_BEDS.has(id) else Vector2i(1, 2)
+		KIND_BENCH:
+			size = Vector2i(2, 1)
+	return Vector2i(size.y, size.x) if orientation % 2 == 1 else size
+
+
+## Parte solida do movel, relativa a base dele (centro embaixo). Fica dentro
+## das casas dele, com folga para o jogador passar.
+static func footprint(id: StringName, orientation: int) -> Rect2:
+	var size := Vector2(view_size(id, orientation))
+	var room := Vector2(cells(id, orientation) * PlacementGrid.CELL)
+	var area := Vector2(minf(size.x, room.x) - CELL_MARGIN * 2, room.y - CELL_MARGIN * 2)
+	match kind_of(id):
+		KIND_BED:
+			pass
 		KIND_ARMCHAIR:
 			area.y = ARMCHAIR_DEPTH
 		KIND_BENCH:
-			if sideways:
-				area.y = roundi(size.y * BENCH_SIDE_DEPTH)
+			if orientation % 2 == 0:
+				area.y = SEAT_DEPTH
+		_:
+			area.y = SEAT_DEPTH
 	return Rect2(-area.x * 0.5, -area.y, area.x, area.y)

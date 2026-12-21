@@ -54,8 +54,9 @@ func _check_rules() -> void:
 		var id := StringName("%s_ore" % ore)
 		_check(ItemData.has_item(id) and ItemData.icon(id) != null, "minerio %s e' um item, com icone" % id)
 	var upgrades := ToolUpgrades.new(UPGRADES)
-	_check(upgrades.tools() == ([ItemData.AXE, ItemData.PICKAXE, ItemData.WATERING_CAN] as Array[StringName]),
-		"machado, picareta e regador podem ser melhorados")
+	_check(upgrades.tools() == ([ItemData.AXE, ItemData.PICKAXE, ItemData.WATERING_CAN, ItemData.HOE,
+		ItemData.SICKLE] as Array[StringName]),
+		"as cinco ferramentas podem ser melhorados")
 	var valid := true
 	var ores_needed := true
 	for tool_id in upgrades.tools():
@@ -98,6 +99,8 @@ func _check_rules() -> void:
 		inventory.add_item(material, 60)
 	inventory.add_item(ItemData.PICKAXE)
 	inventory.add_item(ItemData.WATERING_CAN)
+	inventory.add_item(ItemData.HOE)
+	inventory.add_item(ItemData.SICKLE)
 	economy.add_coins(5000)
 	for tool_id in upgrades.tools():
 		while not upgrades.is_maxed(tool_id):
@@ -106,6 +109,8 @@ func _check_rules() -> void:
 	var best := upgrades.gathering(GATHERING)
 	_check(best.tree_hits == 2 and best.medium_rock_hits == 1 and best.watering_can_capacity == 50 and best.boulders_breakable,
 		"tudo no maximo: arvore 2 golpes, pedra media 1, regador 50, rochedos quebram")
+	_check(best.hoe_length == 3 and best.sickle_side_plots == 2 and best.sickle_rows == 2 and GATHERING.hoe_length == 1,
+		"enxada ara 3 em linha e foice colhe 2 fileiras de 5")
 	_check(not upgrades.upgrade(ItemData.AXE, inventory, economy)["performed"], "nivel maximo nao sobe mais")
 
 	for row: int in [4, 5]:
@@ -249,6 +254,10 @@ func _check_smith(main: Node, regions: RegionManager) -> void:
 	_check(button.disabled, "sem minerio o botao fica apagado")
 	var frame := panel.get_node("Frame") as Control
 	_check(frame.get_global_rect().encloses(button.get_global_rect()), "os botoes cabem na moldura do painel")
+	var last := (panel.find_child("Row_sickle", true, false).get_node("UpgradeButton") as Button).get_global_rect()
+	var hotbar := main.call("get_hotbar") as Control
+	_check(frame.get_global_rect().encloses(last) and not frame.get_global_rect().intersects(hotbar.get_global_rect()),
+		"as cinco linhas cabem no painel, sem cobrir a barra")
 	inventory.add_item(ItemData.WATERING_CAN)
 	inventory.add_item(ItemData.COPPER_ORE, 4)
 	economy.add_coins(500)
@@ -259,7 +268,7 @@ func _check_smith(main: Node, regions: RegionManager) -> void:
 	await _physics(1)
 	_check(int(main.call("get_can_water")) == 35 and is_equal_approx(float(main.call("get_can_water_ratio")), 1.0),
 		"o regador melhorado leva 35 regadas e volta cheio")
-	_check(button.disabled and String(panel.call("get_message_text")).contains("melhorado"), "o painel avisa e pede o proximo nivel")
+	_check(button.disabled and String(panel.call("get_message_text")).contains("subiu de nivel"), "o painel avisa e pede o proximo nivel")
 	panel.call("close")
 	await _physics(2)
 	_check(not bras.is_talking() and player.is_control_enabled() and not ui.call("is_panel_open"),

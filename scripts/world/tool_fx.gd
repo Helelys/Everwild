@@ -4,6 +4,8 @@ extends Node2D
 ## jogos de fazenda de referencia:
 ##   - machado (KIND_WOOD): lascas de madeira saltando para os lados e caindo;
 ##   - picareta (KIND_STONE): faiscas claras rapidas e pedrinhas cinza;
+##   - enxada (KIND_DIRT): torroes de terra e poeira baixa;
+##   - foice (KIND_LEAF): folhas que sobem e caem devagar, balancando;
 ##   - regador (KIND_WATER): gotas que espirram em coroa e um anel de agua no chao.
 ## Particulas de 1 px desenhadas em _draw, com gravidade, que somem sozinhas.
 ## So' cores da paleta. Semente fixa por efeito (sempre igual).
@@ -13,9 +15,12 @@ const Palette := preload("res://scripts/art/palette.gd")
 const KIND_WOOD: StringName = &"wood"
 const KIND_STONE: StringName = &"stone"
 const KIND_WATER: StringName = &"water"
+const KIND_DIRT: StringName = &"dirt"
+const KIND_LEAF: StringName = &"leaf"
 
 const GRAVITY := 260.0
 const LIFETIME := 0.45
+const LEAF_GRAVITY := 90.0
 const RING_TIME := 0.3
 
 ## Cada particula: [posicao, velocidade, cor, tamanho, vida].
@@ -57,6 +62,18 @@ func _emit() -> void:
 			for i in 5:
 				_add(Vector2(rng.randf_range(-50, 50), rng.randf_range(-70, -30)),
 					[Palette.ROCK_LIGHT, Palette.ROCK_MID, Palette.ROCK_DARK][i % 3], Vector2(2, 2))
+		KIND_DIRT:
+			for i in 10:
+				_add(Vector2(rng.randf_range(-55, 55), rng.randf_range(-85, -30)),
+					[Palette.SOIL_DRY, Palette.SOIL_DRY_RIDGE, Palette.SOIL_WET][i % 3],
+					Vector2(2, 2) if i % 3 == 0 else Vector2.ONE)
+			for i in 4:
+				_add(Vector2(rng.randf_range(-30, 30), rng.randf_range(-20, -8)), Palette.DIRT_LIGHT, Vector2(2, 1), 0.25)
+		KIND_LEAF:
+			for i in 9:
+				_add(Vector2(rng.randf_range(-45, 45), rng.randf_range(-55, -20)),
+					[Palette.LEAF_DARK, Palette.LEAF_MID, Palette.LEAF_LIGHT][i % 3],
+					Vector2(2, 1) if i % 2 == 0 else Vector2(1, 2))
 		KIND_WATER:
 			for i in 9:
 				var angle := PI + PI * (float(i) + 0.5) / 9.0
@@ -72,7 +89,7 @@ func _add(velocity: Vector2, color: Color, size: Vector2, life: float = LIFETIME
 func _process(delta: float) -> void:
 	_time += delta
 	for p: Array in _parts:
-		p[1] = (p[1] as Vector2) + Vector2(0, GRAVITY * delta)
+		p[1] = (p[1] as Vector2) + Vector2(0, (LEAF_GRAVITY if _kind == KIND_LEAF else GRAVITY) * delta)
 		p[0] = (p[0] as Vector2) + (p[1] as Vector2) * delta
 	queue_redraw()
 	if _time >= LIFETIME:

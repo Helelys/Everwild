@@ -12,10 +12,12 @@ const EXPECTED_ANIMATION_FRAMES := {
 	"idle_down": 2, "idle_left": 2, "idle_right": 2, "idle_up": 2,
 	"walk_down": 4, "walk_left": 4, "walk_right": 4, "walk_up": 4,
 	# Golpes com o corpo inteiro (2026-12-20): 5 tempos por ferramenta e direcao.
-	"axe_down": 5, "axe_left": 5, "axe_right": 5, "axe_up": 5,
-	"pickaxe_down": 5, "pickaxe_left": 5, "pickaxe_right": 5, "pickaxe_up": 5,
+	"axe_down": 6, "axe_left": 6, "axe_right": 6, "axe_up": 6,
+	"pickaxe_down": 6, "pickaxe_left": 6, "pickaxe_right": 6, "pickaxe_up": 6,
 	# Regador (2026-12-20): segura, levanta, inclina, derrama e termina.
-	"watering_can_down": 5, "watering_can_left": 5, "watering_can_right": 5, "watering_can_up": 5,
+	"watering_can_down": 6, "watering_can_left": 6, "watering_can_right": 6, "watering_can_up": 6,
+	"hoe_down": 6, "hoe_left": 6, "hoe_right": 6, "hoe_up": 6,
+	"sickle_down": 6, "sickle_left": 6, "sickle_right": 6, "sickle_up": 6,
 	# Sentado (2026-12-21): um quadro por direcao.
 	"sit_down": 1, "sit_left": 1, "sit_right": 1, "sit_up": 1,
 }

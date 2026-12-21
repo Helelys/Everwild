@@ -7,6 +7,10 @@ extends RefCounted
 ## camiseta vermelha de manga curta, calca jeans, tenis escuros de sola clara e
 ## uma mochila pequena de couro (alcas na frente, mochila nas costas e no perfil).
 ## Luz de cima-esquerda (PX-05): realces a esquerda, sombras a direita.
+## Estilo de 2026-12-21 (o mesmo da Professora Iara, tools/iara_art.gd): cabelo
+## sombreado em faixas (claro em cima a esquerda, escuro embaixo a direita, sem
+## pontinhos soltos), olhos de 2 px com a parte de baixo azulada, e borda de luz
+## na camiseta e na calca do lado esquerdo.
 ##
 ## Desenho por moldes de texto (uma letra = um token da Palette), montados em
 ## camadas: braco de tras, pernas, tronco, braco da frente e cabeca.
@@ -46,78 +50,78 @@ const POSES: Array[Dictionary] = [
 # cabelo sobe para a linha 1 e o contorno ainda cabe na linha 0 do quadro.
 
 const HEAD_FRONT := [2, [
-	"......HH..H.....",
-	"....HjHHHHHH....",
-	"...HjjHHHHHHH...",
-	"..HHjHHHHHHHHh..",
-	"..HHSHHSSHHSHh..",
-	"..HSSSSSSSSSSh..",
+	"......HHj.H.....",
+	"....HjjHHHHH....",
+	"...HjjjHHHHHh...",
+	"..HjjHHHHHHHhh..",
+	"..HjHSHHSSHHhh..",
+	"..HSSSSSSSSShh..",
 	"..hSSeSSSSeSSh..",
-	"..hSSeSSSSeSSh..",
+	"..hSSESSSSESSh..",
 	"...SpSSSSSSpS...",
 	"....sSSSSSSs....",
 ]]
 
 const HEAD_BACK := [2, [
-	"......HH..H.....",
-	"....HjHHHHHH....",
-	"...HjjHHHHHHH...",
-	"..HHjHHHHHHHHh..",
-	"..HHHHHHHHHHHh..",
-	"..HHHHHHHHHHhh..",
-	"..hHHHHHHHHHhh..",
-	"..hHHhHHhHHhhh..",
+	"......HHj.H.....",
+	"....HjjHHHHH....",
+	"...HjjjHHHHHh...",
+	"..HjjHHHHHHHhh..",
+	"..HjHHHHHHHhhh..",
+	"..HHHHHHHHHhhh..",
+	"..hHHHHHHHHhhh..",
+	"..hhHHhHHhHhhh..",
 	"...Shhhhhhhhs...",
 	".....sSSSSs.....",
 ]]
 
 const TORSO_FRONT := [12, [
-	"....RRRssRRr....",
+	"....FRRssRRr....",
+	"....FnRRRRnr....",
 	"....RnRRRRnr....",
-	"....RnRRRRnr....",
-	"....RRRRRRRr....",
-	"....OOOOOOOo....",
-	"....OLOOOOOo....",
+	"....RRRRRrrr....",
+	"....LOOOOOoo....",
+	"....LLOOOOOo....",
 ]]
 
 const TORSO_BACK := [12, [
-	"....RRRRRRRr....",
+	"....FRRRRRRr....",
 	"....RnnnnnnR....",
 	"....RnmmmmnR....",
 	"....RnnggnnR....",
-	"....OnnnnnmO....",
-	"....OOOOOOOo....",
+	"....LnnnnnmO....",
+	"....LOOOOOoo....",
 ]]
 
 const HEAD_SIDE := [2, [
-	"......HH.H......",
-	"....HjHHHHH.....",
-	"...HjjHHHHHHh...",
-	".HHjHHHHHHHHh...",
-	"..HSHHSHHHHHhh..",
-	"..SSSSSSHHHHhh..",
-	"..SeSSSSSHHHhh..",
-	".SSeSSSSSHHhh...",
+	"......HHj.H.....",
+	"....HjjHHHH.....",
+	"...HjjjHHHHHh...",
+	".HHjjHHHHHHHh...",
+	"..HjSHHSHHHhhh..",
+	"..SSSSSSHHHhhh..",
+	"..SeSSSSSHHhhh..",
+	".SSESSSSSHhhh...",
 	"..spSSSSSHhh....",
 	"...sSSSSsh......",
 ]]
 
 const TORSO_SIDE := [12, [
-	"....RRRRRrnn....",
+	"....FRRRRrnn....",
+	"....FRRRRrnm....",
 	"....RRRRRrnm....",
-	"....RRRRRrnm....",
-	"....RRRRRrnm....",
-	"....OOOOOomm....",
+	"....RRRRrrnm....",
+	"....LOOOOomm....",
 	"....LOOOOo......",
 ]]
 
 ## Perna da frente/costas: 3 colunas, 6 linhas (18..23): calca, tenis e a sola
 ## clara de 4 colunas (o bico do tenis aponta para sole_x).
-const LEG := ["OOo", "OOo", "OOo", "OOo", "kkk", "wwww"]
+const LEG := ["LOo", "LOo", "OOo", "OOo", "kkk", "wwww"]
 ## Perna de tras no perfil (mais escura).
 const LEG_BACK := ["ooo", "ooo", "ooo", "ooo", "kkk", "kkkk"]
 ## Braco: manga curta (2 linhas) + antebraco e mao.
-const ARM_LEFT := ["RR", "Rr", "SS", "SS"]
+const ARM_LEFT := ["FR", "Rr", "SS", "Ss"]
 const ARM_RIGHT := ["rr", "rr", "Ss", "ss"]
 const ARM_BACK := ["rr", "rr", "ss", "ss"]
 ## Braco da frente no perfil: manga mais escura para separar do peito.
@@ -135,9 +139,9 @@ const ARM_TOP := 13
 static func colors() -> Dictionary:
 	return {
 		"H": Palette.C_HAIR, "h": Palette.C_HAIR_DARK, "j": Palette.WOOD_LIGHT,
-		"S": Palette.C_SKIN, "s": Palette.C_SKIN_SHADE, "e": Palette.C_EYE,
+		"S": Palette.C_SKIN, "s": Palette.C_SKIN_SHADE, "e": Palette.C_EYE, "E": Palette.TITLE_MOUNT_FAR,
 		"p": Palette.FLOWER_PINK,
-		"R": Palette.BERRY, "r": Palette.C_BAND,
+		"R": Palette.BERRY, "r": Palette.C_BAND, "F": Palette.SHOP_ROSE,
 		"O": Palette.C_OVERALL, "o": Palette.C_OVERALL_SHADE, "L": Palette.C_OVERALL_LIGHT,
 		"n": Palette.WOOD_MID, "m": Palette.WOOD_SHADE, "g": Palette.GOLD,
 		"k": Palette.C_BOOT_DARK, "w": Palette.TEXT_LIGHT,

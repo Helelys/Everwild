@@ -65,7 +65,7 @@ func is_control_enabled() -> bool:
 	return _control_enabled
 
 
-## Golpeia com `tool` (ToolSwing.TOOL_AXE ou TOOL_PICKAXE) na direcao em que o
+## Golpeia com `tool` (ToolSwing.TOOL_*) na direcao em que o
 ## jogador olha: o corpo inteiro faz o golpe (animacao propria) e ele fica
 ## parado. `on_impact` e' chamado no quadro em que a ferramenta acerta.
 ## Devolve false se ja' estava golpeando.

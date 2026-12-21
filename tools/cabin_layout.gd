@@ -33,9 +33,11 @@ const DIRT_EDGE_ROW := 1
 const CABIN_REGION := &"cabin"
 const FROM_FARM_SPAWN_ID := &"from_farm"
 const INTERIOR_SIZE := Vector2i(20, 12)
-## Sala cabe na tela (320x180 com o zoom 2): vigas em x 3..16, y 1..10; parede
-## com janelas na linha 2; piso em x 4..15, y 3..9; porta na linha 10.
+## Sala cabe na tela (320x180 com o zoom 2): piso em x 4..15, y 3..9 (12x7
+## casas da grade); porta na linha 10. O desenho e' CabinArt.room().
 const ROOM_RECT := Rect2i(3, 1, 14, 10)
+## Sala de azulejos das casas da cidade (generate_town.gd, _paint_room): porta
+## e colunas das janelas.
 const DOOR_CELLS: Array[Vector2i] = [Vector2i(9, 10), Vector2i(10, 10)]
 const WINDOW_COLUMNS: Array[int] = [6, 13]
 const INTERIOR_SPAWN := Vector2(160, 152)
@@ -43,15 +45,26 @@ const INTERIOR_SPAWN_FACING := -PI * 0.5  # entrando, olhando para cima
 const INTERIOR_EXIT := Vector2(160, 166)
 ## Faixa da porta de dentro: encostar nela (andando para baixo) sai da casa.
 const INTERIOR_EXIT_TRIGGER := Vector2(28, 18)
-const BED_POSITION := Vector2(76, 82)
+const BED_POSITION := Vector2(72, 80)
 const BED_PIECE := &"bed_blue_diamond"
 ## Cadeiras da mesa: [posicao, movel, direcao] (ver furniture_catalog.gd).
-const CHAIRS: Array = [[Vector2(134, 112), &"chair_wood", 3], [Vector2(186, 112), &"chair_wood", 1]]
+const CHAIRS: Array = [[Vector2(136, 112), &"chair_wood", 3], [Vector2(184, 112), &"chair_wood", 1]]
 ## Piso onde o jogador pode arrumar os moveis (furniture_placer.gd).
 const FURNITURE_AREA := Rect2(64, 48, 192, 112)
 const TABLE_POSITION := Vector2(160, 112)
-const RUG_POSITION := Vector2(160, 104)
-const CHEST_POSITION := Vector2(240, 66)
+## Onde o jogador acorda, ao lado da cama do comeco.
+const WAKE_SPAWN := Vector2(90, 76)
+const WAKE_FACING := PI * 0.5
+## Bau de madeira com as ferramentas do comeco.
+const CHEST_POSITION := Vector2(248, 64)
+const CHEST_ITEM := &"chest_wood"
+const CHEST_ITEMS := {&"axe": 1, &"pickaxe": 1, &"watering_can": 1, &"hoe": 1, &"sickle": 1}
+## Itens em cima da mesa (um pouco a frente dela, para o desenho ficar por cima).
+const PICKUP_POSITION := Vector2(160, 113)
+## Enfeites fixos: [nome, cena, posicao].
+const DECOR: Array = [["Stove", "res://scenes/town/home_stove.tscn", Vector2(112, 62)],
+	["Bookcase", "res://scenes/town/home_bookcase.tscn", Vector2(208, 60)],
+	["PlantRight", "res://scenes/town/plant.tscn", Vector2(248, 157)]]
 
 
 ## Aplica a cabana na raiz da fazenda (DemoWorld). Idempotente.

@@ -7,6 +7,8 @@ extends SceneTree
 ## "art": PNGs de tools/cabin_art.gd. "scenes": tileset do interior, cenas da
 ## porta, cabana, cama, mesa, bau e do interior, e aplica a cabana na fazenda
 ## (tools/cabin_layout.gd), sem mexer no resto do mapa.
+## "room-art" e "interior" refazem so' a sala da casa (2026-12-22): use estes
+## para mudar a decoracao, porque "scenes" reescreve cama, bau e fazenda.
 
 const CabinArt := preload("res://tools/cabin_art.gd")
 const CabinLayout := preload("res://tools/cabin_layout.gd")
@@ -16,6 +18,7 @@ const CABIN_PNG := "res://assets/objects/cabin.png"
 const BED_PNG := "res://assets/objects/bed.png"
 const TABLE_PNG := "res://assets/objects/table.png"
 const CHEST_PNG := "res://assets/objects/chest.png"
+const ROOM_PNG := "res://assets/objects/cabin_room.png"
 const RUG_PNG := "res://assets/objects/rug.png"
 const ATLAS_PNG := "res://assets/environment/cabin_atlas.png"
 
@@ -29,6 +32,7 @@ const FARM_SCENE := "res://scenes/world/demo_world.tscn"
 
 const REGION_EXIT_SCRIPT := "res://scripts/world/region_exit.gd"
 const REGION_BASE_SCRIPT := "res://scripts/world/region_base.gd"
+const PICKUP_SCRIPT := "res://scripts/objects/table_pickup.gd"
 const CHEST_SCRIPT := "res://scripts/objects/chest.gd"
 const INVENTORY_SCRIPT := "res://scripts/inventory/inventory.gd"
 
@@ -40,6 +44,10 @@ func _initialize() -> void:
 	match phase:
 		"art":
 			_build_art()
+		"room-art":
+			_save_png(CabinArt.room(), ROOM_PNG)
+		"interior":
+			_build_interior()
 		"scenes":
 			_build_tileset()
 			_build_door()
@@ -49,7 +57,7 @@ func _initialize() -> void:
 			_build_interior()
 			_apply_to_farm()
 		_:
-			push_error("Use -- art ou -- scenes")
+			push_error("Use -- art, scenes, room-art ou interior")
 			_failures += 1
 	quit(1 if _failures > 0 else 0)
 
@@ -61,6 +69,7 @@ func _build_art() -> void:
 	_save_png(CabinArt.chest(), CHEST_PNG)
 	_save_png(CabinArt.rug(), RUG_PNG)
 	_save_png(CabinArt.interior_atlas(), ATLAS_PNG)
+	_save_png(CabinArt.room(), ROOM_PNG)
 
 
 func _save_png(img: Image, path: String) -> void:
@@ -221,14 +230,11 @@ func _build_interior() -> void:
 	ground.tile_set = load(TILESET_PATH)
 	root.add_child(ground)
 	_paint_interior(ground)
-	var floor_decor := Node2D.new()
-	floor_decor.name = "FloorDecor"
-	root.add_child(floor_decor)
-	var rug := Sprite2D.new()
-	rug.name = "Rug"
-	rug.texture = load(RUG_PNG)
-	rug.position = CabinLayout.RUG_POSITION
-	floor_decor.add_child(rug)
+	var art := Sprite2D.new()
+	art.name = "RoomArt"
+	art.texture = load(ROOM_PNG)
+	art.centered = false
+	root.add_child(art)
 	var entities := Node2D.new()
 	entities.name = "Entities"
 	entities.y_sort_enabled = true
@@ -239,7 +245,18 @@ func _build_interior() -> void:
 		chair.set("piece_id", CabinLayout.CHAIRS[i][1])
 		chair.set("orientation", CabinLayout.CHAIRS[i][2])
 	_instance(entities, TABLE_SCENE, "Table", CabinLayout.TABLE_POSITION)
-	_instance(entities, CHEST_SCENE, "Chest", CabinLayout.CHEST_POSITION)
+	var pickup := Node2D.new()
+	pickup.name = "TablePickup"
+	pickup.set_script(load(PICKUP_SCRIPT))
+	pickup.position = CabinLayout.PICKUP_POSITION
+	entities.add_child(pickup)
+	for decor: Array in CabinLayout.DECOR:
+		_instance(entities, decor[1], decor[0], decor[2])
+	# O bau tambem pode ser recolhido depois de esvaziado (PlaceablePlacer).
+	var chest := _instance(entities, CHEST_SCENE, "Chest", CabinLayout.CHEST_POSITION)
+	chest.set("item_id", CabinLayout.CHEST_ITEM)
+	chest.set("starting_items", CabinLayout.CHEST_ITEMS)
+	chest.set_meta(&"placed_item", CabinLayout.CHEST_ITEM)
 	var exit := _instance(entities, DOOR_SCENE, "ExitToFarm", CabinLayout.INTERIOR_EXIT)
 	exit.set("target_region", CabinLayout.FARM_REGION)
 	exit.set("target_spawn", CabinLayout.FROM_CABIN_SPAWN_ID)
@@ -255,6 +272,11 @@ func _build_interior() -> void:
 		marker.position = CabinLayout.INTERIOR_SPAWN
 		marker.rotation = CabinLayout.INTERIOR_SPAWN_FACING
 		spawns.add_child(marker)
+	var wake := Marker2D.new()
+	wake.name = "bed"
+	wake.position = CabinLayout.WAKE_SPAWN
+	wake.rotation = CabinLayout.WAKE_FACING
+	spawns.add_child(wake)
 	for child in root.get_children():
 		_own_local(child, root)
 	_save_scene(root, CabinLayout.INTERIOR_SCENE_PATH)
@@ -276,24 +298,11 @@ func _instance(parent: Node, path: String, node_name: String, position: Vector2)
 	return node
 
 
+## O chao so' da' o tamanho do mapa a' camera; quem aparece e' o RoomArt.
 func _paint_interior(ground: TileMapLayer) -> void:
-	var room := CabinLayout.ROOM_RECT
 	for y in CabinLayout.INTERIOR_SIZE.y:
 		for x in CabinLayout.INTERIOR_SIZE.x:
-			var cell := Vector2i(x, y)
-			var column := CabinArt.TILE_VOID
-			if room.has_point(cell):
-				var edge := x == room.position.x or x == room.end.x - 1 \
-					or y == room.position.y or y == room.end.y - 1
-				if CabinLayout.DOOR_CELLS.has(cell):
-					column = CabinArt.TILE_DOOR
-				elif edge:
-					column = CabinArt.TILE_BEAM
-				elif y == room.position.y + 1:
-					column = CabinArt.TILE_WALL_WINDOW if CabinLayout.WINDOW_COLUMNS.has(x) else CabinArt.TILE_WALL
-				else:
-					column = CabinArt.TILE_FLOOR_A if (x + y * 3) % 5 != 0 else CabinArt.TILE_FLOOR_B
-			ground.set_cell(cell, 0, Vector2i(column, 0))
+			ground.set_cell(Vector2i(x, y), 0, Vector2i(CabinArt.TILE_VOID, 0))
 
 
 ## Colisao das paredes: topo (viga + parede), laterais e base.

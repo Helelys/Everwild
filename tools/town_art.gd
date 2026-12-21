@@ -7,6 +7,7 @@ extends RefCounted
 ## So' cores da paleta (Palette). Gravado por tools/generate_town.gd -- art.
 
 const Palette := preload("res://scripts/art/palette.gd")
+const IaraArt := preload("res://tools/iara_art.gd")
 const CabinArt := preload("res://tools/cabin_art.gd")
 
 const SHOP_SIZE := Vector2i(112, 88)
@@ -72,7 +73,11 @@ const PLAYER_KEYS := {
 	"shirt": Palette.BERRY, "shirt_dark": Palette.C_BAND,
 	"overall": Palette.C_OVERALL, "overall_dark": Palette.C_OVERALL_SHADE, "overall_light": Palette.C_OVERALL_LIGHT,
 	"skin": Palette.C_SKIN, "skin_dark": Palette.C_SKIN_SHADE,
+	"hair_light": Palette.WOOD_LIGHT, "shirt_light": Palette.SHOP_ROSE,
 }
+## Realces que, sem cor propria, usam a cor base (o morador nao herda o
+## castanho do cabelo nem o rosa da camiseta do protagonista).
+const LIGHT_FALLBACK := {"hair_light": "hair", "shirt_light": "shirt"}
 
 
 # ---------------------------------------------------------------- casas
@@ -428,9 +433,15 @@ static func ore_icon(ore: StringName) -> Image:
 
 ## Folha de um morador: a do jogador com as cores trocadas (NPCS[id]).
 static func npc_sheet(player_sheet: Image, npc_id: StringName) -> Image:
+	if npc_id == &"iara":
+		# A Professora tem desenho proprio (2026-12-21).
+		return IaraArt.build_sheet()
 	var img := player_sheet.duplicate() as Image
 	img.convert(Image.FORMAT_RGBA8)
-	var colors: Dictionary = NPCS[npc_id]
+	var colors: Dictionary = NPCS[npc_id].duplicate()
+	for light: String in LIGHT_FALLBACK:
+		if not colors.has(light) and colors.has(LIGHT_FALLBACK[light]):
+			colors[light] = colors[LIGHT_FALLBACK[light]]
 	var swap := {}
 	for key: String in colors:
 		if PLAYER_KEYS.has(key):

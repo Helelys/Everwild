@@ -16,8 +16,8 @@ const SCENES := {
 	KIND_WORKBENCH: "res://scenes/objects/workbench.tscn",
 	KIND_SAPLING: "res://scenes/world/props/sapling.tscn",
 }
-## Chao ocupado por tipo (largura x altura, com a base embaixo).
-const FOOTPRINTS := {KIND_CHEST: Vector2(18, 8), KIND_WORKBENCH: Vector2(38, 12), KIND_SAPLING: Vector2(12, 8)}
+## Casas da grade ocupadas por tipo (largura x altura).
+const CELLS := {KIND_CHEST: Vector2i(1, 1), KIND_WORKBENCH: Vector2i(2, 1), KIND_SAPLING: Vector2i(1, 1)}
 ## Quadros lado a lado no desenho (bau fechado/aberto; muda em tres fases).
 const FRAMES := {KIND_CHEST: 2, KIND_WORKBENCH: 1, KIND_SAPLING: 3}
 
@@ -58,9 +58,13 @@ static func texture(id: StringName) -> Texture2D:
 	return load("res://assets/environment/props/sapling.png" if id == TREE_SEED else "%s%s.png" % [DIR, id]) as Texture2D
 
 
-## Area do chao, relativa a base do objeto.
+static func cells(id: StringName) -> Vector2i:
+	return CELLS[kind_of(id)]
+
+
+## Area do chao (casas inteiras), relativa a base do objeto.
 static func footprint(id: StringName) -> Rect2:
-	var size: Vector2 = FOOTPRINTS[kind_of(id)]
+	var size := Vector2(cells(id) * PlacementGrid.CELL)
 	return Rect2(Vector2(-size.x * 0.5, -size.y), size)
 
 

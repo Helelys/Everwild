@@ -28,10 +28,13 @@ const COPPER_ORE: StringName = &"copper_ore"
 const EMERALD_ORE: StringName = &"emerald_ore"
 const OBSIDIAN_ORE: StringName = &"obsidian_ore"
 ## Ferramentas (2026-12-20): ficam no bau da cabana; usadas pela barra com F.
-## Machado so' corta arvores, picareta so' quebra pedras, regador so' rega.
+## Machado so' corta arvores, picareta so' quebra pedras, regador so' rega,
+## enxada so' ara o chao e foice so' colhe.
 const AXE: StringName = &"axe"
 const PICKAXE: StringName = &"pickaxe"
 const WATERING_CAN: StringName = &"watering_can"
+const HOE: StringName = &"hoe"
+const SICKLE: StringName = &"sickle"
 
 const ITEMS := {
 	CARROT: {
@@ -105,6 +108,20 @@ const ITEMS := {
 		"icon": "res://assets/items/watering_can.png",
 		"sell_price": 0,
 		"tool": &"watering_can",
+		"stack": 1,
+	},
+	HOE: {
+		"display_name": "Enxada",
+		"icon": "res://assets/items/hoe.png",
+		"sell_price": 0,
+		"tool": &"hoe",
+		"stack": 1,
+	},
+	SICKLE: {
+		"display_name": "Foice",
+		"icon": "res://assets/items/sickle.png",
+		"sell_price": 0,
+		"tool": &"sickle",
 		"stack": 1,
 	},
 }

@@ -1,7 +1,7 @@
 extends RefCounted
-## Fonte da praca, baus e bancadas de trabalho (2026-12-21), convertidos das
+## Fonte da praca e bancadas de trabalho (2026-12-21), convertidas das
 ## imagens do usuario (art_src/pxl/ref/town/fountain_ref.webp e
-## art_src/pxl/ref/crafting/*.webp), mais o poste de luz, a semente e as mudas
+## art_src/pxl/ref/crafting/*.webp), mais os baus, o poste de luz, a semente e as mudas
 ## de arvore, que sao desenhados aqui.
 ##
 ## Cada imagem e' recortada por areas fixas, reduzida por voto da maioria e
@@ -11,16 +11,15 @@ extends RefCounted
 const Palette := preload("res://scripts/art/palette.gd")
 
 const FOUNTAIN_REF := "res://art_src/pxl/ref/town/fountain_ref.webp"
-const CHEST_REF := "res://art_src/pxl/ref/crafting/chests_ref.webp"
 const BENCH_REF := "res://art_src/pxl/ref/crafting/workbenches_ref.webp"
 const FOUNTAIN_SCALE := 3.6
 ## Linha do quadro (px) onde o jato encontra a taca de pedra.
 const FOUNTAIN_HEAD_Y := 44
-const CHEST_WIDTH := 24
-const BENCH_WIDTH := 42
+## Bancada em duas casas da grade, lado a lado (2026-12-22).
+const BENCH_SIZE := Vector2i(32, 16)
 const ICON_SIZE := 16
 ## Quanto a tampa sobe ao abrir e onde ela acaba (fracao da altura).
-const LID_RISE := 5
+const LID_RISE := 3
 const LID_CUT := 0.42
 
 const STONE: Array[String] = ["INK_DARK", "ROCK_OUTLINE", "CLIFF_DARK", "CLIFF_MID", "ROCK_DARK", "ROCK_WARM_MID",
@@ -35,12 +34,25 @@ const IRON: Array[String] = ["ROCK_OUTLINE", "ROCK_SLATE_DEEP", "ROCK_DARK", "RO
 const DARK: Array[String] = ["INK_DARK", "ROCK_OUTLINE", "ROCK_SLATE_DEEP", "SHOP_PLUM", "ROCK_VIOLET_DEEP"]
 const GOLD: Array[String] = ["CURSOR_OUTLINE", "GOLD_SHADE", "GOLD", "GOLD_LIGHT"]
 
+## Bau de uma casa (16x14), desenhado aqui: reduzidas a esse tamanho, as imagens
+## de referencia viravam um borrao. Letras: k contorno, l/b/d corpo claro,
+## medio e escuro, M/m cinta clara e escura, G/g fecho.
+const CHEST_GRID: Array[String] = [
+	"..kkkkkkkkkkkk..", ".kMllllllllllMk.", "kMmllllllllllmMk", "kmmbbbbbbbbbbmmk", "kmmbbbbbbbbbbmmk",
+	"kmmddddkkddddmmk", "kkkkkkkGGkkkkkkk", "kMmlllkGgklllmMk", "kmmbbbbkkbbbbmmk", "kmmddddddddddmmk",
+	"kmmbbbbbbbbbbmmk", "kmmbbbbbbbbbbmmk", "kmmddddddddddmmk", "kkkkkkkkkkkkkkkk"]
+const CHEST_KEYS := "klbdMmGg"
 const CHESTS: Array[Dictionary] = [
-	{"id": "chest_wood", "colors": WOOD},
-	{"id": "chest_stone", "colors": ["INK_DARK", "CLIFF_DARK", "CLIFF_MID", "CLIFF_LIGHT", "ROCK_LIGHT"]},
-	{"id": "chest_copper", "colors": COPPER},
-	{"id": "chest_emerald", "colors": ["INK_DARK", "LEAF_OUTLINE", "FOREST_LEAF_DEEP"] + GEM_GREEN + GOLD},
-	{"id": "chest_obsidian", "colors": DARK + ["ROCK_VIOLET_DARK", "ORE_VIOLET_DARK", "ORE_VIOLET_MID"]},
+	{"id": "chest_wood", "colors": ["INK_DARK", "SHOP_WOOD_LIGHT", "SHOP_WOOD_MID", "C_HAIR", "ROCK_MID", "ROCK_DARK",
+		"GOLD_LIGHT", "GOLD"]},
+	{"id": "chest_stone", "colors": ["INK_DARK", "CLIFF_LIGHT", "CLIFF_MID", "CLIFF_DARK", "ROCK_DARK", "ROCK_SLATE_DEEP",
+		"GOLD_LIGHT", "GOLD"]},
+	{"id": "chest_copper", "colors": ["INK_DARK", "ELEM_FIRE", "LITTER_LEAF_RUST", "C_BAND", "SHOP_WOOD_DARK",
+		"SHOP_WOOD_DEEP", "GOLD_LIGHT", "GOLD"]},
+	{"id": "chest_emerald", "colors": ["INK_DARK", "ORE_EMERALD_MID", "ORE_EMERALD_DARK", "FOREST_LEAF_DEEP", "GOLD_LIGHT",
+		"GOLD_SHADE", "ORE_EMERALD_LIGHT", "ORE_EMERALD_MID"]},
+	{"id": "chest_obsidian", "colors": ["INK_DARK", "ROCK_VIOLET_DARK", "SHOP_PLUM", "ROCK_OUTLINE", "ORE_VIOLET_MID",
+		"ORE_VIOLET_DARK", "ROCK_VIOLET_LIGHT", "ORE_VIOLET_MID"]},
 ]
 const BENCHES: Array[Dictionary] = [
 	{"id": "workbench_wood", "colors": WOOD + PAPER + IRON},
@@ -59,20 +71,25 @@ static func build_all() -> Dictionary:
 		"res://assets/items/tree_seed.png": tree_seed(),
 		"res://assets/environment/props/sapling.png": sapling(),
 	}
-	var refs := _pieces(CHEST_REF)
-	for i in CHESTS.size():
-		var colors := colors_of(CHESTS[i]["colors"])
-		var src: Image = refs[i]
-		var id := String(CHESTS[i]["id"])
-		out["res://assets/objects/crafting/%s.png" % id] = _chest_strip(_reduce(src, colors, src.get_width() / float(CHEST_WIDTH)))
-		out["res://assets/objects/crafting/%s_icon.png" % id] = _icon(src, colors)
-	refs = _pieces(BENCH_REF)
+	for chest: Dictionary in CHESTS:
+		var tones := colors_of(chest["colors"])
+		var keys := {}
+		for i in CHEST_KEYS.length():
+			keys[CHEST_KEYS[i]] = tones[i]
+		var closed := _grid(CHEST_GRID, keys)
+		var icon := _image(Vector2i(ICON_SIZE, ICON_SIZE))
+		icon.blit_rect(closed, Rect2i(Vector2i.ZERO, closed.get_size()), Vector2i(0, 1))
+		out["res://assets/objects/crafting/%s.png" % chest["id"]] = _chest_strip(closed)
+		out["res://assets/objects/crafting/%s_icon.png" % chest["id"]] = icon
+	var refs := _pieces(BENCH_REF)
 	for i in BENCHES.size():
 		var colors := colors_of(BENCHES[i]["colors"])
 		var src: Image = refs[i]
 		var id := String(BENCHES[i]["id"])
-		out["res://assets/objects/crafting/%s.png" % id] = _reduce(src, colors, src.get_width() / float(BENCH_WIDTH))
 		out["res://assets/objects/crafting/%s_icon.png" % id] = _icon(src, colors)
+		var scale := src.get_width() / float(BENCH_SIZE.x)
+		src.resize(src.get_width(), floori(BENCH_SIZE.y * scale), Image.INTERPOLATE_NEAREST)
+		out["res://assets/objects/crafting/%s.png" % id] = _reduce(src, colors, scale)
 	return out
 
 
@@ -136,7 +153,7 @@ static func _chest_strip(closed: Image) -> Image:
 	var top := cut - 1
 	var inner := LID_RISE + 1
 	_rect(strip, cell.x + 1, top, size.x - 2, inner + 1, Palette.INK_DARK)
-	_rect(strip, cell.x + 3, top + 2, size.x - 6, 2, Palette.WOOD_SHADE)
+	_rect(strip, cell.x + 3, top + 2, size.x - 6, 1, Palette.WOOD_SHADE)
 	strip.blit_rect(closed, Rect2i(0, cut, size.x, size.y - cut), Vector2i(cell.x, cut + LID_RISE))
 	return strip
 
@@ -248,17 +265,12 @@ static func _blob(img: Image, center: Vector2, radius: float) -> void:
 static func _pieces(path: String) -> Array[Image]:
 	var img := _load(path)
 	var boxes: Array[Rect2i] = []
-	if path == CHEST_REF:
-		var step := img.get_width() / 5.0
-		for i in 5:
-			boxes.append(Rect2i(roundi(step * i), 0, floori(step), img.get_height()))
-	else:
-		var third := img.get_width() / 3
-		var half := img.get_height() / 2 - 10
-		for i in 3:
-			boxes.append(Rect2i(third * i, 0, third, half))
-		for i in 2:
-			boxes.append(Rect2i(150 + 610 * i, half, 610, half + 20))
+	var third := img.get_width() / 3
+	var half := img.get_height() / 2 - 10
+	for i in 3:
+		boxes.append(Rect2i(third * i, 0, third, half))
+	for i in 2:
+		boxes.append(Rect2i(150 + 610 * i, half, 610, half + 20))
 	var out: Array[Image] = []
 	for box in boxes:
 		var part := _largest(img.get_region(box))

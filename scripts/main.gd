@@ -29,6 +29,7 @@ extends Node2D
 
 const Palette := preload("res://scripts/art/palette.gd")
 const ItemData := preload("res://scripts/inventory/item_data.gd")
+const PlotScript := preload("res://scripts/farming/plot.gd")
 const FarmTotemScript := preload("res://scripts/farming/farm_totem.gd")
 ## Cortar arvores e quebrar pedras (tecla F): regras em gathering.tres.
 const GATHERING_CONFIG := preload("res://assets/data/gathering.tres")
@@ -41,6 +42,8 @@ const NEED_AXE_NOTICE := "Use o machado para cortar arvores."
 const NEED_PICKAXE_NOTICE := "Use a picareta para quebrar pedras."
 const TOO_HARD_NOTICE := "Essa pedra e' dura demais para a sua ferramenta!"
 const EMPTY_CAN_NOTICE := "O regador esta' vazio. Encha no poco ou na fonte."
+const CANT_TILL_NOTICE := "Aqui nao da' para arar."
+const ONLY_FARM_NOTICE := "A enxada so' ara o chao da fazenda."
 const CAN_FULL_NOTICE := "Regador cheio!"
 ## Poco: usar o regador olhando para ele enche o regador.
 const WELL_SCENE := "res://scenes/town/well.tscn"
@@ -54,6 +57,8 @@ const HOTBAR_KEYS: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7
 ## Totem a quantas celulas a frente do jogador (o campo 3x3 fica todo a frente).
 const TOTEM_DISTANCE: int = 2
 const TOTEM_TILE: int = 16
+## Centro dos pes do jogador em relacao a' posicao dele.
+const FEET_CENTER := Vector2(0, -3)
 const SELL_BOX_GROUP: StringName = &"sell_boxes"
 const CHEST_GROUP: StringName = &"chests"
 const FARM_FIELD_NODE: String = "FarmingField"
@@ -115,6 +120,8 @@ var _gathering: GatheringConfig = GATHERING_CONFIG
 var _furniture: FurniturePlacer
 ## Baus, bancada e sementes: da mochila para o chao e de volta.
 var _placer: PlaceablePlacer
+## Casas que a enxada vai arar (verde) ou que nao aceitam (vermelho).
+var _hoe_grid: PlacementGrid
 ## Sentar nas cadeiras e bancos (tecla E).
 var _seating: Seating
 ## Rotina dos moradores.
@@ -331,7 +338,7 @@ func get_gather_target() -> Node2D:
 
 ## Usa a ferramenta escolhida na barra (tecla F). Cada uma serve para uma
 ## coisa so': machado nas arvores, picareta nas pedras, regador nos lotes (e no
-## poco, para encher). Com a ferramenta errada aparece um aviso e nada e'
+## poco, para encher), enxada no chao da fazenda e foice nas plantas maduras. Com a ferramenta errada aparece um aviso e nada e'
 ## gasto; com a mao vazia nada acontece. Golpe no ar nao gasta energia.
 ## Pedrinhas sao pegas com qualquer coisa na mao, sem energia. Bater num
 ## rochedo faz o personagem tremer e tambem nao gasta energia.
@@ -352,14 +359,22 @@ func use_tool() -> Dictionary:
 	var tool := get_selected_tool()
 	if tool == ToolSwing.TOOL_WATERING_CAN:
 		return _use_watering_can(player)
-	if tool != ToolSwing.TOOL_AXE and tool != ToolSwing.TOOL_PICKAXE:
+	if tool == &"":
 		return {"performed": false, "message": ""}
 	var config: GatheringConfig = _gathering
 	if target == null:
+		match tool:
+			ToolSwing.TOOL_HOE:
+				return _use_hoe(player)
+			ToolSwing.TOOL_SICKLE:
+				return _use_sickle(player)
+			ToolSwing.TOOL_PICKAXE:
+				if _can_untill():
+					return _untill(player)
 		player.swing_tool(tool, config.swing_duration, func() -> void: pass)
 		return {"performed": false, "message": "", "tool": tool}
 	var kind := Gathering.kind_of(target)
-	if Gathering.is_unbreakable(target, config):
+	if Gathering.is_unbreakable(target, config) and tool in [ToolSwing.TOOL_AXE, ToolSwing.TOOL_PICKAXE]:
 		# Um golpe por aperto: segurar F nao fica batendo no rochedo.
 		_tool_held = false
 		player.swing_tool(tool, config.swing_duration, func() -> void: _on_boulder_impact(player, target))
@@ -373,6 +388,132 @@ func use_tool() -> Dictionary:
 		return {"performed": false, "message": TIRED_NOTICE}
 	player.swing_tool(tool, config.swing_duration, func() -> void: _on_tool_impact(target))
 	return {"performed": true, "message": "", "kind": kind, "target": target, "tool": tool}
+
+
+## Casa do chao logo a frente dos pes do jogador.
+func get_front_cell() -> Vector2i:
+	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Node2D
+	if player == null:
+		return Vector2i.ZERO
+	return Vector2i(((player.global_position + FEET_CENTER) / PlacementGrid.CELL).floor()) + _player_facing_cell(player)
+
+
+static func _cell_center(cell: Vector2i) -> Vector2:
+	return PlacementGrid.cell_rect(cell).get_center()
+
+
+## True se a enxada pode arar a casa: chao livre da fazenda ou lote ainda nao preparado.
+func can_till(cell: Vector2i) -> bool:
+	var field := _current_farming_field()
+	if field == null:
+		return false
+	var plot: Node2D = field.call("get_plot_at", cell)
+	if plot != null:
+		return int(plot.get("state")) == PlotScript.State.UNPREPARED
+	return _placer.is_cell_free(_regions.get_current_instance(), cell, true)
+
+
+## Casas que a enxada alcanca, em linha para a frente (uma, ou mais com as
+## melhorias). Para no primeiro obstaculo; lote ja' arado nao interrompe.
+func get_hoe_cells() -> Array[Vector2i]:
+	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Node2D
+	var field := _current_farming_field()
+	var cells: Array[Vector2i] = []
+	if player == null or field == null:
+		return cells
+	for i in _gathering.hoe_length:
+		var cell := get_front_cell() + _player_facing_cell(player) * i
+		if i > 0 and not can_till(cell) and field.call("get_plot_at", cell) == null:
+			break
+		cells.append(cell)
+	return cells
+
+
+## Enxada: ara as casas a frente. So' com lotes ja' arados, e' golpe no ar.
+func _use_hoe(player: Player) -> Dictionary:
+	var field := _current_farming_field()
+	if field == null:
+		return {"performed": false, "message": ONLY_FARM_NOTICE, "tool": ToolSwing.TOOL_HOE}
+	var cell := get_front_cell()
+	if not can_till(cell) and field.call("get_plot_at", cell) == null:
+		return {"performed": false, "message": CANT_TILL_NOTICE, "tool": ToolSwing.TOOL_HOE}
+	var cells := get_hoe_cells().filter(can_till)
+	if cells.is_empty():
+		player.swing_tool(ToolSwing.TOOL_HOE, _gathering.swing_duration, func() -> void: pass)
+		return {"performed": false, "message": "", "tool": ToolSwing.TOOL_HOE}
+	if not _energy.spend(_gathering.hoe_energy):
+		return {"performed": false, "message": TIRED_NOTICE}
+	player.swing_tool(ToolSwing.TOOL_HOE, _gathering.swing_duration, func() -> void:
+		for target: Vector2i in cells:
+			if is_instance_valid(field) and bool(field.call("till", target)):
+				ToolFx.spawn(player.get_parent(), _cell_center(target), ToolFx.KIND_DIRT))
+	return {"performed": true, "message": "", "tool": ToolSwing.TOOL_HOE, "cell": cell}
+
+
+## Foice: colhe o lote maduro a frente e os dos lados (e as fileiras seguintes,
+## com as melhorias). Golpe sem nada maduro
+## nao gasta energia.
+func _use_sickle(player: Player) -> Dictionary:
+	var field := _current_farming_field()
+	var cells: Array[Vector2i] = []
+	if field != null:
+		var facing := _player_facing_cell(player)
+		var side := Vector2i(facing.y, facing.x).abs()
+		var reach: int = _gathering.sickle_side_plots
+		for row in _gathering.sickle_rows:
+			for i in range(-reach, reach + 1):
+				cells.append(get_front_cell() + facing * row + side * i)
+	var ripe := field != null and not (field.call("get_mature_plots", cells) as Array).is_empty()
+	if ripe and not _energy.spend(_gathering.sickle_energy):
+		return {"performed": false, "message": TIRED_NOTICE}
+	player.swing_tool(ToolSwing.TOOL_SICKLE, _gathering.swing_duration, func() -> void:
+		if not is_instance_valid(field):
+			return
+		for plot: Node2D in field.call("harvest_cells", cells):
+			ToolFx.spawn(player.get_parent(), plot.global_position, ToolFx.KIND_LEAF))
+	return {"performed": ripe, "message": "", "tool": ToolSwing.TOOL_SICKLE}
+
+
+## A picareta desfaz um lote vazio aberto com a enxada (o chao volta ao normal).
+func _can_untill() -> bool:
+	var field := _current_farming_field()
+	return field != null and bool(field.call("can_untill", get_front_cell()))
+
+
+func _untill(player: Player) -> Dictionary:
+	if not _energy.spend(_gathering.hoe_energy):
+		return {"performed": false, "message": TIRED_NOTICE}
+	_tool_held = false
+	var field := _current_farming_field()
+	var cell := get_front_cell()
+	player.swing_tool(ToolSwing.TOOL_PICKAXE, _gathering.swing_duration, func() -> void:
+		if is_instance_valid(field) and bool(field.call("can_untill", cell)):
+			field.call("remove_plot", cell)
+			ToolFx.spawn(player.get_parent(), _cell_center(cell), ToolFx.KIND_DIRT))
+	return {"performed": true, "message": "", "tool": ToolSwing.TOOL_PICKAXE, "cell": cell}
+
+
+## Com a enxada na mao, as casas a frente aparecem em verde (pode arar) ou vermelho.
+func _refresh_hoe_mark() -> void:
+	var region := _regions.get_current_instance()
+	var show := get_selected_tool() == ToolSwing.TOOL_HOE and _current_farming_field() != null and _can_use_furniture()
+	if not show:
+		if is_instance_valid(_hoe_grid):
+			_hoe_grid.visible = false
+		return
+	if not is_instance_valid(_hoe_grid):
+		_hoe_grid = PlacementGrid.new()
+		_hoe_grid.name = "HoeGrid"
+	var cells := get_hoe_cells()
+	var marks := {}
+	for cell in cells:
+		marks[cell] = can_till(cell)
+	_hoe_grid.show_in(region, cells, marks)
+
+
+## Marca da enxada (null enquanto ela nunca apareceu).
+func get_hoe_grid() -> PlacementGrid:
+	return _hoe_grid if is_instance_valid(_hoe_grid) else null
 
 
 ## Regador: olhando para o poco, enche; senao derrama agua a frente (gasta uma
@@ -497,6 +638,11 @@ func _break_gatherable(target: Node2D, kind: StringName) -> void:
 func _process(_delta: float) -> void:
 	_clock.paused = not _can_time_flow()
 	_repeat_held_tool()
+
+
+## A marca da enxada consulta colisoes: atualizada no passo fisico.
+func _physics_process(_delta: float) -> void:
+	_refresh_hoe_mark()
 
 
 ## Com F segurado, emenda um golpe no outro. Para ao soltar a tecla, ao abrir

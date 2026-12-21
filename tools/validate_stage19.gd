@@ -10,6 +10,7 @@ const CONFIG: GatheringConfig = preload("res://assets/data/gathering.tres")
 const FRAMES_PATH := "res://assets/characters/player/player_frames.tres"
 ## Celula livre na clareira da fazenda para o lote de teste.
 const PLOT_CELL := Vector2i(25, 21)
+const TOOL_ITEMS: Array[StringName] = [ItemData.AXE, ItemData.PICKAXE, ItemData.WATERING_CAN, ItemData.HOE, ItemData.SICKLE]
 
 var _failures := 0
 var _main: Node
@@ -43,6 +44,9 @@ func _run() -> void:
 	_regions.change_region(RegionCatalog.FARM_ID, &"from_cabin")
 	await _wait_physics(4)
 	await _check_watering()
+	await _check_hoe()
+	await _check_sickle()
+	await _check_upgraded_reach()
 	await _check_well()
 	_finish()
 
@@ -77,7 +81,7 @@ func _finish() -> void:
 
 func _check_catalog() -> void:
 	print("--- Catalogo ---")
-	for id: StringName in [ItemData.AXE, ItemData.PICKAXE, ItemData.WATERING_CAN]:
+	for id: StringName in TOOL_ITEMS:
 		_check(ItemData.has_item(id) and ItemData.icon(id) != null, "%s no catalogo com icone" % id)
 		_check(ItemData.max_stack(id) == 1, "%s ocupa um espaco por unidade" % id)
 	_check(ItemData.tool_of(ItemData.AXE) == ToolSwing.TOOL_AXE and ItemData.tool_of(ItemData.PICKAXE) == ToolSwing.TOOL_PICKAXE
@@ -93,7 +97,7 @@ func _check_catalog() -> void:
 func _check_animations() -> void:
 	print("--- Animacoes ---")
 	var frames := load(FRAMES_PATH) as SpriteFrames
-	for tool: StringName in [&"axe", &"pickaxe", &"watering_can"]:
+	for tool: StringName in SwingArt.TOOLS:
 		for dir in ["down", "left", "right", "up"]:
 			var anim := StringName("%s_%s" % [tool, dir])
 			_check(frames.has_animation(anim) and frames.get_frame_count(anim) == SwingArt.FRAMES,
@@ -124,14 +128,16 @@ func _check_chest() -> void:
 	_check(chest != null, "a cabana tem o bau")
 	if chest == null:
 		return
-	for id: StringName in [ItemData.AXE, ItemData.PICKAXE, ItemData.WATERING_CAN]:
+	_check(chest.item_id == &"chest_wood" and chest.storage.capacity == 30, "e' o bau de madeira, com 30 espacos")
+	for id: StringName in TOOL_ITEMS:
 		_check(chest.storage.get_count(id) == 1, "o bau guarda 1 %s" % ItemData.display_name(id))
 	# Pegar as ferramentas (o que o painel do bau faz).
-	for id: StringName in [ItemData.AXE, ItemData.PICKAXE, ItemData.WATERING_CAN]:
+	for id: StringName in TOOL_ITEMS:
 		chest.storage.remove_item(id, 1)
 		_inventory.add_item(id, 1)
 	_check(_inventory.has_item(ItemData.AXE) and _inventory.has_item(ItemData.PICKAXE)
-		and _inventory.has_item(ItemData.WATERING_CAN), "as tres ferramentas vao para a mochila")
+		and _inventory.has_item(ItemData.WATERING_CAN) and _inventory.has_item(ItemData.HOE)
+		and _inventory.has_item(ItemData.SICKLE), "as cinco ferramentas vao para a mochila")
 
 
 func _hotbar() -> Hotbar:
@@ -283,6 +289,138 @@ func _check_watering() -> void:
 	var empty: Dictionary = _main.call("use_tool")
 	_check(not empty["performed"] and String(empty["message"]).contains("vazio") and not _player.is_swinging(),
 		"regador vazio: aviso \"%s\"" % empty["message"])
+
+
+func _field() -> Node:
+	return _regions.get_current_instance().find_child("FarmingField", true, false)
+
+
+## Fica logo acima da celula, olhando para baixo.
+func _face_cell(cell: Vector2i) -> void:
+	_player.global_position = Vector2(cell * 16) + Vector2(8, -4)
+	_player.velocity = Vector2.ZERO
+	(_player.get_node("Sprite") as PlayerAnimator).set_facing(Vector2.DOWN)
+	await _wait_physics(3)
+
+
+func _check_hoe() -> void:
+	print("--- Enxada ---")
+	var field := _field()
+	var cell := PLOT_CELL + Vector2i(3, 0)
+	await _face_cell(cell)
+	_equip(ItemData.HOE)
+	await _wait_physics(2)
+	_check(_main.call("get_front_cell") == cell and field.call("get_plot_at", cell) == null, "chao livre a frente")
+	var grid: PlacementGrid = _main.call("get_hoe_grid")
+	_check(grid != null and grid.visible and grid.get_marks() == {cell: true}, "a casa a frente aparece em verde")
+	_energy.refill()
+	var before := _energy.get_energy()
+	var result: Dictionary = _main.call("use_tool")
+	_check(result["performed"] and _player.get_tool_swing().tool == ToolSwing.TOOL_HOE, "F com a enxada toca o golpe")
+	_check(field.call("get_plot_at", cell) == null, "o chao so' abre no impacto")
+	await _wait_seconds(CONFIG.swing_duration + 0.1)
+	var plot: Node2D = field.call("get_plot_at", cell)
+	_check(plot != null and int(plot.get("state")) == 1, "a enxada deixa o lote arado")
+	_check(before - _energy.get_energy() == CONFIG.hoe_energy, "gastou %d de energia" % CONFIG.hoe_energy)
+	_check(grid.get_marks() == {cell: false}, "lote ja' arado aparece em vermelho")
+	before = _energy.get_energy()
+	_check(not _main.call("use_tool")["performed"] and _energy.get_energy() == before, "arar de novo nao gasta energia")
+	await _wait_seconds(CONFIG.swing_duration + 0.1)
+	# Pode plantar no lote aberto; com planta a picareta nao desfaz.
+	plot.call("plant", &"carrot")
+	_check(not field.call("can_untill", cell), "a picareta nao desfaz um lote plantado")
+	field.call("remove_plot", cell)
+	field.call("till", cell)
+	_equip(ItemData.PICKAXE)
+	await _wait_physics(2)
+	_check(not grid.visible, "a marca some ao guardar a enxada")
+	_check(_main.call("use_tool")["performed"], "a picareta desfaz o lote vazio")
+	await _wait_seconds(CONFIG.swing_duration + 0.1)
+	_check(field.call("get_plot_at", cell) == null, "o chao voltou ao normal")
+	# Obstaculo: nao ara.
+	var well := _regions.get_current_instance().find_child("Well", true, false) as Node2D
+	_check(not _main.call("can_till", Vector2i(((well.global_position + Vector2(0, -4)) / 16.0).floor())), "nao ara em cima do poco")
+
+
+func _check_sickle() -> void:
+	print("--- Foice ---")
+	var field := _field()
+	var plots: Array[Node2D] = []
+	for i in 3:
+		var plot: Node2D = field.call("add_plot", PLOT_CELL + Vector2i(2 + i, 0))
+		if i < 2:
+			plot.set("state", 3)
+		plots.append(plot)
+	plots[2].call("plant", &"carrot")
+	await _face_cell(PLOT_CELL + Vector2i(3, 0))
+	_equip(ItemData.SICKLE)
+	_energy.refill()
+	var carrots := _inventory.get_count(ItemData.CARROT)
+	var before := _energy.get_energy()
+	_check(_main.call("use_tool")["performed"], "F com a foice colhe")
+	await _wait_seconds(CONFIG.swing_duration + 0.1)
+	_check(_inventory.get_count(ItemData.CARROT) >= carrots + 2, "um golpe colhe os lotes maduros lado a lado")
+	_check(int(plots[0].get("state")) == 1 and int(plots[1].get("state")) == 1, "os lotes colhidos voltam a ficar arados")
+	_check(int(plots[2].get("state")) == 2, "a planta que ainda cresce fica inteira")
+	_check(before - _energy.get_energy() == CONFIG.sickle_energy, "gastou %d de energia" % CONFIG.sickle_energy)
+	before = _energy.get_energy()
+	_check(not _main.call("use_tool")["performed"] and _player.is_swinging() and _energy.get_energy() == before,
+		"sem nada maduro, golpe no ar sem gastar energia")
+	await _wait_seconds(CONFIG.swing_duration + 0.1)
+
+
+## Enxada e foice no maximo do ferreiro: linha de 3 e 2 fileiras de 5 lotes.
+func _check_upgraded_reach() -> void:
+	print("--- Enxada e foice melhoradas ---")
+	var field := _field()
+	var upgrades: ToolUpgrades = _main.call("get_upgrades")
+	var economy := _main.get_node("Economy") as Economy
+	economy.add_coins(5000)
+	for material: StringName in [ItemData.WOOD, ItemData.COPPER_ORE, ItemData.EMERALD_ORE, ItemData.OBSIDIAN_ORE]:
+		_inventory.add_item(material, 60)
+	for id: StringName in [ItemData.HOE, ItemData.SICKLE]:
+		while not upgrades.is_maxed(id):
+			if not upgrades.upgrade(id, _inventory, economy)["performed"]:
+				break
+		_check(upgrades.is_maxed(id), "%s no nivel maximo" % ItemData.display_name(id))
+	# Procura um trecho livre de 5x4 e fica logo acima dele.
+	var origin := Vector2i(-1, -1)
+	for y in range(8, 36):
+		for x in range(8, 48):
+			var free := origin.x < 0
+			for dx in 5:
+				for dy in 4:
+					free = free and _main.call("can_till", Vector2i(x + dx, y + dy)) \
+						and field.call("get_plot_at", Vector2i(x + dx, y + dy)) == null
+			if free:
+				origin = Vector2i(x, y)
+	_check(origin.x >= 0, "trecho livre na fazenda em %s" % origin)
+	var front := origin + Vector2i(2, 1)
+	await _face_cell(front)
+	_equip(ItemData.HOE)
+	_energy.refill()
+	await _wait_physics(2)
+	_check((_main.call("get_hoe_grid") as PlacementGrid).get_marks().size() == 3, "a marca mostra os 3 espacos")
+	var before := _energy.get_energy()
+	_main.call("use_tool")
+	await _wait_seconds(CONFIG.swing_duration + 0.1)
+	var tilled := 0
+	for i in 3:
+		tilled += 1 if field.call("get_plot_at", front + Vector2i(0, i)) != null else 0
+	_check(tilled == 3 and before - _energy.get_energy() == CONFIG.hoe_energy, "um golpe ara os 3, com a mesma energia")
+	for dy in 3:
+		for dx in range(-2, 3):
+			(field.call("add_plot", front + Vector2i(dx, dy)) as Node2D).set("state", 3)
+	_equip(ItemData.SICKLE)
+	_main.call("use_tool")
+	await _wait_seconds(CONFIG.swing_duration + 0.1)
+	var ripe: Array[int] = []
+	for dy in 3:
+		var count := 0
+		for dx in range(-2, 3):
+			count += 1 if int((field.call("get_plot_at", front + Vector2i(dx, dy)) as Node2D).get("state")) == 3 else 0
+		ripe.append(count)
+	_check(ripe == ([0, 0, 5] as Array[int]), "um golpe colhe 2 fileiras de 5 e deixa a terceira")
 
 
 func _check_well() -> void:

@@ -8,10 +8,13 @@ extends Node
 
 const TOOL_AXE: StringName = &"axe"
 const TOOL_PICKAXE: StringName = &"pickaxe"
+## Enxada: ara o chao. Foice: colhe varrendo a frente.
+const TOOL_HOE: StringName = &"hoe"
+const TOOL_SICKLE: StringName = &"sickle"
 ## Regador: inclina e derrama agua (animacao propria, mesmo numero de quadros).
 const TOOL_WATERING_CAN: StringName = &"watering_can"
 ## Quadro em que a ferramenta acerta (igual a player_swing_art.IMPACT_FRAME).
-const IMPACT_FRAME := 3
+const IMPACT_FRAME := 4
 ## Tempo (s) de cada balanco do tremor.
 const RECOIL_STEP := 0.035
 

@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/objects/workbench.gd" id="1_script"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_base"]
-size = Vector2(38, 12)
+size = Vector2(30, 13)
 
 [node name="Workbench" type="StaticBody2D"]
 collision_mask = 0
@@ -12,15 +12,15 @@ script = ExtResource("1_script")
 [node name="Sprite" type="Sprite2D" parent="."]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, -6)
+position = Vector2(0, -7)
 shape = SubResource("RectangleShape2D_base")
 
 [node name="Prompt" type="Label" parent="."]
 visible = false
 offset_left = -20.0
-offset_top = -52.0
+offset_top = -32.0
 offset_right = 20.0
-offset_bottom = -38.0
+offset_bottom = -18.0
 theme_override_font_sizes/font_size = 8
 theme_override_colors/font_color = Color(1, 0.9019608, 0.5019608, 1)
 theme_override_colors/font_outline_color = Color(0.16862746, 0.12156863, 0.101960786, 1)

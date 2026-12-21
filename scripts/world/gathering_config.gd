@@ -30,9 +30,9 @@ extends Resource
 ## Sementes que cada arvore derrubada deixa e noites para a muda virar arvore.
 @export var seeds_per_tree: int = 1
 @export var sapling_days: int = 3
-## Duracao do golpe com o corpo inteiro (s); o impacto e' o 3o quadro da
+## Duracao do golpe com o corpo inteiro (s); o impacto e' o 5o quadro da
 ## animacao (tools/player_swing_art.gd).
-@export var swing_duration: float = 0.45
+@export var swing_duration: float = 0.5
 ## Alcance do golpe: distancia (px) a frente dos pes do jogador.
 @export var reach: float = 14.0
 ## Itens no chao: raio de atracao, raio de coleta, velocidade maxima e
@@ -46,4 +46,13 @@ extends Resource
 ## da animacao de regar (s). Enche no poco da fazenda.
 @export var watering_can_capacity: int = 20
 @export var water_energy: int = 1
-@export var watering_duration: float = 0.6
+@export var watering_duration: float = 0.7
+## Enxada e foice (2026-12-22): energia para arar um lote e por foicada que
+## colhe algo; quantos lotes de cada lado do alvo a foice tambem alcanca.
+@export var hoe_energy: int = 2
+@export var sickle_energy: int = 1
+@export var sickle_side_plots: int = 1
+## Melhorias do ferreiro: espacos em linha que a enxada ara de uma vez e
+## fileiras para a frente que a foice alcanca.
+@export var hoe_length: int = 1
+@export var sickle_rows: int = 1

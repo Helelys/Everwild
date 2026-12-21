@@ -1,6 +1,6 @@
 extends SceneTree
 ## Gera a folha de golpe do protagonista (tools/player_swing_art.gd) e
-## acrescenta as animacoes axe_*/pickaxe_* ao player_frames.tres, sem mexer
+## acrescenta as animacoes das ferramentas (axe_*, hoe_*...) ao player_frames.tres, sem mexer
 ## nas animacoes de andar e parado. Em duas fases, porque a folha nova
 ## precisa ser importada antes de virar textura:
 ##   godot --headless --path . --script res://tools/generate_player_swing.gd -- art
@@ -22,7 +22,7 @@ func _initialize() -> void:
 		sheet.save_png(ProjectSettings.globalize_path(SwingArt.SHEET_PATH))
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://tools/_preview"))
 		var preview := sheet.duplicate() as Image
-		preview.resize(sheet.get_width() * 4, sheet.get_height() * 4, Image.INTERPOLATE_NEAREST)
+		preview.resize(sheet.get_width() * 3, sheet.get_height() * 3, Image.INTERPOLATE_NEAREST)
 		preview.save_png(ProjectSettings.globalize_path(PREVIEW_PATH))
 		print("Folha de golpe gerada: ", SwingArt.SHEET_PATH)
 	else:

@@ -44,7 +44,6 @@ script = ExtResource("3_r3cmv")
 
 [node name="Cursor" type="Sprite2D" parent="FarmingField" unique_id=1987995020]
 visible = false
-z_index = 5
 texture = ExtResource("4_v3i0t")
 
 [node name="Entities" type="Node2D" parent="." unique_id=1691814533]

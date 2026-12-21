@@ -4,7 +4,7 @@ extends RefCounted
 ## ferramenta na partida, custo do proximo nivel e a troca. Precos, materiais e
 ## efeitos ficam em res://assets/data/tool_upgrades.tres (ToolUpgradeConfig).
 ##
-## Cada nivel troca valores de GatheringConfig (golpes, agua, rochedos):
+## Cada nivel troca valores de GatheringConfig (golpes, agua, rochedos, alcance):
 ## gathering() devolve as regras de coleta ja' com as melhorias.
 
 const ItemData := preload("res://scripts/inventory/item_data.gd")
@@ -82,7 +82,7 @@ func upgrade(item_id: StringName, inventory: Inventory, economy: Economy) -> Dic
 		inventory.remove_item(material, int(step["materials"][material]))
 	upgraded.emit(item_id, level(item_id))
 	return {"performed": true, "level": level(item_id),
-		"message": "%s melhorado! %s." % [ItemData.display_name(item_id), step["effect"]]}
+		"message": "%s subiu de nivel! %s." % [ItemData.display_name(item_id), step["effect"]]}
 
 
 ## Regras de coleta com as melhorias aplicadas (copia; `base` nao muda).

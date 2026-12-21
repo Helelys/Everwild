@@ -333,6 +333,7 @@ func _check_placing() -> void:
 	_regions.change_region(RegionCatalog.TOWN_ID, &"from_farm")
 	await _physics(3)
 	_select(&"chest_wood")
+	await _check_grid(false, "na cidade")
 	_check(_main.call("use_tool")["performed"] == false and _inventory.has_item(&"chest_wood"), "na cidade nao da' para colocar")
 	_regions.change_region(RegionCatalog.CABIN_ID, &"from_farm")
 	await _physics(3)
@@ -345,6 +346,9 @@ func _check_placing() -> void:
 	if chest == null:
 		return
 	_check(chest.storage.capacity == 30, "bau de madeira com 30 espacos")
+	_check(is_zero_approx(fmod(chest.position.x - 8, 16)) and is_zero_approx(fmod(chest.position.y, 16)),
+		"o bau encaixa numa casa da grade %s" % chest.position)
+	_check_sizes()
 	_check(_placer.get_blocker(_regions.get_current_instance(), &"chest_stone", chest.position) != "", "um bau nao entra no outro")
 	await _key(KEY_E)
 	_check(_ui.is_chest_panel_open(), "E abre o bau")
@@ -386,6 +390,27 @@ func _check_placing() -> void:
 	_check(PlaceableCatalog.ids().size() == 11 and broken.is_empty(), "5 baus, 5 bancadas e a semente no catalogo %s" % [broken])
 
 
+func _check_sizes() -> void:
+	var wrong: Array[StringName] = []
+	for id: StringName in PlaceableCatalog.ids():
+		var kind := PlaceableCatalog.kind_of(id)
+		if kind == PlaceableCatalog.KIND_SAPLING:
+			continue
+		var chest := kind == PlaceableCatalog.KIND_CHEST
+		var cells := PlaceableCatalog.cells(id)
+		var art := PlaceableCatalog.texture(id).get_size() / Vector2(2 if chest else 1, 1)
+		# O bau fechado cabe na casa; aberto, a tampa sobe 3 px.
+		if cells != (Vector2i(1, 1) if chest else Vector2i(2, 1)) or art.x != cells.x * 16 or art.y > (17 if chest else 16):
+			wrong.append(id)
+	_check(wrong.is_empty(), "todo bau ocupa 1x1 e toda bancada 2x1 na grade %s" % [wrong])
+
+
+func _check_grid(shown: bool, where: String) -> void:
+	await _physics(3)
+	var grid := _placer.get_grid()
+	_check((grid != null and grid.is_visible_in_tree()) == shown, "%s a grade %s" % [where, "aparece" if shown else "nao aparece"])
+
+
 func _check_saplings() -> void:
 	print("--- Replantio ---")
 	_inventory.clear()
@@ -399,6 +424,9 @@ func _check_saplings() -> void:
 	var farm := _regions.get_current_instance() as RegionBase
 	var spot := _free_spot(farm)
 	await _stand(spot, Vector2.DOWN)
+	await _check_grid(true, "na fazenda, com a semente na mao,")
+	_check(not _placer.get_grid().get_marks().values().has(true) or _placer.get_ghost().position.distance_to(spot) <= PlaceablePlacer.REACH,
+		"longe do jogador a casa fica vermelha")
 	var sapling := _main.call("use_tool").get("placed") as Sapling
 	_check(sapling != null and _inventory.get_count(PlaceableCatalog.TREE_SEED) == 1, "F planta a semente na fazenda")
 	if sapling == null:

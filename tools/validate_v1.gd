@@ -84,7 +84,7 @@ const EXPECTED_BASELINE_COLORS := 271
 ## e balcao) e a Lena.
 ## 302 desde 2026-12-21: + fonte, poste, calcamento da praca, semente, muda,
 ## 5 baus e 5 bancadas (com icones).
-const EXPECTED_PNG_COUNT := 302
+const EXPECTED_PNG_COUNT := 305
 ## Cores unicas fora das criaturas (ambiente/personagem/UI); +1 com a cabana.
 ## 131 -> 129 em 2026-12-19: capim alto com a rampa LEAF_* (ver acima).
 ## 129 -> 132 em 2026-12-19: arte do totem e das sementes (ver acima).

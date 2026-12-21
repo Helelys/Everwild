@@ -67,5 +67,47 @@ tools = {
 &"copper_ore": 4,
 &"emerald_ore": 4
 }
+}],
+&"hoe": [{
+"changes": {
+&"hoe_length": 2
+},
+"coins": 120,
+"effect": "Ara 2 espacos em linha",
+"materials": {
+&"copper_ore": 4,
+&"wood": 10
+}
+}, {
+"changes": {
+&"hoe_length": 3
+},
+"coins": 350,
+"effect": "Ara 3 espacos em linha",
+"materials": {
+&"copper_ore": 4,
+&"emerald_ore": 4
+}
+}],
+&"sickle": [{
+"changes": {
+&"sickle_side_plots": 2
+},
+"coins": 120,
+"effect": "Colhe 5 lotes lado a lado",
+"materials": {
+&"copper_ore": 4,
+&"wood": 10
+}
+}, {
+"changes": {
+&"sickle_rows": 2
+},
+"coins": 350,
+"effect": "Colhe 2 fileiras de 5 lotes",
+"materials": {
+&"copper_ore": 4,
+&"obsidian_ore": 4
+}
 }]
 }

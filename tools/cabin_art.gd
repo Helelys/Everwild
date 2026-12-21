@@ -324,3 +324,86 @@ static func _outline(img: Image) -> void:
 					break
 	for p in paint:
 		img.set_pixel(p.x, p.y, Palette.INK_DARK)
+
+
+# ---------------------------------------------------------------- sala da casa
+
+const Base := preload("res://tools/interior_art.gd")
+const ROOM_SIZE := Vector2i(320, 192)
+## Piso livre (o mesmo de CabinLayout.FURNITURE_AREA) e vao da porta.
+const ROOM_FLOOR := Rect2i(64, 48, 192, 112)
+const ROOM_DOOR := Rect2i(144, 160, 32, 32)
+const ROOM_WALL_TOP := 4
+
+
+## Sala da casa do jogador (2026-12-22): parede alta com papel listrado e
+## lambril, vigas, tres janelas com sol no piso, tapetes e capacho. Os moveis,
+## o fogao e a estante sao cenas soltas por cima (tools/generate_cabin.gd).
+static func room() -> Image:
+	var img := _image(ROOM_SIZE)
+	img.fill(Palette.INK_DARK)
+	var area := ROOM_FLOOR
+	var x := area.position.x
+	var w := area.size.x
+	var windows: Array[int] = [88, 160, 234]
+	Base._frame(img, Rect2i(x, ROOM_WALL_TOP, w, area.end.y - ROOM_WALL_TOP), Palette.SHOP_PLUM, Palette.SHOP_WINE_DARK)
+	Base._frame(img, ROOM_DOOR, Palette.SHOP_PLUM, Palette.SHOP_WINE_DARK)
+	var sun: Array = []
+	for cx in windows:
+		sun.append([cx - 4, 50, 26, 62])
+	Base._floor(img, area, sun)
+	Base._floor(img, ROOM_DOOR, [])
+	# Papel de parede: listras creme com raminhos.
+	_rect(img, x, ROOM_WALL_TOP, w, 44, Palette.HUD_PAPER)
+	for sx in range(x + 4, x + w, 12):
+		_rect(img, sx, 8, 5, 26, Palette.HUD_PAPER_LIGHT)
+	for sx in range(x + 11, x + w, 24):
+		for sy: int in [13, 25]:
+			_rect(img, sx, sy, 2, 2, Palette.SHOP_ROSE)
+			_rect(img, sx, sy + 2, 1, 2, Palette.LEAF_MID)
+	# Vigas do teto e nos cantos.
+	_rect(img, x, ROOM_WALL_TOP, w, 4, Palette.SHOP_WOOD_MID)
+	_rect(img, x, ROOM_WALL_TOP, w, 1, Palette.SHOP_WOOD_LIGHT)
+	_rect(img, x, 8, w, 1, Palette.SHOP_WOOD_DARK)
+	for bx: int in [x, x + w - 5]:
+		_rect(img, bx, 8, 5, 26, Palette.SHOP_WOOD_MID)
+		_rect(img, bx, 8, 1, 26, Palette.SHOP_WOOD_LIGHT)
+		_rect(img, bx + 4, 8, 1, 26, Palette.SHOP_WOOD_DARK)
+	Base._wainscot(img, x, 33, w, Palette.SHOP_WOOD_MID, Palette.SHOP_WOOD_DARK, Palette.SHOP_FLOOR_LIGHT)
+	for cx in windows:
+		Base._window(img, cx - 9, 13, Palette.SHOP_WOOD_DARK)
+		for cu: int in [cx - 13, cx + 8]:
+			_rect(img, cu, 12, 5, 19, Palette.SHOP_RUG_DARK)
+			_rect(img, cu + 1, 12, 2, 18, Palette.SHOP_RUG)
+		_rect(img, cx - 15, 11, 30, 1, Palette.SHOP_WOOD_DEEP)
+	# Cano do fogao ate' o teto.
+	_rect(img, 116, 8, 7, 26, Palette.SHOP_PLUM)
+	_rect(img, 117, 8, 5, 26, Palette.ROCK_SLATE_DEEP)
+	_rect(img, 117, 8, 2, 26, Palette.ROCK_DARK)
+	_rect(img, 115, 8, 9, 2, Palette.SHOP_PLUM)
+	# Quadro com a fazenda, entre o fogao e a janela do meio.
+	_rect(img, 127, 14, 16, 13, Palette.SHOP_PLUM)
+	_rect(img, 128, 15, 14, 11, Palette.GOLD_SHADE)
+	_rect(img, 129, 16, 12, 9, Palette.ELEM_WATER)
+	_rect(img, 129, 21, 12, 4, Palette.LEAF_HIGHLIGHT)
+	_rect(img, 131, 18, 5, 4, Palette.BERRY)
+	_rect(img, 131, 20, 5, 3, Palette.HUD_PAPER_LIGHT)
+	_rect(img, 138, 17, 2, 2, Palette.GOLD_LIGHT)
+	# Relogio de parede.
+	_rect(img, 180, 13, 11, 11, Palette.SHOP_PLUM)
+	_rect(img, 181, 14, 9, 9, Palette.SHOP_FLOOR_LIGHT)
+	_rect(img, 182, 15, 7, 7, Palette.PETAL_WHITE)
+	_rect(img, 185, 16, 1, 3, Palette.INK_DARK)
+	_rect(img, 185, 18, 3, 1, Palette.INK_DARK)
+	# Tapetes: o vermelho sob a mesa e um redondo na frente do fogao.
+	Base._long_rug(img, 122, 84, 76, 44)
+	Base._round_rug(img, 96, 134, 26, 14)
+	# Capacho e degraus da saida.
+	_rect(img, 147, 151, 26, 7, Palette.SHOP_WINE_DARK)
+	_rect(img, 148, 152, 24, 5, Palette.SHOP_FLOOR_MID)
+	_rect(img, 150, 153, 20, 1, Palette.SHOP_FLOOR_SUN)
+	_rect(img, 150, 155, 20, 1, Palette.SHOP_FLOOR_SUN)
+	_rect(img, ROOM_DOOR.position.x, 176, 32, 5, Palette.SHOP_FLOOR_DARK)
+	_rect(img, ROOM_DOOR.position.x, 181, 32, 5, Palette.SHOP_WOOD_DARK)
+	_rect(img, ROOM_DOOR.position.x, 186, 32, 6, Palette.SHOP_WOOD_DEEP)
+	return img

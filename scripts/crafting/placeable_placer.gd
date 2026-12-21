@@ -5,6 +5,8 @@ extends Node2D
 ## - com o item escolhido na barra, uma previa segue o mouse e o clique coloca;
 ## - clique num bau vazio, numa bancada ou numa muda e ele volta para a mochila.
 ## A tecla F (main.gd) coloca logo a frente do jogador, sem mouse.
+## Com o item na mao aparece a grade do chao (PlacementGrid): bau e muda ocupam
+## uma casa, a bancada duas lado a lado.
 ##
 ## Vale na fazenda e na casa do jogador; sementes, so' na fazenda. So' os
 ## objetos colocados por aqui (PLACED_META) podem ser recolhidos.
@@ -17,15 +19,12 @@ const Palette := preload("res://scripts/art/palette.gd")
 const PLACED_META: StringName = &"placed_item"
 const PLAYER_GROUP: StringName = &"player"
 const FARM_FIELD_NODE := "FarmingField"
-const SNAP := 4
-const TILE := 16
-## Alcance do jogador (px).
+const TILE := PlacementGrid.CELL
+## Alcance do jogador na fazenda (px). Em casa vale o piso todo.
 const REACH := 80.0
-## Folga entre os pes do jogador e o que ele coloca com F.
-const FRONT_GAP := 4.0
 const DOOR_CLEARANCE := Vector2(28, 28)
-const GHOST_ALPHA := 0.75
-const GHOST_TINT := 0.6
+const GHOST_ALPHA := 0.85
+const GHOST_TINT := 0.2
 
 const PLACE_NOTICE := "Isso so' pode ser colocado na sua casa ou na fazenda."
 const SEED_NOTICE := "A semente so' pode ser plantada na fazenda."
@@ -41,6 +40,7 @@ var _can_act: Callable
 var _notify: Callable
 var _config: GatheringConfig
 var _ghost: Sprite2D
+var _grid: PlacementGrid
 var _mouse := Vector2(-1000, -1000)
 
 
@@ -110,16 +110,19 @@ func place_in_front(facing: Vector2) -> Dictionary:
 	var player := _player()
 	if held == &"" or player == null:
 		return {"used": false}
-	var area := PlaceableCatalog.footprint(held)
+	# Primeiras casas inteiras a frente do corpo do jogador.
 	var body := FurniturePlacer.PLAYER_BODY
-	var base := player.global_position
-	if facing.x != 0.0:
-		base.x += facing.x * (body.size.x * 0.5 + area.size.x * 0.5 + FRONT_GAP)
+	body.position += player.global_position
+	var cells := PlacementGrid.cells_at(body.get_center(), PlaceableCatalog.cells(held))
+	if facing.x > 0.0:
+		cells.position.x = ceili(body.end.x / TILE)
+	elif facing.x < 0.0:
+		cells.position.x = floori(body.position.x / TILE) - cells.size.x
 	elif facing.y < 0.0:
-		base.y += body.position.y - FRONT_GAP
+		cells.position.y = floori(body.position.y / TILE) - cells.size.y
 	else:
-		base.y += body.end.y + area.size.y + FRONT_GAP
-	return place_at(held, base.round())
+		cells.position.y = ceili(body.end.y / TILE)
+	return place_at(held, PlacementGrid.base_of(cells))
 
 
 func place_at(id: StringName, base: Vector2) -> Dictionary:
@@ -142,8 +145,7 @@ func place_at(id: StringName, base: Vector2) -> Dictionary:
 
 ## Recolhe um objeto colocado. Bau com itens dentro nao sai do lugar.
 func take(node: Node2D) -> Dictionary:
-	var player := _player()
-	if player != null and node.global_position.distance_to(player.global_position) > REACH:
+	if not _reaches(_regions.get_current_instance(), node.global_position):
 		return _result("blocked", FAR_NOTICE)
 	if node is Chest and (node as Chest).storage.get_used_slots() > 0:
 		return _result("blocked", NOT_EMPTY_NOTICE)
@@ -174,9 +176,9 @@ func placed_at(point: Vector2) -> Node2D:
 	return best
 
 
-## Base do objeto para o desenho ficar centrado no ponto.
+## Base do objeto nas casas da grade mais perto do ponto.
 func base_for(id: StringName, point: Vector2) -> Vector2:
-	return ((point + Vector2(0, PlaceableCatalog.texture(id).get_height() * 0.5)) / SNAP).round() * SNAP
+	return PlacementGrid.base_of(PlacementGrid.cells_at(point, PlaceableCatalog.cells(id)))
 
 
 ## Motivo para nao colocar em `base` ("" = pode).
@@ -189,33 +191,74 @@ func get_blocker(region: Node2D, id: StringName, base: Vector2) -> String:
 		return SEED_NOTICE
 	if field == null and not home:
 		return PLACE_NOTICE
-	var player := _player()
-	if player != null and base.distance_to(player.global_position) > REACH:
+	if not _reaches(region, base):
 		return FAR_NOTICE
-	var area := PlaceableCatalog.footprint(id)
-	area.position += base
-	var bounds: Rect2 = region.get_meta(FurniturePlacer.AREA_META) if home \
-		else (region as RegionBase).get_map_rect().grow(-TILE)
-	if not bounds.encloses(area):
-		return BLOCKED_NOTICE
-	if player != null and Rect2(player.global_position + FurniturePlacer.PLAYER_BODY.position,
-			FurniturePlacer.PLAYER_BODY.size).intersects(area):
-		return BLOCKED_NOTICE
-	for marker: Node in region.get_node(RegionBase.SPAWNS_NODE).get_children():
-		if Rect2((marker as Node2D).position - DOOR_CLEARANCE * 0.5, DOOR_CLEARANCE).intersects(area):
+	for cell in _cells_for(id, base):
+		if not is_cell_free(region, cell):
 			return BLOCKED_NOTICE
-	if field != null:
-		var first := Vector2i((area.position / TILE).floor())
-		var last := Vector2i(((area.end - Vector2.ONE) / TILE).floor())
-		for y in range(first.y, last.y + 1):
-			for x in range(first.x, last.x + 1):
-				if field.call("get_plot_at", Vector2i(x, y)) != null:
-					return BLOCKED_NOTICE
-	return BLOCKED_NOTICE if _hits_something(region, area, player) else ""
+	return ""
+
+
+## True se nada ocupa a casa: limites, jogador, entradas, canteiros e colisoes.
+## `walkable`: o que vai ali nao bloqueia o caminho (lote arado), entao o
+## jogador pode estar em cima.
+func is_cell_free(region: Node2D, cell: Vector2i, walkable: bool = false) -> bool:
+	var area := PlacementGrid.cell_rect(cell)
+	var player := _player()
+	if not _bounds(region).encloses(area):
+		return false
+	if player != null and not walkable and Rect2(player.global_position + FurniturePlacer.PLAYER_BODY.position,
+			FurniturePlacer.PLAYER_BODY.size).intersects(area):
+		return false
+	for marker: Node in region.get_node(RegionBase.SPAWNS_NODE).get_children():
+		# O ponto de acordar anda com a cama: nao reserva lugar.
+		if String(marker.name) != FurniturePlacer.WAKE_SPAWN \
+				and Rect2((marker as Node2D).position - DOOR_CLEARANCE * 0.5, DOOR_CLEARANCE).intersects(area):
+			return false
+	var field := region.find_child(FARM_FIELD_NODE, true, false)
+	if field != null and field.call("get_plot_at", cell) != null:
+		return false
+	return not _hits_something(region, area.grow(-0.5), player)
 
 
 func get_ghost() -> Sprite2D:
 	return _ghost
+
+
+## Grade do chao (null enquanto nenhuma foi mostrada).
+func get_grid() -> PlacementGrid:
+	return _grid if is_instance_valid(_grid) else null
+
+
+func _cells_for(id: StringName, base: Vector2) -> Array[Vector2i]:
+	return PlacementGrid.cells_in(PlacementGrid.cells_of_base(base, PlaceableCatalog.cells(id)))
+
+
+## Piso onde da' para colocar: o da casa ou o mapa menos a borda.
+func _bounds(region: Node2D) -> Rect2:
+	return region.get_meta(FurniturePlacer.AREA_META) if region.has_meta(FurniturePlacer.AREA_META) \
+		else (region as RegionBase).get_map_rect().grow(-TILE)
+
+
+func _reaches(region: Node2D, point: Vector2) -> bool:
+	var player := _player()
+	return player == null or region.has_meta(FurniturePlacer.AREA_META) \
+		or point.distance_to(player.global_position) <= REACH
+
+
+## Casas com linhas: a casa toda ou, na fazenda, o alcance do jogador.
+func _grid_cells(region: Node2D) -> Array[Vector2i]:
+	var bounds := _bounds(region)
+	var player := _player()
+	if region.has_meta(FurniturePlacer.AREA_META) or player == null:
+		return PlacementGrid.cells_in(Rect2i(bounds.position / TILE, bounds.size / TILE))
+	var near: Array[Vector2i] = []
+	var box := Rect2(player.global_position, Vector2.ZERO).grow(REACH)
+	for cell in PlacementGrid.cells_in(Rect2i(Rect2(box.position / TILE, box.size / TILE)).grow(1)):
+		var rect := PlacementGrid.cell_rect(cell)
+		if bounds.encloses(rect) and _reaches(region, PlacementGrid.base_of(Rect2i(cell, Vector2i.ONE))):
+			near.append(cell)
+	return near
 
 
 func _hits_something(region: Node2D, area: Rect2, player: Node2D) -> bool:
@@ -250,9 +293,29 @@ func _refresh_ghost() -> void:
 		return
 	var held := get_held_item() if _is_free() else &""
 	_ghost.visible = held != &"" and get_viewport().gui_get_hovered_control() == null
+	var region := _regions.get_current_instance()
+	var allowed := region != null and (region.has_meta(FurniturePlacer.AREA_META)
+		or region.find_child(FARM_FIELD_NODE, true, false) != null)
+	if not _ghost.visible or not allowed:
+		if is_instance_valid(_grid):
+			_grid.visible = false
 	if not _ghost.visible:
 		return
 	PlaceableCatalog.dress_sprite(_ghost, held)
 	_ghost.position = base_for(held, get_canvas_transform().affine_inverse() * _mouse)
-	var fits := get_blocker(_regions.get_current_instance(), held, _ghost.position).is_empty()
+	var fits := get_blocker(region, held, _ghost.position).is_empty()
 	_ghost.modulate = Color(Color.WHITE.lerp(Palette.ELEM_GRASS if fits else Palette.HP_LOW, GHOST_TINT), GHOST_ALPHA)
+	if not allowed:
+		return
+	var marks := {}
+	var cells := _cells_for(held, _ghost.position)
+	for cell in cells:
+		marks[cell] = fits or is_cell_free(region, cell)
+	# Longe demais ou semente dentro de casa: nenhuma casa serve.
+	if not fits and not marks.values().has(false):
+		for cell in cells:
+			marks[cell] = false
+	if not is_instance_valid(_grid):
+		_grid = PlacementGrid.new()
+		_grid.name = "PlaceableGrid"
+	_grid.show_in(region, _grid_cells(region), marks)

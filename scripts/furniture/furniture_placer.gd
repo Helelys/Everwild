@@ -5,6 +5,8 @@ extends Node2D
 ##   e fica "na mao";
 ## - clique esquerdo com um movel na mao: coloca onde a previa mostra;
 ## - clique direito: gira 90 graus (o movel na mao ou o que esta sob o mouse).
+## Com um movel na mao aparece a grade do chao (PlacementGrid), e cada movel
+## ocupa casas inteiras dela.
 ##
 ## So' funciona nas regioes com a metadata "furniture_area" (Rect2 do piso
 ## livre): hoje, a cabana do jogador. O movel na mao e' o do espaco escolhido na
@@ -23,17 +25,15 @@ const Palette := preload("res://scripts/art/palette.gd")
 const AREA_META: StringName = &"furniture_area"
 const PLAYER_GROUP: StringName = &"player"
 const WAKE_SPAWN: String = "bed"
-## Os moveis encaixam de 4 em 4 pixels.
-const SNAP := 4
-## Ao girar perto de um obstaculo, procura lugar ate esta distancia (px).
-const ROTATE_NUDGE := 16
+## Ao girar perto de um obstaculo, procura lugar ate esta distancia (casas).
+const ROTATE_NUDGE := 1
 ## Folga deixada livre em volta das entradas da casa.
 const DOOR_CLEARANCE := Vector2(20, 20)
 ## Corpo do jogador no chao, relativo aos pes.
 const PLAYER_BODY := Rect2(-6, -7, 12, 8)
 ## Previa: transparencia e quanto ela puxa para verde (cabe) ou vermelho.
-const GHOST_ALPHA := 0.75
-const GHOST_TINT := 0.6
+const GHOST_ALPHA := 0.85
+const GHOST_TINT := 0.2
 
 const FULL_NOTICE := "Mochila cheia! Libere um espaco para guardar o movel."
 const HOME_NOTICE := "Os moveis so' podem ser colocados na sua casa."
@@ -47,6 +47,7 @@ var _hotbar: Hotbar
 var _can_act: Callable
 var _notify: Callable
 var _ghost: Sprite2D
+var _grid: PlacementGrid
 ## Ultima posicao do mouse, em coordenadas da tela do jogo.
 var _mouse := Vector2(-1000, -1000)
 var _held_slot := -1
@@ -125,9 +126,9 @@ func rotate_at(point: Vector2) -> Dictionary:
 	if _is_in_use(piece):
 		return _result("blocked", SEAT_NOTICE)
 	var next := (piece.orientation + 1) % FurnitureCatalog.ORIENTATIONS
-	# Gira em torno do meio do movel, para ele nao sair do lugar.
-	var middle := piece.position - Vector2(0, FurnitureCatalog.view_size(piece.piece_id, piece.orientation).y / 2)
-	var base := middle + Vector2(0, FurnitureCatalog.view_size(piece.piece_id, next).y / 2)
+	# A casa de cima a esquerda fica parada: quatro giros voltam ao mesmo lugar.
+	var cells := PlacementGrid.cells_of_base(piece.position, FurnitureCatalog.cells(piece.piece_id, piece.orientation))
+	var base := PlacementGrid.base_of(Rect2i(cells.position, FurnitureCatalog.cells(piece.piece_id, next)))
 	var spot = _nearest_free_base(region, piece, next, base)
 	if spot == null:
 		return _result("blocked", ROTATE_NOTICE)
@@ -217,6 +218,11 @@ func get_ghost() -> Sprite2D:
 	return _ghost
 
 
+## Grade do chao (null enquanto nenhuma foi mostrada).
+func get_grid() -> PlacementGrid:
+	return _grid if is_instance_valid(_grid) else null
+
+
 func has_area(region: Node2D) -> bool:
 	return region != null and region.has_meta(AREA_META)
 
@@ -230,29 +236,35 @@ func piece_at(point: Vector2) -> Furniture:
 	return best
 
 
-## Base do movel para o desenho ficar centrado no ponto, encaixada na grade.
+## Base do movel nas casas da grade mais perto do ponto.
 func base_for(id: StringName, facing: int, point: Vector2) -> Vector2:
-	var middle := (point / SNAP).round() * SNAP
-	return middle + Vector2(0, FurnitureCatalog.view_size(id, facing).y / 2)
+	return PlacementGrid.base_of(PlacementGrid.cells_at(point, FurnitureCatalog.cells(id, facing)))
 
 
 ## Motivo para o movel nao caber em `base` ("" = cabe).
 func get_blocker(region: Node2D, id: StringName, facing: int, base: Vector2, ignore: Node2D = null) -> String:
-	var area := FurnitureCatalog.footprint(id, facing)
-	area.position += base
+	for cell in PlacementGrid.cells_in(PlacementGrid.cells_of_base(base, FurnitureCatalog.cells(id, facing))):
+		if not is_cell_free(region, cell, ignore):
+			return BLOCKED_NOTICE
+	return ""
+
+
+## True se nada ocupa a casa: piso da casa, moveis, porta e jogador.
+func is_cell_free(region: Node2D, cell: Vector2i, ignore: Node2D = null) -> bool:
+	var area := PlacementGrid.cell_rect(cell)
 	if not (region.get_meta(AREA_META) as Rect2).encloses(area):
-		return BLOCKED_NOTICE
+		return false
 	for solid in _solid_rects(region, ignore):
 		if solid.intersects(area):
-			return BLOCKED_NOTICE
+			return false
 	for marker: Node in region.get_node(RegionBase.SPAWNS_NODE).get_children():
 		if String(marker.name) != WAKE_SPAWN \
 				and Rect2((marker as Node2D).position - DOOR_CLEARANCE * 0.5, DOOR_CLEARANCE).intersects(area):
-			return BLOCKED_NOTICE
+			return false
 	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Node2D
 	if player != null and Rect2(player.global_position + PLAYER_BODY.position, PLAYER_BODY.size).intersects(area):
-		return BLOCKED_NOTICE
-	return ""
+		return false
+	return true
 
 
 ## Onde o jogador acorda: ao lado da cama, onde quer que ela esteja. Sem cama
@@ -349,9 +361,9 @@ func _player_fits(region: Node2D, spot: Vector2) -> bool:
 ## Lugar livre mais perto de `base` para o movel virado para `facing` (ou null).
 func _nearest_free_base(region: Node2D, piece: Furniture, facing: int, base: Vector2):
 	var offsets: Array[Vector2] = []
-	for dy in range(-ROTATE_NUDGE, ROTATE_NUDGE + 1, SNAP):
-		for dx in range(-ROTATE_NUDGE, ROTATE_NUDGE + 1, SNAP):
-			offsets.append(Vector2(dx, dy))
+	for dy in range(-ROTATE_NUDGE, ROTATE_NUDGE + 1):
+		for dx in range(-ROTATE_NUDGE, ROTATE_NUDGE + 1):
+			offsets.append(Vector2(dx, dy) * PlacementGrid.CELL)
 	offsets.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.length_squared() < b.length_squared())
 	for offset in offsets:
 		if get_blocker(region, piece.piece_id, facing, base + offset, piece).is_empty():
@@ -367,8 +379,18 @@ func _refresh_ghost() -> void:
 	var over_ui := get_viewport().gui_get_hovered_control() != null
 	_ghost.visible = held != &"" and not over_ui
 	if not _ghost.visible:
+		if is_instance_valid(_grid):
+			_grid.visible = false
 		return
 	Furniture.dress_sprite(_ghost, held, _orientation)
 	_ghost.position = base_for(held, _orientation, _mouse_world())
-	var fits := get_blocker(region, held, _orientation, _ghost.position).is_empty()
+	var marks := {}
+	for cell in PlacementGrid.cells_in(PlacementGrid.cells_of_base(_ghost.position, FurnitureCatalog.cells(held, _orientation))):
+		marks[cell] = is_cell_free(region, cell)
+	var fits := not marks.values().has(false)
 	_ghost.modulate = Color(Color.WHITE.lerp(Palette.ELEM_GRASS if fits else Palette.HP_LOW, GHOST_TINT), GHOST_ALPHA)
+	if not is_instance_valid(_grid):
+		_grid = PlacementGrid.new()
+		_grid.name = "FurnitureGrid"
+	var room := region.get_meta(AREA_META) as Rect2
+	_grid.show_in(region, PlacementGrid.cells_in(Rect2i(room.position / PlacementGrid.CELL, room.size / PlacementGrid.CELL)), marks)

@@ -24,6 +24,9 @@ const PlotScene := preload("res://scenes/farming/plot.tscn")
 const ItemData := preload("res://scripts/inventory/item_data.gd")
 const Plot := preload("res://scripts/farming/plot.gd")
 
+## Marca dos lotes abertos com a enxada.
+const TILLED_META: StringName = &"tilled_by_hoe"
+
 const TILE_SIZE: int = 16
 const INTERACT_ACTION: StringName = &"interact"
 ## Alcance (pixels) do centro do lote em relacao aos pes do jogador, na direcao olhada.
@@ -87,6 +90,9 @@ func add_plot(cell: Vector2i, prepared: bool = true) -> Node2D:
 	var plot := PlotScene.instantiate() as Node2D
 	plot.name = "Plot_%d_%d" % [cell.x, cell.y]
 	add_child(plot)
+	if _cursor != null:
+		# Por cima dos lotes, mas embaixo do jogador (que vem depois na regiao).
+		move_child(_cursor, -1)
 	plot.global_position = Vector2(cell * TILE_SIZE) + Vector2(TILE_SIZE, TILE_SIZE) * 0.5
 	if prepared:
 		plot.call("prepare")
@@ -173,6 +179,44 @@ func water_target() -> Dictionary:
 	if plot == null:
 		return {"performed": false, "message": "Nada para regar aqui."}
 	return plot.call("water")
+
+
+## Colhe os lotes maduros entre `cells` (foice). Cada colheita sai pelo sinal
+## "harvested", como na tecla E. Devolve os lotes colhidos.
+func harvest_cells(cells: Array[Vector2i]) -> Array[Node2D]:
+	var done: Array[Node2D] = []
+	for plot in get_mature_plots(cells):
+		var result: Dictionary = plot.call("harvest")
+		_spawn_harvest_feedback(plot)
+		harvested.emit(result["item"], int(result["amount"]))
+		done.append(plot)
+	return done
+
+
+## Lotes prontos para colher entre `cells`.
+func get_mature_plots(cells: Array[Vector2i]) -> Array[Node2D]:
+	var plots: Array[Node2D] = []
+	for cell in cells:
+		var plot := get_plot_at(cell)
+		if plot != null and bool(plot.call("is_mature")):
+			plots.append(plot)
+	return plots
+
+
+## Ara a celula (enxada): prepara o lote que ja' existe ou cria um. O lote
+## criado aqui fica marcado e a picareta pode desfaze-lo.
+func till(cell: Vector2i) -> bool:
+	var plot := get_plot_at(cell)
+	if plot != null:
+		return bool((plot.call("prepare") as Dictionary)["performed"])
+	add_plot(cell).set_meta(TILLED_META, true)
+	return true
+
+
+## Lote arado com a enxada, ainda sem planta (a picareta desfaz).
+func can_untill(cell: Vector2i) -> bool:
+	var plot := get_plot_at(cell)
+	return plot != null and plot.has_meta(TILLED_META) and int(plot.get("state")) == Plot.State.PREPARED
 
 
 func get_plot_at(cell: Vector2i) -> Node2D:

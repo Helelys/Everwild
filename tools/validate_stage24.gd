@@ -49,6 +49,7 @@ func _run() -> void:
 	_player = _regions.get_player() as Player
 	_ui = _main.get("_ui")
 	_check_coins()
+	_check_cells()
 	_regions.change_region(RegionCatalog.CABIN_ID, &"from_farm")
 	await _physics(80)
 	await _check_move_bed()
@@ -97,13 +98,17 @@ func _check_move_bed() -> void:
 	var slot = _inventory.get_slot(1)
 	_check(_bed() == null and slot != null and slot["id"] == BED, "um clique: a cama vai para o primeiro espaco vazio")
 	_check(_placer.get_held_item() == BED, "a cama fica na mao")
-	await _move(Vector2(220, 116))
+	await _move(Vector2(216, 112))
 	_check(_placer.get_ghost().visible, "a previa aparece sob o mouse")
-	await _click(Vector2(220, 116))
-	_check(_bed() != null and _middle(_bed()).distance_to(Vector2(220, 116)) <= 4.0 and _inventory.get_count(BED) == 0,
+	_check_grid(true, Vector2i(1, 2), "a cama de solteiro")
+	await _move(Vector2(160, 104))
+	_check_grid(false, Vector2i(1, 2), "a cama sobre a mesa")
+	await _move(Vector2(216, 112))
+	await _click(Vector2(216, 112))
+	_check(_bed() != null and _middle(_bed()).distance_to(Vector2(216, 112)) <= 4.0 and _inventory.get_count(BED) == 0,
 		"outro clique: a cama e' colocada ali e sai da mochila")
 	await _physics(2)
-	_check(not _placer.get_ghost().visible, "sem movel na mao, sem previa")
+	_check(not _placer.get_ghost().visible and not _placer.get_grid().visible, "sem movel na mao, sem previa e sem grade")
 	_check(_inventory.get_count(ItemData.CARROT) == 3, "os outros itens nao mudam")
 
 
@@ -111,10 +116,12 @@ func _check_rotate() -> void:
 	print("--- Girar ---")
 	var bed := _bed()
 	var seen: Array[int] = []
+	var from := bed.position
 	for i in 4:
 		await _click(_middle(bed), MOUSE_BUTTON_RIGHT)
 		seen.append(bed.orientation)
 	_check(seen == [1, 2, 3, 0], "botao direito gira a cama 90 graus por clique, dando a volta %s" % [seen])
+	_check(bed.position == from, "quatro giros deixam a cama no mesmo lugar")
 	var chair := _chair()
 	var before := chair.orientation
 	await _click(_middle(chair), MOUSE_BUTTON_RIGHT)
@@ -146,7 +153,7 @@ func _check_blocked() -> void:
 		"fora de casa o movel nao e' colocado")
 	_regions.change_region(RegionCatalog.CABIN_ID, &"from_farm")
 	await _physics(80)
-	_check(_bed() != null and _middle(_bed()).distance_to(Vector2(220, 116)) <= 20.0, "a arrumacao continua ao sair e voltar")
+	_check(_bed() != null and _middle(_bed()).distance_to(Vector2(216, 112)) <= 20.0, "a arrumacao continua ao sair e voltar")
 	await _click(Vector2(110, 136))
 	_check(_inventory.get_count(CHAIR) == 0, "de volta em casa, a cadeira e' colocada")
 
@@ -176,7 +183,7 @@ func _check_sleep() -> void:
 	_player.global_position = Vector2(160, 150)
 	await _physics(80)
 	_select(BED)
-	await _click(Vector2(220, 116))
+	await _click(Vector2(216, 112))
 	_check(_bed() != null, "a cama volta para o lugar")
 
 
@@ -197,7 +204,7 @@ func _check_lower_slot() -> void:
 	await _click(_middle(_bed()))
 	_check(_placer.get_held_slot() == expected and _placer.get_held_item() == BED,
 		"a cama vai para baixo e mesmo assim fica na mao")
-	await _click(Vector2(220, 116))
+	await _click(Vector2(216, 112))
 	_check(_bed() != null and _inventory.get_count(BED) == 0, "e o proximo clique coloca")
 	_inventory.remove_item(ItemData.CARROT, _inventory.get_count(ItemData.CARROT))
 
@@ -240,6 +247,27 @@ func _check_shop() -> void:
 	_check(_pieces().size() == beds + 1, "o movel comprado pode ser colocado em casa")
 
 
+func _check_cells() -> void:
+	print("--- Casas da grade ---")
+	var bad: Array[String] = []
+	for id in FurnitureCatalog.ids():
+		for o in 4:
+			var cells := FurnitureCatalog.cells(id, o)
+			var room := Rect2(-cells.x * 8, -cells.y * 16, cells.x * 16, cells.y * 16)
+			if not room.encloses(FurnitureCatalog.footprint(id, o)) or FurnitureCatalog.view_size(id, o).x > cells.x * 16:
+				bad.append("%s/%d" % [id, o])
+	_check(bad.is_empty(), "todo movel cabe na largura das casas que ocupa %s" % [bad])
+
+
+## A grade do chao esta' visivel e as casas sob o movel tem a cor certa.
+func _check_grid(free: bool, size: Vector2i, what: String) -> void:
+	var grid := _placer.get_grid()
+	var marks := grid.get_marks() if grid != null else {}
+	_check(grid != null and grid.is_visible_in_tree() and grid.get_cells().size() == 12 * 7
+		and marks.size() == size.x * size.y and marks.values().has(false) != free,
+		"grade no chao: %s fica %s" % [what, "verde" if free else "vermelha"])
+
+
 # ------------------------------------------------------------------ apoio
 
 func _region() -> Node2D:
@@ -269,7 +297,7 @@ func _chair() -> Furniture:
 
 
 func _middle(piece: Furniture) -> Vector2:
-	return piece.position - Vector2(0, FurnitureCatalog.view_size(piece.piece_id, piece.orientation).y / 2)
+	return piece.position - Vector2(0, FurnitureCatalog.cells(piece.piece_id, piece.orientation).y * 8)
 
 
 func _piece_near(point: Vector2) -> Furniture:

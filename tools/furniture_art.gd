@@ -16,8 +16,14 @@ const RockArt := preload("res://tools/rock_art.gd")
 const REF_PATH := "res://art_src/pxl/ref/furniture/furniture_ref.webp"
 const OUT_DIR := "res://assets/objects/furniture/"
 const ROW_COUNTS: Array[int] = [8, 8, 9, 9]
-## Pixels da referencia por pixel do jogo.
-const SCALE := 5.8
+## Largura da vista de frente, por tipo (2026-12-22): cada movel cabe nas
+## casas de 16 px da grade de colocar. Camas de casal ocupam duas.
+const WIDTHS := {"bed": 16, "chair": 14, "armchair": 16, "stool": 13, "bench": 32}
+const DOUBLE_BEDS: Array[String] = ["bed_double_blue", "bed_royal"]
+const DOUBLE_WIDTH := 32
+## As camas de solteiro ficam um pouco mais compridas que na referencia, para
+## preencher as duas casas.
+const BED_STRETCH := 1.14
 const ICON_SIZE := 16
 const VIEWS := 3
 
@@ -141,7 +147,11 @@ static func _front(src: Image, piece: Dictionary) -> Image:
 			if not names.has(token):
 				names.append(token)
 	var own: Array = piece["cloth"] + (piece.get("extra", []) as Array)
-	var img := _reduce(src, colors_of(names), colors_of(own), SCALE)
+	var double := DOUBLE_BEDS.has(String(piece["id"]))
+	var scale := Vector2.ONE * src.get_width() / float(DOUBLE_WIDTH if double else int(WIDTHS[piece["kind"]]))
+	if String(piece["kind"]) == "bed" and not double:
+		scale.y /= BED_STRETCH
+	var img := _reduce(src, colors_of(names), colors_of(own), scale)
 	if piece.has("pattern"):
 		_quilt(img, String(piece["pattern"]), piece)
 	return img
@@ -167,18 +177,18 @@ static func _quilt(img: Image, pattern: String, piece: Dictionary) -> void:
 
 ## Reduz por voto da maioria. O roxo e o vermelho do tecido so' viram tons do
 ## proprio tecido (`own`), senao manchariam de cinza ou de marrom.
-static func _reduce(src: Image, colors: Array[Color], own: Array[Color], scale: float) -> Image:
-	var size := Vector2i(ceili(src.get_width() / scale), ceili(src.get_height() / scale))
+static func _reduce(src: Image, colors: Array[Color], own: Array[Color], scale: Vector2) -> Image:
+	var size := Vector2i(ceili(src.get_width() / scale.x - 0.01), ceili(src.get_height() / scale.y - 0.01))
 	var out := _image(size)
-	var origin := Vector2((size.x - src.get_width() / scale) * 0.5, size.y - src.get_height() / scale)
+	var origin := Vector2((size.x - src.get_width() / scale.x) * 0.5, size.y - src.get_height() / scale.y)
 	for y in size.y:
 		for x in size.x:
 			var from := (Vector2(x, y) - origin) * scale
 			var votes := {}
 			var empty := 0
 			var total := 0
-			for sy in range(floori(from.y), floori(from.y + scale)):
-				for sx in range(floori(from.x), floori(from.x + scale)):
+			for sy in range(floori(from.y), floori(from.y + scale.y)):
+				for sx in range(floori(from.x), floori(from.x + scale.x)):
 					total += 1
 					if sx < 0 or sy < 0 or sx >= src.get_width() or sy >= src.get_height() \
 							or src.get_pixel(sx, sy).a < 0.5:
@@ -356,48 +366,43 @@ static func _seat_back(front: Image, piece: Dictionary) -> Image:
 static func _chair_side(front: Vector2i, piece: Dictionary) -> Image:
 	var frame := colors_of(piece["frame"])
 	var cloth := colors_of(piece["cloth"])
-	var size := Vector2i(16, front.y)
+	var size := Vector2i(13, front.y)
 	var img := _image(size)
-	var seat_y := size.y - 17
-	# Pes de tras (longe) e da frente.
-	for leg: int in [12]:
-		_rect(img, leg, seat_y + 9, 4, size.y - seat_y - 9, frame[0])
-		_rect(img, leg + 1, seat_y + 9, 2, size.y - seat_y - 10, frame[2])
-		_rect(img, leg + 1, seat_y + 9, 1, size.y - seat_y - 10, frame[3])
+	var seat_y := size.y - 13
+	# Pe' da frente.
+	_rect(img, 9, seat_y + 6, 4, size.y - seat_y - 6, frame[0])
+	_rect(img, 10, seat_y + 6, 2, size.y - seat_y - 7, frame[2])
+	_rect(img, 10, seat_y + 6, 1, size.y - seat_y - 7, frame[3])
 	# Assento de cima e a travessa.
-	_rect(img, 3, seat_y - 1, 13, 13, frame[0])
-	_rect(img, 4, seat_y, 11, 8, cloth[3])
-	_rect(img, 4, seat_y, 11, 1, cloth[4])
-	_rect(img, 4, seat_y + 7, 11, 1, cloth[2])
-	_rect(img, 4, seat_y + 8, 11, 1, frame[4])
-	_rect(img, 4, seat_y + 9, 11, 2, frame[2])
-	_end_board(img, Rect2i(0, 0, 5, size.y), size.y - 9, frame, frame)
+	_rect(img, 3, seat_y - 1, 10, 10, frame[0])
+	_rect(img, 4, seat_y, 8, 5, cloth[3])
+	_rect(img, 4, seat_y, 8, 1, cloth[4])
+	_rect(img, 4, seat_y + 5, 8, 1, frame[4])
+	_rect(img, 4, seat_y + 6, 8, 2, frame[2])
+	_end_board(img, Rect2i(0, 0, 4, size.y), size.y - 7, frame, frame)
 	return img
 
 
 static func _bench_side(front: Vector2i, piece: Dictionary) -> Image:
 	var frame := colors_of(piece["frame"])
 	var cloth := colors_of(piece["cloth"])
-	var length := roundi(front.x * 0.8)
-	var size := Vector2i(18, length + 13)
+	var size := Vector2i(15, front.x + 3)
 	var img := _image(size)
 	var bottom := size.y
-	_rect(img, 4, 6, 14, bottom - 6, frame[0])
+	_rect(img, 3, 5, 12, bottom - 5, frame[0])
 	# Braco de tras, assento comprido, braco e pe' da frente.
-	_rect(img, 5, 7, 12, 3, frame[4])
-	_rect(img, 5, 9, 12, 1, frame[2])
-	_rect(img, 5, 11, 12, bottom - 24, cloth[3])
-	_rect(img, 5, 11, 12, 1, cloth[4])
-	_rect(img, 5, 11, 1, bottom - 24, cloth[2])
-	_rect(img, 5, bottom - 14, 12, 1, cloth[2])
-	_rect(img, 5, bottom - 12, 12, 2, frame[4])
-	_rect(img, 5, bottom - 10, 12, 1, frame[0])
-	_rect(img, 5, bottom - 9, 12, 4, frame[3])
-	_rect(img, 5, bottom - 6, 12, 1, frame[2])
-	_rect(img, 5, bottom - 4, 8, 4, Color(0, 0, 0, 0))
-	_rect(img, 5, bottom - 5, 9, 1, frame[0])
-	_rect(img, 14, bottom - 5, 3, 4, frame[2])
-	_end_board(img, Rect2i(0, 0, 5, size.y), 18, frame, frame)
+	_rect(img, 4, 6, 10, 2, frame[4])
+	_rect(img, 4, 8, 10, 1, frame[2])
+	_rect(img, 4, 10, 10, bottom - 21, cloth[3])
+	_rect(img, 4, 10, 10, 1, cloth[4])
+	_rect(img, 4, 10, 1, bottom - 21, cloth[2])
+	_rect(img, 4, bottom - 12, 10, 1, cloth[2])
+	_rect(img, 4, bottom - 10, 10, 2, frame[4])
+	_rect(img, 4, bottom - 8, 10, 3, frame[3])
+	_rect(img, 4, bottom - 6, 10, 1, frame[2])
+	_rect(img, 4, bottom - 4, 7, 4, Color(0, 0, 0, 0))
+	_rect(img, 11, bottom - 4, 3, 3, frame[2])
+	_end_board(img, Rect2i(0, 0, 4, size.y), 14, frame, frame)
 	return img
 
 
@@ -406,34 +411,32 @@ static func _armchair_side(front: Vector2i, piece: Dictionary) -> Image:
 	var cloth := colors_of(piece["cloth"])
 	var arms := colors_of(piece["arms"])
 	var wood_arms: bool = piece["arms"] == WOOD
-	var size := Vector2i(front.x, front.y)
+	var size := front
 	var img := _image(size)
-	var ground := size.y - 3
+	var ground := size.y - 2
 	# Pes.
-	for x: int in [2, size.x - 5]:
-		_rect(img, x, ground - 1, 3, 4, frame[0])
-		_rect(img, x + 1, ground - 1, 1, 3, frame[3])
+	for x: int in [1, size.x - 4]:
+		_rect(img, x, ground - 1, 3, 3, frame[0])
+		_rect(img, x + 1, ground - 1, 1, 2, frame[3])
 	# Braco de la' e a almofada do assento.
-	_block(img, Rect2i(6, 8, size.x - 8, 8), arms[3], arms[4], arms[2])
-	_block(img, Rect2i(7, 12, size.x - 9, 6), cloth[3], cloth[4], cloth[2])
+	_block(img, Rect2i(4, size.y - 14, size.x - 5, 6), arms[3], arms[4], arms[2])
+	_block(img, Rect2i(5, size.y - 11, size.x - 6, 5), cloth[3], cloth[4], cloth[2])
 	# Encosto alto, de perfil.
-	var back := piece["cloth"] as Array if not wood_arms else piece["frame"] as Array
-	var tone := colors_of(back)
-	_block(img, Rect2i(0, 0, 10, ground), tone[3], tone[4], tone[2])
-	_rect(img, 2, 2, 5, 7, tone[4])
+	var tone := colors_of(piece["cloth"] if not wood_arms else piece["frame"])
+	_block(img, Rect2i(0, 0, 7, ground), tone[3], tone[4], tone[2])
+	_rect(img, 1, 1, 3, 4, tone[4])
 	if wood_arms:
-		_rect(img, 7, 3, 2, 12, cloth[3])
+		_rect(img, 5, 2, 1, 8, cloth[3])
 	# Braco de ca', na frente de tudo.
-	_block(img, Rect2i(5, 15, size.x - 6, ground - 15), arms[3], arms[4], arms[2])
-	_rect(img, 6, 16, size.x - 8, 3, arms[4])
-	_rect(img, 6, 19, size.x - 8, 1, arms[2])
-	_disc(img, size.x - 5, 18, 2, arms[2])
-	_disc(img, size.x - 5, 18, 1, arms[4])
+	var arm := size.y - 9
+	_block(img, Rect2i(3, arm, size.x - 4, ground - arm), arms[3], arms[4], arms[2])
+	_rect(img, 4, arm + 1, size.x - 6, 2, arms[4])
+	_rect(img, size.x - 4, arm + 2, 2, 2, arms[2])
 	if frame[3] == Palette.GOLD:
 		# Trono: filete dourado no encosto e na base.
-		_rect(img, 1, 2, 1, ground - 4, frame[3])
-		_rect(img, 2, 1, 7, 1, frame[4])
-		_rect(img, 6, ground - 2, size.x - 8, 1, frame[3])
+		_rect(img, 1, 1, 1, ground - 3, frame[3])
+		_rect(img, 1, 1, 5, 1, frame[4])
+		_rect(img, 4, ground - 2, size.x - 6, 1, frame[3])
 	return img
 
 
