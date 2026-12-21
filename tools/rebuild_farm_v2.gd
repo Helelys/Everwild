@@ -13,11 +13,11 @@ const WORLD := "res://scenes/world/demo_world.tscn"
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.has("art"):
-		CliffArt.build()
-		print("Gerado: ", CliffArt.ATLAS_PATH)
+		CliffArt.build(&"farm")
+		print("Gerado: ", CliffArt.png_path(&"farm"))
 	if args.has("farm"):
-		CliffArt.build_tileset()
-		print("Gerado: ", CliffArt.TILESET_PATH)
+		CliffArt.build_tileset(&"farm")
+		print("Gerado: ", CliffArt.tileset_path(&"farm"))
 		var root := (load(WORLD) as PackedScene).instantiate() as Node2D
 		var counts: Dictionary = FarmLayout.apply(root)
 		var packed := PackedScene.new()

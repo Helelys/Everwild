@@ -192,6 +192,13 @@ const ORE_EMERALD_MID := Color("0cb258")
 const ORE_EMERALD_LIGHT := Color("34dc79")
 const ORE_VIOLET_DARK := Color("5124a3")
 const ORE_VIOLET_MID := Color("8b47e8")
+# Paredoes da fazenda e da cidade (2026-12-21): tons da imagem de referencia
+# (tools/cliff_art.gd).
+const CLIFF_OUTLINE := Color("0b0e1c")
+const CLIFF_DEEP := Color("1b2643")
+const CLIFF_DARK := Color("394263")
+const CLIFF_MID := Color("555c79")
+const CLIFF_LIGHT := Color("757a90")
 const PEBBLE := Color("9a948c")
 # Pedrinhas decorativas do atlas da fazenda (linha 2, colunas 5-6). Valores
 # proximos de PEBBLE (diferem em 1/255): preservados, nao unificar na V1.
@@ -531,6 +538,11 @@ static func grouped_tokens() -> Dictionary:
 			"ORE_EMERALD_LIGHT": ORE_EMERALD_LIGHT,
 			"ORE_VIOLET_DARK": ORE_VIOLET_DARK,
 			"ORE_VIOLET_MID": ORE_VIOLET_MID,
+			"CLIFF_OUTLINE": CLIFF_OUTLINE,
+			"CLIFF_DEEP": CLIFF_DEEP,
+			"CLIFF_DARK": CLIFF_DARK,
+			"CLIFF_MID": CLIFF_MID,
+			"CLIFF_LIGHT": CLIFF_LIGHT,
 			"PEBBLE": PEBBLE,
 			"PEBBLE_TILE_MID": PEBBLE_TILE_MID,
 			"PEBBLE_TILE_LIGHT": PEBBLE_TILE_LIGHT,

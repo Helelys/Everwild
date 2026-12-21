@@ -485,7 +485,6 @@ func _build_town() -> void:
 	root.add_child(decor)
 	var cliffs := TileMapLayer.new()
 	cliffs.name = "Cliffs"
-	cliffs.tile_set = load(CliffArt.TILESET_PATH)
 	root.add_child(cliffs)
 	var entities := Node2D.new()
 	entities.name = "Entities"
@@ -506,7 +505,7 @@ func _build_town() -> void:
 			var cell := Vector2i(x, y)
 			ground.set_cell(cell, 0, FarmLayout._dirt_coords(cell, path) if path.has(cell)
 				else Vector2i(FarmLayout._hash(cell) % FarmLayout.GRASS_VARIANTS, 0))
-	var wall := _paint_cliffs(cliffs)
+	var wall := CliffArt.paint(cliffs, &"town")
 
 	# Predios, poco, arvores, moradores da rua.
 	var blocked := {}
@@ -573,46 +572,6 @@ func _build_town() -> void:
 	for child in root.get_children():
 		_own_local(child, root)
 	_save_scene(root, TOWN_SCENE)
-
-
-## Parede de rocha da cidade: cima (plato + face), lados e baixo, com a
-## passagem a oeste (linhas 20..23) para a fazenda.
-func _paint_cliffs(cliffs: TileMapLayer) -> Dictionary:
-	var wall := {}
-	var face_mid: Array[int] = [CliffArt.Tile.FACE_MID_A, CliffArt.Tile.FACE_MID_B, CliffArt.Tile.FACE_MID_C]
-	for x in SIZE.x:
-		_put(cliffs, wall, Vector2i(x, 0), CliffArt.Tile.PLATEAU if x % 3 else CliffArt.Tile.PLATEAU_B)
-		_put(cliffs, wall, Vector2i(x, 1), CliffArt.Tile.FACE_TOP)
-		_put(cliffs, wall, Vector2i(x, 2), face_mid[FarmLayout._hash(Vector2i(x, 2)) % 3])
-		_put(cliffs, wall, Vector2i(x, 3), face_mid[FarmLayout._hash(Vector2i(x, 3)) % 3])
-		_put(cliffs, wall, Vector2i(x, 4), CliffArt.Tile.FACE_BOT)
-		_put(cliffs, wall, Vector2i(x, SIZE.y - 1), CliffArt.Tile.PLATEAU if x % 4 else CliffArt.Tile.PLATEAU_B)
-	for y in range(TOP_ROWS, SIZE.y - 2):
-		_put(cliffs, wall, Vector2i(SIZE.x - 1, y), CliffArt.Tile.PLATEAU)
-		_put(cliffs, wall, Vector2i(SIZE.x - 2, y), CliffArt.Tile.SIDE_R)
-		if y >= WEST_GAP_ROWS.x and y <= WEST_GAP_ROWS.y:
-			continue
-		_put(cliffs, wall, Vector2i(0, y), CliffArt.Tile.PLATEAU)
-		# Pontas da passagem: as pontas da parede direita, espelhadas.
-		if y == WEST_GAP_ROWS.x - 1:
-			_put(cliffs, wall, Vector2i(1, y), CliffArt.Tile.SIDE_R_END, true)
-		elif y == WEST_GAP_ROWS.y + 1:
-			_put(cliffs, wall, Vector2i(1, y), CliffArt.Tile.SIDE_R_START, true)
-		else:
-			_put(cliffs, wall, Vector2i(1, y), CliffArt.Tile.SIDE_L)
-	var bottom := SIZE.y - 2
-	_put(cliffs, wall, Vector2i(0, bottom), CliffArt.Tile.PLATEAU)
-	_put(cliffs, wall, Vector2i(1, bottom), CliffArt.Tile.CORNER_BL)
-	for x in range(2, SIZE.x - 2):
-		_put(cliffs, wall, Vector2i(x, bottom), CliffArt.Tile.BOTTOM_LIP)
-	_put(cliffs, wall, Vector2i(SIZE.x - 2, bottom), CliffArt.Tile.CORNER_BR)
-	_put(cliffs, wall, Vector2i(SIZE.x - 1, bottom), CliffArt.Tile.PLATEAU)
-	return wall
-
-
-func _put(cliffs: TileMapLayer, wall: Dictionary, cell: Vector2i, tile: int, flip: bool = false) -> void:
-	cliffs.set_cell(cell, 0, CliffArt.coords(tile), TileSetAtlasSource.TRANSFORM_FLIP_H if flip else 0)
-	wall[cell] = true
 
 
 func _block(blocked: Dictionary, rect: Rect2) -> void:

@@ -30,7 +30,8 @@ const MAX_UNIQUE_COLORS := 128
 ## de medicao (ver docs/ART_AUDIT.md D-16). O criterio (b) bloqueia apenas
 ## regressao acima deste baseline; o alvo de 128 continua sendo a meta.
 ## 251 -> 265 em 2026-12-21: interiores da cidade (aprovado pelo usuario, ate 271).
-const KNOWN_BASELINE_COLORS := 265
+## 265 -> 270 em 2026-12-21: 5 tons CLIFF_* dos paredoes.
+const KNOWN_BASELINE_COLORS := 270
 
 ## Hexes promovidos na V1 a partir de ART_GUIDELINES §5.8 (48 cores distintas
 ## que existiam como literal inline no gerador).

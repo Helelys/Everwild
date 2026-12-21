@@ -117,9 +117,7 @@ static func apply(root: Node2D) -> Dictionary:
 		root.add_child(cliffs)
 		root.move_child(cliffs, decor.get_index() + 1)
 		cliffs.owner = root
-	cliffs.clear()
-	cliffs.tile_set = load(CliffArt.TILESET_PATH)
-	var wall := _paint_cliffs(cliffs)
+	var wall := CliffArt.paint(cliffs, &"farm")
 
 	# 4) Ocupacao: parede, trilhas (+1 de folga), areas livres, objetos fixos.
 	var blocked := {}
@@ -199,51 +197,6 @@ static func _density(cell: Vector2i) -> float:
 	return 0.06
 
 
-static func _paint_cliffs(cliffs: TileMapLayer) -> Dictionary:
-	var wall := {}
-	var face_mid: Array[int] = [CliffArt.Tile.FACE_MID_A, CliffArt.Tile.FACE_MID_B, CliffArt.Tile.FACE_MID_C]
-	for x in SIZE.x:
-		_put(cliffs, wall, Vector2i(x, 0), CliffArt.Tile.PLATEAU if x % 3 else CliffArt.Tile.PLATEAU_B)
-		_put(cliffs, wall, Vector2i(x, 1), CliffArt.Tile.FACE_TOP)
-		_put(cliffs, wall, Vector2i(x, 2), face_mid[_hash(Vector2i(x, 2)) % 3])
-		_put(cliffs, wall, Vector2i(x, 3), face_mid[_hash(Vector2i(x, 3)) % 3])
-		_put(cliffs, wall, Vector2i(x, 4), CliffArt.Tile.FACE_BOT)
-		_put(cliffs, wall, Vector2i(x, SIZE.y - 1), CliffArt.Tile.PLATEAU if x % 4 else CliffArt.Tile.PLATEAU_B)
-	for y in range(TOP_ROWS, SIZE.y - 2):
-		_put(cliffs, wall, Vector2i(0, y), CliffArt.Tile.PLATEAU)
-		_put(cliffs, wall, Vector2i(1, y), CliffArt.Tile.SIDE_L)
-		if y >= EXIT_GAP_ROWS.x and y <= EXIT_GAP_ROWS.y:
-			# Passagem aberta ate a borda (saida de borda para a cidade).
-			cliffs.erase_cell(Vector2i(SIZE.x - 1, y))
-			wall.erase(Vector2i(SIZE.x - 1, y))
-			continue
-		_put(cliffs, wall, Vector2i(SIZE.x - 1, y), CliffArt.Tile.PLATEAU)
-		var right: int = CliffArt.Tile.SIDE_R
-		if y == EXIT_GAP_ROWS.x - 1:
-			right = CliffArt.Tile.SIDE_R_END
-		elif y == EXIT_GAP_ROWS.y + 1:
-			right = CliffArt.Tile.SIDE_R_START
-		_put(cliffs, wall, Vector2i(SIZE.x - 2, y), right)
-	var bottom := SIZE.y - 2
-	_put(cliffs, wall, Vector2i(0, bottom), CliffArt.Tile.PLATEAU)
-	_put(cliffs, wall, Vector2i(1, bottom), CliffArt.Tile.CORNER_BL)
-	for x in range(2, SIZE.x - 2):
-		if x >= SOUTH_GAP_COLS.x and x <= SOUTH_GAP_COLS.y:
-			cliffs.erase_cell(Vector2i(x, SIZE.y - 1))
-			wall.erase(Vector2i(x, SIZE.y - 1))
-			continue
-		# Pontas da passagem do sul: os cantos de baixo, como fim de parede.
-		var tile: int = CliffArt.Tile.BOTTOM_LIP
-		if x == SOUTH_GAP_COLS.x - 1:
-			tile = CliffArt.Tile.CORNER_BR
-		elif x == SOUTH_GAP_COLS.y + 1:
-			tile = CliffArt.Tile.CORNER_BL
-		_put(cliffs, wall, Vector2i(x, bottom), tile)
-	_put(cliffs, wall, Vector2i(SIZE.x - 2, bottom), CliffArt.Tile.CORNER_BR)
-	_put(cliffs, wall, Vector2i(SIZE.x - 1, bottom), CliffArt.Tile.PLATEAU)
-	return wall
-
-
 ## Porteira leste (cidade) e porteira sul (floresta), com os pontos de chegada.
 static func _place_gates(root: Node2D, entities: Node2D) -> void:
 	var east := entities.get_node_or_null(^"ExitToTown") as Node2D
@@ -286,11 +239,6 @@ static func _spawn(root: Node2D, spawns: Node2D, id: StringName, pos: Vector2, f
 		marker.owner = root
 	marker.position = pos
 	marker.rotation = facing
-
-
-static func _put(cliffs: TileMapLayer, wall: Dictionary, cell: Vector2i, tile: int) -> void:
-	cliffs.set_cell(cell, 0, CliffArt.coords(tile))
-	wall[cell] = true
 
 
 ## Pedras quebraveis (2026-12-20): STONE_COUNT pedras "Stone_NNN" em grama

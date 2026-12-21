@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ct5mu8uyga4c0"
-path="res://.godot/imported/cliff_atlas.png-a5f4a80e0b6f54b6e3f03041117dd1f0.ctex"
+uid="uid://djn0mrv14idu3"
+path="res://.godot/imported/farm_cliffs.png-084af42d945c6882bcf425b1d49a3634.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/environment/cliff_atlas.png"
-dest_files=["res://.godot/imported/cliff_atlas.png-a5f4a80e0b6f54b6e3f03041117dd1f0.ctex"]
+source_file="res://assets/environment/cliffs/farm_cliffs.png"
+dest_files=["res://.godot/imported/farm_cliffs.png-084af42d945c6882bcf425b1d49a3634.ctex"]
 
 [params]
 
