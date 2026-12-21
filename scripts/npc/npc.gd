@@ -22,6 +22,9 @@ const SERVICE_HOSPITAL: StringName = &"hospital"
 ## Centro de pesquisa: na primeira conversa abre a escolha do Lumon inicial.
 const SERVICE_RESEARCH: StringName = &"research"
 
+## Ferreiro (2026-12-21): melhora as ferramentas.
+const SERVICE_SMITH: StringName = &"smith"
+
 ## Nome mostrado na caixa de dialogo.
 @export var npc_name: String = "Morador"
 ## Falas, na ordem.

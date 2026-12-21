@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/town/hospital_sink.png" id="1_uv1pk"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_jtm3x"]
+size = Vector2(26, 10)
+
+[node name="HospitalSink" type="StaticBody2D" unique_id=97811376]
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=139291649]
+texture = ExtResource("1_uv1pk")
+offset = Vector2(0, -24)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1704650562]
+position = Vector2(0, -5)
+shape = SubResource("RectangleShape2D_jtm3x")

@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/town/crate_seeds.png" id="1_8npg8"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ripw4"]
+size = Vector2(24, 8)
+
+[node name="CrateSeeds" type="StaticBody2D" unique_id=1367812982]
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1459233877]
+texture = ExtResource("1_8npg8")
+offset = Vector2(0, -12)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=218064769]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_ripw4")

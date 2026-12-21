@@ -10,7 +10,8 @@ const Palette := preload("res://scripts/art/palette.gd")
 const CabinArt := preload("res://tools/cabin_art.gd")
 
 const SHOP_SIZE := Vector2i(112, 88)
-const HOSPITAL_SIZE := Vector2i(112, 96)
+## Hospital e Centro de Pesquisa: tools/civic_art.gd.
+const SMITHY_SIZE := Vector2i(104, 90)
 const COUNTER_SIZE := Vector2i(64, 24)
 const SHELF_SIZE := Vector2i(32, 32)
 const PLANT_SIZE := Vector2i(16, 24)
@@ -47,6 +48,11 @@ const NPCS := {
 	&"iara": {"hair": Palette.WOOD_DEEP, "hair_dark": Palette.INK_DARK,
 		"shirt": Palette.BLUEBELL_MID, "shirt_dark": Palette.BLUEBELL_DARK,
 		"overall": Palette.PETAL_WHITE, "overall_dark": Palette.MUSHROOM_STEM_SHADE, "overall_light": Palette.PETAL_WHITE},
+	# Ferreiro (2026-12-21): avental de couro e barba.
+	&"bras": {"hair": Palette.CARROT_DARK, "hair_dark": Palette.C_BAND, "beard": true,
+		"shirt": Palette.ROCK_WARM_LIGHT, "shirt_dark": Palette.ROCK_WARM_MID,
+		"overall": Palette.SHOP_WOOD_DARK, "overall_dark": Palette.SHOP_WOOD_DEEP, "overall_light": Palette.SHOP_WOOD_MID,
+		"skin": Palette.DIRT_LIGHT, "skin_dark": Palette.DIRT_BASE},
 	&"lia": {"hair": Palette.C_BAND, "hair_dark": Palette.SOIL_EDGE,
 		"shirt": Palette.PETAL_WHITE, "shirt_dark": Palette.MUSHROOM_STEM_SHADE,
 		"overall": Palette.CARROT_ORANGE, "overall_dark": Palette.CARROT_DARK, "overall_light": Palette.CARROT_LIGHT,
@@ -77,20 +83,6 @@ static func house(variant: int) -> Image:
 	return img
 
 
-## Centro de pesquisa (2026-12-20): a cabana com telhado de ardosia cinza e
-## uma placa sobre a porta (o nome e' um Label na cena).
-static func lab() -> Image:
-	var img := CabinArt.cabin()
-	_swap(img, Rect2i(0, CabinArt.ROOF_TOP, CabinArt.CABIN_SIZE.x, CabinArt.ROOF_BOTTOM - CabinArt.ROOF_TOP),
-		{Palette.C_BAND: Palette.ROCK_MID, Palette.BERRY: Palette.ROCK_LIGHT, Palette.SOIL_EDGE: Palette.ROCK_DARK})
-	_rect(img, 30, 49, 36, 10, Palette.WOOD_DEEP)
-	_rect(img, 31, 50, 34, 8, Palette.WOOD_LIGHT)
-	_rect(img, 31, 57, 34, 1, Palette.WOOD_MID)
-	for p in [Vector2i(32, 51), Vector2i(63, 51)]:
-		_rect(img, p.x, p.y, 1, 1, Palette.GOLD)
-	return img
-
-
 ## Telhado em trapezio de telhas (mesmo desenho da cabana, outra largura).
 static func _roof(img: Image, top: int, bottom: int, inset_top: int, base: Color, light: Color, seam: Color) -> void:
 	var w_img := img.get_width()
@@ -116,64 +108,82 @@ static func _roof(img: Image, top: int, bottom: int, inset_top: int, base: Color
 	_rect(img, ridge + 1, top - 3, w_img - ridge * 2 - 2, 1, Palette.WOOD_MID)
 
 
-## Venda: telhado verde, parede de reboco com vigas, toldo listrado sobre a
-## vitrine (sacos de semente e cenouras), placa sobre a porta e caixotes.
+## Venda (nova em 2026-12-21, combinando com o interior): telhado verde,
+## reboco claro com lambril vinho, toldo listrado sobre a vitrine de legumes,
+## floreira, lampioes e uma placa de madeira sobre a porta.
 static func shop() -> Image:
 	var img := _image(SHOP_SIZE)
 	_roof(img, 10, 44, 12, Palette.LEAF_MID, Palette.LEAF_LIGHT, Palette.LEAF_DARK)
-	# Beiral.
-	_rect(img, 1, 43, 110, 2, Palette.WOOD_SHADE)
-	_rect(img, 5, 45, 102, 2, Palette.WOOD_DEEP)
-	# Parede de reboco e vigas de madeira.
+	_rect(img, 1, 43, 110, 2, Palette.SHOP_WOOD_MID)
+	_rect(img, 1, 43, 110, 1, Palette.SHOP_WOOD_LIGHT)
+	_rect(img, 5, 45, 102, 2, Palette.SHOP_WOOD_DEEP)
+	# Parede de reboco, tijolos aparentes e lambril.
 	_rect(img, 5, 47, 102, 37, Palette.HUD_PAPER)
-	_rect(img, 5, 47, 102, 1, Palette.HUD_PAPER_LIGHT)
-	_rect(img, 5, 80, 102, 4, Palette.HUD_PAPER_SHADE)
-	_rect(img, 96, 47, 11, 37, Palette.HUD_PAPER_SHADE)  # lado na sombra
-	for x in [5, 60, 103]:
-		_rect(img, x, 47, 4, 37, Palette.WOOD_MID)
-		_rect(img, x, 47, 1, 37, Palette.WOOD_LIGHT)
-		_rect(img, x + 3, 47, 1, 37, Palette.WOOD_SHADE)
-	_rect(img, 5, 47, 102, 2, Palette.WOOD_MID)
-	# Vitrine com mercadoria.
-	_rect(img, 12, 58, 44, 20, Palette.WOOD_DEEP)
-	_rect(img, 13, 59, 42, 18, Palette.GOLD_LIGHT)
-	_rect(img, 13, 59, 14, 6, Palette.FLOWER_YELLOW)
-	for bx in [15, 25, 35, 45]:
-		_rect(img, bx, 68, 7, 8, Palette.SEED)
-		_rect(img, bx, 68, 7, 1, Palette.SEED_DARK)
-		_rect(img, bx + 5, 69, 2, 7, Palette.SEED_DARK)
-		_rect(img, bx + 2, 71, 3, 2, Palette.LEAF_MID)
-	for cx in [18, 30, 42]:
-		_rect(img, cx, 63, 2, 4, Palette.CARROT_ORANGE)
-		_rect(img, cx, 62, 2, 1, Palette.LEAF_LIGHT)
-	_rect(img, 34, 59, 1, 18, Palette.WOOD_DEEP)
-	_rect(img, 10, 78, 48, 2, Palette.WOOD_LIGHT)
+	_rect(img, 5, 47, 102, 2, Palette.HUD_PAPER_SHADE)
+	for at: Vector2i in [Vector2i(95, 60), Vector2i(92, 63), Vector2i(64, 62)]:
+		_rect(img, at.x, at.y, 5, 2, Palette.SHOP_ROSE)
+	_rect(img, 5, 72, 102, 12, Palette.SHOP_WINE)
+	for x in range(8, 107, 4):
+		_rect(img, x, 74, 1, 10, Palette.SHOP_WINE_DARK)
+	_rect(img, 5, 71, 102, 1, Palette.SHOP_WOOD_LIGHT)
+	for x: int in [5, 60, 103]:
+		_rect(img, x, 47, 4, 37, Palette.SHOP_WOOD_MID)
+		_rect(img, x, 47, 1, 37, Palette.SHOP_WOOD_LIGHT)
+		_rect(img, x + 3, 47, 1, 37, Palette.SHOP_WOOD_DARK)
+	# Vitrine iluminada com potes, paes e legumes.
+	_rect(img, 11, 57, 46, 18, Palette.SHOP_WOOD_DEEP)
+	_rect(img, 12, 58, 44, 16, Palette.GOLD_LIGHT)
+	_rect(img, 13, 59, 10, 5, Palette.HUD_PAPER_LIGHT)
+	_rect(img, 12, 66, 44, 1, Palette.SHOP_WOOD_MID)
+	for k in 5:
+		_rect(img, 27 + k * 5, 62, 3, 4, [Palette.BERRY, Palette.LEAF_LIGHT, Palette.CARROT_ORANGE, Palette.BLUEBELL_MID, Palette.SHOP_RUG][k])
+		_rect(img, 27 + k * 5, 61, 3, 1, Palette.HUD_PAPER_LIGHT)
+	for k in 4:
+		_rect(img, 14 + k * 4, 69, 3, 5, Palette.CARROT_ORANGE)
+		_rect(img, 14 + k * 4, 67, 3, 2, Palette.LEAF_MID)
+	_disc(img, 36, 71, 2, Palette.LEAF_HIGHLIGHT)
+	_disc(img, 42, 71, 2, Palette.LEAF_MID)
+	_disc(img, 48, 71, 2, Palette.BERRY)
+	_disc(img, 53, 72, 1, Palette.BERRY)
+	_rect(img, 33, 58, 1, 16, Palette.SHOP_WOOD_DEEP)
+	# Floreira sob a vitrine.
+	_rect(img, 10, 76, 48, 5, Palette.SHOP_WOOD_DARK)
+	_rect(img, 10, 76, 48, 1, Palette.SHOP_WOOD_LIGHT)
+	for k in 11:
+		_rect(img, 11 + k * 4, 74 - k % 2, 4, 3, Palette.LEAF_MID)
+		_rect(img, 12 + k * 4, 73 - k % 2, 2, 2, [Palette.FLOWER_PINK, Palette.PETAL_WHITE, Palette.FLOWER_YELLOW][k % 3])
 	# Toldo listrado com borda recortada.
-	for x in range(10, 58):
-		var stripe: Color = Palette.CARROT_ORANGE if ((x - 10) / 4) % 2 == 0 else Palette.PETAL_WHITE
-		var drop := 9 if ((x - 10) % 4) in [1, 2] else 8
-		_rect(img, x, 50, 1, drop, stripe)
-	_rect(img, 10, 50, 48, 1, Palette.CARROT_DARK)
+	for x in range(9, 59):
+		var stripe: Color = Palette.SHOP_RUG if ((x - 9) / 5) % 2 == 0 else Palette.PETAL_WHITE
+		var drop := 10 if ((x - 9) % 5) in [1, 2, 3] else 9
+		_rect(img, x, 49, 1, drop, stripe)
+	_rect(img, 9, 49, 50, 1, Palette.SHOP_RUG_DARK)
 	# Placa sobre a porta (o nome e' um Label na cena).
-	_rect(img, 64, 49, 38, 10, Palette.WOOD_DEEP)
-	_rect(img, 65, 50, 36, 8, Palette.WOOD_LIGHT)
-	_rect(img, 65, 57, 36, 1, Palette.WOOD_MID)
-	for p in [Vector2i(66, 51), Vector2i(99, 51)]:
-		_rect(img, p.x, p.y, 1, 1, Palette.GOLD)
-	# Porta.
-	_rect(img, 72, 61, 18, 23, Palette.WOOD_DEEP)
-	_rect(img, 73, 62, 16, 22, Palette.WOOD_SHADE)
-	_rect(img, 75, 64, 12, 7, Palette.GOLD_LIGHT)
-	_rect(img, 80, 64, 1, 7, Palette.WOOD_DEEP)
-	_rect(img, 86, 75, 2, 2, Palette.GOLD)
-	# Caixotes de cenoura ao lado da porta.
-	for c in [Vector2i(92, 74)]:
-		_rect(img, c.x, c.y, 12, 10, Palette.WOOD_MID)
-		_rect(img, c.x, c.y, 12, 1, Palette.WOOD_LIGHT)
-		_rect(img, c.x, c.y + 4, 12, 1, Palette.WOOD_SHADE)
-		for k in 3:
-			_rect(img, c.x + 1 + k * 4, c.y - 2, 3, 2, Palette.CARROT_ORANGE)
-			_rect(img, c.x + 2 + k * 4, c.y - 3, 1, 1, Palette.LEAF_LIGHT)
+	_rect(img, 64, 49, 38, 10, Palette.SHOP_WOOD_DEEP)
+	_rect(img, 65, 50, 36, 8, Palette.SHOP_FLOOR_SUN)
+	_rect(img, 65, 57, 36, 1, Palette.SHOP_WOOD_LIGHT)
+	for p: Vector2i in [Vector2i(66, 51), Vector2i(99, 51)]:
+		_rect(img, p.x, p.y, 1, 1, Palette.SHOP_WINE_DARK)
+	# Porta com vidro e guirlanda.
+	_rect(img, 72, 61, 18, 23, Palette.SHOP_WOOD_DEEP)
+	_rect(img, 73, 62, 16, 22, Palette.SHOP_WOOD_MID)
+	_rect(img, 75, 64, 12, 9, Palette.GOLD_LIGHT)
+	_rect(img, 80, 64, 2, 9, Palette.SHOP_WOOD_MID)
+	_disc(img, 81, 68, 3, Palette.LEAF_MID)
+	_disc(img, 81, 68, 1, Palette.GOLD_LIGHT)
+	_rect(img, 81, 71, 1, 1, Palette.BERRY)
+	_rect(img, 75, 76, 12, 6, Palette.SHOP_WOOD_DARK)
+	_rect(img, 86, 74, 2, 2, Palette.GOLD)
+	# Lampioes e barril de legumes.
+	for x: int in [67, 93]:
+		_rect(img, x, 62, 4, 1, Palette.INK_DARK)
+		_rect(img, x, 63, 4, 5, Palette.GOLD_BRIGHT)
+		_rect(img, x, 68, 4, 1, Palette.INK_DARK)
+	_rect(img, 93, 76, 11, 9, Palette.SHOP_WOOD_MID)
+	_rect(img, 93, 79, 11, 1, Palette.ROCK_DARK)
+	_rect(img, 93, 83, 11, 1, Palette.ROCK_DARK)
+	for k in 3:
+		_disc(img, 95 + k * 3, 75, 1, Palette.BERRY)
 	# Alicerce e degrau.
 	_rect(img, 3, 84, 106, 3, Palette.ROCK_MID)
 	_rect(img, 3, 84, 106, 1, Palette.ROCK_LIGHT)
@@ -185,58 +195,68 @@ static func shop() -> Image:
 	return img
 
 
-## Hospital: telhado rosa, paredes claras, porta dupla de vidro, janelas
-## azuladas e um coracao na placa redonda sobre a porta.
-static func hospital() -> Image:
-	var img := _image(HOSPITAL_SIZE)
-	_roof(img, 10, 46, 12, Palette.RUBY_BODY, Palette.RUBY_LIGHT, Palette.RUBY_SHADE)
-	_rect(img, 1, 45, 110, 2, Palette.RUBY_SHADE)
-	_rect(img, 5, 47, 102, 2, Palette.WOOD_DEEP)
-	# Paredes.
-	_rect(img, 5, 49, 102, 43, Palette.PETAL_WHITE)
-	_rect(img, 5, 49, 102, 1, Palette.HUD_PAPER_LIGHT)
-	_rect(img, 96, 49, 11, 43, Palette.MUSHROOM_STEM)
-	_rect(img, 5, 86, 102, 6, Palette.MUSHROOM_STEM_SHADE)
-	for y in [60, 74]:
-		_rect(img, 5, y, 102, 1, Palette.MUSHROOM_STEM)
-	# Faixa rosa na altura da porta.
-	_rect(img, 5, 81, 102, 3, Palette.FLOWER_PINK)
-	_rect(img, 5, 83, 102, 1, Palette.RUBY_BODY)
-	# Janelas.
-	for wx in [13, 83]:
-		_rect(img, wx, 62, 16, 13, Palette.ROCK_DARK)
-		_rect(img, wx + 1, 63, 14, 11, Palette.WET_GLINT)
-		_rect(img, wx + 1, 63, 5, 4, Palette.PETAL_WHITE)
-		_rect(img, wx + 8, 63, 1, 11, Palette.ROCK_DARK)
-		_rect(img, wx + 1, 68, 14, 1, Palette.ROCK_DARK)
-		_rect(img, wx - 1, 75, 18, 1, Palette.ROCK_LIGHT)
-	# Placa redonda com coracao.
-	_disc(img, 56, 56, 6, Palette.RUBY_SHADE)
-	_disc(img, 56, 56, 5, Palette.PETAL_WHITE)
-	for p in [Vector2i(53, 54), Vector2i(54, 54), Vector2i(57, 54), Vector2i(58, 54)]:
-		_rect(img, p.x, p.y, 1, 1, Palette.RUBY_BODY)
-	_rect(img, 52, 55, 9, 2, Palette.RUBY_BODY)
-	_rect(img, 53, 57, 7, 1, Palette.RUBY_BODY)
-	_rect(img, 54, 58, 5, 1, Palette.RUBY_BODY)
-	_rect(img, 55, 59, 3, 1, Palette.RUBY_BODY)
-	_rect(img, 56, 60, 1, 1, Palette.RUBY_BODY)
-	_rect(img, 53, 55, 1, 1, Palette.RUBY_LIGHT)
-	# Porta dupla de vidro.
-	_rect(img, 44, 65, 24, 27, Palette.ROCK_DARK)
-	for dx in [45, 57]:
-		_rect(img, dx, 66, 10, 26, Palette.ELEM_WATER)
-		_rect(img, dx, 66, 3, 10, Palette.WET_GLINT)
-		_rect(img, dx + 1, 67, 1, 6, Palette.PETAL_WHITE)
-	_rect(img, 55, 66, 2, 26, Palette.ROCK_MID)
-	# Placa do nome (Label na cena) sobre o beiral.
-	_rect(img, 30, 32, 52, 11, Palette.WOOD_DEEP)
-	_rect(img, 31, 33, 50, 9, Palette.PETAL_WHITE)
-	_rect(img, 31, 41, 50, 1, Palette.MUSHROOM_STEM)
-	# Alicerce.
-	_rect(img, 3, 92, 106, 3, Palette.ROCK_MID)
-	_rect(img, 3, 92, 106, 1, Palette.ROCK_LIGHT)
-	_rect(img, 42, 92, 28, 3, Palette.ROCK_LIGHT)
-	_rect(img, 42, 94, 28, 1, Palette.ROCK_DARK)
+## Ferraria (2026-12-21): paredes de pedra, telhado de ardosia escura, a
+## chamine larga da forja (a fumaca e' uma particula na cena), uma abertura com
+## o brilho do fogo, porta reforcada e a bigorna do lado de fora.
+static func smithy() -> Image:
+	var img := _image(SMITHY_SIZE)
+	_roof(img, 16, 48, 12, Palette.ROCK_SLATE_DEEP, Palette.ROCK_DARK, Palette.ROCK_OUTLINE)
+	# Chamine.
+	_rect(img, 14, 2, 18, 30, Palette.ROCK_VIOLET_DARK)
+	for row in 5:
+		for k in 3:
+			var bx := maxi(14, 14 + k * 7 - (row % 2) * 3)
+			_rect(img, bx, 5 + row * 5, mini(20 + k * 7 - (row % 2) * 3, 32) - bx, 4, Palette.ROCK_WARM_MID if (row + k) % 3 else Palette.ROCK_VIOLET_MID)
+	_rect(img, 12, 1, 22, 4, Palette.ROCK_VIOLET_DEEP)
+	_rect(img, 12, 1, 22, 1, Palette.ROCK_WARM_LIGHT)
+	_rect(img, 3, 47, 98, 2, Palette.SHOP_WOOD_DEEP)
+	# Parede de blocos.
+	_rect(img, 5, 49, 94, 37, Palette.ROCK_VIOLET_DEEP)
+	for row in 6:
+		for k in 11:
+			var bx := maxi(5, 5 + k * 10 - (row % 2) * 5)
+			var bw := mini(14 + k * 10 - (row % 2) * 5, 99) - bx
+			if bw > 0:
+				var lit := (k * 3 + row * 5) % 4 == 0
+				_rect(img, bx, 49 + row * 6, bw, 5, Palette.ROCK_WARM_MID if lit else Palette.ROCK_VIOLET_DARK)
+				_rect(img, bx, 49 + row * 6, bw, 1, Palette.ROCK_WARM_LIGHT if lit else Palette.ROCK_VIOLET_MID)
+	for x: int in [5, 95]:
+		_rect(img, x, 49, 4, 37, Palette.SHOP_WOOD_DARK)
+		_rect(img, x, 49, 1, 37, Palette.SHOP_WOOD_MID)
+	# Abertura da forja, com fogo.
+	_rect(img, 12, 56, 26, 22, Palette.INK_DARK)
+	_rect(img, 14, 58, 22, 18, Palette.C_BAND)
+	_rect(img, 14, 68, 22, 8, Palette.CARROT_DARK)
+	for k in 6:
+		var h: int = [6, 10, 8, 12, 7, 9][k]
+		_rect(img, 15 + k * 3 + k / 3, 76 - h, 3, h, Palette.CARROT_ORANGE)
+		_rect(img, 16 + k * 3 + k / 3, 76 - h / 2, 1, h / 2, Palette.GOLD_BRIGHT)
+	_rect(img, 10, 54, 30, 3, Palette.SHOP_WOOD_MID)
+	_rect(img, 10, 77, 30, 2, Palette.ROCK_LIGHT)
+	# Placa (o nome e' um Label na cena) e porta reforcada com ferro.
+	_rect(img, 43, 50, 46, 10, Palette.SHOP_WOOD_DEEP)
+	_rect(img, 44, 51, 44, 8, Palette.SHOP_FLOOR_LIGHT)
+	_rect(img, 44, 58, 44, 1, Palette.SHOP_WOOD_MID)
+	_rect(img, 57, 62, 18, 24, Palette.INK_DARK)
+	_rect(img, 58, 63, 16, 23, Palette.SHOP_WOOD_DARK)
+	for x: int in [62, 66, 70]:
+		_rect(img, x, 63, 1, 23, Palette.SHOP_WOOD_DEEP)
+	for y: int in [66, 78]:
+		_rect(img, 58, y, 16, 2, Palette.ROCK_DARK)
+		_rect(img, 60, y, 1, 1, Palette.ROCK_LIGHT)
+		_rect(img, 71, y, 1, 1, Palette.ROCK_LIGHT)
+	_rect(img, 70, 73, 2, 2, Palette.GOLD)
+	# Bigorna, no toco, ao lado da porta.
+	_rect(img, 80, 79, 9, 7, Palette.SHOP_WOOD_MID)
+	_rect(img, 80, 79, 9, 1, Palette.SHOP_WOOD_LIGHT)
+	_rect(img, 82, 75, 5, 4, Palette.ROCK_OUTLINE)
+	_rect(img, 78, 71, 13, 4, Palette.ROCK_DARK)
+	_rect(img, 78, 71, 13, 1, Palette.PETAL_WHITE)
+	_rect(img, 76, 71, 2, 2, Palette.ROCK_DARK)
+	_rect(img, 3, 86, 98, 3, Palette.ROCK_DARK)
+	_rect(img, 3, 86, 98, 1, Palette.ROCK_LIGHT)
+	_rect(img, 55, 86, 22, 3, Palette.ROCK_LIGHT)
+	_rect(img, 55, 88, 22, 1, Palette.ROCK_DARK)
 	CabinArt._outline(img)
 	return img
 
@@ -365,6 +385,41 @@ static func potion_icon() -> Image:
 	return img
 
 
+## Icones de minerio 16x16 (2026-12-21): duas pepitas facetadas. `colors`:
+## contorno, brilho, claro, medio e escuro.
+const NUGGETS: Array[String] = [
+	"................",
+	"......kkkk......",
+	".....kwllmk.....",
+	"....kwllmmdk....",
+	"...kwllmmmdk....",
+	"...kllmmmddkkk..",
+	".kkkkmmmddkwlmk.",
+	"kwlmdkmddkwllmdk",
+	"kllmmdkkkkllmmdk",
+	"klmmmddkkllmmddk",
+	"kmmmdddkkmmmdddk",
+	"kmmddddkkmmddddk",
+	".kkkkkk..kkkkkk.",
+]
+const ORE_COLORS := {
+	&"copper": [Palette.INK_DARK, Palette.C_SKIN, Palette.ELEM_FIRE, Palette.LITTER_LEAF_RUST, Palette.C_BAND],
+	&"emerald": [Palette.INK_DARK, Palette.TITLE_AURORA, Palette.ORE_EMERALD_LIGHT, Palette.ORE_EMERALD_MID, Palette.ORE_EMERALD_DARK],
+	&"obsidian": [Palette.INK_DARK, Palette.BLUEBELL_LIGHT, Palette.ORE_VIOLET_MID, Palette.ORE_VIOLET_DARK, Palette.TITLE_SKY_TOP],
+}
+
+
+static func ore_icon(ore: StringName) -> Image:
+	var img := _image(Vector2i(16, 16))
+	var colors: Array = ORE_COLORS[ore]
+	for y in NUGGETS.size():
+		for x in 16:
+			var index := "kwlmd".find(NUGGETS[y][x])
+			if index >= 0:
+				img.set_pixel(x, y + 1, colors[index])
+	return img
+
+
 # ---------------------------------------------------------------- moradores
 
 ## Folha de um morador: a do jogador com as cores trocadas (NPCS[id]).
@@ -374,9 +429,32 @@ static func npc_sheet(player_sheet: Image, npc_id: StringName) -> Image:
 	var colors: Dictionary = NPCS[npc_id]
 	var swap := {}
 	for key: String in colors:
-		swap[PLAYER_KEYS[key]] = colors[key]
+		if PLAYER_KEYS.has(key):
+			swap[PLAYER_KEYS[key]] = colors[key]
 	_swap(img, Rect2i(Vector2i.ZERO, img.get_size()), swap)
+	if bool(colors.get("beard", false)):
+		_add_beard(img, colors)
 	return img
+
+
+## Barba: as 3 linhas de baixo do rosto (so' a metade de cima de cada quadro
+## 16x24, para nao pegar as maos).
+static func _add_beard(img: Image, colors: Dictionary) -> void:
+	var skin: Array[String] = [(colors["skin"] as Color).to_html(false), (colors["skin_dark"] as Color).to_html(false),
+		Palette.FLOWER_PINK.to_html(false)]
+	for top in range(0, img.get_height(), 24):
+		for left in range(0, img.get_width(), 16):
+			var face: Array[Vector2i] = []
+			var lowest := 0
+			for y in range(top, top + 13):
+				for x in range(left, left + 16):
+					var c := img.get_pixel(x, y)
+					if c.a > 0.0 and skin.has(c.to_html(false)):
+						face.append(Vector2i(x, y))
+						lowest = maxi(lowest, y)
+			for p in face:
+				if p.y >= lowest - 2:
+					img.set_pixelv(p, colors["hair_dark"] if p.y == lowest else colors["hair"])
 
 
 # ---------------------------------------------------------------- helpers

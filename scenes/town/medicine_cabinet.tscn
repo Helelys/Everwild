@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/town/medicine_cabinet.png" id="1_kura6"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_d8edi"]
+size = Vector2(32, 10)
+
+[node name="MedicineCabinet" type="StaticBody2D" unique_id=100982825]
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1463905470]
+texture = ExtResource("1_kura6")
+offset = Vector2(0, -24)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=635712490]
+position = Vector2(0, -5)
+shape = SubResource("RectangleShape2D_d8edi")

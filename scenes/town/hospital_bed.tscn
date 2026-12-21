@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/town/hospital_bed.png" id="1_l72jr"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_44ail"]
+size = Vector2(26, 32)
+
+[node name="HospitalBed" type="StaticBody2D" unique_id=1811149622]
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1601106601]
+texture = ExtResource("1_l72jr")
+offset = Vector2(0, -21)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1681344217]
+position = Vector2(0, -16)
+shape = SubResource("RectangleShape2D_44ail")

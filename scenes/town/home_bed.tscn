@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/town/home_bed.png" id="1_mr2yf"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ual4d"]
+size = Vector2(30, 34)
+
+[node name="HomeBed" type="StaticBody2D" unique_id=1141481180]
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=840949911]
+texture = ExtResource("1_mr2yf")
+offset = Vector2(0, -22)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=772655460]
+position = Vector2(0, -17)
+shape = SubResource("RectangleShape2D_ual4d")

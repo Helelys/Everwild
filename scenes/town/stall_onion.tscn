@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/town/stall_onion.png" id="1_ijm33"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_xkh80"]
+size = Vector2(28, 10)
+
+[node name="StallOnion" type="StaticBody2D" unique_id=1174279856]
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1465146793]
+texture = ExtResource("1_ijm33")
+offset = Vector2(0, -17)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1880737992]
+position = Vector2(0, -5)
+shape = SubResource("RectangleShape2D_xkh80")

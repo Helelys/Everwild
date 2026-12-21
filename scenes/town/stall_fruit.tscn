@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/town/stall_fruit.png" id="1_mxpct"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_l3i0f"]
+size = Vector2(28, 10)
+
+[node name="StallFruit" type="StaticBody2D" unique_id=1588654533]
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=622621764]
+texture = ExtResource("1_mxpct")
+offset = Vector2(0, -17)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=995059810]
+position = Vector2(0, -5)
+shape = SubResource("RectangleShape2D_l3i0f")

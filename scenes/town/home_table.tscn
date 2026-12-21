@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/town/home_table.png" id="1_hu3oo"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_umed5"]
+size = Vector2(40, 12)
+
+[node name="HomeTable" type="StaticBody2D" unique_id=557571443]
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1567109014]
+texture = ExtResource("1_hu3oo")
+offset = Vector2(0, -16)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=77408615]
+position = Vector2(0, -6)
+shape = SubResource("RectangleShape2D_umed5")

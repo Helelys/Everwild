@@ -4,9 +4,13 @@ extends SceneTree
 ##   godot --headless --path . --script res://tools/generate_town.gd -- art
 ##   godot --headless --path . --import
 ##   godot --headless --path . --script res://tools/generate_town.gd -- scenes
+## Depois de "scenes" da' para listar so' o que regravar (as outras cenas nao
+## mudam): predios (shop, smithy...), "town", "npc", "props" ou um movel.
 ## "art": PNGs de tools/town_art.gd (predios, moveis, pocao, moradores).
 ## "scenes": SpriteFrames dos moradores, cena base do morador, cenas dos
-## predios e moveis, o mapa da cidade (town.tscn) e os 5 interiores.
+## predios e moveis, o mapa da cidade (town.tscn) e os 6 interiores. A venda
+## (com a casa do Lauro), a ferraria, o hospital e o Centro de Pesquisa tem salas
+## pintadas inteiras (tools/interior_art.gd e civic_art.gd); as casas usam a sala da cabana.
 ##
 ## A cidade (48x34 tiles) tem a mesma parede de rocha da fazenda, com a
 ## passagem a oeste nas linhas 20..23 (de frente para a da fazenda). Na fileira
@@ -14,6 +18,8 @@ extends SceneTree
 ## poco da praca. Cada predio tem uma porta para o seu interior.
 
 const TownArt := preload("res://tools/town_art.gd")
+const InteriorArt := preload("res://tools/interior_art.gd")
+const CivicArt := preload("res://tools/civic_art.gd")
 const CabinArt := preload("res://tools/cabin_art.gd")
 const CabinLayout := preload("res://tools/cabin_layout.gd")
 const CliffArt := preload("res://tools/cliff_art.gd")
@@ -57,20 +63,22 @@ const FARM_ID := &"farm"
 const BUILDINGS: Array = [
 	{"id": "Shop", "art": "shop", "base": Vector2(168, 224), "door_x": 25, "region": &"shop",
 		"sign": ["VENDA", Rect2(8, -39, 38, 10)]},
+	{"id": "Smithy", "art": "smithy", "base": Vector2(296, 224), "door_x": 14, "region": &"smithy",
+		"sign": ["FERREIRO", Rect2(-9, -40, 46, 10)]},
 	{"id": "Hospital", "art": "hospital", "base": Vector2(424, 224), "door_x": 0, "region": &"hospital",
-		"sign": ["HOSPITAL", Rect2(-26, -64, 52, 11)]},
+		"sign": ["HOSPITAL", Rect2(-25, -65, 50, 10)]},
 	{"id": "HouseA", "art": "house_a", "base": Vector2(632, 224), "door_x": 0, "region": &"house_a"},
 	{"id": "HouseB", "art": "house_b", "base": Vector2(200, 480), "door_x": 0, "region": &"house_b"},
 	# A antiga casa do Seu Bento virou o centro de pesquisa (2026-12-20); a
 	# regiao continua sendo house_c.
 	{"id": "HouseC", "art": "lab", "base": Vector2(600, 480), "door_x": 0, "region": &"house_c",
-		"sign": ["PESQUISA", Rect2(-18, -39, 36, 10)]},
+		"sign": ["PESQUISA", Rect2(-20, -44, 40, 10)]},
 ]
 
 ## Trilhas de terra (tiles): estrada leste-oeste, ramais ate as portas e a praca.
 const PATHS: Array[Rect2i] = [
 	Rect2i(0, 21, 44, 2),
-	Rect2i(11, 14, 2, 7), Rect2i(25, 14, 2, 7), Rect2i(39, 14, 2, 7),
+	Rect2i(11, 14, 2, 7), Rect2i(18, 14, 2, 7), Rect2i(25, 14, 2, 7), Rect2i(39, 14, 2, 7),
 	Rect2i(12, 23, 2, 7), Rect2i(37, 23, 2, 7),
 	Rect2i(20, 23, 8, 5),
 ]
@@ -81,9 +89,9 @@ const FROM_FARM_SPAWN := Vector2(88, 344)
 
 ## Arvores e arbustos soltos (px, pes no chao).
 const TREES: Array = [
-	["Tree", Vector2(40, 124)], ["TreeBig", Vector2(296, 132)], ["Tree", Vector2(536, 128)],
+	["Tree", Vector2(40, 124)], ["Tree", Vector2(232, 124)], ["Tree", Vector2(536, 128)],
 	["Tree", Vector2(712, 132)], ["Tree", Vector2(56, 476)], ["TreeBig", Vector2(312, 476)],
-	["Tree", Vector2(712, 476)], ["Tree", Vector2(472, 412)], ["Bush", Vector2(264, 236)],
+	["Tree", Vector2(712, 476)], ["Tree", Vector2(472, 412)], ["Bush", Vector2(236, 250)],
 	["Bush", Vector2(584, 236)], ["Bush", Vector2(88, 236)], ["Bush", Vector2(456, 476)],
 	["Bush", Vector2(272, 412)], ["Tree", Vector2(712, 300)],
 ]
@@ -91,10 +99,17 @@ const TREES: Array = [
 ## Moradores: id da folha, nome, regiao ("town" ou um interior), posicao,
 ## falas, servico e estoque.
 const NPCS: Array = [
-	{"id": &"lauro", "name": "Seu Lauro", "region": &"shop", "pos": Vector2(160, 76), "range": 46.0,
+	{"id": &"lauro", "name": "Seu Lauro", "region": &"shop", "pos": Vector2(72, 80), "range": 46.0,
 		"service": &"shop", "title": "Venda do Lauro", "stock": [&"carrot_seeds"],
-		"lines": ["Bem-vindo a Venda do Lauro!", "Sementes fresquinhas, direto da roca. Plante, regue e colha!"]},
-	{"id": &"clara", "name": "Enfermeira Clara", "region": &"hospital", "pos": Vector2(160, 76), "range": 46.0,
+		"lines": ["Bem-vindo a Venda do Lauro!", "Sementes fresquinhas, direto da roca. Plante, regue e colha!",
+			"Eu moro ali do lado, passando a porta. Fique a vontade!"]},
+	# Ferreiro (2026-12-21): melhora as ferramentas (servico "smith").
+	{"id": &"bras", "name": "Mestre Bras", "region": &"smithy", "pos": Vector2(206, 82), "range": 46.0,
+		"service": &"smith", "title": "Ferraria do Mestre Bras", "stock": [],
+		"lines": ["Opa! Eu sou o Bras, o ferreiro da vila.",
+			"Traga o seu machado, a picareta ou o regador que eu deixo melhor do que novo.",
+			"Mas preciso de minerio, e isso so' existe nas cavernas..."]},
+	{"id": &"clara", "name": "Enfermeira Clara", "region": &"hospital", "pos": Vector2(176, 82), "range": 46.0,
 		"service": &"hospital", "title": "Hospital da Vila", "stock": [&"potion"],
 		"lines": ["Ola! Aqui no hospital cuidamos do seu Lumon.",
 			"A cura e' gratis. As pocoes ficam a venda para as suas viagens."]},
@@ -105,7 +120,7 @@ const NPCS: Array = [
 		"lines": ["Ei! Voce e' o novo fazendeiro?", "Leve sempre pocoes quando for para a floresta. Confia em mim!"]},
 	# Pesquisadora: na primeira conversa entrega o Lumon inicial (servico
 	# "research"); depois disso usa as falas de `lines_after`.
-	{"id": &"iara", "name": "Professora Iara", "region": &"house_c", "pos": Vector2(160, 76), "range": 46.0,
+	{"id": &"iara", "name": "Professora Iara", "region": &"house_c", "pos": Vector2(176, 82), "range": 46.0,
 		"service": &"research", "title": "Centro de Pesquisa", "stock": [],
 		"lines": ["Ah, voce deve ser o novo fazendeiro! Eu sou a Professora Iara.",
 			"Eu estudo os Lumons, as criaturas que vivem por aqui.",
@@ -117,10 +132,77 @@ const NPCS: Array = [
 		"lines": ["A agua deste poco e' a mais fresca da regiao.",
 			"A floresta fica ao sul da sua fazenda. Cuidado no capim alto!"]},
 	{"id": &"joca", "name": "Seu Joca", "region": &"town", "pos": Vector2(680, 320),
-		"lines": ["A venda e' a do telhado verde.", "E o hospital e' o de telhado rosa. Nao tem erro!"]},
+		"lines": ["A venda e' a do telhado verde.", "O ferreiro e' o da chamine soltando fumaca. E o hospital, o de telhado rosa. Nao tem erro!"]},
 ]
 
+## Moveis das salas pintadas: id -> [colisao (largura, altura), base no chao].
+## A colisao fica na base; o resto do movel e' altura.
+const ROOM_PROPS := {
+	"shop_counter": Vector2(44, 12), "stall_bread": Vector2(28, 10), "stall_fruit": Vector2(28, 10),
+	"stall_onion": Vector2(28, 10), "stall_carrot": Vector2(28, 10), "tall_shelf": Vector2(26, 10),
+	"low_shelf": Vector2(26, 10), "jar_rack": Vector2(36, 10), "bread_basket": Vector2(18, 8),
+	"crate_seeds": Vector2(24, 8), "crate_bottles": Vector2(24, 8), "crate_flowers": Vector2(24, 8),
+	"barrels": Vector2(14, 10), "home_bed": Vector2(30, 34), "home_stove": Vector2(28, 14),
+	"home_wardrobe": Vector2(26, 10), "home_table": Vector2(40, 12), "home_armchair": Vector2(20, 12),
+	"home_bookcase": Vector2(26, 10), "anvil": Vector2(20, 10), "smithy_counter": Vector2(60, 12),
+	"quench_barrel": Vector2(18, 10), "crate_coal": Vector2(26, 10), "crate_ore": Vector2(26, 10),
+	"grindstone": Vector2(20, 8), "forge": Vector2(54, 16),
+	"hospital_counter": Vector2(72, 12), "hospital_bed": Vector2(26, 32), "medicine_cabinet": Vector2(32, 10),
+	"hospital_sink": Vector2(26, 10), "healing_cradle": Vector2(38, 12), "waiting_sofa": Vector2(48, 12),
+	"waiting_table": Vector2(20, 8), "folding_screen": Vector2(38, 8), "medicine_cart": Vector2(30, 8),
+	"lab_counter": Vector2(72, 12), "lab_bookcase": Vector2(56, 10), "lab_incubator": Vector2(32, 12),
+	"lab_terrarium": Vector2(44, 12), "lab_nests": Vector2(62, 10), "lab_telescope": Vector2(24, 8),
+	"lab_samples": Vector2(36, 10),
+}
+## Paredes do hospital e do Centro de Pesquisa (mesma planta).
+const CIVIC_WALLS: Array = [Rect2(16, 16, 320, 48), Rect2(8, 16, 16, 176), Rect2(328, 16, 16, 176),
+	Rect2(8, 168, 152, 24), Rect2(192, 168, 152, 24)]
+## Salas pintadas: arte, tamanho (tiles), paredes (px), porta, moveis.
+const PAINTED_ROOMS := {
+	&"shop": {
+		"art": "shop_room", "size": Vector2i(28, 12), "exit": Vector2(144, 182), "spawn": Vector2(144, 156),
+		"walls": [Rect2(16, 16, 416, 48), Rect2(8, 16, 16, 176), Rect2(424, 16, 16, 176),
+			Rect2(8, 168, 120, 24), Rect2(160, 168, 280, 24), Rect2(248, 16, 14, 86), Rect2(248, 142, 14, 30)],
+		"props": [["stall_bread", Vector2(126, 78)], ["stall_fruit", Vector2(157, 78)], ["tall_shelf", Vector2(187, 78)],
+			["stall_onion", Vector2(217, 78)], ["barrels", Vector2(240, 79)], ["shop_counter", Vector2(72, 104)],
+			["low_shelf", Vector2(166, 122)], ["stall_carrot", Vector2(196, 122)], ["jar_rack", Vector2(46, 166)],
+			["bread_basket", Vector2(78, 166)], ["crate_seeds", Vector2(178, 166)], ["crate_bottles", Vector2(205, 166)],
+			["crate_flowers", Vector2(232, 166)],
+			["home_stove", Vector2(282, 80)], ["home_bookcase", Vector2(346, 78)], ["home_wardrobe", Vector2(376, 78)],
+			["home_bed", Vector2(407, 104)], ["home_table", Vector2(330, 142)], ["home_armchair", Vector2(404, 160)],
+			["plant", Vector2(276, 164)]],
+	},
+	&"smithy": {
+		"art": "smithy_room", "size": Vector2i(20, 12), "exit": Vector2(160, 182), "spawn": Vector2(160, 156),
+		"walls": [Rect2(48, 16, 224, 48), Rect2(40, 16, 16, 176), Rect2(264, 16, 16, 176),
+			Rect2(40, 168, 104, 24), Rect2(176, 168, 104, 24)],
+		"props": [["forge", Vector2(98, 76)], ["quench_barrel", Vector2(140, 80)], ["anvil", Vector2(144, 112)],
+			["smithy_counter", Vector2(206, 106)], ["crate_coal", Vector2(74, 112)], ["crate_ore", Vector2(76, 164)],
+			["grindstone", Vector2(244, 162)]],
+	},
+	&"hospital": {
+		"art": "hospital_room", "size": Vector2i(22, 12), "exit": Vector2(176, 182), "spawn": Vector2(176, 156),
+		"walls": CIVIC_WALLS,
+		"props": [["medicine_cabinet", Vector2(43, 80)], ["hospital_sink", Vector2(77, 80)],
+			["hospital_counter", Vector2(176, 106)], ["hospital_bed", Vector2(256, 104)],
+			["hospital_bed", Vector2(284, 104)], ["hospital_bed", Vector2(312, 104)],
+			["healing_cradle", Vector2(72, 126)], ["waiting_sofa", Vector2(52, 166)], ["waiting_table", Vector2(90, 166)],
+			["folding_screen", Vector2(246, 144)], ["medicine_cart", Vector2(300, 144)],
+			["plant", Vector2(124, 166)], ["plant", Vector2(316, 166)]],
+	},
+	&"house_c": {
+		"art": "lab_room", "size": Vector2i(22, 12), "exit": Vector2(176, 182), "spawn": Vector2(176, 156),
+		"walls": CIVIC_WALLS,
+		"props": [["lab_bookcase", Vector2(54, 80)], ["plant", Vector2(94, 80)], ["lab_counter", Vector2(176, 106)],
+			["lab_incubator", Vector2(254, 80)], ["lab_terrarium", Vector2(300, 80)], ["lab_nests", Vector2(284, 128)],
+			["lab_telescope", Vector2(304, 166)], ["lab_samples", Vector2(46, 166)], ["home_armchair", Vector2(42, 124)],
+			["plant", Vector2(236, 166)]],
+	},
+}
+
 var _failures := 0
+## Nomes pedidos na linha de comando (vazio = tudo).
+var _only: PackedStringArray = PackedStringArray()
 
 
 func _initialize() -> void:
@@ -129,26 +211,70 @@ func _initialize() -> void:
 		"art":
 			_build_art()
 		"scenes":
+			_only = OS.get_cmdline_user_args().slice(1)
 			_build_npc_frames()
-			_build_npc_scene()
+			if _wants("npc"):
+				_build_npc_scene()
 			_build_props()
-			_build_town()
+			_build_room_props()
+			if _wants("town"):
+				_build_town()
 			for building: Dictionary in BUILDINGS:
-				_build_interior(building)
+				if not _wants(String(building.region)):
+					continue
+				if PAINTED_ROOMS.has(building.region):
+					_build_painted_room(building)
+				else:
+					_build_interior(building)
 		_:
 			push_error("Use -- art ou -- scenes")
 			_failures += 1
 	quit(1 if _failures > 0 else 0)
 
 
+func _wants(what: String) -> bool:
+	return _only.is_empty() or _only.has(what)
+
+
 # ---------------------------------------------------------------- arte
 
 func _build_art() -> void:
 	_save_png(TownArt.shop(), ART_DIR + "shop.png")
-	_save_png(TownArt.hospital(), ART_DIR + "hospital.png")
+	_save_png(TownArt.smithy(), ART_DIR + "smithy.png")
+	_save_png(InteriorArt.shop_room(), ART_DIR + "shop_room.png")
+	_save_png(InteriorArt.smithy_room(), ART_DIR + "smithy_room.png")
+	var room_art := {
+		"shop_counter": InteriorArt.shop_counter(), "stall_bread": InteriorArt.stall("bread", "cabbage"),
+		"stall_fruit": InteriorArt.stall("tomato", "grapes"), "stall_onion": InteriorArt.stall("onion", "leek"),
+		"stall_carrot": InteriorArt.stall("cabbage", "carrot"), "tall_shelf": InteriorArt.tall_shelf(),
+		"low_shelf": InteriorArt.low_shelf(), "jar_rack": InteriorArt.jar_rack(),
+		"bread_basket": InteriorArt.bread_basket(), "crate_seeds": InteriorArt.crate("seeds"),
+		"crate_bottles": InteriorArt.crate("bottles"), "crate_flowers": InteriorArt.crate("flowers"),
+		"barrels": InteriorArt.barrels(), "home_bed": InteriorArt.home_bed(), "home_stove": InteriorArt.home_stove(),
+		"home_wardrobe": InteriorArt.home_wardrobe(), "home_table": InteriorArt.home_table(),
+		"home_armchair": InteriorArt.home_armchair(), "home_bookcase": InteriorArt.home_bookcase(),
+		"anvil": InteriorArt.anvil(), "smithy_counter": InteriorArt.smithy_counter(),
+		"quench_barrel": InteriorArt.quench_barrel(), "crate_coal": InteriorArt.ore_crate("coal"),
+		"crate_ore": InteriorArt.ore_crate("ore"), "grindstone": InteriorArt.grindstone(), "forge": InteriorArt.forge(),
+		"hospital_counter": CivicArt.hospital_counter(), "hospital_bed": CivicArt.hospital_bed(),
+		"medicine_cabinet": CivicArt.medicine_cabinet(), "hospital_sink": CivicArt.hospital_sink(),
+		"healing_cradle": CivicArt.healing_cradle(), "waiting_sofa": CivicArt.waiting_sofa(),
+		"waiting_table": CivicArt.waiting_table(), "folding_screen": CivicArt.folding_screen(),
+		"medicine_cart": CivicArt.medicine_cart(), "lab_counter": CivicArt.lab_counter(),
+		"lab_bookcase": CivicArt.lab_bookcase(), "lab_incubator": CivicArt.lab_incubator(),
+		"lab_terrarium": CivicArt.lab_terrarium(), "lab_nests": CivicArt.lab_nests(),
+		"lab_telescope": CivicArt.lab_telescope(), "lab_samples": CivicArt.lab_samples(),
+	}
+	for prop_name: String in room_art:
+		_save_png(room_art[prop_name], ART_DIR + "%s.png" % prop_name)
+	for ore: StringName in TownArt.ORE_COLORS:
+		_save_png(TownArt.ore_icon(ore), "res://assets/items/%s_ore.png" % ore)
+	_save_png(CivicArt.hospital_room(), ART_DIR + "hospital_room.png")
+	_save_png(CivicArt.lab_room(), ART_DIR + "lab_room.png")
+	_save_png(CivicArt.hospital_facade(), ART_DIR + "hospital.png")
 	for i in 3:
 		_save_png(TownArt.house(i), ART_DIR + "house_%s.png" % ["a", "b", "c"][i])
-	_save_png(TownArt.lab(), ART_DIR + "lab.png")
+	_save_png(CivicArt.lab_facade(), ART_DIR + "lab.png")
 	_save_png(TownArt.well(), ART_DIR + "well.png")
 	_save_png(TownArt.counter(false), ART_DIR + "counter_shop.png")
 	_save_png(TownArt.counter(true), ART_DIR + "counter_hospital.png")
@@ -167,6 +293,8 @@ func _build_art() -> void:
 func _build_npc_frames() -> void:
 	var base := load(PLAYER_FRAMES) as SpriteFrames
 	for npc_id: StringName in TownArt.NPCS:
+		if not _wants(String(npc_id)):
+			continue
 		var sheet := load(NPC_DIR + "%s_sheet.png" % npc_id) as Texture2D
 		var frames := SpriteFrames.new()
 		frames.remove_animation(&"default")
@@ -226,6 +354,8 @@ func _add_npc(parent: Node, npc: Dictionary) -> Node2D:
 
 func _build_props() -> void:
 	for building: Dictionary in BUILDINGS:
+		if not _wants(String(building.art)):
+			continue
 		var tex := load(ART_DIR + "%s.png" % building.art) as Texture2D
 		var root := _prop(building.id, tex, Vector2(tex.get_width() - 16, 36), Vector2(0, -18))
 		var door := (load(DOOR_SCENE) as PackedScene).instantiate() as Node2D
@@ -236,6 +366,8 @@ func _build_props() -> void:
 		root.add_child(door)
 		if building.has("sign"):
 			root.add_child(_sign(building.sign[0], building.sign[1]))
+		if building.art == "smithy":
+			root.add_child(_chimney_smoke(Vector2(-29, -90)))
 		for child in root.get_children():
 			child.owner = root
 		_save_scene(root, SCENE_DIR + "%s.tscn" % String(building.art))
@@ -249,10 +381,70 @@ func _build_props() -> void:
 		"plant": [Vector2(10, 6), Vector2(0, -3)],
 	}
 	for prop_name: String in simple:
+		if not _wants(prop_name) and not _wants("props"):
+			continue
 		var tex := load(ART_DIR + "%s.png" % prop_name) as Texture2D
 		var root := _prop(prop_name.capitalize().replace(" ", ""), tex, simple[prop_name][0], simple[prop_name][1])
 		_own(root, root)
 		_save_scene(root, SCENE_DIR + "%s.tscn" % prop_name)
+
+
+## Moveis da venda, da casa do Lauro e da ferraria. A forja e' animada.
+func _build_room_props() -> void:
+	for prop_name: String in ROOM_PROPS:
+		if not _wants(prop_name) and not _wants("props"):
+			continue
+		var tex := load(ART_DIR + "%s.png" % prop_name) as Texture2D
+		var box: Vector2 = ROOM_PROPS[prop_name]
+		var root := _prop(prop_name.to_pascal_case(), tex, box, Vector2(0, -box.y * 0.5))
+		if prop_name == "forge":
+			var old := root.get_node("Sprite")
+			root.remove_child(old)
+			old.free()
+			root.add_child(_forge_sprite(tex))
+		_own(root, root)
+		_save_scene(root, SCENE_DIR + "%s.tscn" % prop_name)
+
+
+func _forge_sprite(sheet: Texture2D) -> AnimatedSprite2D:
+	var frames := SpriteFrames.new()
+	frames.set_animation_speed(&"default", 7.0)
+	for i in InteriorArt.FORGE_FRAMES:
+		var atlas := AtlasTexture.new()
+		atlas.atlas = sheet
+		atlas.region = Rect2(Vector2(InteriorArt.FORGE_SIZE.x * i, 0), InteriorArt.FORGE_SIZE)
+		frames.add_frame(&"default", atlas)
+	var sprite := AnimatedSprite2D.new()
+	sprite.name = "Sprite"
+	sprite.sprite_frames = frames
+	sprite.autoplay = "default"
+	sprite.offset = Vector2(0, -InteriorArt.FORGE_SIZE.y * 0.5)
+	return sprite
+
+
+## Fumaca da chamine da ferraria.
+func _chimney_smoke(at: Vector2) -> CPUParticles2D:
+	var smoke := CPUParticles2D.new()
+	smoke.name = "Smoke"
+	smoke.position = at
+	smoke.amount = 10
+	smoke.lifetime = 3.2
+	smoke.preprocess = 3.0
+	smoke.local_coords = true
+	smoke.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	smoke.emission_rect_extents = Vector2(5, 1)
+	smoke.direction = Vector2(0.25, -1)
+	smoke.spread = 10.0
+	smoke.gravity = Vector2.ZERO
+	smoke.initial_velocity_min = 7.0
+	smoke.initial_velocity_max = 12.0
+	smoke.scale_amount_min = 3.0
+	smoke.scale_amount_max = 5.0
+	var fade := Gradient.new()
+	fade.set_color(0, Color(Palette.PETAL_WHITE, 0.55))
+	fade.set_color(1, Color(Palette.ROCK_LIGHT, 0.0))
+	smoke.color_ramp = fade
+	return smoke
 
 
 ## Placa com o nome do predio (texto nitido por cima da arte).
@@ -327,7 +519,7 @@ func _build_town() -> void:
 		node.name = building.id
 		node.position = building.base
 		entities.add_child(node)
-		var tex_w: int = 112 if building.art in ["shop", "hospital"] else 96
+		var tex_w: int = 112 if building.art in ["shop", "hospital", "smithy", "lab"] else 96
 		_block(blocked, Rect2(building.base - Vector2(tex_w / 2.0, 100), Vector2(tex_w, 104)))
 		var door_spawn := Marker2D.new()
 		door_spawn.name = "from_%s" % String(building.region)
@@ -451,30 +643,14 @@ func _build_interior(building: Dictionary) -> void:
 	entities.name = "Entities"
 	entities.y_sort_enabled = true
 	root.add_child(entities)
-	match region:
-		&"shop":
-			_instance(entities, SCENE_DIR + "shelf_seeds.tscn", "ShelfLeft", Vector2(96, 64))
-			_instance(entities, SCENE_DIR + "shelf_seeds.tscn", "ShelfRight", Vector2(224, 64))
-			_instance(entities, SCENE_DIR + "counter_shop.tscn", "Counter", Vector2(160, 100))
-		&"hospital":
-			_instance(entities, BED_SCENE, "BedA", Vector2(80, 82))
-			_instance(entities, BED_SCENE, "BedB", Vector2(104, 82))
-			_instance(entities, SCENE_DIR + "shelf_potions.tscn", "Shelf", Vector2(232, 64))
-			_instance(entities, SCENE_DIR + "counter_hospital.tscn", "Counter", Vector2(160, 100))
-		&"house_c":
-			# Centro de pesquisa: estantes de livros e a bancada da pesquisadora.
-			_instance(entities, SCENE_DIR + "shelf_books.tscn", "ShelfLeft", Vector2(96, 64))
-			_instance(entities, SCENE_DIR + "shelf_books.tscn", "ShelfRight", Vector2(224, 64))
-			_instance(entities, SCENE_DIR + "counter_shop.tscn", "Counter", Vector2(160, 100))
-		_:
-			var rug := Sprite2D.new()
-			rug.name = "Rug"
-			rug.texture = load(RUG_PNG)
-			rug.position = Vector2(160, 104)
-			floor_decor.add_child(rug)
-			_instance(entities, BED_SCENE, "Bed", Vector2(72, 82))
-			_instance(entities, TABLE_SCENE, "Table", Vector2(160, 112))
-			_instance(entities, SCENE_DIR + "shelf_books.tscn", "Shelf", Vector2(232, 64))
+	var rug := Sprite2D.new()
+	rug.name = "Rug"
+	rug.texture = load(RUG_PNG)
+	rug.position = Vector2(160, 104)
+	floor_decor.add_child(rug)
+	_instance(entities, BED_SCENE, "Bed", Vector2(72, 82))
+	_instance(entities, TABLE_SCENE, "Table", Vector2(160, 112))
+	_instance(entities, SCENE_DIR + "shelf_books.tscn", "Shelf", Vector2(232, 64))
 	_instance(entities, SCENE_DIR + "plant.tscn", "PlantLeft", Vector2(72, 150))
 	_instance(entities, SCENE_DIR + "plant.tscn", "PlantRight", Vector2(248, 150))
 	for npc: Dictionary in NPCS:
@@ -491,6 +667,71 @@ func _build_interior(building: Dictionary) -> void:
 		var marker := Marker2D.new()
 		marker.name = String(id)
 		marker.position = CabinLayout.INTERIOR_SPAWN
+		marker.rotation = CabinLayout.INTERIOR_SPAWN_FACING
+		spawns.add_child(marker)
+	for child in root.get_children():
+		_own_local(child, root)
+	_save_scene(root, "res://scenes/world/regions/%s_interior.tscn" % String(region))
+
+
+## Interior de sala pintada: o fundo inteiro e' uma imagem (Ground so' da' o
+## tamanho do mapa a' camera), com as paredes em retangulos e os moveis soltos.
+func _build_painted_room(building: Dictionary) -> void:
+	var region: StringName = building.region
+	var room: Dictionary = PAINTED_ROOMS[region]
+	var root := Node2D.new()
+	root.name = "%sInterior" % String(building.id)
+	root.set_script(load(REGION_BASE_SCRIPT))
+	root.set("region_id", region)
+	var ground := TileMapLayer.new()
+	ground.name = "Ground"
+	ground.tile_set = load(CABIN_TILESET)
+	var size: Vector2i = room.size
+	for y in size.y:
+		for x in size.x:
+			ground.set_cell(Vector2i(x, y), 0, Vector2i(CabinArt.TILE_VOID, 0))
+	root.add_child(ground)
+	var art := Sprite2D.new()
+	art.name = "RoomArt"
+	art.texture = load(ART_DIR + "%s.png" % String(room.art))
+	art.centered = false
+	root.add_child(art)
+	var entities := Node2D.new()
+	entities.name = "Entities"
+	entities.y_sort_enabled = true
+	root.add_child(entities)
+	var used := {}
+	for entry: Array in room.props:
+		# Repetidos ganham numero: HospitalBed, HospitalBed2...
+		var prop_name := String(entry[0]).to_pascal_case()
+		used[prop_name] = int(used.get(prop_name, 0)) + 1
+		var node_name := prop_name if used[prop_name] == 1 else "%s%d" % [prop_name, used[prop_name]]
+		_instance(entities, SCENE_DIR + "%s.tscn" % String(entry[0]), node_name, entry[1])
+	for npc: Dictionary in NPCS:
+		if npc.region == region:
+			_add_npc(entities, npc)
+	var exit := _instance(entities, DOOR_SCENE, "ExitToTown", room.exit)
+	exit.set("target_region", TOWN_ID)
+	exit.set("target_spawn", StringName("from_%s" % String(region)))
+	var walls := StaticBody2D.new()
+	walls.name = "Walls"
+	walls.collision_mask = 0
+	var rects: Array = room.walls
+	# A faixa abaixo da porta fecha o recorte da saida.
+	rects = rects + [Rect2(0, size.y * TILE - 4, size.x * TILE, 8)]
+	for i in rects.size():
+		var rect: Rect2 = rects[i]
+		var shape := _rect_shape(rect.size, rect.get_center())
+		shape.name = "Wall%d" % i
+		walls.add_child(shape)
+	root.add_child(walls)
+	var spawns := Node2D.new()
+	spawns.name = "Spawns"
+	root.add_child(spawns)
+	for id: StringName in [&"default", &"from_town"]:
+		var marker := Marker2D.new()
+		marker.name = String(id)
+		marker.position = room.spawn
 		marker.rotation = CabinLayout.INTERIOR_SPAWN_FACING
 		spawns.add_child(marker)
 	for child in root.get_children():

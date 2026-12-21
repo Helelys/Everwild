@@ -137,7 +137,7 @@ func _check_research_center() -> void:
 	_check(iara != null and iara.service == Npc.SERVICE_RESEARCH and iara.npc_name == "Professora Iara",
 		"Professora Iara dentro do centro de pesquisa")
 	_check(iara != null and not iara.lines_after.is_empty(), "ela tem falas para depois da escolha")
-	_check(inside.find_child("ShelfLeft", true, false) != null and inside.find_child("Counter", true, false) != null,
+	_check(inside.find_child("LabBookcase", true, false) != null and inside.find_child("LabCounter", true, false) != null,
 		"estantes de livros e bancada")
 
 

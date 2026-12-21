@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/town/folding_screen.png" id="1_1da5d"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_2c41s"]
+size = Vector2(38, 8)
+
+[node name="FoldingScreen" type="StaticBody2D" unique_id=86410218]
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=171387698]
+texture = ExtResource("1_1da5d")
+offset = Vector2(0, -19)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1551199850]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_2c41s")

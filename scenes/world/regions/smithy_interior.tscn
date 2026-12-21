@@ -1,0 +1,135 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" path="res://scripts/world/region_base.gd" id="1_bckug"]
+[ext_resource type="TileSet" path="res://assets/environment/cabin_tileset.tres" id="2_111qe"]
+[ext_resource type="Texture2D" path="res://assets/town/smithy_room.png" id="3_a57ak"]
+[ext_resource type="PackedScene" path="res://scenes/town/forge.tscn" id="4_650kv"]
+[ext_resource type="PackedScene" path="res://scenes/town/quench_barrel.tscn" id="5_eg1bj"]
+[ext_resource type="PackedScene" path="res://scenes/town/anvil.tscn" id="6_cfk0u"]
+[ext_resource type="PackedScene" path="res://scenes/town/smithy_counter.tscn" id="7_3vosg"]
+[ext_resource type="PackedScene" path="res://scenes/town/crate_coal.tscn" id="8_hoii4"]
+[ext_resource type="PackedScene" path="res://scenes/town/crate_ore.tscn" id="9_1oohp"]
+[ext_resource type="PackedScene" path="res://scenes/town/grindstone.tscn" id="10_hp7v6"]
+[ext_resource type="PackedScene" path="res://scenes/characters/npc.tscn" id="11_7x2t8"]
+[ext_resource type="Script" path="res://scripts/npc/npc.gd" id="12_pnqfa"]
+[ext_resource type="SpriteFrames" path="res://assets/characters/npc/bras_frames.tres" id="13_p8403"]
+[ext_resource type="PackedScene" path="res://scenes/world/door.tscn" id="14_y3rpr"]
+[ext_resource type="Script" path="res://scripts/world/region_exit.gd" id="15_66q4b"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_o8mjd"]
+size = Vector2(224, 48)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_y22ew"]
+size = Vector2(16, 176)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1exl1"]
+size = Vector2(16, 176)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_mlwjb"]
+size = Vector2(104, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_5npgx"]
+size = Vector2(104, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_qqtw3"]
+size = Vector2(320, 8)
+
+[node name="SmithyInterior" type="Node2D" unique_id=2016457559]
+script = ExtResource("1_bckug")
+region_id = &"smithy"
+
+[node name="Ground" type="TileMapLayer" parent="." unique_id=1605733150]
+tile_map_data = PackedByteArray("AAAAAAAAAAAFAAAAAAABAAAAAAAFAAAAAAACAAAAAAAFAAAAAAADAAAAAAAFAAAAAAAEAAAAAAAFAAAAAAAFAAAAAAAFAAAAAAAGAAAAAAAFAAAAAAAHAAAAAAAFAAAAAAAIAAAAAAAFAAAAAAAJAAAAAAAFAAAAAAAKAAAAAAAFAAAAAAALAAAAAAAFAAAAAAAMAAAAAAAFAAAAAAANAAAAAAAFAAAAAAAOAAAAAAAFAAAAAAAPAAAAAAAFAAAAAAAQAAAAAAAFAAAAAAARAAAAAAAFAAAAAAASAAAAAAAFAAAAAAATAAAAAAAFAAAAAAAAAAEAAAAFAAAAAAABAAEAAAAFAAAAAAACAAEAAAAFAAAAAAADAAEAAAAFAAAAAAAEAAEAAAAFAAAAAAAFAAEAAAAFAAAAAAAGAAEAAAAFAAAAAAAHAAEAAAAFAAAAAAAIAAEAAAAFAAAAAAAJAAEAAAAFAAAAAAAKAAEAAAAFAAAAAAALAAEAAAAFAAAAAAAMAAEAAAAFAAAAAAANAAEAAAAFAAAAAAAOAAEAAAAFAAAAAAAPAAEAAAAFAAAAAAAQAAEAAAAFAAAAAAARAAEAAAAFAAAAAAASAAEAAAAFAAAAAAATAAEAAAAFAAAAAAAAAAIAAAAFAAAAAAABAAIAAAAFAAAAAAACAAIAAAAFAAAAAAADAAIAAAAFAAAAAAAEAAIAAAAFAAAAAAAFAAIAAAAFAAAAAAAGAAIAAAAFAAAAAAAHAAIAAAAFAAAAAAAIAAIAAAAFAAAAAAAJAAIAAAAFAAAAAAAKAAIAAAAFAAAAAAALAAIAAAAFAAAAAAAMAAIAAAAFAAAAAAANAAIAAAAFAAAAAAAOAAIAAAAFAAAAAAAPAAIAAAAFAAAAAAAQAAIAAAAFAAAAAAARAAIAAAAFAAAAAAASAAIAAAAFAAAAAAATAAIAAAAFAAAAAAAAAAMAAAAFAAAAAAABAAMAAAAFAAAAAAACAAMAAAAFAAAAAAADAAMAAAAFAAAAAAAEAAMAAAAFAAAAAAAFAAMAAAAFAAAAAAAGAAMAAAAFAAAAAAAHAAMAAAAFAAAAAAAIAAMAAAAFAAAAAAAJAAMAAAAFAAAAAAAKAAMAAAAFAAAAAAALAAMAAAAFAAAAAAAMAAMAAAAFAAAAAAANAAMAAAAFAAAAAAAOAAMAAAAFAAAAAAAPAAMAAAAFAAAAAAAQAAMAAAAFAAAAAAARAAMAAAAFAAAAAAASAAMAAAAFAAAAAAATAAMAAAAFAAAAAAAAAAQAAAAFAAAAAAABAAQAAAAFAAAAAAACAAQAAAAFAAAAAAADAAQAAAAFAAAAAAAEAAQAAAAFAAAAAAAFAAQAAAAFAAAAAAAGAAQAAAAFAAAAAAAHAAQAAAAFAAAAAAAIAAQAAAAFAAAAAAAJAAQAAAAFAAAAAAAKAAQAAAAFAAAAAAALAAQAAAAFAAAAAAAMAAQAAAAFAAAAAAANAAQAAAAFAAAAAAAOAAQAAAAFAAAAAAAPAAQAAAAFAAAAAAAQAAQAAAAFAAAAAAARAAQAAAAFAAAAAAASAAQAAAAFAAAAAAATAAQAAAAFAAAAAAAAAAUAAAAFAAAAAAABAAUAAAAFAAAAAAACAAUAAAAFAAAAAAADAAUAAAAFAAAAAAAEAAUAAAAFAAAAAAAFAAUAAAAFAAAAAAAGAAUAAAAFAAAAAAAHAAUAAAAFAAAAAAAIAAUAAAAFAAAAAAAJAAUAAAAFAAAAAAAKAAUAAAAFAAAAAAALAAUAAAAFAAAAAAAMAAUAAAAFAAAAAAANAAUAAAAFAAAAAAAOAAUAAAAFAAAAAAAPAAUAAAAFAAAAAAAQAAUAAAAFAAAAAAARAAUAAAAFAAAAAAASAAUAAAAFAAAAAAATAAUAAAAFAAAAAAAAAAYAAAAFAAAAAAABAAYAAAAFAAAAAAACAAYAAAAFAAAAAAADAAYAAAAFAAAAAAAEAAYAAAAFAAAAAAAFAAYAAAAFAAAAAAAGAAYAAAAFAAAAAAAHAAYAAAAFAAAAAAAIAAYAAAAFAAAAAAAJAAYAAAAFAAAAAAAKAAYAAAAFAAAAAAALAAYAAAAFAAAAAAAMAAYAAAAFAAAAAAANAAYAAAAFAAAAAAAOAAYAAAAFAAAAAAAPAAYAAAAFAAAAAAAQAAYAAAAFAAAAAAARAAYAAAAFAAAAAAASAAYAAAAFAAAAAAATAAYAAAAFAAAAAAAAAAcAAAAFAAAAAAABAAcAAAAFAAAAAAACAAcAAAAFAAAAAAADAAcAAAAFAAAAAAAEAAcAAAAFAAAAAAAFAAcAAAAFAAAAAAAGAAcAAAAFAAAAAAAHAAcAAAAFAAAAAAAIAAcAAAAFAAAAAAAJAAcAAAAFAAAAAAAKAAcAAAAFAAAAAAALAAcAAAAFAAAAAAAMAAcAAAAFAAAAAAANAAcAAAAFAAAAAAAOAAcAAAAFAAAAAAAPAAcAAAAFAAAAAAAQAAcAAAAFAAAAAAARAAcAAAAFAAAAAAASAAcAAAAFAAAAAAATAAcAAAAFAAAAAAAAAAgAAAAFAAAAAAABAAgAAAAFAAAAAAACAAgAAAAFAAAAAAADAAgAAAAFAAAAAAAEAAgAAAAFAAAAAAAFAAgAAAAFAAAAAAAGAAgAAAAFAAAAAAAHAAgAAAAFAAAAAAAIAAgAAAAFAAAAAAAJAAgAAAAFAAAAAAAKAAgAAAAFAAAAAAALAAgAAAAFAAAAAAAMAAgAAAAFAAAAAAANAAgAAAAFAAAAAAAOAAgAAAAFAAAAAAAPAAgAAAAFAAAAAAAQAAgAAAAFAAAAAAARAAgAAAAFAAAAAAASAAgAAAAFAAAAAAATAAgAAAAFAAAAAAAAAAkAAAAFAAAAAAABAAkAAAAFAAAAAAACAAkAAAAFAAAAAAADAAkAAAAFAAAAAAAEAAkAAAAFAAAAAAAFAAkAAAAFAAAAAAAGAAkAAAAFAAAAAAAHAAkAAAAFAAAAAAAIAAkAAAAFAAAAAAAJAAkAAAAFAAAAAAAKAAkAAAAFAAAAAAALAAkAAAAFAAAAAAAMAAkAAAAFAAAAAAANAAkAAAAFAAAAAAAOAAkAAAAFAAAAAAAPAAkAAAAFAAAAAAAQAAkAAAAFAAAAAAARAAkAAAAFAAAAAAASAAkAAAAFAAAAAAATAAkAAAAFAAAAAAAAAAoAAAAFAAAAAAABAAoAAAAFAAAAAAACAAoAAAAFAAAAAAADAAoAAAAFAAAAAAAEAAoAAAAFAAAAAAAFAAoAAAAFAAAAAAAGAAoAAAAFAAAAAAAHAAoAAAAFAAAAAAAIAAoAAAAFAAAAAAAJAAoAAAAFAAAAAAAKAAoAAAAFAAAAAAALAAoAAAAFAAAAAAAMAAoAAAAFAAAAAAANAAoAAAAFAAAAAAAOAAoAAAAFAAAAAAAPAAoAAAAFAAAAAAAQAAoAAAAFAAAAAAARAAoAAAAFAAAAAAASAAoAAAAFAAAAAAATAAoAAAAFAAAAAAAAAAsAAAAFAAAAAAABAAsAAAAFAAAAAAACAAsAAAAFAAAAAAADAAsAAAAFAAAAAAAEAAsAAAAFAAAAAAAFAAsAAAAFAAAAAAAGAAsAAAAFAAAAAAAHAAsAAAAFAAAAAAAIAAsAAAAFAAAAAAAJAAsAAAAFAAAAAAAKAAsAAAAFAAAAAAALAAsAAAAFAAAAAAAMAAsAAAAFAAAAAAANAAsAAAAFAAAAAAAOAAsAAAAFAAAAAAAPAAsAAAAFAAAAAAAQAAsAAAAFAAAAAAARAAsAAAAFAAAAAAASAAsAAAAFAAAAAAATAAsAAAAFAAAAAAA=")
+tile_set = ExtResource("2_111qe")
+
+[node name="RoomArt" type="Sprite2D" parent="." unique_id=2133491090]
+texture = ExtResource("3_a57ak")
+centered = false
+
+[node name="Entities" type="Node2D" parent="." unique_id=1755489255]
+y_sort_enabled = true
+
+[node name="Forge" type="StaticBody2D" parent="Entities" unique_id=852001253 instance=ExtResource("4_650kv")]
+position = Vector2(98, 76)
+collision_mask = 0
+
+[node name="QuenchBarrel" type="StaticBody2D" parent="Entities" unique_id=1437291707 instance=ExtResource("5_eg1bj")]
+position = Vector2(140, 80)
+collision_mask = 0
+
+[node name="Anvil" type="StaticBody2D" parent="Entities" unique_id=743772762 instance=ExtResource("6_cfk0u")]
+position = Vector2(144, 112)
+collision_mask = 0
+
+[node name="SmithyCounter" type="StaticBody2D" parent="Entities" unique_id=1272278025 instance=ExtResource("7_3vosg")]
+position = Vector2(206, 106)
+collision_mask = 0
+
+[node name="CrateCoal" type="StaticBody2D" parent="Entities" unique_id=365934517 instance=ExtResource("8_hoii4")]
+position = Vector2(74, 112)
+collision_mask = 0
+
+[node name="CrateOre" type="StaticBody2D" parent="Entities" unique_id=1402497090 instance=ExtResource("9_1oohp")]
+position = Vector2(76, 164)
+collision_mask = 0
+
+[node name="Grindstone" type="StaticBody2D" parent="Entities" unique_id=173006309 instance=ExtResource("10_hp7v6")]
+position = Vector2(244, 162)
+collision_mask = 0
+
+[node name="Npc_Bras" type="StaticBody2D" parent="Entities" unique_id=914884374 instance=ExtResource("11_7x2t8")]
+position = Vector2(206, 82)
+collision_mask = 0
+script = ExtResource("12_pnqfa")
+npc_name = "Mestre Bras"
+lines = PackedStringArray("Opa! Eu sou o Bras, o ferreiro da vila.", "Traga o seu machado, a picareta ou o regador que eu deixo melhor do que novo.", "Mas preciso de minerio, e isso so\' existe nas cavernas...")
+lines_after = PackedStringArray()
+service = &"smith"
+service_title = "Ferraria do Mestre Bras"
+talk_range = 46.0
+frames = ExtResource("13_p8403")
+
+[node name="ExitToTown" type="StaticBody2D" parent="Entities" unique_id=1559313309 groups=["region_exits"] instance=ExtResource("14_y3rpr")]
+position = Vector2(160, 182)
+collision_layer = 0
+collision_mask = 0
+script = ExtResource("15_66q4b")
+target_region = &"town"
+target_spawn = &"from_smithy"
+
+[node name="Walls" type="StaticBody2D" parent="." unique_id=825360019]
+collision_mask = 0
+
+[node name="Wall0" type="CollisionShape2D" parent="Walls" unique_id=1455892853]
+position = Vector2(160, 40)
+shape = SubResource("RectangleShape2D_o8mjd")
+
+[node name="Wall1" type="CollisionShape2D" parent="Walls" unique_id=336084830]
+position = Vector2(48, 104)
+shape = SubResource("RectangleShape2D_y22ew")
+
+[node name="Wall2" type="CollisionShape2D" parent="Walls" unique_id=1453794811]
+position = Vector2(272, 104)
+shape = SubResource("RectangleShape2D_1exl1")
+
+[node name="Wall3" type="CollisionShape2D" parent="Walls" unique_id=1413095975]
+position = Vector2(92, 180)
+shape = SubResource("RectangleShape2D_mlwjb")
+
+[node name="Wall4" type="CollisionShape2D" parent="Walls" unique_id=1067913533]
+position = Vector2(228, 180)
+shape = SubResource("RectangleShape2D_5npgx")
+
+[node name="Wall5" type="CollisionShape2D" parent="Walls" unique_id=1638903848]
+position = Vector2(160, 192)
+shape = SubResource("RectangleShape2D_qqtw3")
+
+[node name="Spawns" type="Node2D" parent="." unique_id=1010824443]
+
+[node name="default" type="Marker2D" parent="Spawns" unique_id=760593877]
+position = Vector2(160, 156)
+rotation = -1.5707964
+
+[node name="from_town" type="Marker2D" parent="Spawns" unique_id=146922879]
+position = Vector2(160, 156)
+rotation = -1.5707964

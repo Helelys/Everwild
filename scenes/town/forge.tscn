@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/town/forge.png" id="1_2ti7h"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_xjhfc"]
+size = Vector2(54, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_i6i6h"]
+atlas = ExtResource("1_2ti7h")
+region = Rect2(0, 0, 56, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_56dyr"]
+atlas = ExtResource("1_2ti7h")
+region = Rect2(56, 0, 56, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_n0x13"]
+atlas = ExtResource("1_2ti7h")
+region = Rect2(112, 0, 56, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_202e8"]
+atlas = ExtResource("1_2ti7h")
+region = Rect2(168, 0, 56, 64)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_0xe1g"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_i6i6h")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_56dyr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_n0x13")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_202e8")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 7.0
+}]
+
+[node name="Forge" type="StaticBody2D" unique_id=852001253]
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1829641239]
+position = Vector2(0, -8)
+shape = SubResource("RectangleShape2D_xjhfc")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=342294428]
+sprite_frames = SubResource("SpriteFrames_0xe1g")
+autoplay = "default"
+offset = Vector2(0, -32)

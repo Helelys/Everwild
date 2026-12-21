@@ -1,6 +1,6 @@
 extends SceneTree
 ## Validacao da Etapa 13: a cidade a leste da fazenda.
-## Confere: catalogo (cidade + 5 interiores); porteiras da fazenda (leste =
+## Confere: catalogo (cidade + 6 interiores); porteiras da fazenda (leste =
 ## cidade, sul = floresta) e da cidade; portas dos predios e volta para a rua;
 ## a vida do monstro entre batalhas (comeca com a vida guardada, termina
 ## gravando, desmaiado nao luta); pocoes na batalha ("Itens", gasta a vez) e
@@ -12,8 +12,8 @@ extends SceneTree
 const MAIN_SCENE_PATH := "res://scenes/main.tscn"
 const BATTLE_SCENE_PATH := "res://scenes/combat/battle_scene.tscn"
 const ItemData := preload("res://scripts/inventory/item_data.gd")
-const INTERIORS: Array[StringName] = [&"shop", &"hospital", &"house_a", &"house_b", &"house_c"]
-const BUILDINGS := {&"shop": "Shop", &"hospital": "Hospital", &"house_a": "HouseA", &"house_b": "HouseB",
+const INTERIORS: Array[StringName] = [&"shop", &"smithy", &"hospital", &"house_a", &"house_b", &"house_c"]
+const BUILDINGS := {&"shop": "Shop", &"smithy": "Smithy", &"hospital": "Hospital", &"house_a": "HouseA", &"house_b": "HouseB",
 	&"house_c": "HouseC"}
 
 var _failures := 0
@@ -299,8 +299,9 @@ func _check_dialog() -> void:
 	_check(box.is_line_complete(), "E com a fala pela metade mostra a fala inteira")
 	box.advance()
 	_check(box.get_line_index() == 1, "E avanca para a proxima fala")
-	box.advance()
-	box.advance()
+	# Cada fala pede dois avancos: completar o texto e passar adiante.
+	for i in (lauro.lines.size() - 1) * 2:
+		box.advance()
 	await _wait_physics(2)
 	_check(not box.is_open(), "a conversa fecha no fim")
 	var panel = _ui.get_shop_panel()

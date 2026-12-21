@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/town/home_armchair.png" id="1_il60f"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_d50pc"]
+size = Vector2(20, 12)
+
+[node name="HomeArmchair" type="StaticBody2D" unique_id=310302462]
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=575759229]
+texture = ExtResource("1_il60f")
+offset = Vector2(0, -14)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1389711715]
+position = Vector2(0, -6)
+shape = SubResource("RectangleShape2D_d50pc")

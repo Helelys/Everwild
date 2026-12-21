@@ -135,6 +135,22 @@ const WOOD_MOSS_LIGHT := Color("75603f")
 const WOOD_MOSS_MID := Color("5a4630")
 const WOOD_MOSS_SHADE := Color("42331f")
 const WOOD_MOSS_DEEP := Color("2f2416")
+# Venda e casa do Lauro (2026-12-21): madeira avermelhada, piso claro, lambril
+# vinho e tapete. Usadas por tools/interior_art.gd.
+const SHOP_PLUM := Color("3a2238")
+const SHOP_WOOD_DEEP := Color("5c2c34")
+const SHOP_WOOD_DARK := Color("7d4038")
+const SHOP_WOOD_MID := Color("a05a3c")
+const SHOP_WOOD_LIGHT := Color("c07c48")
+const SHOP_FLOOR_DARK := Color("a56e48")
+const SHOP_FLOOR_MID := Color("b98350")
+const SHOP_FLOOR_LIGHT := Color("d2a05c")
+const SHOP_FLOOR_SUN := Color("e6bd74")
+const SHOP_WINE := Color("a34a56")
+const SHOP_WINE_DARK := Color("74324a")
+const SHOP_ROSE := Color("c98a8a")
+const SHOP_RUG := Color("b83c55")
+const SHOP_RUG_DARK := Color("8a2c4a")
 const TRUNK := Color("6b4a2f")
 const TRUNK_LIGHT := Color("855e3b")
 const TRUNK_DARK := Color("4f3520")
@@ -467,6 +483,20 @@ static func grouped_tokens() -> Dictionary:
 			"WOOD_MOSS_MID": WOOD_MOSS_MID,
 			"WOOD_MOSS_SHADE": WOOD_MOSS_SHADE,
 			"WOOD_MOSS_DEEP": WOOD_MOSS_DEEP,
+			"SHOP_PLUM": SHOP_PLUM,
+			"SHOP_WOOD_DEEP": SHOP_WOOD_DEEP,
+			"SHOP_WOOD_DARK": SHOP_WOOD_DARK,
+			"SHOP_WOOD_MID": SHOP_WOOD_MID,
+			"SHOP_WOOD_LIGHT": SHOP_WOOD_LIGHT,
+			"SHOP_FLOOR_DARK": SHOP_FLOOR_DARK,
+			"SHOP_FLOOR_MID": SHOP_FLOOR_MID,
+			"SHOP_FLOOR_LIGHT": SHOP_FLOOR_LIGHT,
+			"SHOP_FLOOR_SUN": SHOP_FLOOR_SUN,
+			"SHOP_WINE": SHOP_WINE,
+			"SHOP_WINE_DARK": SHOP_WINE_DARK,
+			"SHOP_ROSE": SHOP_ROSE,
+			"SHOP_RUG": SHOP_RUG,
+			"SHOP_RUG_DARK": SHOP_RUG_DARK,
 			"TRUNK": TRUNK,
 			"TRUNK_LIGHT": TRUNK_LIGHT,
 			"TRUNK_DARK": TRUNK_DARK,

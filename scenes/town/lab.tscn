@@ -5,16 +5,16 @@
 [ext_resource type="Script" path="res://scripts/world/region_exit.gd" id="3_htxcl"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_qt72b"]
-size = Vector2(80, 36)
+size = Vector2(96, 36)
 
-[node name="HouseC" type="StaticBody2D" unique_id=805972382]
+[node name="HouseC" type="StaticBody2D" unique_id=1741324666]
 collision_mask = 0
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=1179276618]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1322181173]
 texture = ExtResource("1_mo0ur")
-offset = Vector2(0, -44)
+offset = Vector2(0, -52)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=372789855]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=104876482]
 position = Vector2(0, -18)
 shape = SubResource("RectangleShape2D_qt72b")
 
@@ -26,11 +26,11 @@ script = ExtResource("3_htxcl")
 target_region = &"house_c"
 target_spawn = &"from_town"
 
-[node name="SignLabel" type="Label" parent="." unique_id=1614244176]
+[node name="SignLabel" type="Label" parent="." unique_id=169735559]
 offset_left = -32.0
-offset_top = -47.0
+offset_top = -52.0
 offset_right = 32.0
-offset_bottom = -21.0
+offset_bottom = -26.0
 theme_override_font_sizes/font_size = 6
 theme_override_colors/font_color = Color(0.2901961, 0.18431373, 0.10980392, 1)
 text = "PESQUISA"

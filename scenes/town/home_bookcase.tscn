@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/town/home_bookcase.png" id="1_jfogf"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lxsb3"]
+size = Vector2(26, 10)
+
+[node name="HomeBookcase" type="StaticBody2D" unique_id=965448647]
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=8114788]
+texture = ExtResource("1_jfogf")
+offset = Vector2(0, -22)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=879914088]
+position = Vector2(0, -5)
+shape = SubResource("RectangleShape2D_lxsb3")

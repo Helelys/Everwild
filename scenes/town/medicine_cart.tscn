@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/town/medicine_cart.png" id="1_cw57n"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_elk6q"]
+size = Vector2(30, 8)
+
+[node name="MedicineCart" type="StaticBody2D" unique_id=297432237]
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1986107750]
+texture = ExtResource("1_cw57n")
+offset = Vector2(0, -15)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=962827877]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_elk6q")

@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/town/anvil.png" id="1_xprsl"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_b5mss"]
+size = Vector2(20, 10)
+
+[node name="Anvil" type="StaticBody2D" unique_id=743772762]
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1499028328]
+texture = ExtResource("1_xprsl")
+offset = Vector2(0, -13)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1569554187]
+position = Vector2(0, -5)
+shape = SubResource("RectangleShape2D_b5mss")

@@ -15,6 +15,7 @@ const FOREST_ID: StringName = &"forest"
 const CABIN_ID: StringName = &"cabin"
 const TOWN_ID: StringName = &"town"
 const SHOP_ID: StringName = &"shop"
+const SMITHY_ID: StringName = &"smithy"
 const HOSPITAL_ID: StringName = &"hospital"
 const HOUSE_A_ID: StringName = &"house_a"
 const HOUSE_B_ID: StringName = &"house_b"
@@ -28,6 +29,7 @@ const TOWN_SCENE_PATH := "res://scenes/world/regions/town.tscn"
 ## Interiores da cidade (cenas geradas por tools/generate_town.gd): id -> nome.
 const TOWN_INTERIORS := {
 	SHOP_ID: "Venda do Lauro",
+	SMITHY_ID: "Ferraria do Mestre Bras",
 	HOSPITAL_ID: "Hospital da Vila",
 	HOUSE_A_ID: "Casa da Dona Rosa",
 	HOUSE_B_ID: "Casa do Tito",

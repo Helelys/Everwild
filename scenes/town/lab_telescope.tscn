@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/town/lab_telescope.png" id="1_p4b3k"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_oyqd3"]
+size = Vector2(24, 8)
+
+[node name="LabTelescope" type="StaticBody2D" unique_id=261836080]
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=82035507]
+texture = ExtResource("1_p4b3k")
+offset = Vector2(0, -21)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=929455980]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_oyqd3")

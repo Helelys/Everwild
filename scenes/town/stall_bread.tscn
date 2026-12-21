@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/town/stall_bread.png" id="1_yl1rm"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_f0ydn"]
+size = Vector2(28, 10)
+
+[node name="StallBread" type="StaticBody2D" unique_id=2028168927]
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=363025278]
+texture = ExtResource("1_yl1rm")
+offset = Vector2(0, -17)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=72755291]
+position = Vector2(0, -5)
+shape = SubResource("RectangleShape2D_f0ydn")

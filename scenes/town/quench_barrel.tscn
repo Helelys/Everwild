@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/town/quench_barrel.png" id="1_w33sc"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_o4c8w"]
+size = Vector2(18, 10)
+
+[node name="QuenchBarrel" type="StaticBody2D" unique_id=1437291707]
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=758465697]
+texture = ExtResource("1_w33sc")
+offset = Vector2(0, -15)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=482014512]
+position = Vector2(0, -5)
+shape = SubResource("RectangleShape2D_o4c8w")
