@@ -1,183 +1,223 @@
 extends Control
-## Cenario do menu principal: orla da floresta ao anoitecer, montada so com a
-## arte existente do projeto (atlas da floresta e props), sem asset novo.
+## Cenario da tela inicial (2026-12-20): crepusculo mistico sobre o vale.
 ##
-## Camadas, de tras para frente:
-##   1. ceu em faixas chapadas (tons escuros de pinho da Palette, sem gradiente);
-##   2. fileira distante de pinheiros + veu do ceu por cima (profundidade);
-##   3. arvores, pinheiros e arbustos proximos nas laterais (centro livre);
-##   4. chao: 2 linhas de grama da floresta + capim e decoracao na borda;
-##   5. vaga-lumes dourados de 1 px que piscam e flutuam devagar.
-## Tudo e' posicionado com semente fixa: o cenario e' sempre o mesmo.
+## As camadas fixas sao PNGs de 640x360 gerados por tools/title_art.gd
+## (assets/ui/title/). Aqui elas ganham movimento:
+##   - estrelas que piscam e a aurora que pulsa e desliza devagar;
+##   - nuvens atravessando o ceu em duas velocidades (paralaxe);
+##   - a cachoeira rolando e a espuma no pe dela;
+##   - o Rubi de Alma flutuando entre os pilares, com brilho pulsante e
+##     faiscas subindo;
+##   - os quatro Lumons iniciais na pedra, respirando em ritmos diferentes;
+##   - petalas caindo da arvore, vaga-lumes no capim e a lanterna tremeluzindo.
+## Tudo usa semente fixa: o cenario e' sempre o mesmo.
 
 const Palette := preload("res://scripts/art/palette.gd")
-
-const FOREST_ATLAS := preload("res://assets/environment/forest_atlas.png")
-const PINE := preload("res://assets/environment/props/pine.png")
-const TREE := preload("res://assets/environment/props/tree.png")
-const TREE_BIG := preload("res://assets/environment/props/tree_big.png")
-const BUSH := preload("res://assets/environment/props/bush_forest.png")
-const ROCK := preload("res://assets/environment/props/rock_mossy.png")
+const TitleLayout := preload("res://scripts/ui/title_layout.gd")
+const DIR := "res://assets/ui/title/"
 
 const VIEW_SIZE := Vector2(640, 360)
-const TILE := 16
-const GROUND_ROWS := 2
-const LAYOUT_SEED := 7
-## Faixas do ceu (de cima para baixo) e a altura de cada uma em px.
-const SKY_BAND_HEIGHT := 48
-## Opacidade do veu sobre a fileira distante (UI pode usar alpha — PX-02).
-const HAZE_ALPHA := 0.55
-const FIREFLY_COUNT := 14
-
-# Celulas do forest_atlas.png (ver tools/generate_pixel_art.gd).
-const GRASS_CELLS: Array[Vector2i] = [Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0)]
-const EDGE_GRASS_CELLS: Array[Vector2i] = [
-	Vector2i(8, 2), Vector2i(9, 2), Vector2i(10, 2), Vector2i(11, 2),
-	Vector2i(12, 2), Vector2i(13, 2), Vector2i(14, 2), Vector2i(15, 2),
+const FALL_RECT := Rect2(446, 153, 14, 124)
+const CRYSTAL_CENTER := Vector2(492, 112)
+const LANTERN_CENTER := Vector2(562, 172)
+## Quanto os pes dos Lumons afundam na grama (px), para nao parecerem flutuar.
+const LUMON_SINK := 2.0
+## Lumons na pedra: id, centro x, se fica atras (desenhado antes).
+const LUMONS: Array = [
+	[&"kaedron", 402.0, true],
+	[&"nerith", 566.0, true],
+	[&"sylvarn", 452.0, false],
+	[&"varkhan", 508.0, false],
 ]
-const DECOR_CELLS: Array[Vector2i] = [
-	Vector2i(0, 2), Vector2i(1, 2), Vector2i(2, 2), Vector2i(3, 2),
-	Vector2i(4, 2), Vector2i(5, 2), Vector2i(6, 2),
-]
+const STAR_COUNT := 36
+const SPARK_COUNT := 14
+const PETAL_COUNT := 10
+const FIREFLY_COUNT := 18
+const CLOUD_SPEED_FAR := 3.0
+const CLOUD_SPEED_NEAR := 6.5
+const FALL_SPEED := 34.0
+const LAYOUT_SEED := 20261220
 
-var _rng := RandomNumberGenerator.new()
-var _ground_top: float = VIEW_SIZE.y - GROUND_ROWS * TILE
+var _time: float = 0.0
+var _aurora: TextureRect
+var _clouds: Array[TextureRect] = []
+var _cloud_speeds: Array[float] = []
+var _crystal: TextureRect
+var _crystal_glow: TextureRect
+var _lantern_glow: TextureRect
+var _lumons: Array[TextureRect] = []
+var _lumon_phase: Array[float] = []
+var _fx_back: Control
+var _fx_fall: Control
+var _fx_front: Control
+var _fall_texture: Texture2D
+var _stars: Array[Vector3] = []
+var _sparks: Array[Vector3] = []
+var _petals: Array[Vector3] = []
+var _fireflies: Array[Vector3] = []
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_rng.seed = LAYOUT_SEED
-	_build_sky()
-	_build_far_trees()
-	_build_near_props()
-	_build_ground()
-	_build_fireflies()
-
-
-func _build_sky() -> void:
-	var sky := Control.new()
-	sky.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	sky.size = VIEW_SIZE
-	sky.draw.connect(_draw_sky.bind(sky))
-	add_child(sky)
-
-
-## Faixas chapadas que clareiam ate o horizonte, com dither ordenado de 3
-## linhas em cada emenda (a cor de baixo invade a de cima: 1/4, 1/2, 3/4).
-func _draw_sky(sky: Control) -> void:
-	var bands: Array[Color] = [
-		Palette.UI_BACKDROP, Palette.PINE_OUTLINE, Palette.FOREST_LEAF_OUTLINE,
-		Palette.PINE_DEEP, Palette.FOREST_LEAF_DEEP,
-	]
-	sky.draw_rect(Rect2(Vector2.ZERO, VIEW_SIZE), bands[0])
-	var top: float = _ground_top - SKY_BAND_HEIGHT * (bands.size() - 1)
-	for i in range(1, bands.size()):
-		var y: float = top + SKY_BAND_HEIGHT * (i - 1)
-		sky.draw_rect(Rect2(0, y, VIEW_SIZE.x, _ground_top - y), bands[i])
-		_draw_dither_seam(sky, y, bands[i])
-
-
-func _draw_dither_seam(sky: Control, seam_y: float, lower: Color) -> void:
-	var width: int = int(VIEW_SIZE.x)
-	for row in 3:
-		var y: float = seam_y - 3 + row
-		for x in width:
-			var on: bool
-			match row:
-				0: on = x % 4 == (int(y) % 2) * 2
-				1: on = (x + int(y)) % 2 == 0
-				_: on = x % 4 != ((int(y) % 2) * 2 + 1) % 4
-			if on:
-				sky.draw_rect(Rect2(x, y, 1, 1), lower)
-
-
-func _build_far_trees() -> void:
-	var x: float = -12.0
-	while x < VIEW_SIZE.x:
-		var texture: Texture2D = PINE if _rng.randf() < 0.75 else TREE
-		var sink: float = _rng.randf_range(10.0, 22.0)
-		_add_sprite(texture, Vector2(x, _ground_top + sink - texture.get_height()))
-		x += _rng.randf_range(14.0, 24.0)
-	var haze: Color = Palette.FOREST_LEAF_OUTLINE
-	haze.a = HAZE_ALPHA
-	_add_rect(Rect2(0, 0, VIEW_SIZE.x, _ground_top), haze)
-
-
-func _build_near_props() -> void:
-	# Pes das arvores um pouco dentro do chao; centro (x 200..440) livre para o menu.
-	var base: float = _ground_top + 6.0
-	var props: Array = [
-		[PINE, -10.0], [TREE_BIG, 14.0], [PINE, 46.0], [TREE, 78.0], [BUSH, 108.0],
-		[ROCK, 128.0], [BUSH, 150.0],
-		[BUSH, 474.0], [ROCK, 496.0], [TREE, 520.0], [PINE, 548.0],
-		[TREE_BIG, 576.0], [PINE, 612.0],
-	]
-	for entry: Array in props:
-		var texture: Texture2D = entry[0]
-		_add_sprite(texture, Vector2(entry[1], base - texture.get_height()))
-
-
-func _build_ground() -> void:
-	var columns: int = int(ceil(VIEW_SIZE.x / TILE))
-	for row in GROUND_ROWS:
-		for col in columns:
-			var cell: Vector2i = GRASS_CELLS[_rng.randi() % GRASS_CELLS.size()]
-			_add_tile(cell, Vector2(col * TILE, _ground_top + row * TILE))
-	# Borda de capim sobre o horizonte do chao e decoracao espalhada.
-	for col in columns:
-		var edge: Vector2i = EDGE_GRASS_CELLS[_rng.randi() % EDGE_GRASS_CELLS.size()]
-		_add_tile(edge, Vector2(col * TILE, _ground_top - TILE + 4))
-		if _rng.randf() < 0.35:
-			var decor: Vector2i = DECOR_CELLS[_rng.randi() % DECOR_CELLS.size()]
-			_add_tile(decor, Vector2(col * TILE, _ground_top + TILE * _rng.randi_range(0, 1)))
-
-
-func _build_fireflies() -> void:
+	clip_contents = true
+	var rng := RandomNumberGenerator.new()
+	rng.seed = LAYOUT_SEED
+	_add_layer("sky")
+	_fx_back = _add_fx(_draw_stars)
+	_aurora = _add_layer("aurora")
+	for i in 4:
+		var cloud := _add_layer("cloud_big" if i % 2 == 0 else "cloud_small")
+		cloud.position = Vector2(rng.randf_range(0, VIEW_SIZE.x), rng.randf_range(70, 150) if i % 2 == 0 else rng.randf_range(30, 100))
+		_clouds.append(cloud)
+		_cloud_speeds.append(CLOUD_SPEED_FAR if i % 2 == 1 else CLOUD_SPEED_NEAR)
+	_add_layer("landscape")
+	_fall_texture = load(DIR + "waterfall.png") as Texture2D
+	_fx_fall = _add_fx(_draw_waterfall)
+	_fx_fall.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	_crystal_glow = _add_layer("crystal_glow")
+	_crystal = _add_layer("crystal")
+	_add_layer("foreground")
+	_lantern_glow = _add_layer("lantern_glow")
+	_lantern_glow.position = LANTERN_CENTER - _lantern_glow.size / 2.0
+	for entry: Array in LUMONS:
+		_add_lumon(entry[0], entry[1], rng)
+	_fx_front = _add_fx(_draw_front_fx)
+	for i in STAR_COUNT:
+		_stars.append(Vector3(rng.randf_range(4, VIEW_SIZE.x - 4), rng.randf_range(4, 150), rng.randf_range(0, TAU)))
+	for i in SPARK_COUNT:
+		_sparks.append(Vector3(rng.randf_range(-14, 14), rng.randf_range(0, 1), rng.randf_range(0.6, 1.4)))
+	for i in PETAL_COUNT:
+		_petals.append(Vector3(rng.randf_range(0, 1), rng.randf_range(0, 1), rng.randf_range(0.7, 1.3)))
 	for i in FIREFLY_COUNT:
-		var dot := ColorRect.new()
-		dot.color = Palette.GOLD_LIGHT if i % 3 else Palette.GOLD_BRIGHT
-		dot.size = Vector2.ONE * (2 if i % 4 == 0 else 1)
-		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		dot.position = Vector2(
-				_rng.randf_range(8.0, VIEW_SIZE.x - 8.0),
-				_rng.randf_range(_ground_top - 150.0, _ground_top - 6.0)).floor()
-		dot.modulate.a = 0.0
-		add_child(dot)
-		_animate_firefly(dot)
+		_fireflies.append(Vector3(rng.randf_range(10, 380), rng.randf_range(250, 345), rng.randf_range(0, TAU)))
+	_update(0.0)
 
 
-## Pisca (aparece/some em <= 0,5 s, FX-01) e deriva alguns px, em loop.
-func _animate_firefly(dot: ColorRect) -> void:
-	var drift := Vector2(_rng.randf_range(-10.0, 10.0), _rng.randf_range(-8.0, 4.0)).round()
-	var start: Vector2 = dot.position
-	var tween := dot.create_tween().set_loops()
-	tween.tween_interval(_rng.randf_range(0.2, 3.0))
-	tween.tween_property(dot, "modulate:a", 1.0, 0.4)
-	tween.parallel().tween_property(dot, "position", start + drift, 2.4)
-	tween.tween_property(dot, "modulate:a", 0.0, 0.4)
-	tween.tween_callback(func() -> void: dot.position = start)
+func _process(delta: float) -> void:
+	_update(delta)
 
 
-func _add_rect(rect: Rect2, color: Color) -> void:
-	var node := ColorRect.new()
-	node.position = rect.position
-	node.size = rect.size
-	node.color = color
-	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(node)
+func _update(delta: float) -> void:
+	_time += delta
+	_aurora.modulate.a = 0.75 + 0.25 * sin(_time * 0.6)
+	_aurora.position.x = 6.0 * sin(_time * 0.11)
+	for i in _clouds.size():
+		var cloud := _clouds[i]
+		cloud.position.x -= _cloud_speeds[i] * delta
+		if cloud.position.x < -cloud.size.x:
+			cloud.position.x = VIEW_SIZE.x
+	var bob := roundf(3.0 * sin(_time * 1.4))
+	_crystal.position = (CRYSTAL_CENTER - _crystal.size / 2.0 + Vector2(0, bob)).round()
+	_crystal_glow.position = (CRYSTAL_CENTER - _crystal_glow.size / 2.0 + Vector2(0, bob)).round()
+	_crystal_glow.modulate.a = 0.65 + 0.35 * sin(_time * 2.1)
+	_lantern_glow.modulate.a = 0.7 + 0.15 * sin(_time * 7.0) + 0.1 * sin(_time * 13.0)
+	for i in _lumons.size():
+		# Respirar: o corpo estica 1 px de altura, com os pes fixos no chao.
+		var breath := 1.0 + 0.025 * sin(_time * 2.2 + _lumon_phase[i])
+		_lumons[i].scale = Vector2(1.0, breath)
+	_fx_back.queue_redraw()
+	_fx_fall.queue_redraw()
+	_fx_front.queue_redraw()
 
 
-func _add_sprite(texture: Texture2D, at: Vector2) -> void:
-	var node := TextureRect.new()
-	node.texture = texture
-	node.position = at.round()
-	node.size = texture.get_size()
-	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(node)
+func _add_layer(file: String) -> TextureRect:
+	var rect := TextureRect.new()
+	rect.name = file.to_pascal_case()
+	rect.texture = load(DIR + file + ".png") as Texture2D
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rect.size = rect.texture.get_size()
+	add_child(rect)
+	return rect
 
 
-func _add_tile(cell: Vector2i, at: Vector2) -> void:
-	var atlas := AtlasTexture.new()
-	atlas.atlas = FOREST_ATLAS
-	atlas.region = Rect2(cell * TILE, Vector2(TILE, TILE))
-	_add_sprite(atlas, at)
+func _add_fx(painter: Callable) -> Control:
+	var layer := Control.new()
+	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.size = VIEW_SIZE
+	layer.draw.connect(painter.bind(layer))
+	add_child(layer)
+	return layer
+
+
+func _add_lumon(id: StringName, center_x: float, rng: RandomNumberGenerator) -> void:
+	var path := "res://art/%s/%s_portrait.png" % [id, id]
+	if not ResourceLoader.exists(path):
+		return
+	var rect := TextureRect.new()
+	rect.name = "Lumon" + String(id).capitalize()
+	rect.texture = load(path) as Texture2D
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rect.size = rect.texture.get_size()
+	rect.position = Vector2(roundf(center_x - rect.size.x / 2.0), roundf(TitleLayout.ground_top(center_x) + LUMON_SINK) - rect.size.y)
+	rect.pivot_offset = Vector2(rect.size.x / 2.0, rect.size.y)
+	add_child(rect)
+	_lumons.append(rect)
+	_lumon_phase.append(rng.randf_range(0.0, TAU))
+
+
+## Quantos Lumons aparecem na tela (para testes).
+func get_lumon_count() -> int:
+	return _lumons.size()
+
+
+# --- Efeitos desenhados -----------------------------------------------------
+
+func _draw_stars(layer: Control) -> void:
+	for star: Vector3 in _stars:
+		var a := 0.5 + 0.5 * sin(_time * 1.7 + star.z)
+		if a < 0.35:
+			continue
+		var p := Vector2(star.x, star.y).round()
+		var col: Color = Palette.PETAL_WHITE
+		col.a = a
+		layer.draw_rect(Rect2(p, Vector2.ONE), col)
+		if a > 0.85:
+			var glow: Color = Palette.BLUEBELL_LIGHT
+			glow.a = a * 0.7
+			for d: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+				layer.draw_rect(Rect2(p + d, Vector2.ONE), glow)
+
+
+func _draw_waterfall(layer: Control) -> void:
+	var scroll := fmod(_time * FALL_SPEED, 64.0)
+	layer.draw_texture_rect_region(_fall_texture, FALL_RECT,
+		Rect2(0, -scroll, FALL_RECT.size.x, FALL_RECT.size.y))
+	# Espuma que borbulha no pe da cachoeira.
+	var foam: Color = Palette.PETAL_WHITE
+	for i in 7:
+		var phase := fmod(_time * 1.3 + i * 0.37, 1.0)
+		var x := FALL_RECT.position.x - 6.0 + fmod(i * 5.3, FALL_RECT.size.x + 12.0)
+		var y := FALL_RECT.end.y - 1.0 - phase * 6.0
+		foam.a = 1.0 - phase
+		layer.draw_rect(Rect2(Vector2(x, y).round(), Vector2(2, 1)), foam)
+
+
+func _draw_front_fx(layer: Control) -> void:
+	# Faiscas do Rubi de Alma subindo e sumindo.
+	for spark: Vector3 in _sparks:
+		var t := fmod(spark.y + _time * 0.35 * spark.z, 1.0)
+		var p := CRYSTAL_CENTER + Vector2(spark.x + 4.0 * sin(t * TAU + spark.x), 18.0 - t * 70.0)
+		var col: Color = Palette.RUBY_HIGHLIGHT if int(spark.x) % 2 == 0 else Palette.GOLD_BRIGHT
+		col.a = sin(t * PI)
+		layer.draw_rect(Rect2(p.round(), Vector2.ONE), col)
+	# Petalas caindo da copa da arvore, levadas pelo vento para a esquerda.
+	for petal: Vector3 in _petals:
+		var t := fmod(petal.y + _time * 0.07 * petal.z, 1.0)
+		var start := Vector2(520.0 + petal.x * 120.0, 60.0 + petal.x * 50.0)
+		var p := start + Vector2(-t * 260.0, t * 270.0 + 6.0 * sin(t * 12.0 + petal.x * 5.0))
+		var col: Color = Palette.FLOWER_PINK if petal.z > 1.0 else Palette.LEAF_LIGHT
+		col.a = 1.0 - smoothstep(0.85, 1.0, t)
+		layer.draw_rect(Rect2(p.round(), Vector2(2, 1) if int(t * 9.0) % 2 == 0 else Vector2(1, 2)), col)
+	# Vaga-lumes no capim, piscando devagar.
+	for fly: Vector3 in _fireflies:
+		var a := 0.5 + 0.5 * sin(_time * 1.3 + fly.z)
+		if a < 0.3:
+			continue
+		var p := Vector2(fly.x + 6.0 * sin(_time * 0.4 + fly.z), fly.y + 4.0 * cos(_time * 0.5 + fly.z))
+		var col: Color = Palette.GOLD_BRIGHT
+		col.a = a
+		layer.draw_rect(Rect2(p.round(), Vector2.ONE), col)
+		if a > 0.8:
+			var halo: Color = Palette.GOLD
+			halo.a = 0.35
+			layer.draw_rect(Rect2(p.round() - Vector2.ONE, Vector2(3, 3)), halo)

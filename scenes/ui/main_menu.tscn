@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1_menu"]
 [ext_resource type="Script" path="res://scripts/ui/menu_backdrop.gd" id="2_backdrop"]
-[ext_resource type="Texture2D" path="res://assets/ui/ruby.png" id="3_ruby"]
+[ext_resource type="Texture2D" path="res://assets/ui/title/logo.png" id="3_logo"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -23,97 +23,87 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("2_backdrop")
 
-[node name="Center" type="CenterContainer" parent="."]
+[node name="Center" type="Control" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_bottom = -32.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Layout" type="VBoxContainer" parent="Center"]
+[node name="Logo" type="TextureRect" parent="Center"]
 unique_name_in_owner = true
-layout_mode = 2
-alignment = 1
-
-[node name="Title" type="Label" parent="Center/Layout"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Everwild"
-horizontal_alignment = 1
-
-[node name="Ornament" type="HBoxContainer" parent="Center/Layout"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 4
-alignment = 1
-
-[node name="LineLeft" type="ColorRect" parent="Center/Layout/Ornament"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(48, 1)
-layout_mode = 2
-size_flags_vertical = 4
+layout_mode = 0
+offset_left = 14.0
+offset_top = 10.0
+offset_right = 310.0
+offset_bottom = 91.0
 mouse_filter = 2
-
-[node name="Ruby" type="TextureRect" parent="Center/Layout/Ornament"]
-layout_mode = 2
-texture = ExtResource("3_ruby")
+texture = ExtResource("3_logo")
 stretch_mode = 2
 
-[node name="LineRight" type="ColorRect" parent="Center/Layout/Ornament"]
+[node name="Buttons" type="VBoxContainer" parent="Center"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(48, 1)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
+layout_mode = 0
+offset_left = 54.0
+offset_top = 116.0
+offset_right = 214.0
+offset_bottom = 250.0
 
-[node name="Panel" type="PanelContainer" parent="Center/Layout"]
+[node name="NewGameButton" type="Button" parent="Center/Buttons"]
 unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 4
-
-[node name="Margin" type="MarginContainer" parent="Center/Layout/Panel"]
-layout_mode = 2
-theme_override_constants/margin_left = 4
-theme_override_constants/margin_top = 4
-theme_override_constants/margin_right = 4
-theme_override_constants/margin_bottom = 4
-
-[node name="Buttons" type="VBoxContainer" parent="Center/Layout/Panel/Margin"]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="NewGameButton" type="Button" parent="Center/Layout/Panel/Margin/Buttons"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(128, 20)
 layout_mode = 2
 text = "Novo jogo"
 
-[node name="ContinueButton" type="Button" parent="Center/Layout/Panel/Margin/Buttons"]
+[node name="ContinueButton" type="Button" parent="Center/Buttons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(128, 20)
 layout_mode = 2
 text = "Continuar"
 
-[node name="OptionsButton" type="Button" parent="Center/Layout/Panel/Margin/Buttons"]
+[node name="OptionsButton" type="Button" parent="Center/Buttons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(128, 20)
 layout_mode = 2
 text = "Opções"
 
-[node name="QuitButton" type="Button" parent="Center/Layout/Panel/Margin/Buttons"]
+[node name="QuitButton" type="Button" parent="Center/Buttons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(128, 20)
 layout_mode = 2
 text = "Sair"
 
-[node name="Version" type="Label" parent="."]
+[node name="Pointer" type="TextureRect" parent="Center"]
 unique_name_in_owner = true
 layout_mode = 0
+offset_right = 12.0
+offset_bottom = 11.0
+mouse_filter = 2
+
+[node name="Tagline" type="Label" parent="Center"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -220.0
+offset_top = -20.0
+offset_right = -12.0
+offset_bottom = -6.0
+grow_horizontal = 0
+grow_vertical = 0
+text = "Os Lumons esperam por você..."
+horizontal_alignment = 2
+
+[node name="Version" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
 offset_left = 8.0
-offset_top = 6.0
-offset_right = 120.0
-offset_bottom = 16.0
+offset_top = -18.0
+offset_right = 60.0
+offset_bottom = -6.0
+grow_vertical = 0
 text = "v0.7"

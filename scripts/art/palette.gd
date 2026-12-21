@@ -280,6 +280,27 @@ const C_OVERALL_LIGHT := Color("6f9bd6")
 const C_BOOT := BARK_BROWN
 const C_BOOT_DARK := Color("48301b")
 
+# --- Tela inicial (2026-12-20): ceu de crepusculo, aurora, montanhas, lago e
+# os botoes do menu. Usadas so' pela arte da tela inicial (tools/title_art.gd).
+const TITLE_SKY_TOP := Color("121838")
+const TITLE_SKY_HIGH := Color("1c2655")
+const TITLE_SKY_MID := Color("2b3b78")
+const TITLE_SKY_LOW := Color("46559a")
+const TITLE_HORIZON := Color("8670b4")
+const TITLE_HORIZON_GLOW := Color("e3a3c0")
+const TITLE_AURORA := Color("66e6c8")
+const TITLE_AURORA_DIM := Color("3a9c9e")
+const TITLE_MOUNT_FAR := Color("363a72")
+const TITLE_MOUNT_FAR_LIGHT := Color("595ea0")
+const TITLE_SNOW := Color("c8d3f4")
+const TITLE_MOUNT_MID := Color("233a63")
+const TITLE_MOUNT_MID_LIGHT := Color("33547e")
+const TITLE_WATER := Color("3d6aad")
+const TITLE_WATER_DARK := Color("243f78")
+const TITLE_BUTTON := Color("1b2246")
+const TITLE_BUTTON_HOVER := Color("2b3a73")
+const TITLE_BUTTON_EDGE := Color("0d1128")
+
 # =====================================================================
 # Metadados e helpers (leitura; usados por tools/audit_palette.gd e
 # tools/validate_v1.gd)
@@ -300,6 +321,7 @@ const CATEGORY_ORDER: Array[String] = [
 	"Estados de interação",
 	"Efeitos visuais",
 	"Personagem",
+	"Tela inicial",
 ]
 
 ## Aliases semanticos: nome do alias -> nome da constante canonica. Cada alias
@@ -538,6 +560,26 @@ static func grouped_tokens() -> Dictionary:
 			"C_OVERALL_LIGHT": C_OVERALL_LIGHT,
 			"C_BOOT": C_BOOT,
 			"C_BOOT_DARK": C_BOOT_DARK,
+		},
+		"Tela inicial": {
+			"TITLE_SKY_TOP": TITLE_SKY_TOP,
+			"TITLE_SKY_HIGH": TITLE_SKY_HIGH,
+			"TITLE_SKY_MID": TITLE_SKY_MID,
+			"TITLE_SKY_LOW": TITLE_SKY_LOW,
+			"TITLE_HORIZON": TITLE_HORIZON,
+			"TITLE_HORIZON_GLOW": TITLE_HORIZON_GLOW,
+			"TITLE_AURORA": TITLE_AURORA,
+			"TITLE_AURORA_DIM": TITLE_AURORA_DIM,
+			"TITLE_MOUNT_FAR": TITLE_MOUNT_FAR,
+			"TITLE_MOUNT_FAR_LIGHT": TITLE_MOUNT_FAR_LIGHT,
+			"TITLE_SNOW": TITLE_SNOW,
+			"TITLE_MOUNT_MID": TITLE_MOUNT_MID,
+			"TITLE_MOUNT_MID_LIGHT": TITLE_MOUNT_MID_LIGHT,
+			"TITLE_WATER": TITLE_WATER,
+			"TITLE_WATER_DARK": TITLE_WATER_DARK,
+			"TITLE_BUTTON": TITLE_BUTTON,
+			"TITLE_BUTTON_HOVER": TITLE_BUTTON_HOVER,
+			"TITLE_BUTTON_EDGE": TITLE_BUTTON_EDGE,
 		},
 	}
 

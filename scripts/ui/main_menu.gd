@@ -1,46 +1,43 @@
 extends Control
 ## Menu principal: primeira tela do jogo (Novo jogo / Continuar / Opcoes / Sair).
 ##
-## Visual: orla da floresta ao anoitecer (menu_backdrop.gd), logotipo
-## "Everwild" dourado com contorno e sombra, ornamento com o rubi de almas e os
-## botoes de madeira dentro do painel 9-patch do jogo (UiTheme). Nenhuma cor
-## literal: tudo vem de Palette.
+## Visual (2026-12-20): crepusculo mistico sobre o vale (menu_backdrop.gd),
+## logotipo "Everwild" em ouro com o Rubi de Alma (assets/ui/title/logo.png)
+## no alto a esquerda, e os botoes em placas azul-noite com friso dourado,
+## cada um com seu icone, numa coluna abaixo do logotipo. Uma seta dourada
+## aponta o botao em foco. Nenhuma cor literal: tudo vem de Palette.
 ##
 ## Navegacao: mouse, teclado e controle. O foco usa o mesmo visual do hover
-## (madeira clara + texto dourado) e o hover do mouse puxa o foco, entao ha
-## sempre um unico botao destacado.
+## e o hover do mouse puxa o foco, entao ha sempre um unico botao destacado.
 ##
 ## "Continuar": ainda nao existe salvamento em disco (ver game_state.gd), entao
-## o botao so fica ativo quando ha uma partida em andamento na sessao. Quando o
-## sistema de save existir, basta trocar _has_saved_game().
+## o botao so fica ativo quando ha uma partida em andamento na sessao.
 ##
-## "Opcoes": esconde o menu e abre a tela de opcoes (options_menu.gd, abas
-## Video / Audio / Jogo, valores no autoload Settings). Esc ou "Voltar"
-## fecham e devolvem o foco ao botao "Opcoes".
+## "Opcoes": esconde o menu e abre a tela de opcoes (options_menu.gd). Esc ou
+## "Voltar" fecham e devolvem o foco ao botao "Opcoes".
 
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const Palette := preload("res://scripts/art/palette.gd")
 const GAME_SCENE_PATH := "res://scenes/main.tscn"
+const TITLE_DIR := "res://assets/ui/title/"
 
-const BUTTON_SIZE := Vector2(128, 20)
-const BUTTON_SEPARATION := 8
-const SECTION_SEPARATION := 12
-const ORNAMENT_SEPARATION := 6
-## Sombra do logotipo: deslocamento em px de tela (luz de cima-esquerda, PX-05).
-const LOGO_EDGE_OFFSET := Vector2(0, 2)
-const LOGO_SHADOW_OFFSET := Vector2(1, 4)
-const LOGO_OUTLINE := 2
-const FADE_IN_TIME := 0.3
-const FADE_OUT_TIME := 0.2
+const BUTTON_SIZE := Vector2(160, 26)
+const BUTTON_SEPARATION := 6
+## Margens do 9-patch dos botoes (assets/ui/title/button*.png).
+const BUTTON_PATCH := 8
+const ICON_GAP := 8
+const POINTER_GAP := 4
+const POINTER_SWAY := 2.0
+const FADE_IN_TIME := 0.6
+const FADE_OUT_TIME := 0.25
+const LOGO_DROP := 8.0
 
 @onready var _content: Control = $Center
-@onready var _title: Label = %Title
-@onready var _line_left: ColorRect = %LineLeft
-@onready var _line_right: ColorRect = %LineRight
+@onready var _logo: TextureRect = %Logo
 @onready var _version: Label = %Version
-@onready var _layout: VBoxContainer = %Layout
+@onready var _tagline: Label = %Tagline
+@onready var _pointer: TextureRect = %Pointer
 @onready var _buttons_box: VBoxContainer = %Buttons
-@onready var _panel: PanelContainer = %Panel
 @onready var _new_game: Button = %NewGameButton
 @onready var _continue: Button = %ContinueButton
 @onready var _options_button: Button = %OptionsButton
@@ -48,14 +45,17 @@ const FADE_OUT_TIME := 0.2
 
 var _leaving: bool = false
 var _options: OptionsMenu
+var _time: float = 0.0
 
 
 func _ready() -> void:
 	theme = UiTheme.shared()
 	_apply_style()
 	_continue.disabled = not _has_saved_game()
+	var icons := {_new_game: "icon_new", _continue: "icon_continue",
+		_options_button: "icon_options", _quit: "icon_quit"}
 	for button: Button in _menu_buttons():
-		_style_menu_button(button)
+		_style_menu_button(button, icons[button])
 	_new_game.pressed.connect(_on_new_game_pressed)
 	_continue.pressed.connect(_on_continue_pressed)
 	_quit.pressed.connect(_on_quit_pressed)
@@ -63,58 +63,87 @@ func _ready() -> void:
 	_setup_options()
 	_link_focus()
 	(_continue if not _continue.disabled else _new_game).grab_focus()
+	# Entrada: o conteudo surge e o logotipo desce para o lugar.
 	_content.modulate.a = 0.0
-	create_tween().tween_property(_content, "modulate:a", 1.0, FADE_IN_TIME)
+	var logo_rest := _logo.position
+	_logo.position.y -= LOGO_DROP
+	var tween := create_tween().set_parallel()
+	tween.tween_property(_content, "modulate:a", 1.0, FADE_IN_TIME)
+	tween.tween_property(_logo, "position", logo_rest, FADE_IN_TIME) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	MusicPlayer.request(self, &"menu")
 
 
+func _process(delta: float) -> void:
+	_time += delta
+	_place_pointer()
+
+
 func _apply_style() -> void:
-	_title.text = ProjectSettings.get_setting("application/config/name", "")
-	var logo := UiTheme.label_settings(UiTheme.ROLE_TITLE)
-	logo.font_size = UiTheme.FONT_SIZE_LOGO
-	logo.outline_size = LOGO_OUTLINE
-	logo.outline_color = Palette.TEXT_OUTLINE
-	# Relevo: borda de ouro escuro logo abaixo das letras + sombra de tinta.
-	logo.shadow_color = Palette.GOLD_SHADE
-	logo.shadow_offset = LOGO_EDGE_OFFSET
-	logo.shadow_size = 0
-	logo.add_stacked_shadow()
-	logo.set_stacked_shadow_color(0, Palette.TEXT_OUTLINE)
-	logo.set_stacked_shadow_offset(0, LOGO_SHADOW_OFFSET)
-	logo.set_stacked_shadow_outline_size(0, LOGO_OUTLINE)
-	_title.label_settings = logo
-	# Centro do painel em mosaico: esticado, o dither do 9-patch vira blocos.
-	var panel_box := UiTheme.panel_stylebox()
-	if panel_box != null:
-		panel_box.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
-		panel_box.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
-		_panel.add_theme_stylebox_override("panel", panel_box)
-	_line_left.color = Palette.UI_FRAME_LIGHT
-	_line_right.color = Palette.UI_FRAME_LIGHT
-	_layout.add_theme_constant_override("separation", SECTION_SEPARATION)
-	(_line_left.get_parent() as BoxContainer).add_theme_constant_override("separation", ORNAMENT_SEPARATION)
 	_buttons_box.add_theme_constant_override("separation", BUTTON_SEPARATION)
+	_pointer.texture = load(TITLE_DIR + "pointer.png") as Texture2D
 	var version: String = ProjectSettings.get_setting("application/config/version", "")
 	_version.visible = not version.is_empty()
 	_version.text = "v" + version
-	var footer := UiTheme.label_settings(UiTheme.ROLE_SMALL)
-	footer.outline_size = UiTheme.OUTLINE_OVER_WORLD
-	footer.outline_color = Palette.TEXT_OUTLINE
-	_version.label_settings = footer
+	for label: Label in [_version, _tagline]:
+		var footer := UiTheme.label_settings(UiTheme.ROLE_SMALL)
+		footer.font_color = Palette.TITLE_SNOW
+		footer.outline_size = UiTheme.OUTLINE_OVER_WORLD
+		footer.outline_color = Palette.TITLE_BUTTON_EDGE
+		label.label_settings = footer
+	var tagline: LabelSettings = _tagline.label_settings
+	tagline.font_color = Palette.GOLD_LIGHT
 
 
-## Botao do menu: estilos do tema + foco visivel igual ao hover.
-func _style_menu_button(button: Button) -> void:
-	UiTheme.style_button(button, UiTheme.FONT_SIZE_SECTION)
+func _button_box(file: String) -> StyleBoxTexture:
+	var box := StyleBoxTexture.new()
+	box.texture = load(TITLE_DIR + file + ".png") as Texture2D
+	box.texture_margin_left = BUTTON_PATCH
+	box.texture_margin_right = BUTTON_PATCH
+	box.texture_margin_top = BUTTON_PATCH
+	box.texture_margin_bottom = BUTTON_PATCH
+	box.content_margin_left = 14.0
+	box.content_margin_right = 10.0
+	return box
+
+
+## Botao do menu: placa azul-noite com icone; foco igual ao hover.
+func _style_menu_button(button: Button, icon_file: String) -> void:
+	UiTheme.style_button(button, UiTheme.FONT_SIZE_TITLE)
 	button.custom_minimum_size = BUTTON_SIZE
-	button.focus_mode = Control.FOCUS_NONE if button.disabled else Control.FOCUS_ALL
-	# O stylebox de foco e' desenhado por cima do normal: opaco, ele faz o
-	# botao focado ficar identico ao hover.
-	button.add_theme_stylebox_override("focus", UiTheme.make_button_box(Palette.BUTTON_HOVER))
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.icon = load(TITLE_DIR + icon_file + ".png") as Texture2D
+	button.add_theme_constant_override("h_separation", ICON_GAP)
+	button.add_theme_stylebox_override("normal", _button_box("button"))
+	button.add_theme_stylebox_override("hover", _button_box("button_hover"))
+	button.add_theme_stylebox_override("pressed", _button_box("button_hover"))
+	button.add_theme_stylebox_override("focus", _button_box("button_hover"))
+	button.add_theme_stylebox_override("disabled", _button_box("button_disabled"))
+	button.add_theme_color_override("font_color", Palette.TITLE_SNOW)
 	button.add_theme_color_override("font_focus_color", Palette.TEXT_GOLD)
+	button.add_theme_color_override("font_outline_color", Palette.TITLE_BUTTON_EDGE)
+	button.add_theme_constant_override("outline_size", UiTheme.OUTLINE_OVER_WORLD)
+	if button.disabled:
+		button.modulate = Palette.TEXT_DIM
+	button.focus_mode = Control.FOCUS_NONE if button.disabled else Control.FOCUS_ALL
 	button.mouse_entered.connect(func() -> void:
 		if not button.disabled and not _leaving:
 			button.grab_focus())
+
+
+## Seta dourada a esquerda do botao em foco, balancando de leve.
+func _place_pointer() -> void:
+	var focused: Button = null
+	for button: Button in _menu_buttons():
+		if button.has_focus():
+			focused = button
+	_pointer.visible = focused != null and _content.visible
+	if focused == null:
+		return
+	var rect := focused.get_global_rect()
+	var sway := roundf(POINTER_SWAY * sin(_time * 5.0))
+	_pointer.global_position = Vector2(rect.position.x - _pointer.size.x - POINTER_GAP + sway,
+		round(rect.get_center().y - _pointer.size.y / 2.0))
 
 
 ## Liga cima/baixo entre os botoes ativos, com volta do ultimo para o primeiro.
