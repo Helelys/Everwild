@@ -6,6 +6,8 @@ extends Control
 ## Cada linha da lista e' um item de `stock` (ids de ItemData) com icone, nome,
 ## preco (ItemData.buy_price), quantos o jogador tem e os botoes Comprar / x5.
 ## No hospital ha' uma faixa no alto com o parceiro, a vida dele e "Curar".
+## Quando a loja so' vende moveis, a lista vira uma vitrine rolavel de duas
+## colunas, com o desenho do movel no tamanho do jogo.
 ## As regras (moedas, espaco na mochila) ficam em buy() e heal(), usadas tambem
 ## pelos testes.
 
@@ -23,6 +25,11 @@ const ROW_HEIGHT := 24.0
 const HEAL_STRIP := 46.0
 const BUTTON_MARGIN := Vector2(4, 1)
 const BULK_AMOUNT := 5
+## Vitrine de moveis.
+const SHOWCASE_COLUMNS := 2
+const SHOWCASE_CARD := Vector2(134, 50)
+const SHOWCASE_HEIGHT := 208.0
+const SHOWCASE_PICTURE := Vector2(40, 47)
 
 var _inventory: Inventory
 var _economy: Economy
@@ -32,6 +39,7 @@ var _frame: Control
 var _title: Label
 var _coins: Label
 var _rows: Control
+var _scroll: ScrollContainer
 var _message: Label
 var _heal_strip: Control
 var _partner_sprite: TextureRect
@@ -93,6 +101,11 @@ func get_stock() -> Array[StringName]:
 	return _stock.duplicate()
 
 
+## True quando a loja mostra a vitrine de moveis.
+func is_showcase() -> bool:
+	return not _stock.is_empty() and _stock.all(FurnitureCatalog.has_piece)
+
+
 func get_message_text() -> String:
 	return _message.text if _message != null else ""
 
@@ -146,7 +159,8 @@ func _build(title: String) -> void:
 		remove_child(_frame)
 		_frame.queue_free()
 	var top := 24.0 + (HEAL_STRIP if _hospital else 0.0)
-	var height := top + ROW_HEIGHT * _stock.size() + 40.0
+	var showcase := is_showcase()
+	var height := top + (SHOWCASE_HEIGHT if showcase else ROW_HEIGHT * _stock.size()) + 40.0
 	_frame = BackpackUi.FrameArt.new()
 	_frame.name = "Frame"
 	_frame.divider_y = int(24.0 + HEAL_STRIP - 4.0) if _hospital else -1
@@ -182,9 +196,13 @@ func _build(title: String) -> void:
 	_rows.position = Vector2(12, top)
 	_rows.size = Vector2(FRAME_WIDTH - 24, ROW_HEIGHT * _stock.size())
 	_rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_frame.add_child(_rows)
-	for i in _stock.size():
-		_rows.add_child(_build_row(i, _stock[i]))
+	_scroll = null
+	if showcase:
+		_build_showcase(top, height)
+	else:
+		_frame.add_child(_rows)
+		for i in _stock.size():
+			_rows.add_child(_build_row(i, _stock[i]))
 	_message = BackpackUi.ink_label("MessageLabel", "", UiTheme.FONT_SIZE_SMALL, Palette.WOOD_SHADE)
 	_message.position = Vector2(12, height - 32)
 	_message.size = Vector2(FRAME_WIDTH - 24, 10)
@@ -195,6 +213,66 @@ func _build(title: String) -> void:
 	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_frame.add_child(footer)
 	_fit_buttons.call_deferred()
+
+
+## Vitrine: cartoes em duas colunas dentro de uma area rolavel (roda do mouse).
+func _build_showcase(top: float, height: float) -> void:
+	_scroll = ScrollContainer.new()
+	_scroll.name = "Showcase"
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.position = Vector2(10, top)
+	_frame.add_child(_scroll)
+	_scroll.size = Vector2(FRAME_WIDTH - 18, SHOWCASE_HEIGHT)
+	var lines := ceili(float(_stock.size()) / SHOWCASE_COLUMNS)
+	_rows.custom_minimum_size = Vector2(SHOWCASE_CARD.x * SHOWCASE_COLUMNS, SHOWCASE_CARD.y * lines)
+	_scroll.add_child(_rows)
+	for i in _stock.size():
+		_rows.add_child(_build_card(i, _stock[i]))
+	# Atalhos: a lista tem as camas primeiro e depois as cadeiras.
+	var first_seat := 0
+	while first_seat < _stock.size() and FurnitureCatalog.is_bed(_stock[first_seat]):
+		first_seat += 1
+	var jumps := {"Camas": 0, "Cadeiras": first_seat / SHOWCASE_COLUMNS}
+	var x := 12.0
+	for text: String in jumps:
+		var line: int = jumps[text]
+		var jump := _button("Jump%s" % text, text, func() -> void: _scroll.scroll_vertical = int(line * SHOWCASE_CARD.y))
+		jump.position = Vector2(x, height - 24)
+		jump.size = Vector2(56, 16)
+		_frame.add_child(jump)
+		x += 60.0
+
+
+func _build_card(index: int, item_id: StringName) -> Control:
+	var card := Control.new()
+	card.name = "Row_%s" % item_id
+	card.position = Vector2(index % SHOWCASE_COLUMNS, index / SHOWCASE_COLUMNS) * SHOWCASE_CARD
+	card.size = SHOWCASE_CARD
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var slot := BackpackUi.make_slot("Slot", SHOWCASE_PICTURE)
+	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(slot)
+	var picture := TextureRect.new()
+	picture.name = "Icon"
+	picture.texture = FurnitureCatalog.front_texture(item_id)
+	picture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	picture.size = SHOWCASE_PICTURE
+	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	slot.add_child(picture)
+	var name_label := BackpackUi.ink_label("NameLabel", ItemData.display_name(item_id), UiTheme.FONT_SIZE_SMALL)
+	name_label.position = Vector2(44, 1)
+	name_label.size = Vector2(88, 10)
+	card.add_child(name_label)
+	var info := BackpackUi.ink_label("InfoLabel", "", UiTheme.FONT_SIZE_SMALL, Palette.WOOD_SHADE)
+	info.position = Vector2(44, 13)
+	info.size = Vector2(88, 10)
+	card.add_child(info)
+	var buy_one := _button("BuyButton", "Comprar", func() -> void: buy(item_id, 1))
+	buy_one.position = Vector2(44, 27)
+	buy_one.size = Vector2(60, 16)
+	card.add_child(buy_one)
+	return card
 
 
 func _build_heal_strip() -> void:
@@ -303,10 +381,13 @@ func _refresh() -> void:
 			var item_id := StringName(String(row.name).trim_prefix("Row_"))
 			var price := ItemData.buy_price(item_id)
 			var owned := _inventory.get_count(item_id) if _inventory != null else 0
-			(row.get_node("InfoLabel") as Label).text = "%d moedas   Voce tem: %d" % [price, owned]
+			(row.get_node("InfoLabel") as Label).text = ("%d moedas  Tem: %d" if _scroll != null
+				else "%d moedas   Voce tem: %d") % [price, owned]
 			var can_buy := price > 0 and coins >= price and _inventory != null and _inventory.space_for(item_id) > 0
 			(row.get_node("BuyButton") as Button).disabled = not can_buy
-			(row.get_node("BuyBulkButton") as Button).disabled = not can_buy
+			var bulk := row.get_node_or_null("BuyBulkButton") as Button
+			if bulk != null:
+				bulk.disabled = not can_buy
 	if _heal_strip != null:
 		var monster := GameState.get_selected_monster()
 		_partner_sprite.texture = monster.sprite if monster != null else null

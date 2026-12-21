@@ -1,6 +1,6 @@
 class_name Chest
 extends StaticBody2D
-## Bau de guardar itens (fica na cabana da fazenda).
+## Bau de guardar itens: o da cabana e os que o jogador cria no craft.
 ##
 ## O jogador chega perto, olha para o bau e pressiona E (acao "interact"): o
 ## bau abre (quadro 1 do sprite) e anuncia o pedido pelo sinal
@@ -28,14 +28,18 @@ const FRAME_OPEN := 1
 ## Itens que o bau ja' traz no comeco da partida (id do catalogo -> quantidade).
 ## O bau da cabana guarda as ferramentas: machado, picareta e regador.
 @export var starting_items: Dictionary = {}
+## Bau do craft (PlaceableCatalog); vazio = o desenho da propria cena.
+@export var item_id: StringName = &""
 
 var _player: Node2D
 var _open := false
 
 
 func _ready() -> void:
-	for item_id: StringName in starting_items:
-		storage.add_item(item_id, int(starting_items[item_id]))
+	for id: StringName in starting_items:
+		storage.add_item(id, int(starting_items[id]))
+	if PlaceableCatalog.has_placeable(item_id):
+		PlaceableCatalog.dress_sprite(_sprite, item_id)
 	_player = get_tree().get_first_node_in_group(PLAYER_GROUP) as Node2D
 	set_open(false)
 	_update_prompt()

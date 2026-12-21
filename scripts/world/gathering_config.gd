@@ -27,6 +27,9 @@ extends Resource
 ## Quanta madeira cai (sorteio inclusivo).
 @export var wood_min: int = 3
 @export var wood_max: int = 5
+## Sementes que cada arvore derrubada deixa e noites para a muda virar arvore.
+@export var seeds_per_tree: int = 1
+@export var sapling_days: int = 3
 ## Duracao do golpe com o corpo inteiro (s); o impacto e' o 3o quadro da
 ## animacao (tools/player_swing_art.gd).
 @export var swing_duration: float = 0.45

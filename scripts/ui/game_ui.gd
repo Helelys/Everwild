@@ -3,8 +3,8 @@ extends CanvasLayer
 ## painel de rubis de almas, painel do bau e tela de selecao inicial do monstro.
 ##
 ## Faz a ponte entre a interface e os sistemas: escuta o saldo de economy.gd e
-## o bau de almas (SoulInventory), mostra/oculta os paineis (I abre/fecha o
-## inventario; R abre/fecha os rubis de almas; Esc fecha paineis) e abre a
+## o bau de almas (SoulInventory), mostra/oculta os paineis (I ou Esc abrem o
+## inventario, com as abas; R abre os rubis de almas; Esc fecha paineis) e abre a
 ## venda quando a caixa de vendas pede (sinal interaction_requested). A
 ## selecao inicial e' aberta por main.gd em uma nova partida: enquanto ela
 ## esta aberta, o teclado do mundo fica bloqueado e o sinal monster_selected
@@ -26,6 +26,9 @@ const DialogBoxScript := preload("res://scripts/ui/dialog_box.gd")
 const SmithPanelScript := preload("res://scripts/ui/smith_panel.gd")
 const ShopPanelScript := preload("res://scripts/ui/shop_panel.gd")
 const AchievementsPanelScript := preload("res://scripts/ui/achievements_panel.gd")
+const CraftPanelScript := preload("res://scripts/ui/craft_panel.gd")
+const SystemPanelScript := preload("res://scripts/ui/system_panel.gd")
+const PLAYER_GROUP: StringName = &"player"
 const TOGGLE_INVENTORY_ACTION: StringName = &"toggle_inventory"
 const TOGGLE_SOULS_ACTION: StringName = &"toggle_souls"
 const CANCEL_ACTION: StringName = &"ui_cancel"
@@ -53,6 +56,9 @@ var _shop_panel: Control
 var _smith_panel: Control
 ## Aba de conquistas da mochila (por codigo).
 var _achievements_panel: Control
+## Abas de craft (tambem usada pela bancada) e do menu (por codigo).
+var _craft_panel: Control
+var _system_panel: Control
 
 
 func _ready() -> void:
@@ -82,6 +88,14 @@ func _ready() -> void:
 	_achievements_panel.name = "AchievementsPanel"
 	add_child(_achievements_panel)
 	_achievements_panel.connect(&"tab_requested", _on_tab_requested)
+	_craft_panel = CraftPanelScript.new()
+	_craft_panel.name = "CraftPanel"
+	add_child(_craft_panel)
+	_craft_panel.connect(&"tab_requested", _on_tab_requested)
+	_system_panel = SystemPanelScript.new()
+	_system_panel.name = "SystemPanel"
+	add_child(_system_panel)
+	_system_panel.connect(&"tab_requested", _on_tab_requested)
 	_dialog_box = DialogBoxScript.new()
 	_dialog_box.name = "DialogBox"
 	add_child(_dialog_box)
@@ -107,6 +121,7 @@ func bind(inventory: Inventory, economy: Economy, soul_inventory: SoulInventory 
 	_soul_inventory = soul_inventory if soul_inventory != null else GameState.get_soul_inventory()
 	_totem_panel.bind(_inventory, _soul_inventory)
 	_shop_panel.bind(_inventory, _economy)
+	_craft_panel.bind(_inventory)
 	if _soul_panel.has_method("bind_items"):
 		_soul_panel.call("bind_items", _inventory)
 	if not _soul_inventory.changed.is_connected(_on_souls_changed):
@@ -267,13 +282,16 @@ func get_monster_selection() -> Control:
 ## True quando algum painel sobreposto (inventario/venda/almas) esta aberto.
 func is_panel_open() -> bool:
 	return is_inventory_open() or is_sell_panel_open() or is_soul_panel_open() or is_chest_panel_open() \
-		or is_totem_panel_open() or is_dialog_open() or is_shop_panel_open() or _smith_panel.is_open() or is_achievements_panel_open()
+		or is_totem_panel_open() or is_dialog_open() or is_shop_panel_open() or _smith_panel.is_open() or is_achievements_panel_open() \
+		or is_craft_panel_open() or is_system_panel_open()
 
 
 func toggle_inventory() -> void:
 	if not _inventory_panel.is_open():
 		_soul_panel.close()
 		_achievements_panel.close()
+		_craft_panel.close()
+		_system_panel.close()
 		_refresh_summary()
 	_inventory_panel.toggle()
 
@@ -282,6 +300,10 @@ func toggle_inventory() -> void:
 func _on_tab_requested(tab: StringName) -> void:
 	if tab == &"achievements":
 		open_achievements_panel()
+	elif tab == &"craft":
+		open_craft_panel()
+	elif tab == &"system":
+		open_system_panel()
 	elif tab == &"monsters":
 		open_soul_panel()
 	elif not _inventory_panel.is_open():
@@ -301,8 +323,7 @@ func open_soul_panel() -> void:
 	if _soul_panel == null or _soul_panel.is_open():
 		return
 	_inventory_panel.close()
-	_sell_panel.close()
-	_achievements_panel.close()
+	close_panels()
 	_soul_panel.open()
 
 
@@ -328,9 +349,7 @@ func get_soul_panel() -> Control:
 
 ## Aba de conquistas (pelas abas da mochila).
 func open_achievements_panel() -> void:
-	_inventory_panel.close()
-	_sell_panel.close()
-	close_soul_panel()
+	close_panels()
 	_achievements_panel.open()
 
 
@@ -340,6 +359,41 @@ func is_achievements_panel_open() -> bool:
 
 func get_achievements_panel() -> Control:
 	return _achievements_panel
+
+
+## Craft: a aba do menu ou, com `bench`, a bancada de trabalho.
+func open_craft_panel(bench: Workbench = null) -> void:
+	close_panels()
+	_craft_panel.open(bench)
+
+
+func is_craft_panel_open() -> bool:
+	return _craft_panel != null and _craft_panel.is_open()
+
+
+func get_craft_panel() -> Control:
+	return _craft_panel
+
+
+## Aba do menu (opcoes, tela inicial, sair).
+func open_system_panel() -> void:
+	close_panels()
+	_system_panel.open()
+
+
+func is_system_panel_open() -> bool:
+	return _system_panel != null and _system_panel.is_open()
+
+
+func get_system_panel() -> Control:
+	return _system_panel
+
+
+## Esc no mapa abre a mochila, menos quando o jogador esta' preso (batalha,
+## dormindo, conversa).
+func _can_open_menu() -> bool:
+	var player := get_tree().get_first_node_in_group(PLAYER_GROUP)
+	return player == null or not player.has_method("is_control_enabled") or bool(player.call("is_control_enabled"))
 
 
 ## Aviso de conquista nova na HUD.
@@ -355,6 +409,8 @@ func close_panels() -> void:
 	_sell_panel.close()
 	close_soul_panel()
 	_achievements_panel.close()
+	_craft_panel.close()
+	_system_panel.close()
 	_chest_panel.close()
 	_totem_panel.close()
 	if _shop_panel != null:
@@ -436,9 +492,24 @@ func _input(event: InputEvent) -> void:
 		elif event.is_action_pressed(TOGGLE_INVENTORY_ACTION) or event.is_action_pressed(TOGGLE_SOULS_ACTION):
 			get_viewport().set_input_as_handled()
 		return
-	if _achievements_panel.is_open():
+	# A tela de opcoes trata o proprio teclado; o resto nao vaza para o mundo.
+	if is_system_panel_open() and _system_panel.is_options_open():
+		if event.is_action_pressed(CANCEL_ACTION):
+			(_system_panel.get_node("OptionsMenu") as OptionsMenu).close()
+			get_viewport().set_input_as_handled()
+		elif event.is_action_pressed(TOGGLE_INVENTORY_ACTION) or event.is_action_pressed(TOGGLE_SOULS_ACTION) \
+				or event.is_action_pressed(INTERACT_ACTION):
+			get_viewport().set_input_as_handled()
+		return
+	if is_craft_panel_open() and _craft_panel.is_at_table() and event.is_action_pressed(INTERACT_ACTION):
+		_craft_panel.close()
+		get_viewport().set_input_as_handled()
+		return
+	if _achievements_panel.is_open() or is_craft_panel_open() or is_system_panel_open():
 		if event.is_action_pressed(CANCEL_ACTION):
 			_achievements_panel.close()
+			_craft_panel.close()
+			_system_panel.close()
 			get_viewport().set_input_as_handled()
 		elif event.is_action_pressed(TOGGLE_INVENTORY_ACTION):
 			toggle_inventory()
@@ -468,7 +539,8 @@ func _input(event: InputEvent) -> void:
 		toggle_soul_panel()
 		get_viewport().set_input_as_handled()
 		return
-	if event.is_action_pressed(TOGGLE_INVENTORY_ACTION):
+	if event.is_action_pressed(TOGGLE_INVENTORY_ACTION) \
+			or (event.is_action_pressed(CANCEL_ACTION) and not is_panel_open() and _can_open_menu()):
 		toggle_inventory()
 		get_viewport().set_input_as_handled()
 

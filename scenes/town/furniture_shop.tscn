@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/town/furniture_shop.png" id="1_8rfn6"]
+[ext_resource type="PackedScene" path="res://scenes/world/door.tscn" id="2_wtlot"]
+[ext_resource type="Script" path="res://scripts/world/region_exit.gd" id="3_py13f"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_nwiq3"]
+size = Vector2(80, 36)
+
+[node name="FurnitureShop" type="StaticBody2D" unique_id=717018795]
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1014958880]
+texture = ExtResource("1_8rfn6")
+offset = Vector2(0, -45)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2104934804]
+position = Vector2(0, -18)
+shape = SubResource("RectangleShape2D_nwiq3")
+
+[node name="Door" type="StaticBody2D" parent="." unique_id=1559313309 groups=["region_exits"] instance=ExtResource("2_wtlot")]
+position = Vector2(12, 2)
+collision_layer = 0
+collision_mask = 0
+script = ExtResource("3_py13f")
+target_region = &"furniture_shop"
+target_spawn = &"from_town"
+
+[node name="SignLabel" type="Label" parent="." unique_id=982056268]
+offset_left = -12.0
+offset_top = -48.5
+offset_right = 52.0
+offset_bottom = -22.5
+theme_override_font_sizes/font_size = 6
+theme_override_colors/font_color = Color(0.2901961, 0.18431373, 0.10980392, 1)
+text = "MOVEIS"
+horizontal_alignment = 1
+vertical_alignment = 1

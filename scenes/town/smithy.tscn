@@ -10,14 +10,14 @@ size = Vector2(88, 36)
 [sub_resource type="Gradient" id="Gradient_5kwpt"]
 colors = PackedColorArray(0.9607843, 0.9490196, 0.9019608, 0.55, 0.6901961, 0.7137255, 0.7411765, 0)
 
-[node name="Smithy" type="StaticBody2D" unique_id=825242649]
+[node name="Smithy" type="StaticBody2D" unique_id=2071628412]
 collision_mask = 0
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=422209930]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=299571914]
 texture = ExtResource("1_hhtlr")
 offset = Vector2(0, -45)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=288934617]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=500350430]
 position = Vector2(0, -18)
 shape = SubResource("RectangleShape2D_yc36g")
 
@@ -29,7 +29,7 @@ script = ExtResource("3_8xtkf")
 target_region = &"smithy"
 target_spawn = &"from_town"
 
-[node name="SignLabel" type="Label" parent="." unique_id=813572414]
+[node name="SignLabel" type="Label" parent="." unique_id=871194914]
 offset_left = -18.0
 offset_top = -48.0
 offset_right = 46.0
@@ -40,7 +40,7 @@ text = "FERREIRO"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Smoke" type="CPUParticles2D" parent="." unique_id=198385487]
+[node name="Smoke" type="CPUParticles2D" parent="." unique_id=344333289]
 position = Vector2(-29, -90)
 amount = 10
 lifetime = 3.2

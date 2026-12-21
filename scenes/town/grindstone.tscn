@@ -5,13 +5,13 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_vlw3a"]
 size = Vector2(20, 8)
 
-[node name="Grindstone" type="StaticBody2D" unique_id=173006309]
+[node name="Grindstone" type="StaticBody2D" unique_id=1442985771]
 collision_mask = 0
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=1725232105]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=106016091]
 texture = ExtResource("1_mfv53")
 offset = Vector2(0, -13)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=382542509]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=218942616]
 position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_vlw3a")

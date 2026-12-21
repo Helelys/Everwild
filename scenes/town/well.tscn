@@ -5,13 +5,13 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_oliud"]
 size = Vector2(26, 10)
 
-[node name="Well" type="StaticBody2D" unique_id=978643619]
+[node name="Well" type="StaticBody2D" unique_id=639772602]
 collision_mask = 0
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=1403002339]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=109152040]
 texture = ExtResource("1_jctv4")
 offset = Vector2(0, -20)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=830210242]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2048219556]
 position = Vector2(0, -5)
 shape = SubResource("RectangleShape2D_oliud")

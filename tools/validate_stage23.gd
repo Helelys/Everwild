@@ -9,6 +9,7 @@ const DOORS: Array = [
 	[&"town", &"shop", &"from_town"],
 	[&"town", &"smithy", &"from_town"],
 	[&"town", &"hospital", &"from_town"],
+	[&"town", &"furniture_shop", &"from_town"],
 	[&"town", &"house_a", &"from_town"],
 	[&"town", &"house_b", &"from_town"],
 	[&"town", &"house_c", &"from_town"],

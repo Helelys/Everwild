@@ -1,113 +1,125 @@
 [gd_scene format=4]
 
-[ext_resource type="Script" path="res://scripts/world/region_base.gd" id="1_pihs2"]
-[ext_resource type="TileSet" path="res://assets/environment/cabin_tileset.tres" id="2_u8srm"]
-[ext_resource type="Texture2D" path="res://assets/objects/rug.png" id="3_68xem"]
-[ext_resource type="PackedScene" path="res://scenes/world/props/bed.tscn" id="4_08vdw"]
-[ext_resource type="Script" path="res://scripts/objects/bed.gd" id="5_qify4"]
-[ext_resource type="PackedScene" path="res://scenes/world/props/table.tscn" id="6_7f44o"]
-[ext_resource type="PackedScene" path="res://scenes/town/shelf_books.tscn" id="7_ooghs"]
-[ext_resource type="PackedScene" path="res://scenes/town/plant.tscn" id="8_67rg0"]
-[ext_resource type="PackedScene" path="res://scenes/characters/npc.tscn" id="9_1qfhp"]
-[ext_resource type="Script" path="res://scripts/npc/npc.gd" id="10_g2i51"]
-[ext_resource type="SpriteFrames" path="res://assets/characters/npc/rosa_frames.tres" id="11_7ovlt"]
-[ext_resource type="PackedScene" path="res://scenes/world/door.tscn" id="12_hyic3"]
-[ext_resource type="Script" path="res://scripts/world/region_exit.gd" id="13_w8rxs"]
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_jho1m"]
-size = Vector2(224, 32)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_a67at"]
-size = Vector2(16, 160)
+[ext_resource type="Script" path="res://scripts/world/region_base.gd" id="1_u8srm"]
+[ext_resource type="TileSet" path="res://assets/environment/cabin_tileset.tres" id="2_68xem"]
+[ext_resource type="Texture2D" path="res://assets/objects/rug.png" id="3_08vdw"]
+[ext_resource type="PackedScene" path="res://scenes/world/props/bed.tscn" id="4_qify4"]
+[ext_resource type="Script" path="res://scripts/objects/bed.gd" id="5_7f44o"]
+[ext_resource type="PackedScene" path="res://scenes/world/props/table.tscn" id="6_ooghs"]
+[ext_resource type="PackedScene" path="res://scenes/town/shelf_books.tscn" id="7_67rg0"]
+[ext_resource type="PackedScene" path="res://scenes/town/plant.tscn" id="8_1qfhp"]
+[ext_resource type="PackedScene" path="res://scenes/characters/npc.tscn" id="9_g2i51"]
+[ext_resource type="Script" path="res://scripts/npc/npc.gd" id="10_7ovlt"]
+[ext_resource type="SpriteFrames" path="res://assets/characters/npc/rosa_frames.tres" id="11_hyic3"]
+[ext_resource type="SpriteFrames" path="res://assets/characters/npc/lia_frames.tres" id="12_w8rxs"]
+[ext_resource type="PackedScene" path="res://scenes/world/door.tscn" id="13_jho1m"]
+[ext_resource type="Script" path="res://scripts/world/region_exit.gd" id="14_a67at"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_2uva7"]
-size = Vector2(16, 160)
+size = Vector2(224, 32)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_j3q0t"]
+size = Vector2(16, 160)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fqvea"]
+size = Vector2(16, 160)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_s1ink"]
 size = Vector2(224, 16)
 
-[node name="HouseAInterior" type="Node2D" unique_id=553482811]
-script = ExtResource("1_pihs2")
+[node name="HouseAInterior" type="Node2D" unique_id=87670170]
+script = ExtResource("1_u8srm")
 region_id = &"house_a"
 
-[node name="Ground" type="TileMapLayer" parent="." unique_id=201827098]
+[node name="Ground" type="TileMapLayer" parent="." unique_id=1621094]
 tile_map_data = PackedByteArray("AAAAAAAAAAAFAAAAAAABAAAAAAAFAAAAAAACAAAAAAAFAAAAAAADAAAAAAAFAAAAAAAEAAAAAAAFAAAAAAAFAAAAAAAFAAAAAAAGAAAAAAAFAAAAAAAHAAAAAAAFAAAAAAAIAAAAAAAFAAAAAAAJAAAAAAAFAAAAAAAKAAAAAAAFAAAAAAALAAAAAAAFAAAAAAAMAAAAAAAFAAAAAAANAAAAAAAFAAAAAAAOAAAAAAAFAAAAAAAPAAAAAAAFAAAAAAAQAAAAAAAFAAAAAAARAAAAAAAFAAAAAAASAAAAAAAFAAAAAAATAAAAAAAFAAAAAAAAAAEAAAAFAAAAAAABAAEAAAAFAAAAAAACAAEAAAAFAAAAAAADAAEAAAAEAAAAAAAEAAEAAAAEAAAAAAAFAAEAAAAEAAAAAAAGAAEAAAAEAAAAAAAHAAEAAAAEAAAAAAAIAAEAAAAEAAAAAAAJAAEAAAAEAAAAAAAKAAEAAAAEAAAAAAALAAEAAAAEAAAAAAAMAAEAAAAEAAAAAAANAAEAAAAEAAAAAAAOAAEAAAAEAAAAAAAPAAEAAAAEAAAAAAAQAAEAAAAEAAAAAAARAAEAAAAFAAAAAAASAAEAAAAFAAAAAAATAAEAAAAFAAAAAAAAAAIAAAAFAAAAAAABAAIAAAAFAAAAAAACAAIAAAAFAAAAAAADAAIAAAAEAAAAAAAEAAIAAAACAAAAAAAFAAIAAAACAAAAAAAGAAIAAAADAAAAAAAHAAIAAAACAAAAAAAIAAIAAAACAAAAAAAJAAIAAAACAAAAAAAKAAIAAAACAAAAAAALAAIAAAACAAAAAAAMAAIAAAACAAAAAAANAAIAAAADAAAAAAAOAAIAAAACAAAAAAAPAAIAAAACAAAAAAAQAAIAAAAEAAAAAAARAAIAAAAFAAAAAAASAAIAAAAFAAAAAAATAAIAAAAFAAAAAAAAAAMAAAAFAAAAAAABAAMAAAAFAAAAAAACAAMAAAAFAAAAAAADAAMAAAAEAAAAAAAEAAMAAAAAAAAAAAAFAAMAAAAAAAAAAAAGAAMAAAABAAAAAAAHAAMAAAAAAAAAAAAIAAMAAAAAAAAAAAAJAAMAAAAAAAAAAAAKAAMAAAAAAAAAAAALAAMAAAABAAAAAAAMAAMAAAAAAAAAAAANAAMAAAAAAAAAAAAOAAMAAAAAAAAAAAAPAAMAAAAAAAAAAAAQAAMAAAAEAAAAAAARAAMAAAAFAAAAAAASAAMAAAAFAAAAAAATAAMAAAAFAAAAAAAAAAQAAAAFAAAAAAABAAQAAAAFAAAAAAACAAQAAAAFAAAAAAADAAQAAAAEAAAAAAAEAAQAAAAAAAAAAAAFAAQAAAAAAAAAAAAGAAQAAAAAAAAAAAAHAAQAAAAAAAAAAAAIAAQAAAABAAAAAAAJAAQAAAAAAAAAAAAKAAQAAAAAAAAAAAALAAQAAAAAAAAAAAAMAAQAAAAAAAAAAAANAAQAAAABAAAAAAAOAAQAAAAAAAAAAAAPAAQAAAAAAAAAAAAQAAQAAAAEAAAAAAARAAQAAAAFAAAAAAASAAQAAAAFAAAAAAATAAQAAAAFAAAAAAAAAAUAAAAFAAAAAAABAAUAAAAFAAAAAAACAAUAAAAFAAAAAAADAAUAAAAEAAAAAAAEAAUAAAAAAAAAAAAFAAUAAAABAAAAAAAGAAUAAAAAAAAAAAAHAAUAAAAAAAAAAAAIAAUAAAAAAAAAAAAJAAUAAAAAAAAAAAAKAAUAAAABAAAAAAALAAUAAAAAAAAAAAAMAAUAAAAAAAAAAAANAAUAAAAAAAAAAAAOAAUAAAAAAAAAAAAPAAUAAAABAAAAAAAQAAUAAAAEAAAAAAARAAUAAAAFAAAAAAASAAUAAAAFAAAAAAATAAUAAAAFAAAAAAAAAAYAAAAFAAAAAAABAAYAAAAFAAAAAAACAAYAAAAFAAAAAAADAAYAAAAEAAAAAAAEAAYAAAAAAAAAAAAFAAYAAAAAAAAAAAAGAAYAAAAAAAAAAAAHAAYAAAABAAAAAAAIAAYAAAAAAAAAAAAJAAYAAAAAAAAAAAAKAAYAAAAAAAAAAAALAAYAAAAAAAAAAAAMAAYAAAABAAAAAAANAAYAAAAAAAAAAAAOAAYAAAAAAAAAAAAPAAYAAAAAAAAAAAAQAAYAAAAEAAAAAAARAAYAAAAFAAAAAAASAAYAAAAFAAAAAAATAAYAAAAFAAAAAAAAAAcAAAAFAAAAAAABAAcAAAAFAAAAAAACAAcAAAAFAAAAAAADAAcAAAAEAAAAAAAEAAcAAAABAAAAAAAFAAcAAAAAAAAAAAAGAAcAAAAAAAAAAAAHAAcAAAAAAAAAAAAIAAcAAAAAAAAAAAAJAAcAAAABAAAAAAAKAAcAAAAAAAAAAAALAAcAAAAAAAAAAAAMAAcAAAAAAAAAAAANAAcAAAAAAAAAAAAOAAcAAAABAAAAAAAPAAcAAAAAAAAAAAAQAAcAAAAEAAAAAAARAAcAAAAFAAAAAAASAAcAAAAFAAAAAAATAAcAAAAFAAAAAAAAAAgAAAAFAAAAAAABAAgAAAAFAAAAAAACAAgAAAAFAAAAAAADAAgAAAAEAAAAAAAEAAgAAAAAAAAAAAAFAAgAAAAAAAAAAAAGAAgAAAABAAAAAAAHAAgAAAAAAAAAAAAIAAgAAAAAAAAAAAAJAAgAAAAAAAAAAAAKAAgAAAAAAAAAAAALAAgAAAABAAAAAAAMAAgAAAAAAAAAAAANAAgAAAAAAAAAAAAOAAgAAAAAAAAAAAAPAAgAAAAAAAAAAAAQAAgAAAAEAAAAAAARAAgAAAAFAAAAAAASAAgAAAAFAAAAAAATAAgAAAAFAAAAAAAAAAkAAAAFAAAAAAABAAkAAAAFAAAAAAACAAkAAAAFAAAAAAADAAkAAAAEAAAAAAAEAAkAAAAAAAAAAAAFAAkAAAAAAAAAAAAGAAkAAAAAAAAAAAAHAAkAAAAAAAAAAAAIAAkAAAABAAAAAAAJAAkAAAAAAAAAAAAKAAkAAAAAAAAAAAALAAkAAAAAAAAAAAAMAAkAAAAAAAAAAAANAAkAAAABAAAAAAAOAAkAAAAAAAAAAAAPAAkAAAAAAAAAAAAQAAkAAAAEAAAAAAARAAkAAAAFAAAAAAASAAkAAAAFAAAAAAATAAkAAAAFAAAAAAAAAAoAAAAFAAAAAAABAAoAAAAFAAAAAAACAAoAAAAFAAAAAAADAAoAAAAEAAAAAAAEAAoAAAAEAAAAAAAFAAoAAAAEAAAAAAAGAAoAAAAEAAAAAAAHAAoAAAAEAAAAAAAIAAoAAAAEAAAAAAAJAAoAAAAGAAAAAAAKAAoAAAAGAAAAAAALAAoAAAAEAAAAAAAMAAoAAAAEAAAAAAANAAoAAAAEAAAAAAAOAAoAAAAEAAAAAAAPAAoAAAAEAAAAAAAQAAoAAAAEAAAAAAARAAoAAAAFAAAAAAASAAoAAAAFAAAAAAATAAoAAAAFAAAAAAAAAAsAAAAFAAAAAAABAAsAAAAFAAAAAAACAAsAAAAFAAAAAAADAAsAAAAFAAAAAAAEAAsAAAAFAAAAAAAFAAsAAAAFAAAAAAAGAAsAAAAFAAAAAAAHAAsAAAAFAAAAAAAIAAsAAAAFAAAAAAAJAAsAAAAFAAAAAAAKAAsAAAAFAAAAAAALAAsAAAAFAAAAAAAMAAsAAAAFAAAAAAANAAsAAAAFAAAAAAAOAAsAAAAFAAAAAAAPAAsAAAAFAAAAAAAQAAsAAAAFAAAAAAARAAsAAAAFAAAAAAASAAsAAAAFAAAAAAATAAsAAAAFAAAAAAA=")
-tile_set = ExtResource("2_u8srm")
+tile_set = ExtResource("2_68xem")
 
-[node name="FloorDecor" type="Node2D" parent="." unique_id=1064663812]
+[node name="FloorDecor" type="Node2D" parent="." unique_id=1614478383]
 
-[node name="Rug" type="Sprite2D" parent="FloorDecor" unique_id=271185670]
+[node name="Rug" type="Sprite2D" parent="FloorDecor" unique_id=1998211980]
 position = Vector2(160, 104)
-texture = ExtResource("3_68xem")
+texture = ExtResource("3_08vdw")
 
-[node name="Entities" type="Node2D" parent="." unique_id=339075177]
+[node name="Entities" type="Node2D" parent="." unique_id=2071302147]
 y_sort_enabled = true
 
-[node name="Bed" type="StaticBody2D" parent="Entities" unique_id=1467217043 instance=ExtResource("4_08vdw")]
+[node name="Bed" type="StaticBody2D" parent="Entities" unique_id=1467217043 instance=ExtResource("4_qify4")]
 position = Vector2(72, 82)
 collision_mask = 0
-script = ExtResource("5_qify4")
+script = ExtResource("5_7f44o")
 
-[node name="Table" type="StaticBody2D" parent="Entities" unique_id=2057972766 instance=ExtResource("6_7f44o")]
+[node name="Table" type="StaticBody2D" parent="Entities" unique_id=2057972766 instance=ExtResource("6_ooghs")]
 position = Vector2(160, 112)
 collision_mask = 0
 
-[node name="Shelf" type="StaticBody2D" parent="Entities" unique_id=567010240 instance=ExtResource("7_ooghs")]
+[node name="Shelf" type="StaticBody2D" parent="Entities" unique_id=334599604 instance=ExtResource("7_67rg0")]
 position = Vector2(232, 64)
 collision_mask = 0
 
-[node name="PlantLeft" type="StaticBody2D" parent="Entities" unique_id=2070683667 instance=ExtResource("8_67rg0")]
+[node name="PlantLeft" type="StaticBody2D" parent="Entities" unique_id=43666489 instance=ExtResource("8_1qfhp")]
 position = Vector2(72, 150)
 collision_mask = 0
 
-[node name="PlantRight" type="StaticBody2D" parent="Entities" unique_id=681580236 instance=ExtResource("8_67rg0")]
+[node name="PlantRight" type="StaticBody2D" parent="Entities" unique_id=1820488742 instance=ExtResource("8_1qfhp")]
 position = Vector2(248, 150)
 collision_mask = 0
 
-[node name="Npc_Rosa" type="StaticBody2D" parent="Entities" unique_id=914884374 instance=ExtResource("9_1qfhp")]
+[node name="Npc_Rosa" type="StaticBody2D" parent="Entities" unique_id=441384394 instance=ExtResource("9_g2i51")]
 position = Vector2(216, 112)
 collision_mask = 0
-script = ExtResource("10_g2i51")
+script = ExtResource("10_7ovlt")
 npc_name = "Dona Rosa"
 lines = PackedStringArray("Bom dia! Eu cuido das flores da praca.", "Dizem que de noite aparecem Lumons diferentes na floresta...")
 lines_after = PackedStringArray()
-frames = ExtResource("11_7ovlt")
+frames = ExtResource("11_hyic3")
+routine_id = &"rosa"
 
-[node name="ExitToTown" type="StaticBody2D" parent="Entities" unique_id=1559313309 groups=["region_exits"] instance=ExtResource("12_hyic3")]
+[node name="Npc_Lia" type="StaticBody2D" parent="Entities" unique_id=1497428208 instance=ExtResource("9_g2i51")]
+position = Vector2(112, 128)
+collision_mask = 0
+script = ExtResource("10_7ovlt")
+npc_name = "Lia"
+lines = PackedStringArray("Adoro o barulho da fonte da praca! Da\' ate para encher o regador nela.", "A floresta fica ao sul da sua fazenda. Cuidado no capim alto!")
+lines_after = PackedStringArray()
+frames = ExtResource("12_w8rxs")
+routine_id = &"lia"
+
+[node name="ExitToTown" type="StaticBody2D" parent="Entities" unique_id=1559313309 groups=["region_exits"] instance=ExtResource("13_jho1m")]
 position = Vector2(160, 166)
 collision_layer = 0
 collision_mask = 0
-script = ExtResource("13_w8rxs")
+script = ExtResource("14_a67at")
 target_region = &"town"
 target_spawn = &"from_house_a"
 walk_through = true
 trigger_size = Vector2(28, 18)
 
-[node name="Walls" type="StaticBody2D" parent="." unique_id=30349894]
+[node name="Walls" type="StaticBody2D" parent="." unique_id=2125035475]
 collision_mask = 0
 
-[node name="Wall0" type="CollisionShape2D" parent="Walls" unique_id=223889798]
+[node name="Wall0" type="CollisionShape2D" parent="Walls" unique_id=1806369347]
 position = Vector2(160, 32)
-shape = SubResource("RectangleShape2D_jho1m")
-
-[node name="Wall1" type="CollisionShape2D" parent="Walls" unique_id=1776623173]
-position = Vector2(56, 96)
-shape = SubResource("RectangleShape2D_a67at")
-
-[node name="Wall2" type="CollisionShape2D" parent="Walls" unique_id=1369272064]
-position = Vector2(264, 96)
 shape = SubResource("RectangleShape2D_2uva7")
 
-[node name="Wall3" type="CollisionShape2D" parent="Walls" unique_id=1784581903]
-position = Vector2(160, 168)
+[node name="Wall1" type="CollisionShape2D" parent="Walls" unique_id=475735089]
+position = Vector2(56, 96)
 shape = SubResource("RectangleShape2D_j3q0t")
 
-[node name="Spawns" type="Node2D" parent="." unique_id=1553970459]
+[node name="Wall2" type="CollisionShape2D" parent="Walls" unique_id=1204741982]
+position = Vector2(264, 96)
+shape = SubResource("RectangleShape2D_fqvea")
 
-[node name="default" type="Marker2D" parent="Spawns" unique_id=6881484]
+[node name="Wall3" type="CollisionShape2D" parent="Walls" unique_id=1895824661]
+position = Vector2(160, 168)
+shape = SubResource("RectangleShape2D_s1ink")
+
+[node name="Spawns" type="Node2D" parent="." unique_id=1560475286]
+
+[node name="default" type="Marker2D" parent="Spawns" unique_id=1766255504]
 position = Vector2(160, 152)
 rotation = -1.5707964
 
-[node name="from_town" type="Marker2D" parent="Spawns" unique_id=185783582]
+[node name="from_town" type="Marker2D" parent="Spawns" unique_id=2042774703]
 position = Vector2(160, 152)
 rotation = -1.5707964

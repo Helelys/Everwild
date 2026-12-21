@@ -8,6 +8,9 @@ extends RefCounted
 ## "sell_price": preco unitario de venda na caixa de vendas. Itens sem preco
 ## (ou com 0) nao podem ser vendidos. "buy_price": preco nas lojas da cidade
 ## (0 = a loja nao vende). "heal": quanto de vida a pocao devolve ao parceiro.
+##
+## Os moveis tambem sao itens, mas vem do FurnitureCatalog; baus, bancadas e a
+## semente de arvore vem do PlaceableCatalog.
 
 const CARROT: StringName = &"carrot"
 ## Semente de cenoura: plantar (a mao ou pelo totem) gasta 1.
@@ -111,12 +114,12 @@ const DEFAULT_STACK := 99
 
 
 static func has_item(item_id: StringName) -> bool:
-	return ITEMS.has(item_id)
+	return ITEMS.has(item_id) or FurnitureCatalog.has_piece(item_id) or PlaceableCatalog.has_placeable(item_id)
 
 
 ## Ids na ordem de configuracao (usada pela interface).
 static func item_ids() -> Array:
-	return ITEMS.keys()
+	return ITEMS.keys() + PlaceableCatalog.ids() + FurnitureCatalog.ids()
 
 
 static func display_name(item_id: StringName) -> String:
@@ -164,4 +167,8 @@ static func heal_amount(item_id: StringName) -> int:
 
 
 static func _item(item_id: StringName) -> Dictionary:
-	return ITEMS.get(item_id, {})
+	if ITEMS.has(item_id):
+		return ITEMS[item_id]
+	if PlaceableCatalog.has_placeable(item_id):
+		return PlaceableCatalog.item(item_id)
+	return FurnitureCatalog.item(item_id)

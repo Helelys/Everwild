@@ -34,7 +34,7 @@ const BOTTOM_ROWS := 2
 const CLOSED := Vector2i(1, 0)
 const MAPS := {
 	&"farm": {"size": Vector2i(60, 42), "west": CLOSED, "east": Vector2i(20, 23), "south": Vector2i(30, 33), "seed": 11},
-	&"town": {"size": Vector2i(48, 34), "west": Vector2i(20, 23), "east": CLOSED, "south": CLOSED, "seed": 29},
+	&"town": {"size": Vector2i(64, 46), "west": Vector2i(20, 23), "east": CLOSED, "south": CLOSED, "seed": 29},
 }
 
 ## Pecas da referencia (linha_coluna) por uso.

@@ -17,6 +17,7 @@ const TOWN_ID: StringName = &"town"
 const SHOP_ID: StringName = &"shop"
 const SMITHY_ID: StringName = &"smithy"
 const HOSPITAL_ID: StringName = &"hospital"
+const FURNITURE_SHOP_ID: StringName = &"furniture_shop"
 const HOUSE_A_ID: StringName = &"house_a"
 const HOUSE_B_ID: StringName = &"house_b"
 const HOUSE_C_ID: StringName = &"house_c"
@@ -31,6 +32,7 @@ const TOWN_INTERIORS := {
 	SHOP_ID: "Venda do Lauro",
 	SMITHY_ID: "Ferraria do Mestre Bras",
 	HOSPITAL_ID: "Hospital da Vila",
+	FURNITURE_SHOP_ID: "Moveis da Lena",
 	HOUSE_A_ID: "Casa da Dona Rosa",
 	HOUSE_B_ID: "Casa do Tito",
 	HOUSE_C_ID: "Centro de Pesquisa",

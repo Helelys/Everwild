@@ -1,0 +1,72 @@
+class_name PlaceableCatalog
+extends RefCounted
+## Itens que saem da mochila para o chao (2026-12-21): baus, bancadas de
+## trabalho e a semente de arvore. Tambem sao itens do inventario (item_data.gd
+## junta este catalogo ao dele). Quem coloca e recolhe e' o PlaceablePlacer; os
+## precos em materiais ficam em assets/data/crafting.tres.
+
+const KIND_CHEST: StringName = &"chest"
+const KIND_WORKBENCH: StringName = &"workbench"
+const KIND_SAPLING: StringName = &"sapling"
+
+const TREE_SEED: StringName = &"tree_seed"
+const DIR := "res://assets/objects/crafting/"
+const SCENES := {
+	KIND_CHEST: "res://scenes/objects/chest.tscn",
+	KIND_WORKBENCH: "res://scenes/objects/workbench.tscn",
+	KIND_SAPLING: "res://scenes/world/props/sapling.tscn",
+}
+## Chao ocupado por tipo (largura x altura, com a base embaixo).
+const FOOTPRINTS := {KIND_CHEST: Vector2(18, 8), KIND_WORKBENCH: Vector2(38, 12), KIND_SAPLING: Vector2(12, 8)}
+## Quadros lado a lado no desenho (bau fechado/aberto; muda em tres fases).
+const FRAMES := {KIND_CHEST: 2, KIND_WORKBENCH: 1, KIND_SAPLING: 3}
+
+const NAMES := {
+	&"chest_wood": "Bau de madeira", &"chest_stone": "Bau de pedra", &"chest_copper": "Bau de cobre",
+	&"chest_emerald": "Bau de esmeralda", &"chest_obsidian": "Bau de obsidiana",
+	&"workbench_wood": "Bancada de trabalho", &"workbench_stone": "Bancada de pedra",
+	&"workbench_copper": "Bancada de cobre", &"workbench_emerald": "Bancada de esmeralda",
+	&"workbench_obsidian": "Bancada de obsidiana", TREE_SEED: "Semente de arvore",
+}
+
+
+static func ids() -> Array:
+	return NAMES.keys()
+
+
+static func has_placeable(id: StringName) -> bool:
+	return NAMES.has(id)
+
+
+static func kind_of(id: StringName) -> StringName:
+	if not NAMES.has(id):
+		return &""
+	if id == TREE_SEED:
+		return KIND_SAPLING
+	return KIND_CHEST if String(id).begins_with("chest_") else KIND_WORKBENCH
+
+
+## Entrada no formato de ItemData.ITEMS ({} se nao existir).
+static func item(id: StringName) -> Dictionary:
+	if not NAMES.has(id):
+		return {}
+	var icon := "res://assets/items/tree_seed.png" if id == TREE_SEED else "%s%s_icon.png" % [DIR, id]
+	return {"display_name": NAMES[id], "icon": icon, "sell_price": 0, "usable": true}
+
+
+static func texture(id: StringName) -> Texture2D:
+	return load("res://assets/environment/props/sapling.png" if id == TREE_SEED else "%s%s.png" % [DIR, id]) as Texture2D
+
+
+## Area do chao, relativa a base do objeto.
+static func footprint(id: StringName) -> Rect2:
+	var size: Vector2 = FOOTPRINTS[kind_of(id)]
+	return Rect2(Vector2(-size.x * 0.5, -size.y), size)
+
+
+## Veste um Sprite2D com o objeto (tambem usado pela previa).
+static func dress_sprite(sprite: Sprite2D, id: StringName) -> void:
+	sprite.texture = texture(id)
+	sprite.hframes = FRAMES[kind_of(id)]
+	sprite.frame = 0
+	sprite.offset = Vector2(0, -sprite.texture.get_height() * 0.5)

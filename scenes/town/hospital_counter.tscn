@@ -5,13 +5,13 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_nfdfo"]
 size = Vector2(72, 12)
 
-[node name="HospitalCounter" type="StaticBody2D" unique_id=1277975176]
+[node name="HospitalCounter" type="StaticBody2D" unique_id=208760191]
 collision_mask = 0
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=1461474131]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=136294896]
 texture = ExtResource("1_e35yp")
 offset = Vector2(0, -17)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=798114628]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1049918547]
 position = Vector2(0, -6)
 shape = SubResource("RectangleShape2D_nfdfo")

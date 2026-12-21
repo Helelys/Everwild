@@ -1,5 +1,6 @@
 extends RefCounted
-## Arte do protagonista (folha 6x4 de quadros 16x24, contrato CH-01..CH-05).
+## Arte do protagonista (folha 6x5 de quadros 16x24, contrato CH-01..CH-05). A
+## quinta linha tem as poses sentadas (baixo, esquerda, direita, cima).
 ##
 ## Jovem aventureiro chibi, sem chapeu: cabelo castanho espetado (marca da
 ## silhueta, CH-02), franja em mechas, olhos de 2 px e bochechas rosadas,
@@ -22,6 +23,10 @@ const ROW_DOWN := 0
 const ROW_LEFT := 1
 const ROW_RIGHT := 2
 const ROW_UP := 3
+## Linha das poses sentadas (uma coluna por direcao, na ordem das linhas).
+const ROW_SIT := 4
+## Sentado, o corpo desce estes pixels em relacao aos pes.
+const SIT_DROP := 3
 
 ## body_dy: tronco/cabeca (+1 desce); stride: -1/+1 passada, 0 pes juntos;
 ## lift: perna levantada (-1 esquerda/frente, +1 direita/tras, 0 nenhuma);
@@ -118,6 +123,11 @@ const ARM_BACK := ["rr", "rr", "ss", "ss"]
 ## Braco da frente no perfil: manga mais escura para separar do peito.
 const ARM_SIDE := ["rr", "rr", "SS", "Ss"]
 
+## Pernas dobradas: joelho claro, canela curta e o tenis.
+const LEG_SIT := ["LOo", "OOo", "Ooo", "kkk", "wwww"]
+const THIGH_SIDE := ["LOOOOOo", "OOOOOoo"]
+const SHIN_SIDE := ["OOo", "kkk", "wwww"]
+
 const LEG_TOP := 18
 const ARM_TOP := 13
 
@@ -134,9 +144,9 @@ static func colors() -> Dictionary:
 	}
 
 
-## Folha completa 96x96 (6 colunas de pose x 4 linhas de direcao).
+## Folha completa 96x120 (6 colunas de pose x 4 direcoes, mais as sentadas).
 static func build_sheet() -> Image:
-	var sheet := Image.create_empty(FRAME_SIZE.x * SHEET_COLUMNS, FRAME_SIZE.y * SHEET_ROWS,
+	var sheet := Image.create_empty(FRAME_SIZE.x * SHEET_COLUMNS, FRAME_SIZE.y * (SHEET_ROWS + 1),
 			false, Image.FORMAT_RGBA8)
 	sheet.fill(Color(0, 0, 0, 0))
 	for row in SHEET_ROWS:
@@ -144,6 +154,8 @@ static func build_sheet() -> Image:
 			var frame := build_frame(row, POSES[col])
 			sheet.blit_rect(frame, Rect2i(Vector2i.ZERO, FRAME_SIZE),
 					Vector2i(col * FRAME_SIZE.x, row * FRAME_SIZE.y))
+		sheet.blit_rect(build_frame(row, {"sit": true}), Rect2i(Vector2i.ZERO, FRAME_SIZE),
+				Vector2i(row * FRAME_SIZE.x, ROW_SIT * FRAME_SIZE.y))
 	return sheet
 
 
@@ -156,7 +168,9 @@ static func build_frame(direction: int, pose: Dictionary) -> Image:
 	var img := Image.create_empty(FRAME_SIZE.x, FRAME_SIZE.y, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0, 0, 0, 0))
 	var pal := colors()
-	if direction == ROW_LEFT:
+	if pose.has("sit"):
+		_draw_sitting(img, pal, direction)
+	elif direction == ROW_LEFT:
 		_draw_side(img, pal, pose)
 	else:
 		_draw_front_back(img, pal, pose, direction == ROW_DOWN)
@@ -197,6 +211,28 @@ static func _draw_side(img: Image, pal: Dictionary, pose: Dictionary) -> void:
 	_stamp(img, pal, TORSO_SIDE, 0, dy)
 	_stamp_rows(img, pal, ARM_SIDE, 6 - arm, ARM_TOP + dy)
 	_stamp(img, pal, HEAD_SIDE, 0, dy)
+
+
+## Sentado: o tronco desce, as coxas vem para a frente e os pes ficam no lugar.
+## De costas as pernas nao aparecem (ficam do outro lado).
+static func _draw_sitting(img: Image, pal: Dictionary, direction: int) -> void:
+	if direction == ROW_LEFT:
+		_stamp(img, pal, TORSO_SIDE, 1, SIT_DROP)
+		_stamp_rows(img, pal, THIGH_SIDE, 2, 19)
+		_stamp_rows(img, pal, [SHIN_SIDE[0], SHIN_SIDE[1]], 2, 21)
+		_stamp_rows(img, pal, [SHIN_SIDE[2]], 1, 23)
+		_stamp_rows(img, pal, ARM_SIDE, 6, ARM_TOP + SIT_DROP - 1)
+		_stamp(img, pal, HEAD_SIDE, 1, SIT_DROP)
+		return
+	var front := direction == ROW_DOWN
+	_stamp(img, pal, TORSO_FRONT if front else TORSO_BACK, 0, SIT_DROP)
+	if front:
+		for i in 2:
+			_stamp_rows(img, pal, LEG_SIT.slice(0, 4), [4, 9][i], 19)
+			_stamp_rows(img, pal, LEG_SIT.slice(4), [3, 9][i], 23)
+	_stamp_rows(img, pal, ARM_LEFT, 2, ARM_TOP + SIT_DROP)
+	_stamp_rows(img, pal, ARM_RIGHT, 12, ARM_TOP + SIT_DROP)
+	_stamp(img, pal, HEAD_FRONT if front else HEAD_BACK, 0, SIT_DROP)
 
 
 ## Perna de 3 colunas com sola de 4 (o bico do tenis aponta para sole_x).

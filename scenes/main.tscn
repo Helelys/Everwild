@@ -22,6 +22,7 @@ script = ExtResource("3_inventory")
 
 [node name="Economy" type="Node" parent="." unique_id=507512590]
 script = ExtResource("4_economy")
+starting_coins = 10000
 
 [node name="GameUI" parent="." unique_id=1287934551 instance=ExtResource("5_ui")]
 

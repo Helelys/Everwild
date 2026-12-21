@@ -11,6 +11,8 @@ const WalletScript = preload("res://scripts/economy/wallet.gd")
 const ItemData = preload("res://scripts/inventory/item_data.gd")
 
 ## Saldo inicial padrao; ajustavel por instancia (export) ou na cena.
+## TEMPORARIO (2026-12-21): scenes/main.tscn comeca com 10000 moedas para testar
+## a loja de moveis. Para voltar ao normal, apague "starting_coins" de la.
 const DEFAULT_STARTING_COINS: int = 0
 
 ## Emitido quando o saldo de moedas muda (HUD/UI escutam).

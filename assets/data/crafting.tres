@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="CraftingConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/crafting/crafting_config.gd" id="1_cfg"]
+
+[resource]
+script = ExtResource("1_cfg")
+recipes = Array[Dictionary]([{
+"item": &"chest_wood",
+"cost": {
+&"wood": 10
+},
+"table": false
+}, {
+"item": &"chest_stone",
+"cost": {
+&"stone": 10
+},
+"table": false
+}, {
+"item": &"workbench_wood",
+"cost": {
+&"wood": 5,
+&"stone": 5
+},
+"table": false
+}, {
+"item": &"chest_copper",
+"cost": {
+&"wood": 5,
+&"copper_ore": 5
+},
+"table": true
+}, {
+"item": &"chest_emerald",
+"cost": {
+&"wood": 5,
+&"emerald_ore": 5
+},
+"table": true
+}, {
+"item": &"chest_obsidian",
+"cost": {
+&"wood": 5,
+&"obsidian_ore": 5
+},
+"table": true
+}])

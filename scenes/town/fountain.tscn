@@ -1,0 +1,61 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/town/fountain.png" id="1_8wil3"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ib5l1"]
+size = Vector2(66, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_33khb"]
+atlas = ExtResource("1_8wil3")
+region = Rect2(0, 0, 80, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_73wvr"]
+atlas = ExtResource("1_8wil3")
+region = Rect2(80, 0, 80, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_prs6s"]
+atlas = ExtResource("1_8wil3")
+region = Rect2(160, 0, 80, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_eg38w"]
+atlas = ExtResource("1_8wil3")
+region = Rect2(240, 0, 80, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_umuv8"]
+atlas = ExtResource("1_8wil3")
+region = Rect2(320, 0, 80, 96)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_tbdxq"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_33khb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_73wvr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_prs6s")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_eg38w")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_umuv8")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 7.0
+}]
+
+[node name="Fountain" type="StaticBody2D" unique_id=1388920830]
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1472412194]
+position = Vector2(0, -19)
+shape = SubResource("RectangleShape2D_ib5l1")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1930529484]
+sprite_frames = SubResource("SpriteFrames_tbdxq")
+autoplay = "default"
+offset = Vector2(0, -48)

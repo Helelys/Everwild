@@ -144,6 +144,22 @@ func get_slot(index: int):
 	return (_slots[index] as Dictionary).duplicate()
 
 
+## Primeiro espaco vazio (-1 = mochila cheia).
+func first_empty_slot() -> int:
+	return _slots.find(null)
+
+
+## Tira itens de um espaco especifico (o movel que esta na mao).
+func take_from_slot(index: int, amount: int = 1) -> bool:
+	if get_slot(index) == null or amount <= 0 or int(_slots[index]["count"]) < amount:
+		return false
+	_slots[index]["count"] = int(_slots[index]["count"]) - amount
+	if int(_slots[index]["count"]) <= 0:
+		_slots[index] = null
+	changed.emit()
+	return true
+
+
 ## Quantidade de espacos ocupados.
 func get_used_slots() -> int:
 	var used := 0

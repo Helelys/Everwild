@@ -1,6 +1,6 @@
 extends SceneTree
 ## Validacao da Etapa 13: a cidade a leste da fazenda.
-## Confere: catalogo (cidade + 6 interiores); porteiras da fazenda (leste =
+## Confere: catalogo (cidade + 7 interiores); porteiras da fazenda (leste =
 ## cidade, sul = floresta) e da cidade; portas dos predios e volta para a rua;
 ## a vida do monstro entre batalhas (comeca com a vida guardada, termina
 ## gravando, desmaiado nao luta); pocoes na batalha ("Itens", gasta a vez) e
@@ -12,8 +12,8 @@ extends SceneTree
 const MAIN_SCENE_PATH := "res://scenes/main.tscn"
 const BATTLE_SCENE_PATH := "res://scenes/combat/battle_scene.tscn"
 const ItemData := preload("res://scripts/inventory/item_data.gd")
-const INTERIORS: Array[StringName] = [&"shop", &"smithy", &"hospital", &"house_a", &"house_b", &"house_c"]
-const BUILDINGS := {&"shop": "Shop", &"smithy": "Smithy", &"hospital": "Hospital", &"house_a": "HouseA", &"house_b": "HouseB",
+const INTERIORS: Array[StringName] = [&"shop", &"smithy", &"hospital", &"furniture_shop", &"house_a", &"house_b", &"house_c"]
+const BUILDINGS := {&"shop": "Shop", &"smithy": "Smithy", &"hospital": "Hospital", &"furniture_shop": "FurnitureShop", &"house_a": "HouseA", &"house_b": "HouseB",
 	&"house_c": "HouseC"}
 
 var _failures := 0
@@ -155,7 +155,8 @@ func _check_buildings() -> void:
 				resident += 1
 		_check(_regions.get_current_region_id() == id and exit != null
 			and exit.target_spawn == StringName("from_%s" % id), "interior %s com a porta de volta" % id)
-		_check(resident == 1, "um morador dentro de %s" % id)
+		var expected := NpcSchedule.HOMES.values().count(id)
+		_check(resident == expected, "%d morador(es) dentro de %s" % [resident, id])
 		_regions.change_region(RegionCatalog.TOWN_ID, StringName("from_%s" % id))
 		await _wait_physics(2)
 	var shop := _regions.get_instance(&"shop")
@@ -235,7 +236,8 @@ func _check_shop() -> void:
 	_ui.open_shop_panel("Venda do Lauro", stock)
 	await _wait_physics(2)
 	_check(panel.is_open() and not panel.is_hospital(), "painel da venda abre")
-	_economy.add_coins(100 - _economy.get_coins())
+	_economy.remove_coins(_economy.get_coins())  # independe do saldo inicial
+	_economy.add_coins(100)
 	var seeds_before := _inventory.get_count(ItemData.CARROT_SEEDS)
 	var bought: Dictionary = panel.buy(ItemData.CARROT_SEEDS, 5)
 	_check(bought["performed"] and _economy.get_coins() == 50

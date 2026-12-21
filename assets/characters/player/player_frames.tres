@@ -1,7 +1,7 @@
-[gd_resource type="SpriteFrames" format=3 uid="uid://o0h4utx76vod"]
+[gd_resource type="SpriteFrames" format=3]
 
 [ext_resource type="Texture2D" path="res://assets/characters/player/player_swing_sheet.png" id="1_ionvr"]
-[ext_resource type="Texture2D" uid="uid://c3amh473aae3g" path="res://assets/characters/player/player_sheet.png" id="1_mnoko"]
+[ext_resource type="Texture2D" path="res://assets/characters/player/player_sheet.png" id="1_mnoko"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_wtmc8"]
 atlas = ExtResource("1_ionvr")
@@ -194,6 +194,22 @@ region = Rect2(96, 280, 32, 40)
 [sub_resource type="AtlasTexture" id="AtlasTexture_oi5el"]
 atlas = ExtResource("1_ionvr")
 region = Rect2(128, 280, 32, 40)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kdwun"]
+atlas = ExtResource("1_mnoko")
+region = Rect2(0, 96, 16, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jtsra"]
+atlas = ExtResource("1_mnoko")
+region = Rect2(16, 96, 16, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mfv8x"]
+atlas = ExtResource("1_mnoko")
+region = Rect2(32, 96, 16, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lej0r"]
+atlas = ExtResource("1_mnoko")
+region = Rect2(48, 96, 16, 24)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_yp4s7"]
 atlas = ExtResource("1_mnoko")
@@ -544,6 +560,38 @@ animations = [{
 "loop": 0,
 "name": &"pickaxe_up",
 "speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kdwun")
+}],
+"loop": 1,
+"name": &"sit_down",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jtsra")
+}],
+"loop": 1,
+"name": &"sit_left",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mfv8x")
+}],
+"loop": 1,
+"name": &"sit_right",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lej0r")
+}],
+"loop": 1,
+"name": &"sit_up",
+"speed": 5.0
 }, {
 "frames": [{
 "duration": 1.0,

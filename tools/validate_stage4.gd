@@ -216,7 +216,7 @@ func _press_interact() -> void:
 func _check_registry() -> void:
 	var regions: Array[RegionData] = _regions.get_regions()
 	# 2 -> 3 em 2026-12-19: o interior da cabana da fazenda virou regiao.
-	_check(regions.size() == 10, "catalogo com 10 regioes: fazenda, floresta, cabana, cidade e 6 interiores (encontradas: %d)" % regions.size())
+	_check(regions.size() == 11, "catalogo com 11 regioes: fazenda, floresta, cabana, cidade e 7 interiores (encontradas: %d)" % regions.size())
 	var farm_data: RegionData = _regions.get_region_data(&"farm")
 	var forest_data: RegionData = _regions.get_region_data(&"forest")
 	_check(farm_data != null and farm_data.display_name == "Fazenda"
@@ -327,6 +327,7 @@ func _prepare_persistent_state() -> void:
 		_check(_persist_plot2.state == Plot.State.PLANTED and _persist_plot2.watered,
 			"lote de referencia 2 esta plantado e regado antes da viagem")
 	_inventory.add_item(ItemData.CARROT, 3)
+	_economy.remove_coins(_economy.get_coins())  # independe do saldo inicial
 	_economy.add_coins(40)
 	_check(_inventory.get_count(ItemData.CARROT) == 3, "estado de teste: inventario com 3 cenouras")
 	_check(_economy.get_coins() == 40, "estado de teste: economia com 40 moedas")

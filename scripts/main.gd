@@ -40,10 +40,15 @@ const TIRED_NOTICE := "Voce esta' cansado demais para golpear. Va' dormir!"
 const NEED_AXE_NOTICE := "Use o machado para cortar arvores."
 const NEED_PICKAXE_NOTICE := "Use a picareta para quebrar pedras."
 const TOO_HARD_NOTICE := "Essa pedra e' dura demais para a sua ferramenta!"
-const EMPTY_CAN_NOTICE := "O regador esta' vazio. Encha no poco."
+const EMPTY_CAN_NOTICE := "O regador esta' vazio. Encha no poco ou na fonte."
 const CAN_FULL_NOTICE := "Regador cheio!"
 ## Poco: usar o regador olhando para ele enche o regador.
 const WELL_SCENE := "res://scenes/town/well.tscn"
+## A fonte da praca tambem enche.
+const WATER_SCENES: Array[String] = [WELL_SCENE, "res://scenes/town/fountain.tscn"]
+const INTERACT_ACTION: StringName = &"interact"
+## Moradora que so' sai do centro de pesquisa depois da primeira missao.
+const RESEARCHER_ID: StringName = &"iara"
 ## Teclas da barra de equipamentos: 1..9 escolhem os espacos 1..9 e 0 o 10o.
 const HOTBAR_KEYS: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9, KEY_0]
 ## Totem a quantas celulas a frente do jogador (o campo 3x3 fica todo a frente).
@@ -66,7 +71,7 @@ const PLOT_GROUP: StringName = &"plots"
 ## Ponto da cabana ao lado da cama (acordar e partida nova).
 const BED_SPAWN: StringName = &"bed"
 ## Regioes cobertas (luz de dentro de casa, sem o escuro da noite).
-const INDOOR_REGIONS: Array[StringName] = [&"cabin", &"shop", &"smithy", &"hospital", &"house_a", &"house_b", &"house_c"]
+const INDOOR_REGIONS: Array[StringName] = [&"cabin", &"shop", &"smithy", &"hospital", &"furniture_shop", &"house_a", &"house_b", &"house_c"]
 ## Intervalo minimo (s) entre avisos de "parceiro sem forcas" no capim.
 const FAINTED_NOTICE_COOLDOWN: float = 6.0
 ## Primeira missao (2026-12-20): a partida comeca sem Lumon; a Professora
@@ -106,6 +111,14 @@ var _can_water: int = 0
 ## Melhorias do ferreiro e as regras de coleta com elas aplicadas.
 var _upgrades: ToolUpgrades = ToolUpgrades.new(TOOL_UPGRADE_CONFIG)
 var _gathering: GatheringConfig = GATHERING_CONFIG
+## Pegar, colocar e girar os moveis de casa com o mouse.
+var _furniture: FurniturePlacer
+## Baus, bancada e sementes: da mochila para o chao e de volta.
+var _placer: PlaceablePlacer
+## Sentar nas cadeiras e bancos (tecla E).
+var _seating: Seating
+## Rotina dos moradores.
+var _town_life: TownLife
 
 
 func _ready() -> void:
@@ -122,6 +135,24 @@ func _ready() -> void:
 	if hotbar != null:
 		hotbar.bind(_inventory)
 		hotbar.set_water_ratio(get_can_water_ratio())
+	_furniture = FurniturePlacer.new()
+	_furniture.name = "FurniturePlacer"
+	add_child(_furniture)
+	_furniture.bind(_inventory, _regions, hotbar, _can_use_furniture, _ui.show_notice)
+	_furniture.piece_placed.connect(func(_piece: Furniture) -> void: _connect_region(_regions.get_current_instance()))
+	_placer = PlaceablePlacer.new()
+	_placer.name = "PlaceablePlacer"
+	add_child(_placer)
+	_placer.bind(_inventory, _regions, hotbar, GATHERING_CONFIG, _can_use_furniture, _ui.show_notice)
+	_placer.placed.connect(func(_node: Node2D) -> void: _connect_region(_regions.get_current_instance()))
+	_seating = Seating.new()
+	_seating.name = "Seating"
+	add_child(_seating)
+	_seating.bind(_regions, _can_sit)
+	_town_life = TownLife.new()
+	_town_life.name = "TownLife"
+	add_child(_town_life)
+	_town_life.bind(_regions, _clock, _must_stay_home)
 	_ui.monster_selected.connect(_on_monster_selected)
 	_ui.item_use_requested.connect(_on_item_use_requested)
 	_ui.totem_pull_requested.connect(_on_totem_pull_requested)
@@ -160,6 +191,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif event.is_action_released(USE_TOOL_ACTION):
 		_tool_held = false
+	elif event.is_action_pressed(INTERACT_ACTION) and not event.is_echo() and _seating.toggle():
+		# Os objetos do mapa recebem a tecla antes; sentar fica por ultimo.
+		get_viewport().set_input_as_handled()
 
 
 ## Golpeia e mostra o aviso, se houver. Sem energia, para de repetir (o aviso
@@ -203,6 +237,40 @@ func get_hotbar() -> Hotbar:
 func get_selected_tool() -> StringName:
 	var hotbar := get_hotbar()
 	return ItemData.tool_of(hotbar.get_selected_item()) if hotbar != null else &""
+
+
+func get_furniture_placer() -> FurniturePlacer:
+	return _furniture
+
+
+func get_placeable_placer() -> PlaceablePlacer:
+	return _placer
+
+
+func get_seating() -> Seating:
+	return _seating
+
+
+func get_town_life() -> TownLife:
+	return _town_life
+
+
+## Sentar (ou levantar): jogador livre, sem telas abertas.
+func _can_sit() -> bool:
+	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Player
+	return player != null and player.is_control_enabled() and not player.is_swinging() \
+		and not _sleeping and not has_active_battle() \
+		and not _ui.is_panel_open() and not _ui.is_monster_selection_open()
+
+
+func _must_stay_home(npc_id: StringName) -> bool:
+	return npc_id == RESEARCHER_ID and is_first_quest_active()
+
+
+## O mouse so' mexe nos moveis com o jogador livre no mapa.
+func _can_use_furniture() -> bool:
+	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Player
+	return _can_sit() and not player.is_sitting()
 
 
 ## Melhorias das ferramentas nesta partida.
@@ -271,11 +339,16 @@ func use_tool() -> Dictionary:
 	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Player
 	if player == null or has_active_battle() or _sleeping or _ui.is_panel_open():
 		return {"performed": false, "message": ""}
-	if not player.is_control_enabled() or player.is_swinging():
+	if not player.is_control_enabled() or player.is_swinging() or player.is_sitting():
 		return {"performed": false, "message": ""}
 	var target := get_gather_target()
 	if target != null and Gathering.is_pebble(target):
 		return _pick_up_pebble(target)
+	if _placer.get_held_item() != &"":
+		# Um por aperto: segurar F nao sai plantando.
+		_tool_held = false
+		var placing := _placer.place_in_front(Vector2(_player_facing_cell(player)))
+		return {"performed": placing.get("action", "") == "placed", "message": "", "placed": placing.get("node")}
 	var tool := get_selected_tool()
 	if tool == ToolSwing.TOOL_WATERING_CAN:
 		return _use_watering_can(player)
@@ -327,10 +400,10 @@ func _use_watering_can(player: Player) -> Dictionary:
 	return {"performed": true, "message": "", "tool": ToolSwing.TOOL_WATERING_CAN, "plot": plot}
 
 
-## Poco a frente do jogador (ou null).
+## Poco ou fonte a frente do jogador (ou null).
 func get_well_target() -> Node2D:
 	for body: Node2D in _bodies_in_front():
-		if body.scene_file_path == WELL_SCENE:
+		if WATER_SCENES.has(body.scene_file_path):
 			return body
 	return null
 
@@ -404,13 +477,18 @@ func _break_gatherable(target: Node2D, kind: StringName) -> void:
 	var parent := target.get_parent()
 	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Node2D
 	var origin := target.global_position
-	var count := Gathering.roll_drop_count(target, _gathering, _gather_rng)
-	for i in count:
+	var items: Array[StringName] = []
+	items.resize(Gathering.roll_drop_count(target, _gathering, _gather_rng))
+	items.fill(Gathering.item_for(kind))
+	if kind == Gathering.KIND_WOOD:
+		for i in _gathering.seeds_per_tree:
+			items.append(PlaceableCatalog.TREE_SEED)
+	for item in items:
 		var drop := ItemDrop.new()
 		drop.name = "Drop_%s" % kind
 		parent.add_child(drop)
 		var to := origin + Vector2(_gather_rng.randf_range(-14.0, 14.0), _gather_rng.randf_range(2.0, 12.0))
-		drop.setup(Gathering.item_for(kind), _inventory, player, _gathering, origin + Vector2(0, -4), to)
+		drop.setup(item, _inventory, player, _gathering, origin + Vector2(0, -4), to)
 	var fade := target.create_tween()
 	fade.tween_property(target, "modulate:a", 0.0, 0.25)
 	fade.tween_callback(target.queue_free)
@@ -472,6 +550,8 @@ func _on_time_changed(_day: int, _minute: int) -> void:
 func _refresh_time_of_day() -> void:
 	var night := _clock.is_night()
 	_ui.show_clock(_clock.day, _clock.get_time_text(), night)
+	for lamp in get_tree().get_nodes_in_group(LampPost.GROUP):
+		(lamp as LampPost).set_lit(night)
 	var indoor := INDOOR_REGIONS.has(_regions.get_current_region_id())
 	_tint.color = _clock.config.indoor_tint if indoor else _clock.current_tint()
 	var encounters := _current_encounter_node()
@@ -501,6 +581,7 @@ func _end_day(passed_out: bool) -> void:
 	if _sleeping:
 		return
 	_sleeping = true
+	_leave_seat()
 	_set_player_control(false)
 	_ui.close_panels()
 	await _fade_to(1.0)
@@ -514,6 +595,8 @@ func _end_day(passed_out: bool) -> void:
 	# De manha as criaturas dos totens colhem, replantam e regam.
 	for totem in get_tree().get_nodes_in_group(FarmTotemScript.GROUP):
 		totem.call("advance_day")
+	for sapling in get_tree().get_nodes_in_group(Sapling.GROUP):
+		(sapling as Sapling).advance_day()
 	if passed_out:
 		_energy.restore_after_pass_out()
 	else:
@@ -521,8 +604,7 @@ func _end_day(passed_out: bool) -> void:
 		Achievements.unlock(&"first_sleep")
 	if _regions.get_current_region_id() != RegionCatalog.CABIN_ID or _regions.get_current_spawn_id() != BED_SPAWN:
 		_regions.change_region(RegionCatalog.CABIN_ID, BED_SPAWN)
-	else:
-		_move_player_to_bed()
+	_move_player_to_bed()
 	_clock.start_next_day()
 	await _fade_to(0.0)
 	_sleeping = false
@@ -533,11 +615,12 @@ func _end_day(passed_out: bool) -> void:
 	_ui.show_notice(notice)
 
 
+## Acorda ao lado da cama, mesmo que ela tenha mudado de lugar.
 func _move_player_to_bed() -> void:
 	var region := _regions.get_current_instance() as RegionBase
 	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Node2D
 	if region != null and player != null:
-		player.global_position = region.get_spawn_position(BED_SPAWN)
+		player.global_position = _furniture.get_wake_position(region)
 
 
 ## Tela preta por cima de tudo (alpha 0 -> 1 ou 1 -> 0).
@@ -607,7 +690,15 @@ func get_selected_monster() -> MonsterData:
 	return GameState.get_selected_monster()
 
 
+## Levanta sem voltar para o lugar de antes (o jogador foi para outro mapa).
+func _leave_seat() -> void:
+	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Player
+	if player != null:
+		player.stand_up(false)
+
+
 func _on_region_changed(_region_id: StringName, _spawn_id: StringName) -> void:
+	_leave_seat()
 	_connect_region(_regions.get_current_instance())
 	_play_region_music()
 	_refresh_time_of_day()
@@ -657,6 +748,10 @@ func _connect_region(region: Node2D) -> void:
 	for node in get_tree().get_nodes_in_group(CHEST_GROUP):
 		if region.is_ancestor_of(node) and not node.is_connected(&"interaction_requested", open_chest):
 			node.connect(&"interaction_requested", open_chest)
+	var open_craft := Callable(_ui, "open_craft_panel")
+	for node in get_tree().get_nodes_in_group(Workbench.GROUP):
+		if region.is_ancestor_of(node) and not node.is_connected(&"interaction_requested", open_craft):
+			node.connect(&"interaction_requested", open_craft)
 	var on_sleep := Callable(self, "_on_bed_sleep_requested")
 	for node in get_tree().get_nodes_in_group(BED_GROUP):
 		if region.is_ancestor_of(node) and not node.is_connected(&"sleep_requested", on_sleep):
@@ -747,6 +842,11 @@ func _on_pickup_requested(pickup: TablePickup) -> void:
 func _on_item_use_requested(item_id: StringName) -> void:
 	if item_id == ItemData.POTION:
 		_ui.show_notice(String(PartnerCare.use_potion(_inventory).get("message", "")))
+		return
+	if PlaceableCatalog.has_placeable(item_id):
+		_placer.hold(item_id)
+		_ui.close_panels()
+		_ui.show_notice("Clique para colocar (ou F, a frente).")
 		return
 	if item_id == ItemData.FARM_TOTEM:
 		var result := place_totem()

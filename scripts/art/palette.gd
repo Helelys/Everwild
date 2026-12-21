@@ -151,6 +151,8 @@ const SHOP_WINE_DARK := Color("74324a")
 const SHOP_ROSE := Color("c98a8a")
 const SHOP_RUG := Color("b83c55")
 const SHOP_RUG_DARK := Color("8a2c4a")
+## Tecido roxo das camas e do trono (2026-12-21).
+const CLOTH_PURPLE := Color("5c3488")
 const TRUNK := Color("6b4a2f")
 const TRUNK_LIGHT := Color("855e3b")
 const TRUNK_DARK := Color("4f3520")
@@ -504,6 +506,7 @@ static func grouped_tokens() -> Dictionary:
 			"SHOP_ROSE": SHOP_ROSE,
 			"SHOP_RUG": SHOP_RUG,
 			"SHOP_RUG_DARK": SHOP_RUG_DARK,
+			"CLOTH_PURPLE": CLOTH_PURPLE,
 			"TRUNK": TRUNK,
 			"TRUNK_LIGHT": TRUNK_LIGHT,
 			"TRUNK_DARK": TRUNK_DARK,

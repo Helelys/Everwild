@@ -5,13 +5,13 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_fi4hw"]
 size = Vector2(26, 10)
 
-[node name="HomeWardrobe" type="StaticBody2D" unique_id=1348468953]
+[node name="HomeWardrobe" type="StaticBody2D" unique_id=1716179688]
 collision_mask = 0
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=2002685978]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1580065363]
 texture = ExtResource("1_naony")
 offset = Vector2(0, -23)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=550847581]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=269291302]
 position = Vector2(0, -5)
 shape = SubResource("RectangleShape2D_fi4hw")

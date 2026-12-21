@@ -18,6 +18,11 @@ const ACCELERATION: float = 900.0
 ## Desaceleração usada ao soltar os controles (pixels por segundo²).
 const FRICTION: float = 1100.0
 
+## Sentou ou levantou (seating.gd).
+signal sitting_changed(sitting: bool)
+
+const MOVE_ACTIONS: Array[StringName] = [&"move_left", &"move_right", &"move_up", &"move_down"]
+
 @onready var _animator: PlayerAnimator = $Sprite
 ## Golpe de ferramenta (machadinho / picareta), criado em _ready.
 var _tool_swing: ToolSwing
@@ -25,6 +30,9 @@ var _tool_swing: ToolSwing
 ## Enquanto falso, o personagem ignora o teclado e permanece parado (usado
 ## durante a selecao inicial do monstro). A fisica continua ativa para frear.
 var _control_enabled: bool = true
+## Assento em uso (ver Seating.seats_of) e onde o jogador estava antes.
+var _seat: Dictionary = {}
+var _stand_position: Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
@@ -35,6 +43,9 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if is_sitting():
+		_check_stand_up()
+		return
 	var input_direction: Vector2 = Vector2.ZERO
 	var running := false
 	if _control_enabled and not is_swinging():
@@ -66,6 +77,50 @@ func swing_tool(tool: StringName, duration: float, on_impact: Callable) -> bool:
 	_tool_swing.impact.connect(on_impact, CONNECT_ONE_SHOT)
 	_tool_swing.play(tool, _animator.get_facing(), duration)
 	return true
+
+
+## Senta num assento livre: o corpo vai para o lugar e fica parado. Devolve
+## false se o assento ja' estiver ocupado.
+func sit(seat: Dictionary) -> bool:
+	if is_sitting() or is_swinging() or not Seating.occupy(seat, self):
+		return false
+	_seat = seat
+	_stand_position = global_position
+	velocity = Vector2.ZERO
+	global_position = seat["position"]
+	_animator.set_moving(false)
+	_animator.set_facing(seat["facing"])
+	_animator.set_sitting(true)
+	_animator.position.y = -float(seat["lift"])
+	sitting_changed.emit(true)
+	return true
+
+
+## Levanta. Com `go_back`, volta para onde estava antes de sentar.
+func stand_up(go_back: bool = true) -> void:
+	if not is_sitting():
+		return
+	Seating.release(_seat)
+	_seat = {}
+	_animator.set_sitting(false)
+	_animator.position.y = 0.0
+	if go_back:
+		global_position = _stand_position
+	sitting_changed.emit(false)
+
+
+func is_sitting() -> bool:
+	return not _seat.is_empty()
+
+
+## Qualquer tecla de andar levanta.
+func _check_stand_up() -> void:
+	if not _control_enabled:
+		return
+	for action in MOVE_ACTIONS:
+		if Input.is_action_just_pressed(action):
+			stand_up()
+			return
 
 
 func is_swinging() -> bool:

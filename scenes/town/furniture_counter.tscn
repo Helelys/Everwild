@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/town/furniture_counter.png" id="1_sdom3"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_0uorf"]
+size = Vector2(72, 12)
+
+[node name="FurnitureCounter" type="StaticBody2D" unique_id=1152504337]
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=764482283]
+texture = ExtResource("1_sdom3")
+offset = Vector2(0, -15)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1230881387]
+position = Vector2(0, -6)
+shape = SubResource("RectangleShape2D_0uorf")

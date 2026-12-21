@@ -882,6 +882,7 @@ func _check_world_state_untouched() -> void:
 		plot_b.set_process(false)
 		plot_b.prepare()
 	_inventory.add_item(ItemData.CARROT, 3)
+	_economy.remove_coins(_economy.get_coins())  # independe do saldo inicial
 	_economy.add_coins(45)
 	var inv_before: Dictionary = _inventory_state()
 	var coins_before: int = _economy.get_coins()

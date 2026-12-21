@@ -23,6 +23,7 @@ const TILESET_PATH := "res://assets/environment/cabin_tileset.tres"
 const DOOR_SCENE := "res://scenes/world/door.tscn"
 const BED_SCENE := "res://scenes/world/props/bed.tscn"
 const TABLE_SCENE := "res://scenes/world/props/table.tscn"
+const FURNITURE_SCENE := "res://scenes/furniture/furniture.tscn"
 const CHEST_SCENE := "res://scenes/objects/chest.tscn"
 const FARM_SCENE := "res://scenes/world/demo_world.tscn"
 
@@ -214,6 +215,7 @@ func _build_interior() -> void:
 	root.name = "CabinInterior"
 	root.set_script(load(REGION_BASE_SCRIPT))
 	root.set("region_id", CabinLayout.CABIN_REGION)
+	root.set_meta(&"furniture_area", CabinLayout.FURNITURE_AREA)
 	var ground := TileMapLayer.new()
 	ground.name = "Ground"
 	ground.tile_set = load(TILESET_PATH)
@@ -231,7 +233,11 @@ func _build_interior() -> void:
 	entities.name = "Entities"
 	entities.y_sort_enabled = true
 	root.add_child(entities)
-	_instance(entities, BED_SCENE, "Bed", CabinLayout.BED_POSITION)
+	_instance(entities, BED_SCENE, "Bed", CabinLayout.BED_POSITION).set("piece_id", CabinLayout.BED_PIECE)
+	for i in CabinLayout.CHAIRS.size():
+		var chair := _instance(entities, FURNITURE_SCENE, ["ChairLeft", "ChairRight"][i], CabinLayout.CHAIRS[i][0])
+		chair.set("piece_id", CabinLayout.CHAIRS[i][1])
+		chair.set("orientation", CabinLayout.CHAIRS[i][2])
 	_instance(entities, TABLE_SCENE, "Table", CabinLayout.TABLE_POSITION)
 	_instance(entities, CHEST_SCENE, "Chest", CabinLayout.CHEST_POSITION)
 	var exit := _instance(entities, DOOR_SCENE, "ExitToFarm", CabinLayout.INTERIOR_EXIT)

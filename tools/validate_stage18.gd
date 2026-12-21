@@ -196,12 +196,15 @@ func _check_tree() -> void:
 	_check(r["swings"] == CONFIG.tree_hits, "arvore derrubada em %d golpes" % r["swings"])
 	_check(r["tool_ok"], "golpe com o machadinho")
 	_check(r["energy_used"] == CONFIG.tree_hits * CONFIG.energy_per_hit, "gastou %d de energia" % r["energy_used"])
-	_check(r["drops"] >= CONFIG.wood_min and r["drops"] <= CONFIG.wood_max, "caiu %d madeira no chao" % r["drops"])
+	# Alem da madeira, cada arvore deixa a semente para replantar.
+	var wood: int = int(r["drops"]) - CONFIG.seeds_per_tree
+	_check(wood >= CONFIG.wood_min and wood <= CONFIG.wood_max, "caiu %d madeira no chao" % wood)
 	await _wait_seconds(0.4)
 	_check(not is_instance_valid(tree), "a arvore some (nao renasce)")
 	await _wait_seconds(1.6)
 	var got := _inventory.get_count(ItemData.WOOD) - int(r["count_before"])
-	_check(got == r["drops"], "a madeira foi atraida para a mochila (%d)" % got)
+	_check(_inventory.get_count(&"tree_seed") == CONFIG.seeds_per_tree, "a arvore deixou 1 semente")
+	_check(got == wood, "a madeira foi atraida para a mochila (%d)" % got)
 
 
 func _check_stone() -> void:

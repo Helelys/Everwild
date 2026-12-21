@@ -12,14 +12,17 @@ extends SceneTree
 ## (com a casa do Lauro), a ferraria, o hospital e o Centro de Pesquisa tem salas
 ## pintadas inteiras (tools/interior_art.gd e civic_art.gd); as casas usam a sala da cabana.
 ##
-## A cidade (48x34 tiles) tem a mesma parede de rocha da fazenda, com a
-## passagem a oeste nas linhas 20..23 (de frente para a da fazenda). Na fileira
-## de cima ficam a venda, o hospital e uma casa; na de baixo, duas casas e o
-## poco da praca. Cada predio tem uma porta para o seu interior.
+## A cidade (64x46 tiles, 2026-12-21) tem a mesma parede de rocha da fazenda, com
+## a passagem a oeste nas linhas 20..23 (de frente para a da fazenda). No meio
+## fica a praca calcada: fonte, bancos de dois lugares em volta e postes de luz.
+## Os predios se espalham ao redor dela, cada um com o seu caminho e a sua porta.
+## Os moradores andam entre os pontos de SPOTS (scripts/npc/npc_schedule.gd).
 
 const TownArt := preload("res://tools/town_art.gd")
 const InteriorArt := preload("res://tools/interior_art.gd")
 const CivicArt := preload("res://tools/civic_art.gd")
+const FurnitureShopArt := preload("res://tools/furniture_shop_art.gd")
+const PlazaArt := preload("res://tools/plaza_art.gd")
 const CabinArt := preload("res://tools/cabin_art.gd")
 const CabinLayout := preload("res://tools/cabin_layout.gd")
 const CliffArt := preload("res://tools/cliff_art.gd")
@@ -28,7 +31,7 @@ const GrassOverlay := preload("res://tools/grass_overlay.gd")
 const Palette := preload("res://scripts/art/palette.gd")
 
 const TILE := 16
-const SIZE := Vector2i(48, 34)
+const SIZE := Vector2i(64, 46)
 const TOP_ROWS := 5
 const WEST_GAP_ROWS := Vector2i(20, 23)
 const SEED := 20261220
@@ -49,6 +52,10 @@ const TREE_BIG_SCENE := "res://scenes/world/props/tree_big.tscn"
 const BUSH_SCENE := "res://scenes/world/props/bush.tscn"
 const BED_SCENE := "res://scenes/world/props/bed.tscn"
 const TABLE_SCENE := "res://scenes/world/props/table.tscn"
+const FURNITURE_SCENE := "res://scenes/furniture/furniture.tscn"
+const FOUNTAIN_FRAMES := 5
+const FOUNTAIN_CELL := Vector2i(80, 96)
+const LAMP_SCRIPT := "res://scripts/objects/lamp_post.gd"
 const RUG_PNG := "res://assets/objects/rug.png"
 const CABIN_TILESET := "res://assets/environment/cabin_tileset.tres"
 
@@ -61,43 +68,95 @@ const FARM_ID := &"farm"
 ## Predios: id, arte, centro da base (px), deslocamento da porta, regiao do
 ## interior, ponto de saida na cidade, placa (texto, retangulo, cor).
 const BUILDINGS: Array = [
-	{"id": "Shop", "art": "shop", "base": Vector2(168, 224), "door_x": 25, "region": &"shop",
+	{"id": "Shop", "art": "shop", "base": Vector2(279, 248), "door_x": 25, "region": &"shop",
 		"sign": ["VENDA", Rect2(8, -39, 38, 10)]},
-	{"id": "Smithy", "art": "smithy", "base": Vector2(296, 224), "door_x": 14, "region": &"smithy",
+	{"id": "Smithy", "art": "smithy", "base": Vector2(882, 296), "door_x": 14, "region": &"smithy",
 		"sign": ["FERREIRO", Rect2(-9, -40, 46, 10)]},
-	{"id": "Hospital", "art": "hospital", "base": Vector2(424, 224), "door_x": 0, "region": &"hospital",
+	{"id": "Hospital", "art": "hospital", "base": Vector2(512, 208), "door_x": 0, "region": &"hospital",
 		"sign": ["HOSPITAL", Rect2(-25, -65, 50, 10)]},
-	{"id": "HouseA", "art": "house_a", "base": Vector2(632, 224), "door_x": 0, "region": &"house_a"},
-	{"id": "HouseB", "art": "house_b", "base": Vector2(200, 480), "door_x": 0, "region": &"house_b"},
+	# Loja de moveis (2026-12-21).
+	{"id": "FurnitureShop", "art": "furniture_shop", "base": Vector2(740, 232), "door_x": FurnitureShopArt.DOOR_X,
+		"region": &"furniture_shop", "sign": ["MOVEIS", Rect2(0, -40, 40, 9)]},
+	{"id": "HouseA", "art": "house_a", "base": Vector2(144, 200), "door_x": 0, "region": &"house_a"},
+	{"id": "HouseB", "art": "house_b", "base": Vector2(240, 576), "door_x": 0, "region": &"house_b"},
 	# A antiga casa do Seu Bento virou o centro de pesquisa (2026-12-20); a
 	# regiao continua sendo house_c.
-	{"id": "HouseC", "art": "lab", "base": Vector2(600, 480), "door_x": 0, "region": &"house_c",
+	{"id": "HouseC", "art": "lab", "base": Vector2(784, 528), "door_x": 0, "region": &"house_c",
 		"sign": ["PESQUISA", Rect2(-20, -44, 40, 10)]},
 ]
 
 ## Trilhas de terra (tiles): estrada leste-oeste, ramais ate as portas e a praca.
 const PATHS: Array[Rect2i] = [
-	Rect2i(0, 21, 44, 2),
-	Rect2i(11, 14, 2, 7), Rect2i(18, 14, 2, 7), Rect2i(25, 14, 2, 7), Rect2i(39, 14, 2, 7),
-	Rect2i(12, 23, 2, 7), Rect2i(37, 23, 2, 7),
-	Rect2i(20, 23, 8, 5),
+	# Estrada do portao ate a ferraria, passando pela praca.
+	Rect2i(0, 21, 24, 2), Rect2i(41, 21, 16, 2),
+	# A praca.
+	Rect2i(23, 15, 18, 13),
+	# Da praca para o sul e a rua de baixo.
+	Rect2i(31, 28, 2, 8), Rect2i(14, 36, 36, 2),
+	# Ramais ate as portas.
+	Rect2i(8, 12, 2, 9), Rect2i(18, 15, 2, 6), Rect2i(31, 13, 2, 2), Rect2i(46, 14, 2, 7), Rect2i(55, 18, 2, 3),
+	Rect2i(48, 33, 2, 3),
+	# Trilhas dos jardins, a oeste e a leste.
+	Rect2i(6, 23, 2, 5), Rect2i(54, 23, 2, 5),
 ]
-const WELL_POSITION := Vector2(384, 424)
+const WELL_POSITION := Vector2(400, 562)
+const FOUNTAIN_POSITION := Vector2(512, 378)
+## Canto do calcamento (tools/plaza_art.gd) na cidade.
+const PLAZA_POSITION := Vector2(368, 240)
+
+## Bancos de dois lugares: [movel, posicao, direcao do encosto]. Os da praca
+## olham para a fonte.
+const BENCHES: Array = [
+	[&"bench_red", Vector2(456, 276), 0], [&"bench_red", Vector2(568, 276), 0],
+	[&"bench_red", Vector2(456, 434), 2], [&"bench_red", Vector2(568, 434), 2],
+	[&"bench_red", Vector2(396, 326), 3], [&"bench_red", Vector2(396, 420), 3],
+	[&"bench_red", Vector2(628, 326), 1], [&"bench_red", Vector2(628, 420), 1],
+	[&"bench_blue", Vector2(112, 482), 0], [&"bench_blue", Vector2(880, 482), 0],
+]
+## Postes de luz (no maximo 14: cada desenho aceita 15 luzes no Compatibility).
+const LAMPS: Array[Vector2] = [
+	Vector2(400, 272), Vector2(624, 272), Vector2(416, 440), Vector2(608, 440),
+	Vector2(80, 334), Vector2(216, 334), Vector2(704, 334), Vector2(824, 334),
+	Vector2(494, 520), Vector2(300, 574), Vector2(688, 574), Vector2(80, 470), Vector2(912, 470),
+]
+## Lugares das rotinas: id -> [posicao, para onde olha].
+const SPOTS := {
+	&"fountain_north": [Vector2(480, 312), Vector2.DOWN], &"fountain_south": [Vector2(512, 400), Vector2.UP],
+	&"fountain_west": [Vector2(462, 364), Vector2.RIGHT], &"fountain_east": [Vector2(562, 364), Vector2.LEFT],
+	&"bench_north_left": [Vector2(456, 288), Vector2.DOWN], &"bench_north_right": [Vector2(568, 288), Vector2.DOWN],
+	&"bench_south_left": [Vector2(456, 414), Vector2.UP], &"bench_south_right": [Vector2(568, 414), Vector2.UP],
+	&"bench_west": [Vector2(416, 318), Vector2.RIGHT], &"bench_east": [Vector2(608, 318), Vector2.LEFT],
+	&"shop_front": [Vector2(328, 268), Vector2.LEFT], &"shop_front_2": [Vector2(272, 268), Vector2.UP],
+	&"smithy_front": [Vector2(924, 316), Vector2.DOWN], &"smithy_front_2": [Vector2(864, 316), Vector2.UP],
+	&"furniture_front": [Vector2(780, 252), Vector2.DOWN], &"furniture_front_2": [Vector2(724, 252), Vector2.UP],
+	&"hospital_front": [Vector2(552, 250), Vector2.DOWN],
+	&"lab_front": [Vector2(816, 548), Vector2.LEFT], &"lab_front_2": [Vector2(752, 548), Vector2.RIGHT],
+	&"gate": [Vector2(120, 332), Vector2.LEFT], &"gate_2": [Vector2(120, 380), Vector2.UP],
+	&"garden_west": [Vector2(144, 504), Vector2.LEFT], &"garden_east": [Vector2(848, 504), Vector2.RIGHT],
+	&"well": [Vector2(400, 578), Vector2.UP],
+}
+## Jardins (tiles): flores bem mais fechadas que no resto da grama.
+const GARDENS: Array[Rect2i] = [Rect2i(3, 28, 11, 6), Rect2i(49, 27, 12, 6), Rect2i(24, 39, 16, 4)]
 ## Saida de borda oeste (2026-12-20): faixa invisivel colada na borda.
 const GATE_POSITION := Vector2(8, 352)
 const FROM_FARM_SPAWN := Vector2(88, 344)
 
 ## Arvores e arbustos soltos (px, pes no chao).
 const TREES: Array = [
-	["Tree", Vector2(40, 124)], ["Tree", Vector2(232, 124)], ["Tree", Vector2(536, 128)],
-	["Tree", Vector2(712, 132)], ["Tree", Vector2(56, 476)], ["TreeBig", Vector2(312, 476)],
-	["Tree", Vector2(712, 476)], ["Tree", Vector2(472, 412)], ["Bush", Vector2(236, 250)],
-	["Bush", Vector2(584, 236)], ["Bush", Vector2(88, 236)], ["Bush", Vector2(456, 476)],
-	["Bush", Vector2(272, 412)], ["Tree", Vector2(712, 300)],
+	["Tree", Vector2(56, 140)], ["Tree", Vector2(224, 128)], ["TreeBig", Vector2(376, 140)], ["Tree", Vector2(424, 196)],
+	["Tree", Vector2(616, 180)], ["Tree", Vector2(660, 132)], ["TreeBig", Vector2(832, 148)], ["Tree", Vector2(952, 176)],
+	["Tree", Vector2(56, 276)], ["Tree", Vector2(972, 300)], ["Tree", Vector2(808, 268)], ["Tree", Vector2(200, 420)],
+	["TreeBig", Vector2(296, 452)], ["Tree", Vector2(56, 420)], ["Tree", Vector2(712, 420)], ["Tree", Vector2(968, 420)],
+	["Tree", Vector2(56, 640)], ["TreeBig", Vector2(152, 672)], ["Tree", Vector2(312, 676)], ["Tree", Vector2(680, 660)],
+	["Tree", Vector2(608, 520)], ["TreeBig", Vector2(864, 668)], ["Tree", Vector2(960, 600)], ["Tree", Vector2(408, 496)],
+	["Bush", Vector2(208, 256)], ["Bush", Vector2(348, 252)], ["Bush", Vector2(448, 226)], ["Bush", Vector2(580, 226)],
+	["Bush", Vector2(676, 244)], ["Bush", Vector2(944, 312)], ["Bush", Vector2(60, 512)], ["Bush", Vector2(176, 512)],
+	["Bush", Vector2(824, 470)], ["Bush", Vector2(936, 512)], ["Bush", Vector2(544, 560)], ["Bush", Vector2(456, 640)],
+	["Bush", Vector2(568, 640)], ["Bush", Vector2(712, 536)],
 ]
 
-## Moradores: id da folha, nome, regiao ("town" ou um interior), posicao,
-## falas, servico e estoque.
+## Moradores: id da folha, nome, regiao da casa, posicao dentro dela, falas,
+## servico e estoque. Todos tambem existem na cidade, para a rotina.
 const NPCS: Array = [
 	{"id": &"lauro", "name": "Seu Lauro", "region": &"shop", "pos": Vector2(72, 80), "range": 46.0,
 		"service": &"shop", "title": "Venda do Lauro", "stock": [&"carrot_seeds"],
@@ -113,6 +172,12 @@ const NPCS: Array = [
 		"service": &"hospital", "title": "Hospital da Vila", "stock": [&"potion"],
 		"lines": ["Ola! Aqui no hospital cuidamos do seu Lumon.",
 			"A cura e' gratis. As pocoes ficam a venda para as suas viagens."]},
+	# Loja de moveis (2026-12-21): vende o catalogo inteiro (FurnitureCatalog).
+	{"id": &"lena", "name": "Marceneira Lena", "region": &"furniture_shop", "pos": Vector2(170, 82), "range": 46.0,
+		"service": &"shop", "title": "Moveis da Lena", "stock": "furniture",
+		"lines": ["Oi! Eu sou a Lena. Cada cama e cadeira daqui sai da minha oficina.",
+			"Em casa, clique no movel para guardar na mochila e clique de novo para colocar.",
+			"E o botao direito do mouse gira o movel. Fique a vontade!"]},
 	{"id": &"rosa", "name": "Dona Rosa", "region": &"house_a", "pos": Vector2(216, 112),
 		"lines": ["Bom dia! Eu cuido das flores da praca.",
 			"Dizem que de noite aparecem Lumons diferentes na floresta..."]},
@@ -128,11 +193,11 @@ const NPCS: Array = [
 			"Escolha um deles para ser o seu parceiro!"],
 		"lines_after": ["Como vai o seu Lumon? Cuide bem dele!",
 			"Lumons ficam mais fortes a cada batalha. Na floresta, ao sul da sua fazenda, voce encontra outros."]},
-	{"id": &"lia", "name": "Lia", "region": &"town", "pos": Vector2(344, 424),
-		"lines": ["A agua deste poco e' a mais fresca da regiao.",
+	{"id": &"lia", "name": "Lia", "region": &"house_a", "pos": Vector2(112, 128),
+		"lines": ["Adoro o barulho da fonte da praca! Da' ate para encher o regador nela.",
 			"A floresta fica ao sul da sua fazenda. Cuidado no capim alto!"]},
-	{"id": &"joca", "name": "Seu Joca", "region": &"town", "pos": Vector2(680, 320),
-		"lines": ["A venda e' a do telhado verde.", "O ferreiro e' o da chamine soltando fumaca. E o hospital, o de telhado rosa. Nao tem erro!"]},
+	{"id": &"joca", "name": "Seu Joca", "region": &"house_b", "pos": Vector2(112, 128),
+		"lines": ["De noite os postes da praca acendem sozinhos. Fica uma beleza!", "A venda e' a do telhado verde.", "O ferreiro e' o da chamine soltando fumaca. E o hospital, o de telhado rosa. Nao tem erro!"]},
 ]
 
 ## Faixa do corredor da porta nas salas pintadas: pisar nela sai do predio.
@@ -155,7 +220,7 @@ const ROOM_PROPS := {
 	"waiting_table": Vector2(20, 8), "folding_screen": Vector2(38, 8), "medicine_cart": Vector2(30, 8),
 	"lab_counter": Vector2(72, 12), "lab_bookcase": Vector2(56, 10), "lab_incubator": Vector2(32, 12),
 	"lab_terrarium": Vector2(44, 12), "lab_nests": Vector2(62, 10), "lab_telescope": Vector2(24, 8),
-	"lab_samples": Vector2(36, 10),
+	"lab_samples": Vector2(36, 10), "furniture_counter": Vector2(72, 12),
 }
 ## Paredes do hospital e do Centro de Pesquisa (mesma planta).
 const CIVIC_WALLS: Array = [Rect2(16, 16, 320, 48), Rect2(8, 16, 16, 176), Rect2(328, 16, 16, 176),
@@ -193,6 +258,19 @@ const PAINTED_ROOMS := {
 			["folding_screen", Vector2(246, 144)], ["medicine_cart", Vector2(300, 144)],
 			["plant", Vector2(124, 166)], ["plant", Vector2(316, 166)]],
 	},
+	&"furniture_shop": {
+		"art": "furniture_shop_room", "size": Vector2i(22, 12), "exit": Vector2(176, 182), "spawn": Vector2(176, 156),
+		"walls": CIVIC_WALLS,
+		"props": [["furniture_counter", Vector2(170, 106)], ["plant", Vector2(150, 166)], ["plant", Vector2(202, 166)]],
+		# Mostruario: [movel, posicao, direcao].
+		"furniture": [[&"bed_pine", Vector2(42, 100), 0], [&"bed_double_blue", Vector2(78, 100), 0],
+			[&"bed_canopy_cream", Vector2(116, 102), 0], [&"bed_royal", Vector2(236, 102), 0],
+			[&"bed_iron_violet", Vector2(274, 100), 0], [&"bed_gold_green", Vector2(308, 100), 0],
+			[&"chair_red", Vector2(46, 134), 0], [&"armchair_blue", Vector2(76, 136), 0], [&"stool_green", Vector2(104, 132), 0],
+			[&"bench_red", Vector2(60, 162), 0], [&"chair_carved", Vector2(108, 162), 0],
+			[&"throne", Vector2(266, 142), 0], [&"armchair_green", Vector2(230, 140), 0], [&"armchair_cream", Vector2(304, 138), 0],
+			[&"bench_blue", Vector2(296, 162), 0], [&"stool_wood", Vector2(240, 162), 0]],
+	},
 	&"house_c": {
 		"art": "lab_room", "size": Vector2i(22, 12), "exit": Vector2(176, 182), "spawn": Vector2(176, 156),
 		"walls": CIVIC_WALLS,
@@ -219,6 +297,10 @@ func _initialize() -> void:
 			if _wants("npc"):
 				_build_npc_scene()
 			_build_props()
+			if _wants("fountain") or _wants("props"):
+				_build_fountain()
+			if _wants("lamp_post") or _wants("props"):
+				_build_lamp()
 			_build_room_props()
 			if _wants("town"):
 				_build_town()
@@ -266,12 +348,16 @@ func _build_art() -> void:
 		"medicine_cart": CivicArt.medicine_cart(), "lab_counter": CivicArt.lab_counter(),
 		"lab_bookcase": CivicArt.lab_bookcase(), "lab_incubator": CivicArt.lab_incubator(),
 		"lab_terrarium": CivicArt.lab_terrarium(), "lab_nests": CivicArt.lab_nests(),
+		"furniture_counter": FurnitureShopArt.counter(),
 		"lab_telescope": CivicArt.lab_telescope(), "lab_samples": CivicArt.lab_samples(),
 	}
 	for prop_name: String in room_art:
 		_save_png(room_art[prop_name], ART_DIR + "%s.png" % prop_name)
 	for ore: StringName in TownArt.ORE_COLORS:
 		_save_png(TownArt.ore_icon(ore), "res://assets/items/%s_ore.png" % ore)
+	_save_png(PlazaArt.build(), ART_DIR + "plaza_floor.png")
+	_save_png(FurnitureShopArt.facade(), ART_DIR + "furniture_shop.png")
+	_save_png(FurnitureShopArt.room(), ART_DIR + "furniture_shop_room.png")
 	_save_png(CivicArt.hospital_room(), ART_DIR + "hospital_room.png")
 	_save_png(CivicArt.lab_room(), ART_DIR + "lab_room.png")
 	_save_png(CivicArt.hospital_facade(), ART_DIR + "hospital.png")
@@ -343,11 +429,12 @@ func _add_npc(parent: Node, npc: Dictionary) -> Node2D:
 		node.set("service", npc.service)
 		node.set("service_title", npc.title)
 		var stock: Array[StringName] = []
-		for item: StringName in npc.stock:
+		for item: StringName in FurnitureCatalog.ids() if npc.stock is String else npc.stock:
 			stock.append(item)
 		node.set("stock", stock)
 	if npc.has("lines_after"):
 		node.set("lines_after", PackedStringArray(npc.lines_after))
+	node.set("routine_id", npc.id)
 	node.set("frames", load(NPC_DIR + "%s_frames.tres" % npc.id))
 	parent.add_child(node)
 	return node
@@ -392,6 +479,45 @@ func _build_props() -> void:
 		_save_scene(root, SCENE_DIR + "%s.tscn" % prop_name)
 
 
+## Fonte da praca: cinco quadros de agua; a bacia e' solida.
+func _build_fountain() -> void:
+	var sheet := load(ART_DIR + "fountain.png") as Texture2D
+	var root := _prop("Fountain", sheet, Vector2(66, 32), Vector2(0, -19))
+	var old := root.get_node("Sprite")
+	root.remove_child(old)
+	old.free()
+	root.add_child(_animated(sheet, FOUNTAIN_CELL, FOUNTAIN_FRAMES, 7.0))
+	_own(root, root)
+	_save_scene(root, SCENE_DIR + "fountain.tscn")
+
+
+## Poste de luz: apagado/aceso e uma luz redonda que so' liga de noite.
+func _build_lamp() -> void:
+	var tex := load(ART_DIR + "lamp_post.png") as Texture2D
+	var root := _prop("LampPost", tex, Vector2(8, 5), Vector2(0, -2.5))
+	root.set_script(load(LAMP_SCRIPT))
+	(root.get_node("Sprite") as Sprite2D).hframes = 2
+	var fade := Gradient.new()
+	fade.set_color(0, Color(Palette.TEXT_GOLD, 1.0))
+	fade.set_color(1, Color(Palette.TEXT_GOLD, 0.0))
+	fade.add_point(0.35, Color(Palette.TEXT_GOLD, 0.45))
+	var glow := GradientTexture2D.new()
+	glow.gradient = fade
+	glow.width = 176
+	glow.height = 176
+	glow.fill = GradientTexture2D.FILL_RADIAL
+	glow.fill_from = Vector2(0.5, 0.5)
+	glow.fill_to = Vector2(1.0, 0.5)
+	var light := PointLight2D.new()
+	light.name = "Light"
+	light.texture = glow
+	light.position = Vector2(0, -34)
+	light.enabled = false
+	root.add_child(light)
+	_own(root, root)
+	_save_scene(root, SCENE_DIR + "lamp_post.tscn")
+
+
 ## Moveis da venda, da casa do Lauro e da ferraria. A forja e' animada.
 func _build_room_props() -> void:
 	for prop_name: String in ROOM_PROPS:
@@ -404,24 +530,25 @@ func _build_room_props() -> void:
 			var old := root.get_node("Sprite")
 			root.remove_child(old)
 			old.free()
-			root.add_child(_forge_sprite(tex))
+			root.add_child(_animated(tex, Vector2i(InteriorArt.FORGE_SIZE), InteriorArt.FORGE_FRAMES, 7.0))
 		_own(root, root)
 		_save_scene(root, SCENE_DIR + "%s.tscn" % prop_name)
 
 
-func _forge_sprite(sheet: Texture2D) -> AnimatedSprite2D:
+## Sprite animado de uma tira de quadros lado a lado, com a base no chao.
+func _animated(sheet: Texture2D, cell: Vector2i, count: int, fps: float) -> AnimatedSprite2D:
 	var frames := SpriteFrames.new()
-	frames.set_animation_speed(&"default", 7.0)
-	for i in InteriorArt.FORGE_FRAMES:
+	frames.set_animation_speed(&"default", fps)
+	for i in count:
 		var atlas := AtlasTexture.new()
 		atlas.atlas = sheet
-		atlas.region = Rect2(Vector2(InteriorArt.FORGE_SIZE.x * i, 0), InteriorArt.FORGE_SIZE)
+		atlas.region = Rect2(Vector2(cell.x * i, 0), cell)
 		frames.add_frame(&"default", atlas)
 	var sprite := AnimatedSprite2D.new()
 	sprite.name = "Sprite"
 	sprite.sprite_frames = frames
 	sprite.autoplay = "default"
-	sprite.offset = Vector2(0, -InteriorArt.FORGE_SIZE.y * 0.5)
+	sprite.offset = Vector2(0, -cell.y * 0.5)
 	return sprite
 
 
@@ -478,6 +605,7 @@ func _build_town() -> void:
 	root.name = "Town"
 	root.set_script(load(REGION_BASE_SCRIPT))
 	root.set("region_id", TOWN_ID)
+	root.set_meta(WalkGrid.ROAD_META, PATHS)
 	var ground := TileMapLayer.new()
 	ground.name = "Ground"
 	ground.tile_set = load(GROUND_TILESET)
@@ -533,6 +661,23 @@ func _build_town() -> void:
 	well.position = WELL_POSITION
 	entities.add_child(well)
 	_block(blocked, Rect2(WELL_POSITION - Vector2(24, 44), Vector2(48, 52)))
+	_instance(entities, SCENE_DIR + "fountain.tscn", "Fountain", FOUNTAIN_POSITION)
+	for i in BENCHES.size():
+		var bench := _instance(entities, FURNITURE_SCENE, "Bench_%02d" % (i + 1), BENCHES[i][1])
+		bench.set("piece_id", BENCHES[i][0])
+		bench.set("orientation", BENCHES[i][2])
+		_block(blocked, Rect2(Vector2(BENCHES[i][1]) - Vector2(18, 24), Vector2(36, 24)))
+	for i in LAMPS.size():
+		_instance(entities, SCENE_DIR + "lamp_post.tscn", "Lamp_%02d" % (i + 1), LAMPS[i])
+	var spots := Node2D.new()
+	spots.name = "Spots"
+	root.add_child(spots)
+	for spot: StringName in SPOTS:
+		var place := Marker2D.new()
+		place.name = String(spot)
+		place.position = SPOTS[spot][0]
+		place.rotation = Vector2(SPOTS[spot][1]).angle()
+		spots.add_child(place)
 	var counts := {}
 	for entry: Array in TREES:
 		var kind: String = entry[0]
@@ -545,9 +690,12 @@ func _build_town() -> void:
 			prop.scale = Vector2(-1, 1)
 		entities.add_child(prop)
 		_block(blocked, Rect2(entry[1] - Vector2(16, 24), Vector2(32, 28)))
+	# Na rua o morador esta' na porta de casa e sem balcao entre voces.
 	for npc: Dictionary in NPCS:
-		if npc.region == TOWN_ID:
-			_add_npc(entities, npc)
+		var walker := npc.duplicate()
+		walker["pos"] = (spawns.get_node("from_%s" % String(npc.region)) as Marker2D).position
+		walker.erase("range")
+		_add_npc(entities, walker)
 	var gate := (load(GATE_SCENE) as PackedScene).instantiate() as Node2D
 	gate.name = "ExitToFarm"
 	gate.position = GATE_POSITION
@@ -568,10 +716,18 @@ func _build_town() -> void:
 			var cell := Vector2i(x, y)
 			if blocked.has(cell):
 				continue
-			if rng.randf() < (0.14 if FarmLayout._near_path(cell, path) else 0.06):
+			var garden := GARDENS.any(func(r: Rect2i) -> bool: return r.has_point(cell))
+			if rng.randf() < (0.55 if garden else 0.14 if FarmLayout._near_path(cell, path) else 0.06):
 				decor.set_cell(cell, 0, FarmLayout.DECOR[rng.randi_range(0, FarmLayout.DECOR.size() - 1)])
 	# Grama V3: chao de terra + o PNG da grama (tools/grass_overlay.gd).
 	GrassOverlay.apply(root, SIZE, path, SEED, GrassOverlay.TOWN_PNG)
+	var plaza := Sprite2D.new()
+	plaza.name = "PlazaFloor"
+	plaza.texture = load(ART_DIR + "plaza_floor.png")
+	plaza.centered = false
+	plaza.position = PLAZA_POSITION
+	root.add_child(plaza)
+	root.move_child(plaza, decor.get_index() + 1)
 	for child in root.get_children():
 		_own_local(child, root)
 	_save_scene(root, TOWN_SCENE)
@@ -671,6 +827,10 @@ func _build_painted_room(building: Dictionary) -> void:
 		used[prop_name] = int(used.get(prop_name, 0)) + 1
 		var node_name := prop_name if used[prop_name] == 1 else "%s%d" % [prop_name, used[prop_name]]
 		_instance(entities, SCENE_DIR + "%s.tscn" % String(entry[0]), node_name, entry[1])
+	for entry: Array in room.get("furniture", []):
+		var piece := _instance(entities, FURNITURE_SCENE, String(entry[0]).to_pascal_case(), entry[1])
+		piece.set("piece_id", entry[0])
+		piece.set("orientation", entry[2])
 	for npc: Dictionary in NPCS:
 		if npc.region == region:
 			_add_npc(entities, npc)

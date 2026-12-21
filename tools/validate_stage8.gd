@@ -189,6 +189,7 @@ func _check_main() -> void:
 	var plot = field.add_plot(Vector2i(34, 25))
 	plot.plant(CropData.CARROT)
 	plot.water()
+	_economy.remove_coins(_economy.get_coins())  # independe do saldo inicial
 	_economy.add_coins(500)
 	_regions.change_region(RegionCatalog.CABIN_ID, &"from_farm")
 	await _wait_physics(2)

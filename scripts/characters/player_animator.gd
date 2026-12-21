@@ -8,6 +8,7 @@ extends AnimatedSprite2D
 
 const IDLE_PREFIX: String = "idle_"
 const WALK_PREFIX: String = "walk_"
+const SIT_PREFIX: String = "sit_"
 
 const DIRECTION_DOWN: String = "down"
 const DIRECTION_LEFT: String = "left"
@@ -21,6 +22,7 @@ const RUN_ANIMATION_SCALE: float = 1.65
 var _facing: String = DIRECTION_DOWN
 var _is_moving: bool = false
 var _is_running: bool = false
+var _is_sitting: bool = false
 ## Acao em curso (golpe de ferramenta): enquanto toca, andar/parado nao trocam
 ## a animacao.
 var _action: StringName = &""
@@ -40,6 +42,14 @@ func set_moving(moving: bool) -> void:
 	if moving == _is_moving:
 		return
 	_is_moving = moving
+	_play_current_animation()
+
+
+## Sentado: a pose fica parada na direcao atual ate levantar.
+func set_sitting(sitting: bool) -> void:
+	if sitting == _is_sitting:
+		return
+	_is_sitting = sitting
 	_play_current_animation()
 
 
@@ -95,6 +105,8 @@ func _play_current_animation() -> void:
 	if _action != &"":
 		return
 	var prefix: String = WALK_PREFIX if _is_moving else IDLE_PREFIX
+	if _is_sitting:
+		prefix = SIT_PREFIX
 	var animation_name: StringName = StringName(prefix + _facing)
 	if animation != animation_name or not is_playing():
 		play(animation_name)

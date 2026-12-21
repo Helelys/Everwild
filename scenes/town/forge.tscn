@@ -41,14 +41,14 @@ animations = [{
 "speed": 7.0
 }]
 
-[node name="Forge" type="StaticBody2D" unique_id=852001253]
+[node name="Forge" type="StaticBody2D" unique_id=1483254431]
 collision_mask = 0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1829641239]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1012136639]
 position = Vector2(0, -8)
 shape = SubResource("RectangleShape2D_xjhfc")
 
-[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=342294428]
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1014706746]
 sprite_frames = SubResource("SpriteFrames_0xe1g")
 autoplay = "default"
 offset = Vector2(0, -32)

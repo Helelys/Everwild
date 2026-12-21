@@ -7,14 +7,14 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_qt72b"]
 size = Vector2(96, 36)
 
-[node name="HouseC" type="StaticBody2D" unique_id=1741324666]
+[node name="HouseC" type="StaticBody2D" unique_id=1115358189]
 collision_mask = 0
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=1322181173]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=781998124]
 texture = ExtResource("1_mo0ur")
 offset = Vector2(0, -52)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=104876482]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=508835446]
 position = Vector2(0, -18)
 shape = SubResource("RectangleShape2D_qt72b")
 
@@ -26,7 +26,7 @@ script = ExtResource("3_htxcl")
 target_region = &"house_c"
 target_spawn = &"from_town"
 
-[node name="SignLabel" type="Label" parent="." unique_id=169735559]
+[node name="SignLabel" type="Label" parent="." unique_id=782744641]
 offset_left = -32.0
 offset_top = -52.0
 offset_right = 32.0

@@ -5,13 +5,13 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_vq4sa"]
 size = Vector2(20, 8)
 
-[node name="WaitingTable" type="StaticBody2D" unique_id=1189394180]
+[node name="WaitingTable" type="StaticBody2D" unique_id=1353722787]
 collision_mask = 0
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=1212946609]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1005110182]
 texture = ExtResource("1_ryjt8")
 offset = Vector2(0, -12)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1895486962]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1664180079]
 position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_vq4sa")

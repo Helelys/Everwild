@@ -5,13 +5,13 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_y7nsk"]
 size = Vector2(14, 10)
 
-[node name="Barrels" type="StaticBody2D" unique_id=226450121]
+[node name="Barrels" type="StaticBody2D" unique_id=581108504]
 collision_mask = 0
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=496237394]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1388653830]
 texture = ExtResource("1_iukpm")
 offset = Vector2(0, -20)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=665625513]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1870039122]
 position = Vector2(0, -5)
 shape = SubResource("RectangleShape2D_y7nsk")

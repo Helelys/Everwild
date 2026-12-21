@@ -16,6 +16,8 @@ const EXPECTED_ANIMATION_FRAMES := {
 	"pickaxe_down": 5, "pickaxe_left": 5, "pickaxe_right": 5, "pickaxe_up": 5,
 	# Regador (2026-12-20): segura, levanta, inclina, derrama e termina.
 	"watering_can_down": 5, "watering_can_left": 5, "watering_can_right": 5, "watering_can_up": 5,
+	# Sentado (2026-12-21): um quadro por direcao.
+	"sit_down": 1, "sit_left": 1, "sit_right": 1, "sit_up": 1,
 }
 const MAP_CELLS := 60 * 42
 const ROCK_CELL := Vector2i(16, 20)
@@ -152,7 +154,7 @@ func _check_sprite_frames() -> void:
 	if frames == null:
 		return
 	var names: PackedStringArray = frames.get_animation_names()
-	_check(names.size() == EXPECTED_ANIMATION_FRAMES.size(), "20 animacoes no SpriteFrames (encontradas: %d)" % names.size())
+	_check(names.size() == EXPECTED_ANIMATION_FRAMES.size(), "24 animacoes no SpriteFrames (encontradas: %d)" % names.size())
 	for animation: String in EXPECTED_ANIMATION_FRAMES:
 		var expected_count: int = EXPECTED_ANIMATION_FRAMES[animation]
 		var has_animation := frames.has_animation(animation)
