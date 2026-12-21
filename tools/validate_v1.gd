@@ -28,8 +28,10 @@ const OPAQUE_EXCEPTIONS := ["CURSOR_GLOW", "UI_SCRIM"]
 ## HUD_INK (plaquinhas da HUD do mundo).
 ## 177 -> 195 e 155 -> 173 em 2026-12-20: 18 cores TITLE_* da tela inicial
 ## (ceu de crepusculo, aurora, montanhas, lago e botoes; tools/title_art.gd).
-const EXPECTED_TOKEN_COUNT := 195
-const EXPECTED_CANONICAL_COUNT := 173
+## 195 -> 211 e 173 -> 189 em 2026-12-21: 11 tons das pedras V2 (tools/rock_art.gd)
+## e 5 dos minerios (tools/generate_ores.gd).
+const EXPECTED_TOKEN_COUNT := 211
+const EXPECTED_CANONICAL_COUNT := 189
 const EXPECTED_ALIAS_COUNT := 22
 const EXPECTED_DUPLICATE_GROUPS := 10
 ## 251 -> 250 em 2026-12-19: o redesenho do protagonista (sem chapeu) usa uma
@@ -45,7 +47,9 @@ const EXPECTED_DUPLICATE_GROUPS := 10
 ## brilhos semitransparentes do rubi e da lanterna.
 ## 242 -> 238 em 2026-12-20: arvores V2 (tools/tree_art.gd) so' com tokens; as
 ## arvores antigas usavam 4 tons que nenhum outro PNG usava.
-const EXPECTED_BASELINE_COLORS := 238
+## 238 -> 251 em 2026-12-21: 11 tons das pedras V2, 5 dos minerios, tokens que
+## nenhum PNG usava, menos 4 tons da porteira da floresta (fora de uso). Chegou ao teto de audit_palette_core.gd (KNOWN_BASELINE_COLORS).
+const EXPECTED_BASELINE_COLORS := 251
 ## 36 -> 42 em 2026-12-19: cabana, cama, mesa, bau, tapete e cabin_atlas.png.
 ## 42 -> 43 em 2026-12-19: cliff_atlas.png (parede de terra da fazenda V2).
 ## 43 -> 46 em 2026-12-19: seeds_carrot.png, farm_totem_icon.png e farm_totem.png.
@@ -63,7 +67,10 @@ const EXPECTED_BASELINE_COLORS := 238
 ## cenario, nuvens, rubi, brilhos, logotipo, botoes, icones e a seta).
 ## 102 desde 2026-12-20: + 7 arvores por estacao (assets/environment/trees/).
 ## 105 desde 2026-12-20: + icones do machado, da picareta e do regador.
-const EXPECTED_PNG_COUNT := 105
+## 135 desde 2026-12-21: + 32 pedras V2 (assets/environment/rocks/), - rock.png e
+## rock_mossy.png.
+## 153 desde 2026-12-21: + 18 minerios das cavernas (assets/environment/ores/).
+const EXPECTED_PNG_COUNT := 153
 ## Cores unicas fora das criaturas (ambiente/personagem/UI); +1 com a cabana.
 ## 131 -> 129 em 2026-12-19: capim alto com a rampa LEAF_* (ver acima).
 ## 129 -> 132 em 2026-12-19: arte do totem e das sementes (ver acima).
@@ -72,7 +79,8 @@ const EXPECTED_PNG_COUNT := 105
 ## 133 -> 152 em 2026-12-20: tela inicial (18 cores TITLE_* + 1 cor que antes
 ## so' as criaturas usavam).
 ## 152 -> 149 em 2026-12-20: arvores V2 (ver EXPECTED_BASELINE_COLORS).
-const EXPECTED_OTHER_PNG_COLORS := 149
+## 149 -> 163 em 2026-12-21: pedras V2 e minerios (ver EXPECTED_BASELINE_COLORS).
+const EXPECTED_OTHER_PNG_COLORS := 163
 ## Cores unicas nos 14 icones de assets/monsters/. 120 -> 133 em 2026-12-19 com
 ## os icones V5 (rampas V2 das criaturas + tokens da paleta, sem hex novo).
 const EXPECTED_MONSTER_PNG_COLORS := 133
@@ -85,7 +93,7 @@ const REQUIRED_TOKENS := {
 	"Grama e vegetação": "GRASS_BASE GRASS_LIGHT GRASS_DARK LEAF_OUTLINE LEAF_DARK LEAF_MID LEAF_LIGHT LEAF_HIGHLIGHT BERRY STEM_GREEN TALL_GRASS_LIGHT TALL_GRASS_MID TALL_GRASS_DARK FLOWER_PINK FLOWER_PINK_CENTER FLOWER_YELLOW FLOWER_YELLOW_CENTER PETAL_WHITE FLOWER_WHITE_CENTER ELEM_GRASS FOREST_GRASS_BASE FOREST_GRASS_LIGHT FOREST_GRASS_DARK FOREST_MOSS_BASE FOREST_MOSS_LIGHT FOREST_MOSS_DARK FOREST_LITTER_BASE FOREST_LITTER_LIGHT FOREST_LITTER_DARK FOREST_LEAF_OUTLINE FOREST_LEAF_DEEP FOREST_LEAF_DARK FOREST_LEAF_MID FOREST_LEAF_LIGHT FOREST_LEAF_HIGHLIGHT FOREST_BLADE_LIGHT FOREST_BLADE_MID FOREST_BLADE_DARK FOREST_BLADE_HIGHLIGHT PINE_DEEP PINE_DARK PINE_MID PINE_LIGHT PINE_HIGHLIGHT PINE_OUTLINE MOSS MOSS_LIGHT MOSS_DARK BLUEBELL_MID BLUEBELL_LIGHT BLUEBELL_DARK BUSH_BERRY_LIGHT LITTER_LEAF_GOLD LITTER_LEAF_RUST LITTER_LEAF_BROWN MUSHROOM_STEM MUSHROOM_STEM_SHADE MUSHROOM_CAP_LIGHT MUSHROOM_CAP_BROWN MUSHROOM_CAP_BROWN_LIGHT",
 	"Terra e madeira": "DIRT_BASE DIRT_LIGHT DIRT_DARK DIRT_SHADOW SOIL_UNPREPARED SOIL_UNPREPARED_LIGHT SOIL_UNPREPARED_DARK SOIL_EDGE SOIL_DRY SOIL_DRY_RIDGE SOIL_DRY_FURROW SOIL_WET SOIL_WET_RIDGE SOIL_WET_FURROW SOIL_WET_SHEEN SEED SEED_DARK WOOD_LIGHT WOOD_MID WOOD_SHADE WOOD_DEEP WOOD_MOSS_LIGHT WOOD_MOSS_MID WOOD_MOSS_SHADE WOOD_MOSS_DEEP TRUNK TRUNK_LIGHT TRUNK_DARK FOREST_TRUNK FOREST_TRUNK_LIGHT FOREST_TRUNK_DARK BARK_BROWN",
 	"Colheita": "CARROT_ORANGE CARROT_LIGHT CARROT_DARK",
-	"Pedra": "ROCK_MID ROCK_LIGHT ROCK_DARK ROCK_OUTLINE PEBBLE PEBBLE_TILE_MID PEBBLE_TILE_LIGHT PEBBLE_TILE_DARK ELEM_NORMAL",
+	"Pedra": "ROCK_MID ROCK_LIGHT ROCK_DARK ROCK_OUTLINE PEBBLE PEBBLE_TILE_MID PEBBLE_TILE_LIGHT PEBBLE_TILE_DARK ELEM_NORMAL ROCK_WARM_MID ROCK_WARM_LIGHT ROCK_SAND_DARK ROCK_SAND_LIGHT ROCK_VIOLET_DEEP ROCK_VIOLET_DARK ROCK_VIOLET_MID ROCK_VIOLET_LIGHT ROCK_SLATE_DEEP ROCK_RUST_DARK ROCK_RUST_MID ORE_EMERALD_DARK ORE_EMERALD_MID ORE_EMERALD_LIGHT ORE_VIOLET_DARK ORE_VIOLET_MID",
 	"Água": "WET_GLINT ELEM_WATER",
 	"Fogo": "ELEM_FIRE",
 	"Destaques": "GOLD_BRIGHT GOLD GOLD_SHADE GOLD_LIGHT GOLD_AMBER CURSOR_BRIGHT CURSOR_DARK CURSOR_OUTLINE CURSOR_GLOW RUBY_BODY RUBY_LIGHT RUBY_HIGHLIGHT RUBY_SHADE",
@@ -427,8 +435,8 @@ func _check_generator_integration() -> void:
 		"MONSTER_ART com 126 literais de cor (14 x 9)")
 	# A folha do protagonista saiu do gerador para tools/player_art.gd (2 fills).
 	var player_fills: int = FileAccess.get_file_as_string("res://tools/player_art.gd").count("Color(0, 0, 0, 0)")
-	_check(int(analysis["transparent"]) + player_fills == 24,
-		"24 preenchimentos transparentes Color(0, 0, 0, 0) preservados (gerador + player_art.gd)")
+	_check(int(analysis["transparent"]) + player_fills == 22,
+		"22 preenchimentos transparentes Color(0, 0, 0, 0) preservados (gerador + player_art.gd)")
 	var palette_scan: Dictionary = AuditCore.analyze_palette_file()
 	_check((palette_scan["inline"] as Array).is_empty(), "palette.gd sem literais fora de const")
 	_check((palette_scan["definitions"] as Array).size() == EXPECTED_CANONICAL_COUNT,
