@@ -110,6 +110,8 @@ collision_mask = 0
 script = ExtResource("17_q42il")
 target_region = &"town"
 target_spawn = &"from_house_c"
+walk_through = true
+trigger_size = Vector2(40, 8)
 
 [node name="Walls" type="StaticBody2D" parent="." unique_id=518397465]
 collision_mask = 0

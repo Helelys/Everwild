@@ -237,6 +237,8 @@ func _build_interior() -> void:
 	var exit := _instance(entities, DOOR_SCENE, "ExitToFarm", CabinLayout.INTERIOR_EXIT)
 	exit.set("target_region", CabinLayout.FARM_REGION)
 	exit.set("target_spawn", CabinLayout.FROM_CABIN_SPAWN_ID)
+	exit.set("walk_through", true)
+	exit.set("trigger_size", CabinLayout.INTERIOR_EXIT_TRIGGER)
 	root.add_child(_walls())
 	var spawns := Node2D.new()
 	spawns.name = "Spawns"

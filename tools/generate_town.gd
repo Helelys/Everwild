@@ -135,6 +135,9 @@ const NPCS: Array = [
 		"lines": ["A venda e' a do telhado verde.", "O ferreiro e' o da chamine soltando fumaca. E o hospital, o de telhado rosa. Nao tem erro!"]},
 ]
 
+## Faixa do corredor da porta nas salas pintadas: pisar nela sai do predio.
+const PAINTED_EXIT_TRIGGER := Vector2(40, 8)
+
 ## Moveis das salas pintadas: id -> [colisao (largura, altura), base no chao].
 ## A colisao fica na base; o resto do movel e' altura.
 const ROOM_PROPS := {
@@ -618,6 +621,8 @@ func _build_interior(building: Dictionary) -> void:
 	var exit := _instance(entities, DOOR_SCENE, "ExitToTown", CabinLayout.INTERIOR_EXIT)
 	exit.set("target_region", TOWN_ID)
 	exit.set("target_spawn", StringName("from_%s" % String(region)))
+	exit.set("walk_through", true)
+	exit.set("trigger_size", CabinLayout.INTERIOR_EXIT_TRIGGER)
 	root.add_child(_walls())
 	var spawns := Node2D.new()
 	spawns.name = "Spawns"
@@ -672,6 +677,8 @@ func _build_painted_room(building: Dictionary) -> void:
 	var exit := _instance(entities, DOOR_SCENE, "ExitToTown", room.exit)
 	exit.set("target_region", TOWN_ID)
 	exit.set("target_spawn", StringName("from_%s" % String(region)))
+	exit.set("walk_through", true)
+	exit.set("trigger_size", PAINTED_EXIT_TRIGGER)
 	var walls := StaticBody2D.new()
 	walls.name = "Walls"
 	walls.collision_mask = 0

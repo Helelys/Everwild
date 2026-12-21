@@ -1,16 +1,17 @@
 extends StaticBody2D
-## Ponto de passagem entre regioes: portas das casas (E para entrar) e as
-## saidas dos mapas abertos.
+## Ponto de passagem entre regioes. Dois jeitos de usar:
 ##
-## Saidas de mapa (walk_through, desde 2026-12-20): sem porteira desenhada nem
-## colisao; um Area2D invisivel na borda do mapa troca de regiao assim que o
-## jogador encosta nele, para o mundo parecer continuo.
+## - Portas do lado de fora (casas e lojas): o jogador se aproxima olhando para
+##   a porta e pressiona E (acao "interact") para entrar.
+## - walk_through: sem desenho nem colisao; um Area2D invisivel troca de regiao
+##   assim que o jogador encosta nele. Usado nas bordas dos mapas abertos
+##   (2026-12-20) e na porta de dentro das casas e lojas, para sair so' andando
+##   (2026-12-21).
 ##
-## O jogador se aproxima olhando para a porteira e pressiona E (acao
-## "interact"). O script apenas anuncia o pedido pelo sinal
-## transition_requested; quem troca de regiao e reposiciona o jogador e' o
-## RegionManager. O destino e' configurado por export (regiao + ponto de
-## entrada), entao a mesma cena serve a qualquer ligacao entre regioes.
+## O script apenas anuncia o pedido pelo sinal transition_requested; quem troca
+## de regiao e reposiciona o jogador e' o RegionManager. O destino e'
+## configurado por export (regiao + ponto de entrada), entao a mesma cena serve
+## a qualquer ligacao entre regioes.
 
 ## Emitido ao interagir: regiao destino e ponto de entrada onde o jogador surge.
 signal transition_requested(target_region: StringName, target_spawn: StringName)
@@ -27,7 +28,7 @@ const INTERACT_RANGE: float = 34.0
 @export var target_spawn: StringName = &""
 ## Textura opcional da porteira (a cena usa a porteira da fazenda por padrao).
 @export var sprite_texture: Texture2D
-## Saida de borda de mapa: invisivel, sem colisao, troca ao encostar.
+## Saida de passagem (borda de mapa ou porta de dentro): troca ao encostar.
 @export var walk_through: bool = false
 ## Tamanho (px) da faixa de gatilho, centrada na posicao da saida.
 @export var trigger_size: Vector2 = Vector2(16, 64)

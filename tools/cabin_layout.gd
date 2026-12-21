@@ -41,6 +41,8 @@ const WINDOW_COLUMNS: Array[int] = [6, 13]
 const INTERIOR_SPAWN := Vector2(160, 152)
 const INTERIOR_SPAWN_FACING := -PI * 0.5  # entrando, olhando para cima
 const INTERIOR_EXIT := Vector2(160, 166)
+## Faixa da porta de dentro: encostar nela (andando para baixo) sai da casa.
+const INTERIOR_EXIT_TRIGGER := Vector2(28, 18)
 const BED_POSITION := Vector2(72, 82)
 const TABLE_POSITION := Vector2(160, 112)
 const RUG_POSITION := Vector2(160, 104)
