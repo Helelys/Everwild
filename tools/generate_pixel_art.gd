@@ -7,6 +7,7 @@ extends SceneTree
 
 const GrassArt := preload("res://tools/grass_art.gd")
 const CHARACTER_SHEET_PATH := "res://assets/characters/player/player_sheet.png"
+const TreeArt := preload("res://tools/tree_art.gd")
 const TREE_PATH := "res://assets/environment/props/tree.png"
 const ROCK_PATH := "res://assets/environment/props/rock.png"
 const BUSH_PATH := "res://assets/environment/props/bush.png"
@@ -217,7 +218,8 @@ func _build_tree() -> void:
 			elif h < 17:
 				_plot(img, x, y, Palette.LEAF_DARK)
 	_add_outline(img, Palette.LEAF_OUTLINE)
-	_save_png(img, TREE_PATH)
+	# Arvores V2 (2026-12-20): convertidas da referencia do usuario (tools/tree_art.gd).
+	_save_png(TreeArt.convert_for(TREE_PATH), TREE_PATH)
 	_save_preview(img, "tree_preview.png", 5)
 
 
@@ -1027,7 +1029,8 @@ func _build_tree_big() -> void:
 		_plot(img, 19 + (i % 3), i, Palette.FOREST_TRUNK_DARK)
 		_plot(img, 18, i + 1, Palette.FOREST_TRUNK_LIGHT)
 	_add_outline(img, Palette.FOREST_LEAF_OUTLINE)
-	_save_png(img, TREE_BIG_PATH)
+	# Arvores V2 (2026-12-20): convertidas da referencia do usuario (tools/tree_art.gd).
+	_save_png(TreeArt.convert_for(TREE_BIG_PATH), TREE_BIG_PATH)
 	_save_preview(img, "tree_big_preview.png", 4)
 
 
@@ -1043,7 +1046,8 @@ func _build_pine() -> void:
 	_pine_tier(img, 12, 37, 12, 23)
 	_pine_tier(img, 2, 26, 8, 37)
 	_add_outline(img, Palette.PINE_OUTLINE)
-	_save_png(img, PINE_PATH)
+	# Arvores V2 (2026-12-20): convertidas da referencia do usuario (tools/tree_art.gd).
+	_save_png(TreeArt.convert_for(PINE_PATH), PINE_PATH)
 	_save_preview(img, "pine_preview.png", 4)
 
 
