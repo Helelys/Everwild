@@ -37,6 +37,7 @@ const TIRED_NOTICE := "Voce esta' cansado demais para golpear. Va' dormir!"
 ## Ferramenta certa para cada alvo (2026-12-20): avisos quando ela nao esta' na mao.
 const NEED_AXE_NOTICE := "Use o machado para cortar arvores."
 const NEED_PICKAXE_NOTICE := "Use a picareta para quebrar pedras."
+const TOO_HARD_NOTICE := "Essa pedra e' dura demais para a sua ferramenta!"
 const EMPTY_CAN_NOTICE := "O regador esta' vazio. Encha no poco."
 const CAN_FULL_NOTICE := "Regador cheio!"
 ## Poco: usar o regador olhando para ele enche o regador.
@@ -224,37 +225,53 @@ func set_gather_seed(value: int) -> void:
 
 
 ## Arvore ou pedra a frente do jogador que pode ser golpeada (ou null).
-## So' na fazenda: as arvores da floresta e da cidade formam os limites do mapa.
+## Arvores so' na fazenda: as da floresta e da cidade formam os limites do
+## mapa. Pedras valem em qualquer lugar. Com varios alvos, vale o mais perto.
 func get_gather_target() -> Node2D:
-	if _current_farming_field() == null:
-		return null
+	var on_farm := _current_farming_field() != null
+	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Node2D
+	var best: Node2D = null
 	for body: Node2D in _bodies_in_front():
-		if Gathering.kind_of(body) != &"":
-			return body
-	return null
+		var kind := Gathering.kind_of(body)
+		if kind == &"" or (kind == Gathering.KIND_WOOD and not on_farm):
+			continue
+		if best == null or body.global_position.distance_squared_to(player.global_position) \
+				< best.global_position.distance_squared_to(player.global_position):
+			best = body
+	return best
 
 
 ## Usa a ferramenta escolhida na barra (tecla F). Cada uma serve para uma
 ## coisa so': machado nas arvores, picareta nas pedras, regador nos lotes (e no
 ## poco, para encher). Com a ferramenta errada aparece um aviso e nada e'
 ## gasto; com a mao vazia nada acontece. Golpe no ar nao gasta energia.
+## Pedrinhas sao pegas com qualquer coisa na mao, sem energia. Bater num
+## rochedo faz o personagem tremer e tambem nao gasta energia.
 func use_tool() -> Dictionary:
 	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Player
 	if player == null or has_active_battle() or _sleeping or _ui.is_panel_open():
 		return {"performed": false, "message": ""}
 	if not player.is_control_enabled() or player.is_swinging():
 		return {"performed": false, "message": ""}
+	var target := get_gather_target()
+	if target != null and Gathering.is_pebble(target):
+		return _pick_up_pebble(target)
 	var tool := get_selected_tool()
 	if tool == ToolSwing.TOOL_WATERING_CAN:
 		return _use_watering_can(player)
 	if tool != ToolSwing.TOOL_AXE and tool != ToolSwing.TOOL_PICKAXE:
 		return {"performed": false, "message": ""}
-	var target := get_gather_target()
 	var config: GatheringConfig = GATHERING_CONFIG
 	if target == null:
 		player.swing_tool(tool, config.swing_duration, func() -> void: pass)
 		return {"performed": false, "message": "", "tool": tool}
 	var kind := Gathering.kind_of(target)
+	if Gathering.is_unbreakable(target):
+		# Um golpe por aperto: segurar F nao fica batendo no rochedo.
+		_tool_held = false
+		player.swing_tool(tool, config.swing_duration, func() -> void: _on_boulder_impact(player, target))
+		return {"performed": true, "message": TOO_HARD_NOTICE, "kind": kind, "target": target, "tool": tool,
+			"too_hard": true}
 	var needed := ToolSwing.TOOL_AXE if kind == Gathering.KIND_WOOD else ToolSwing.TOOL_PICKAXE
 	if tool != needed:
 		return {"performed": false, "tool": tool,
@@ -326,6 +343,23 @@ func _bodies_in_front() -> Array[Node2D]:
 	return found
 
 
+## Pega uma pedrinha do chao: sem ferramenta, sem golpe e sem energia.
+func _pick_up_pebble(target: Node2D) -> Dictionary:
+	# Cada aperto pega uma; segurar F nao emenda um golpe depois.
+	_tool_held = false
+	target.set_meta(Gathering.BROKEN_META, true)
+	_break_gatherable(target, Gathering.KIND_STONE)
+	return {"performed": true, "message": "", "kind": Gathering.KIND_STONE, "target": target, "picked_up": true}
+
+
+## Ferramenta batendo num rochedo: faiscas e o corpo inteiro tremendo.
+func _on_boulder_impact(player: Player, target: Node2D) -> void:
+	if target != null and is_instance_valid(target):
+		var at := player.global_position + Vector2(_player_facing_cell(player)) * GATHERING_CONFIG.reach
+		ToolFx.spawn(target.get_parent(), at + Vector2(0, -6), ToolFx.KIND_STONE)
+	player.get_tool_swing().recoil(GATHERING_CONFIG.recoil_duration, GATHERING_CONFIG.recoil_strength)
+
+
 func _on_tool_impact(target: Node2D) -> void:
 	if target == null or not is_instance_valid(target):
 		return
@@ -350,7 +384,7 @@ func _break_gatherable(target: Node2D, kind: StringName) -> void:
 	var parent := target.get_parent()
 	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Node2D
 	var origin := target.global_position
-	var count := Gathering.roll_drop_count(kind, GATHERING_CONFIG, _gather_rng)
+	var count := Gathering.roll_drop_count(target, GATHERING_CONFIG, _gather_rng)
 	for i in count:
 		var drop := ItemDrop.new()
 		drop.name = "Drop_%s" % kind

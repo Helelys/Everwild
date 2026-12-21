@@ -10,7 +10,7 @@ func _initialize() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://assets/environment/trees"))
 	var images: Array[Image] = []
 	for entry: Dictionary in TreeArt.TREES:
-		var img := TreeArt.convert(entry)
+		var img := TreeArt.convert_tree(entry)
 		img.save_png(ProjectSettings.globalize_path(entry["out"]))
 		images.append(img)
 		print("%s %s" % [entry["out"], img.get_size()])

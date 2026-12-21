@@ -75,7 +75,8 @@ func _strike(tool: StringName, prefix: String, file: String) -> void:
 	var entities := _regions.get_current_instance().get_node("Entities")
 	var best: Node2D
 	for child in entities.get_children():
-		if String(child.name).begins_with(prefix) and Gathering.kind_of(child) != &"":
+		if String(child.name).begins_with(prefix) and Gathering.kind_of(child) != &"" \
+				and (child is not WorldRock or (child as WorldRock).row == 3):
 			if best == null or (child as Node2D).position.y > best.position.y:
 				best = child as Node2D
 	_player.global_position = best.global_position + Vector2(0, 14)

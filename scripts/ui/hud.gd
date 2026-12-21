@@ -31,8 +31,8 @@ var _energy_text: String = ""
 
 const EnergyBarScript := preload("res://scripts/ui/energy_bar.gd")
 ## Tamanho e posicao da barra (coordenadas da tela base 640x360).
-const ENERGY_BAR_SIZE := Vector2(14, 64)
-const ENERGY_BAR_MARGIN := 6
+const ENERGY_BAR_SIZE := Vector2(146, 13)
+const ENERGY_BAR_POSITION := Vector2(6, 32)
 const HudPlateScript := preload("res://scripts/ui/hud_plate.gd")
 const Palette := preload("res://scripts/art/palette.gd")
 ## Placa da missao atual, embaixo do relogio (tela base 640x360).
@@ -64,8 +64,7 @@ func _ready() -> void:
 	_energy_bar = EnergyBarScript.new()
 	_energy_bar.name = "EnergyBar"
 	_energy_bar.size = ENERGY_BAR_SIZE
-	_energy_bar.position = Vector2(640 - ENERGY_BAR_SIZE.x - ENERGY_BAR_MARGIN,
-		360 - ENERGY_BAR_SIZE.y - ENERGY_BAR_MARGIN)
+	_energy_bar.position = ENERGY_BAR_POSITION
 	add_child(_energy_bar)
 	_hotbar = Hotbar.new()
 	_hotbar.name = "Hotbar"

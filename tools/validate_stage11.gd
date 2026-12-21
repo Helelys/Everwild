@@ -89,7 +89,10 @@ func _check_main() -> void:
 	_check(energy != null and energy.get_energy() == 100, "partida comeca com a energia cheia")
 	_check(bar != null and bar.visible and String(hud.call("get_displayed_energy")) == "100/100",
 		"barra de energia na HUD: 100/100")
-	_check(bar.position.x > 600 and bar.position.y > 280, "barra no canto de baixo a direita")
+	_check(bar.size.x > bar.size.y * 5.0 and bar.position.y + bar.size.y < 60, "barra horizontal no topo da tela")
+	for other_name: String in ["WalletPanel", "SoulsPanel", "NoticePlate"]:
+		var other := hud.get_node(other_name) as Control
+		_check(not bar.get_rect().intersects(other.get_rect()), "barra nao cobre %s" % other_name)
 	energy.spend(60)
 	_check(String(hud.call("get_displayed_energy")) == "40/100" and is_equal_approx(float(bar.get("ratio")), 0.4),
 		"gastar 60 atualiza a barra (40/100)")

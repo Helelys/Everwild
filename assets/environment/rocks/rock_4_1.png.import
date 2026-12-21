@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cbajh6ge1ivs6"
-path="res://.godot/imported/rock_mossy.png-136d7cfe7b61acefeca2b54ccdddf875.ctex"
+uid="uid://bqmsc531qr38t"
+path="res://.godot/imported/rock_4_1.png-89c0ca591f67351d2b657ffc56b9de42.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/environment/props/rock_mossy.png"
-dest_files=["res://.godot/imported/rock_mossy.png-136d7cfe7b61acefeca2b54ccdddf875.ctex"]
+source_file="res://assets/environment/rocks/rock_4_1.png"
+dest_files=["res://.godot/imported/rock_4_1.png-89c0ca591f67351d2b657ffc56b9de42.ctex"]
 
 [params]
 

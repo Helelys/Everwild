@@ -169,6 +169,8 @@ static func apply(root: Node2D) -> Dictionary:
 	scatter_stones(entities, root, trees)
 	# 5c) Poco da fazenda (2026-12-20): enche o regador, ao lado da casa.
 	place_well(entities, root, trees)
+	# 5d) Tamanho e cor de cada pedra (2026-12-21).
+	assign_rocks(entities)
 
 	# 6) Decor (flores, capim baixo, pedrinhas) so' na grama livre.
 	decor.clear()
@@ -406,3 +408,18 @@ static func place_well(entities: Node2D, root: Node2D, taken: Dictionary) -> Vec
 		return cell
 	push_warning("place_well: nenhuma celula livre perto da casa.")
 	return Vector2i(-1, -1)
+
+
+## Escolhe o tamanho e a cor das pedras da fazenda (tools/rock_layout.gd). A
+## pedra de referencia dos testes (REFERENCE_PROPS) fica pequena.
+const RockLayout := preload("res://tools/rock_layout.gd")
+static func assign_rocks(entities: Node2D) -> Dictionary:
+	var blocked := RockLayout.cells_of(PATHS)
+	blocked.merge(RockLayout.cells_of(CLEAR_RECTS))
+	var fixed := {}
+	var cell: Vector2i = REFERENCE_PROPS["Rock_"]
+	var reference := Vector2(cell * TILE) + Vector2(8, 13)
+	for child in entities.get_children():
+		if child is WorldRock and (child as Node2D).position.distance_to(reference) < 8.0:
+			fixed[String(child.name)] = 2
+	return RockLayout.assign(entities, RockLayout.FARM_QUOTA, RockLayout.FARM_SEED, blocked, fixed)

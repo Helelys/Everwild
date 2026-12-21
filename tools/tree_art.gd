@@ -52,12 +52,12 @@ const TREES: Array = [
 static func convert_for(out_path: String) -> Image:
 	for entry: Dictionary in TREES:
 		if entry["out"] == out_path:
-			return convert(entry)
+			return convert_tree(entry)
 	push_error("TreeArt: nenhuma arvore para %s" % out_path)
 	return null
 
 
-static func convert(entry: Dictionary) -> Image:
+static func convert_tree(entry: Dictionary) -> Image:
 	var src := Image.load_from_file(ProjectSettings.globalize_path(REF_DIR + "tree_%d.png" % int(entry["ref"])))
 	src.convert(Image.FORMAT_RGBA8)
 	var size: Vector2i = entry["size"]

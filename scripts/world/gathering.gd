@@ -7,6 +7,10 @@ extends RefCounted
 ## entao nada precisa ser registrado antes. O que e' quebrado some de vez
 ## (nao renasce). main.gd chama hit() no impacto do golpe e cria os itens
 ## que caem (ItemDrop).
+##
+## Pedras (2026-12-21): a linha da pedra (WorldRock.row) decide a regra.
+## Linha 1 e' pega com F, sem ferramenta nem energia; 2 e 3 quebram com a
+## picareta; 4 e 5 sao duras demais por enquanto.
 
 const ItemData := preload("res://scripts/inventory/item_data.gd")
 
@@ -37,9 +41,29 @@ static func kind_of(node: Node) -> StringName:
 	return &""
 
 
-## Golpes necessarios para `kind`.
-static func hits_needed(kind: StringName, config: GatheringConfig) -> int:
-	return maxi(1, config.tree_hits if kind == KIND_WOOD else config.rock_hits)
+## Linha da pedra (1 a 5); 0 se nao for pedra.
+static func rock_row(node: Node) -> int:
+	return (node as WorldRock).row if node is WorldRock else 0
+
+
+## Pedrinha que se pega com a mao (sem golpe).
+static func is_pebble(node: Node) -> bool:
+	return rock_row(node) == 1
+
+
+## Rochedo que nenhuma ferramenta quebra ainda.
+static func is_unbreakable(node: Node) -> bool:
+	return rock_row(node) >= 4
+
+
+## Golpes necessarios para quebrar `node`.
+static func hits_needed(node: Node, config: GatheringConfig) -> int:
+	match rock_row(node):
+		0:
+			return maxi(1, config.tree_hits)
+		3:
+			return maxi(1, config.medium_rock_hits)
+	return maxi(1, config.small_rock_hits)
 
 
 ## Item que cai de `kind` (madeira ou pedra).
@@ -52,13 +76,16 @@ static func hits_taken(node: Node) -> int:
 	return int(node.get_meta(HITS_META, 0))
 
 
-## Registra um golpe. Devolve {"kind", "hits", "needed", "broken"}.
+## Registra um golpe. Devolve {"kind", "hits", "needed", "broken"}. Rochedos
+## (is_unbreakable) nao acumulam golpes nem quebram.
 static func hit(node: Node, config: GatheringConfig) -> Dictionary:
 	var kind := kind_of(node)
 	if kind == &"":
 		return {"kind": &"", "hits": 0, "needed": 0, "broken": false}
+	if is_unbreakable(node):
+		return {"kind": kind, "hits": 0, "needed": 0, "broken": false}
 	var hits := hits_taken(node) + 1
-	var needed := hits_needed(kind, config)
+	var needed := hits_needed(node, config)
 	node.set_meta(HITS_META, hits)
 	var broken := hits >= needed
 	if broken:
@@ -66,8 +93,15 @@ static func hit(node: Node, config: GatheringConfig) -> Dictionary:
 	return {"kind": kind, "hits": hits, "needed": needed, "broken": broken}
 
 
-## Quantos itens caem ao quebrar `kind`.
-static func roll_drop_count(kind: StringName, config: GatheringConfig, rng: RandomNumberGenerator) -> int:
-	if kind == KIND_WOOD:
-		return rng.randi_range(config.wood_min, maxi(config.wood_min, config.wood_max))
-	return rng.randi_range(config.stone_min, maxi(config.stone_min, config.stone_max))
+## Quantos itens caem ao quebrar (ou pegar) `node`.
+static func roll_drop_count(node: Node, config: GatheringConfig, rng: RandomNumberGenerator) -> int:
+	match rock_row(node):
+		0:
+			return rng.randi_range(config.wood_min, maxi(config.wood_min, config.wood_max))
+		1:
+			return config.pebble_stone
+		2:
+			return config.small_rock_stone
+		3:
+			return config.medium_rock_stone
+	return 0

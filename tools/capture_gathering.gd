@@ -45,7 +45,7 @@ func _run() -> void:
 	player.global_position = stone.global_position + Vector2(-14, -1)
 	_face(player, Vector2.RIGHT)
 	await _settle(player)
-	for i in CONFIG.rock_hits:
+	for i in CONFIG.medium_rock_hits:
 		main.call("use_tool")
 		await create_timer(CONFIG.swing_duration + 0.05, true, true).timeout
 	await create_timer(2.5, true, true).timeout
@@ -59,7 +59,7 @@ func _run() -> void:
 ## Pedra sem arvore por perto (para a captura nao ficar escondida por copas).
 func _open_stone(entities: Node) -> Node2D:
 	for child in entities.get_children():
-		if not String(child.name).begins_with("Stone_"):
+		if not String(child.name).begins_with("Stone_") or Gathering.rock_row(child) != 3:
 			continue
 		var clear := true
 		for other in entities.get_children():

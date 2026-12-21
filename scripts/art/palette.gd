@@ -158,6 +158,24 @@ const ROCK_MID := Color("8d939b")
 const ROCK_LIGHT := Color("b0b6bd")
 const ROCK_DARK := Color("6d737b")
 const ROCK_OUTLINE := Color("34383d")
+# Pedras V2 (2026-12-21): tons da imagem de referencia (tools/rock_art.gd).
+const ROCK_WARM_MID := Color("857c7e")
+const ROCK_WARM_LIGHT := Color("aca3a0")
+const ROCK_SAND_DARK := Color("917666")
+const ROCK_SAND_LIGHT := Color("d3b59c")
+const ROCK_VIOLET_DEEP := Color("514055")
+const ROCK_VIOLET_DARK := Color("715d73")
+const ROCK_VIOLET_MID := Color("937c91")
+const ROCK_VIOLET_LIGHT := Color("bba6b5")
+const ROCK_SLATE_DEEP := Color("424c60")
+const ROCK_RUST_DARK := Color("875c4d")
+const ROCK_RUST_MID := Color("b07f65")
+# Minerios das cavernas (2026-12-21): tons vivos da esmeralda e da obsidiana.
+const ORE_EMERALD_DARK := Color("0b8251")
+const ORE_EMERALD_MID := Color("0cb258")
+const ORE_EMERALD_LIGHT := Color("34dc79")
+const ORE_VIOLET_DARK := Color("5124a3")
+const ORE_VIOLET_MID := Color("8b47e8")
 const PEBBLE := Color("9a948c")
 # Pedrinhas decorativas do atlas da fazenda (linha 2, colunas 5-6). Valores
 # proximos de PEBBLE (diferem em 1/255): preservados, nao unificar na V1.
@@ -467,6 +485,22 @@ static func grouped_tokens() -> Dictionary:
 			"ROCK_LIGHT": ROCK_LIGHT,
 			"ROCK_DARK": ROCK_DARK,
 			"ROCK_OUTLINE": ROCK_OUTLINE,
+			"ROCK_WARM_MID": ROCK_WARM_MID,
+			"ROCK_WARM_LIGHT": ROCK_WARM_LIGHT,
+			"ROCK_SAND_DARK": ROCK_SAND_DARK,
+			"ROCK_SAND_LIGHT": ROCK_SAND_LIGHT,
+			"ROCK_VIOLET_DEEP": ROCK_VIOLET_DEEP,
+			"ROCK_VIOLET_DARK": ROCK_VIOLET_DARK,
+			"ROCK_VIOLET_MID": ROCK_VIOLET_MID,
+			"ROCK_VIOLET_LIGHT": ROCK_VIOLET_LIGHT,
+			"ROCK_SLATE_DEEP": ROCK_SLATE_DEEP,
+			"ROCK_RUST_DARK": ROCK_RUST_DARK,
+			"ROCK_RUST_MID": ROCK_RUST_MID,
+			"ORE_EMERALD_DARK": ORE_EMERALD_DARK,
+			"ORE_EMERALD_MID": ORE_EMERALD_MID,
+			"ORE_EMERALD_LIGHT": ORE_EMERALD_LIGHT,
+			"ORE_VIOLET_DARK": ORE_VIOLET_DARK,
+			"ORE_VIOLET_MID": ORE_VIOLET_MID,
 			"PEBBLE": PEBBLE,
 			"PEBBLE_TILE_MID": PEBBLE_TILE_MID,
 			"PEBBLE_TILE_LIGHT": PEBBLE_TILE_LIGHT,

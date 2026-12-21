@@ -6507,6 +6507,8 @@ scale = Vector2(-1, 1)
 collision_mask = 0
 
 [node name="Rock_001" type="StaticBody2D" parent="Entities" unique_id=819489646 instance=ExtResource("10_lj4dg")]
+row = 2
+col = 3
 position = Vector2(330, 44)
 collision_mask = 0
 
@@ -6520,6 +6522,8 @@ position = Vector2(824, 46)
 collision_mask = 0
 
 [node name="Rock_002" type="StaticBody2D" parent="Entities" unique_id=1767668250 instance=ExtResource("10_lj4dg")]
+row = 2
+col = 7
 position = Vector2(936, 44)
 collision_mask = 0
 
@@ -6554,6 +6558,8 @@ position = Vector2(506, 58)
 collision_mask = 0
 
 [node name="RockMossy_001" type="StaticBody2D" parent="Entities" unique_id=1407728938 instance=ExtResource("11_j74rh")]
+row = 1
+col = 5
 position = Vector2(986, 62)
 collision_mask = 0
 
@@ -6588,6 +6594,8 @@ position = Vector2(329, 77)
 collision_mask = 0
 
 [node name="RockMossy_002" type="StaticBody2D" parent="Entities" unique_id=1114113318 instance=ExtResource("11_j74rh")]
+row = 3
+col = 2
 position = Vector2(470, 77)
 collision_mask = 0
 
@@ -6605,6 +6613,8 @@ scale = Vector2(-1, 1)
 collision_mask = 0
 
 [node name="RockMossy_003" type="StaticBody2D" parent="Entities" unique_id=863866583 instance=ExtResource("11_j74rh")]
+row = 3
+col = 4
 position = Vector2(872, 77)
 collision_mask = 0
 
@@ -6661,10 +6671,14 @@ position = Vector2(457, 91)
 collision_mask = 0
 
 [node name="Rock_003" type="StaticBody2D" parent="Entities" unique_id=1856155000 instance=ExtResource("10_lj4dg")]
+row = 1
+col = 9
 position = Vector2(488, 93)
 collision_mask = 0
 
 [node name="RockMossy_004" type="StaticBody2D" parent="Entities" unique_id=1677143197 instance=ExtResource("11_j74rh")]
+row = 3
+col = 1
 position = Vector2(586, 94)
 collision_mask = 0
 
@@ -6683,14 +6697,20 @@ scale = Vector2(-1, 1)
 collision_mask = 0
 
 [node name="RockMossy_005" type="StaticBody2D" parent="Entities" unique_id=428764361 instance=ExtResource("11_j74rh")]
+row = 1
+col = 6
 position = Vector2(874, 94)
 collision_mask = 0
 
 [node name="RockMossy_006" type="StaticBody2D" parent="Entities" unique_id=1927186377 instance=ExtResource("11_j74rh")]
+row = 2
+col = 6
 position = Vector2(1078, 94)
 collision_mask = 0
 
 [node name="RockMossy_007" type="StaticBody2D" parent="Entities" unique_id=1641342911 instance=ExtResource("11_j74rh")]
+row = 1
+col = 1
 position = Vector2(1192, 94)
 collision_mask = 0
 
@@ -6751,6 +6771,8 @@ scale = Vector2(-1, 1)
 collision_mask = 0
 
 [node name="Rock_004" type="StaticBody2D" parent="Entities" unique_id=980362950 instance=ExtResource("10_lj4dg")]
+row = 2
+col = 2
 position = Vector2(857, 110)
 collision_mask = 0
 
@@ -6776,6 +6798,8 @@ position = Vector2(1014, 108)
 collision_mask = 0
 
 [node name="RockMossy_008" type="StaticBody2D" parent="Entities" unique_id=772112908 instance=ExtResource("11_j74rh")]
+row = 1
+col = 7
 position = Vector2(1383, 109)
 collision_mask = 0
 
@@ -6823,6 +6847,8 @@ scale = Vector2(-1, 1)
 collision_mask = 0
 
 [node name="Rock_005" type="StaticBody2D" parent="Entities" unique_id=847706346 instance=ExtResource("10_lj4dg")]
+row = 2
+col = 1
 position = Vector2(775, 125)
 collision_mask = 0
 
@@ -6851,6 +6877,8 @@ position = Vector2(1161, 122)
 collision_mask = 0
 
 [node name="Rock_006" type="StaticBody2D" parent="Entities" unique_id=1207271420 instance=ExtResource("10_lj4dg")]
+row = 2
+col = 3
 position = Vector2(1304, 126)
 collision_mask = 0
 
@@ -6886,6 +6914,8 @@ position = Vector2(342, 138)
 collision_mask = 0
 
 [node name="RockMossy_009" type="StaticBody2D" parent="Entities" unique_id=102933916 instance=ExtResource("11_j74rh")]
+row = 3
+col = 5
 position = Vector2(391, 140)
 collision_mask = 0
 
@@ -6895,6 +6925,8 @@ scale = Vector2(-1, 1)
 collision_mask = 0
 
 [node name="RockMossy_010" type="StaticBody2D" parent="Entities" unique_id=948955940 instance=ExtResource("11_j74rh")]
+row = 2
+col = 4
 position = Vector2(538, 142)
 collision_mask = 0
 
@@ -6908,6 +6940,8 @@ scale = Vector2(-1, 1)
 collision_mask = 0
 
 [node name="Rock_007" type="StaticBody2D" parent="Entities" unique_id=842886164 instance=ExtResource("10_lj4dg")]
+row = 1
+col = 1
 position = Vector2(746, 140)
 collision_mask = 0
 
@@ -7028,6 +7062,8 @@ scale = Vector2(-1, 1)
 collision_mask = 0
 
 [node name="RockMossy_011" type="StaticBody2D" parent="Entities" unique_id=1648586863 instance=ExtResource("11_j74rh")]
+row = 3
+col = 3
 position = Vector2(378, 173)
 collision_mask = 0
 
@@ -7108,6 +7144,8 @@ position = Vector2(247, 188)
 collision_mask = 0
 
 [node name="Rock_008" type="StaticBody2D" parent="Entities" unique_id=1882684530 instance=ExtResource("10_lj4dg")]
+row = 3
+col = 1
 position = Vector2(326, 189)
 collision_mask = 0
 
@@ -7142,6 +7180,8 @@ position = Vector2(822, 188)
 collision_mask = 0
 
 [node name="Rock_009" type="StaticBody2D" parent="Entities" unique_id=1043887770 instance=ExtResource("10_lj4dg")]
+row = 3
+col = 2
 position = Vector2(1095, 189)
 collision_mask = 0
 
@@ -7164,6 +7204,8 @@ scale = Vector2(-1, 1)
 collision_mask = 0
 
 [node name="RockMossy_012" type="StaticBody2D" parent="Entities" unique_id=1818896615 instance=ExtResource("11_j74rh")]
+row = 1
+col = 4
 position = Vector2(138, 206)
 collision_mask = 0
 
@@ -7231,6 +7273,8 @@ position = Vector2(1126, 206)
 collision_mask = 0
 
 [node name="RockMossy_013" type="StaticBody2D" parent="Entities" unique_id=1843463850 instance=ExtResource("11_j74rh")]
+row = 1
+col = 7
 position = Vector2(1144, 205)
 collision_mask = 0
 
@@ -7265,6 +7309,8 @@ scale = Vector2(-1, 1)
 collision_mask = 0
 
 [node name="Rock_010" type="StaticBody2D" parent="Entities" unique_id=2079500198 instance=ExtResource("10_lj4dg")]
+row = 1
+col = 3
 position = Vector2(74, 221)
 collision_mask = 0
 
@@ -7277,6 +7323,8 @@ position = Vector2(169, 220)
 collision_mask = 0
 
 [node name="Rock_011" type="StaticBody2D" parent="Entities" unique_id=1928418680 instance=ExtResource("10_lj4dg")]
+row = 1
+col = 4
 position = Vector2(265, 220)
 collision_mask = 0
 
@@ -7374,6 +7422,8 @@ scale = Vector2(-1, 1)
 collision_mask = 0
 
 [node name="Rock_012" type="StaticBody2D" parent="Entities" unique_id=1106069225 instance=ExtResource("10_lj4dg")]
+row = 1
+col = 2
 position = Vector2(536, 236)
 collision_mask = 0
 
@@ -7382,6 +7432,8 @@ position = Vector2(647, 235)
 collision_mask = 0
 
 [node name="Rock_013" type="StaticBody2D" parent="Entities" unique_id=1302751745 instance=ExtResource("10_lj4dg")]
+row = 1
+col = 1
 position = Vector2(745, 237)
 collision_mask = 0
 
@@ -7400,6 +7452,8 @@ scale = Vector2(-1, 1)
 collision_mask = 0
 
 [node name="Rock_014" type="StaticBody2D" parent="Entities" unique_id=651040124 instance=ExtResource("10_lj4dg")]
+row = 1
+col = 3
 position = Vector2(1225, 236)
 collision_mask = 0
 
@@ -7435,6 +7489,8 @@ scale = Vector2(-1, 1)
 collision_mask = 0
 
 [node name="RockMossy_014" type="StaticBody2D" parent="Entities" unique_id=1009018988 instance=ExtResource("11_j74rh")]
+row = 1
+col = 9
 position = Vector2(568, 253)
 collision_mask = 0
 
@@ -7529,6 +7585,8 @@ position = Vector2(394, 268)
 collision_mask = 0
 
 [node name="Rock_015" type="StaticBody2D" parent="Entities" unique_id=1040971831 instance=ExtResource("10_lj4dg")]
+row = 1
+col = 8
 position = Vector2(601, 269)
 collision_mask = 0
 
@@ -7538,10 +7596,14 @@ scale = Vector2(-1, 1)
 collision_mask = 0
 
 [node name="Rock_016" type="StaticBody2D" parent="Entities" unique_id=1579489206 instance=ExtResource("10_lj4dg")]
+row = 2
+col = 4
 position = Vector2(648, 270)
 collision_mask = 0
 
 [node name="RockMossy_015" type="StaticBody2D" parent="Entities" unique_id=1238570251 instance=ExtResource("11_j74rh")]
+row = 1
+col = 5
 position = Vector2(664, 269)
 collision_mask = 0
 
@@ -7555,6 +7617,8 @@ position = Vector2(742, 266)
 collision_mask = 0
 
 [node name="Rock_017" type="StaticBody2D" parent="Entities" unique_id=1534287262 instance=ExtResource("10_lj4dg")]
+row = 3
+col = 3
 position = Vector2(778, 269)
 collision_mask = 0
 
@@ -7573,6 +7637,8 @@ scale = Vector2(-1, 1)
 collision_mask = 0
 
 [node name="RockMossy_016" type="StaticBody2D" parent="Entities" unique_id=948452303 instance=ExtResource("11_j74rh")]
+row = 2
+col = 1
 position = Vector2(1320, 270)
 collision_mask = 0
 
@@ -7628,10 +7694,14 @@ position = Vector2(694, 284)
 collision_mask = 0
 
 [node name="RockMossy_017" type="StaticBody2D" parent="Entities" unique_id=1542743224 instance=ExtResource("11_j74rh")]
+row = 2
+col = 6
 position = Vector2(712, 285)
 collision_mask = 0
 
 [node name="Rock_018" type="StaticBody2D" parent="Entities" unique_id=743874528 instance=ExtResource("10_lj4dg")]
+row = 2
+col = 8
 position = Vector2(726, 285)
 collision_mask = 0
 
@@ -7814,6 +7884,8 @@ position = Vector2(90, 346)
 collision_mask = 0
 
 [node name="RockMossy_018" type="StaticBody2D" parent="Entities" unique_id=487167110 instance=ExtResource("11_j74rh")]
+row = 1
+col = 6
 position = Vector2(104, 349)
 collision_mask = 0
 
@@ -7827,6 +7899,8 @@ scale = Vector2(-1, 1)
 collision_mask = 0
 
 [node name="RockMossy_019" type="StaticBody2D" parent="Entities" unique_id=371244055 instance=ExtResource("11_j74rh")]
+row = 2
+col = 2
 position = Vector2(170, 349)
 collision_mask = 0
 
@@ -7866,6 +7940,8 @@ position = Vector2(1334, 346)
 collision_mask = 0
 
 [node name="RockMossy_020" type="StaticBody2D" parent="Entities" unique_id=2119848141 instance=ExtResource("11_j74rh")]
+row = 1
+col = 7
 position = Vector2(102, 365)
 collision_mask = 0
 
@@ -7895,6 +7971,8 @@ position = Vector2(328, 362)
 collision_mask = 0
 
 [node name="RockMossy_021" type="StaticBody2D" parent="Entities" unique_id=2145919598 instance=ExtResource("11_j74rh")]
+row = 2
+col = 8
 position = Vector2(342, 366)
 collision_mask = 0
 
@@ -7922,6 +8000,8 @@ scale = Vector2(-1, 1)
 collision_mask = 0
 
 [node name="RockMossy_022" type="StaticBody2D" parent="Entities" unique_id=1563154097 instance=ExtResource("11_j74rh")]
+row = 3
+col = 1
 position = Vector2(1319, 366)
 collision_mask = 0
 
@@ -7958,6 +8038,8 @@ scale = Vector2(-1, 1)
 collision_mask = 0
 
 [node name="RockMossy_023" type="StaticBody2D" parent="Entities" unique_id=707282534 instance=ExtResource("11_j74rh")]
+row = 5
+col = 2
 position = Vector2(985, 382)
 collision_mask = 0
 
@@ -7980,6 +8062,8 @@ position = Vector2(1354, 381)
 collision_mask = 0
 
 [node name="RockMossy_024" type="StaticBody2D" parent="Entities" unique_id=1513975677 instance=ExtResource("11_j74rh")]
+row = 1
+col = 7
 position = Vector2(1370, 382)
 collision_mask = 0
 
@@ -8091,6 +8175,8 @@ scale = Vector2(-1, 1)
 collision_mask = 0
 
 [node name="Rock_019" type="StaticBody2D" parent="Entities" unique_id=962545243 instance=ExtResource("10_lj4dg")]
+row = 1
+col = 6
 position = Vector2(774, 428)
 collision_mask = 0
 
@@ -8221,6 +8307,8 @@ scale = Vector2(-1, 1)
 collision_mask = 0
 
 [node name="Rock_020" type="StaticBody2D" parent="Entities" unique_id=742605331 instance=ExtResource("10_lj4dg")]
+row = 1
+col = 6
 position = Vector2(1398, 444)
 collision_mask = 0
 
@@ -8274,6 +8362,8 @@ scale = Vector2(-1, 1)
 collision_mask = 0
 
 [node name="Rock_021" type="StaticBody2D" parent="Entities" unique_id=1383351290 instance=ExtResource("10_lj4dg")]
+row = 2
+col = 8
 position = Vector2(1078, 462)
 collision_mask = 0
 
@@ -8282,6 +8372,8 @@ position = Vector2(1206, 460)
 collision_mask = 0
 
 [node name="Rock_022" type="StaticBody2D" parent="Entities" unique_id=1985287500 instance=ExtResource("10_lj4dg")]
+row = 3
+col = 3
 position = Vector2(1255, 461)
 collision_mask = 0
 
@@ -8319,6 +8411,8 @@ position = Vector2(295, 478)
 collision_mask = 0
 
 [node name="RockMossy_025" type="StaticBody2D" parent="Entities" unique_id=385656964 instance=ExtResource("11_j74rh")]
+row = 2
+col = 4
 position = Vector2(313, 477)
 collision_mask = 0
 
@@ -8350,6 +8444,8 @@ position = Vector2(856, 476)
 collision_mask = 0
 
 [node name="Rock_023" type="StaticBody2D" parent="Entities" unique_id=994077804 instance=ExtResource("10_lj4dg")]
+row = 3
+col = 3
 position = Vector2(1046, 477)
 collision_mask = 0
 
@@ -8363,6 +8459,8 @@ scale = Vector2(-1, 1)
 collision_mask = 0
 
 [node name="Rock_024" type="StaticBody2D" parent="Entities" unique_id=2111358223 instance=ExtResource("10_lj4dg")]
+row = 1
+col = 8
 position = Vector2(40, 494)
 collision_mask = 0
 
@@ -8383,6 +8481,8 @@ position = Vector2(185, 493)
 collision_mask = 0
 
 [node name="Rock_025" type="StaticBody2D" parent="Entities" unique_id=1069504153 instance=ExtResource("10_lj4dg")]
+row = 1
+col = 8
 position = Vector2(729, 493)
 collision_mask = 0
 
@@ -8395,6 +8495,8 @@ position = Vector2(854, 490)
 collision_mask = 0
 
 [node name="RockMossy_026" type="StaticBody2D" parent="Entities" unique_id=1027422892 instance=ExtResource("11_j74rh")]
+row = 1
+col = 7
 position = Vector2(874, 493)
 collision_mask = 0
 
@@ -8478,6 +8580,8 @@ position = Vector2(952, 524)
 collision_mask = 0
 
 [node name="RockMossy_027" type="StaticBody2D" parent="Entities" unique_id=1244241343 instance=ExtResource("11_j74rh")]
+row = 3
+col = 4
 position = Vector2(998, 524)
 collision_mask = 0
 
@@ -8506,6 +8610,8 @@ position = Vector2(1366, 523)
 collision_mask = 0
 
 [node name="RockMossy_028" type="StaticBody2D" parent="Entities" unique_id=286959733 instance=ExtResource("11_j74rh")]
+row = 1
+col = 1
 position = Vector2(758, 542)
 collision_mask = 0
 
@@ -8520,6 +8626,8 @@ scale = Vector2(-1, 1)
 collision_mask = 0
 
 [node name="Rock_026" type="StaticBody2D" parent="Entities" unique_id=908100440 instance=ExtResource("10_lj4dg")]
+row = 1
+col = 4
 position = Vector2(937, 542)
 collision_mask = 0
 
@@ -8546,6 +8654,8 @@ scale = Vector2(-1, 1)
 collision_mask = 0
 
 [node name="Rock_027" type="StaticBody2D" parent="Entities" unique_id=1021319837 instance=ExtResource("10_lj4dg")]
+row = 1
+col = 3
 position = Vector2(711, 558)
 collision_mask = 0
 
@@ -8623,6 +8733,8 @@ position = Vector2(825, 570)
 collision_mask = 0
 
 [node name="RockMossy_029" type="StaticBody2D" parent="Entities" unique_id=1074535652 instance=ExtResource("11_j74rh")]
+row = 2
+col = 3
 position = Vector2(840, 574)
 collision_mask = 0
 
@@ -8687,6 +8799,8 @@ scale = Vector2(-1, 1)
 collision_mask = 0
 
 [node name="RockMossy_030" type="StaticBody2D" parent="Entities" unique_id=1243205491 instance=ExtResource("11_j74rh")]
+row = 3
+col = 5
 position = Vector2(1064, 588)
 collision_mask = 0
 
@@ -8803,6 +8917,8 @@ position = Vector2(776, 622)
 collision_mask = 0
 
 [node name="RockMossy_031" type="StaticBody2D" parent="Entities" unique_id=1410281268 instance=ExtResource("11_j74rh")]
+row = 3
+col = 1
 position = Vector2(823, 621)
 collision_mask = 0
 
@@ -8822,6 +8938,8 @@ scale = Vector2(-1, 1)
 collision_mask = 0
 
 [node name="Rock_028" type="StaticBody2D" parent="Entities" unique_id=681092925 instance=ExtResource("10_lj4dg")]
+row = 2
+col = 1
 position = Vector2(1321, 621)
 collision_mask = 0
 
@@ -8924,6 +9042,8 @@ scale = Vector2(-1, 1)
 collision_mask = 0
 
 [node name="Rock_029" type="StaticBody2D" parent="Entities" unique_id=788866104 instance=ExtResource("10_lj4dg")]
+row = 1
+col = 4
 position = Vector2(216, 654)
 collision_mask = 0
 
@@ -8936,6 +9056,8 @@ position = Vector2(282, 653)
 collision_mask = 0
 
 [node name="RockMossy_032" type="StaticBody2D" parent="Entities" unique_id=1996815044 instance=ExtResource("11_j74rh")]
+row = 2
+col = 7
 position = Vector2(310, 654)
 collision_mask = 0
 
@@ -8945,6 +9067,8 @@ scale = Vector2(-1, 1)
 collision_mask = 0
 
 [node name="Rock_030" type="StaticBody2D" parent="Entities" unique_id=676872362 instance=ExtResource("10_lj4dg")]
+row = 4
+col = 2
 position = Vector2(857, 653)
 collision_mask = 0
 
@@ -8985,6 +9109,8 @@ scale = Vector2(-1, 1)
 collision_mask = 0
 
 [node name="Rock_031" type="StaticBody2D" parent="Entities" unique_id=1151614171 instance=ExtResource("10_lj4dg")]
+row = 1
+col = 5
 position = Vector2(343, 670)
 collision_mask = 0
 
@@ -8997,6 +9123,8 @@ position = Vector2(585, 670)
 collision_mask = 0
 
 [node name="RockMossy_033" type="StaticBody2D" parent="Entities" unique_id=1785168023 instance=ExtResource("11_j74rh")]
+row = 2
+col = 1
 position = Vector2(633, 669)
 collision_mask = 0
 
@@ -9052,6 +9180,8 @@ position = Vector2(582, 683)
 collision_mask = 0
 
 [node name="RockMossy_034" type="StaticBody2D" parent="Entities" unique_id=2423153 instance=ExtResource("11_j74rh")]
+row = 5
+col = 2
 position = Vector2(998, 685)
 collision_mask = 0
 
@@ -9096,6 +9226,8 @@ position = Vector2(920, 698)
 collision_mask = 0
 
 [node name="Rock_032" type="StaticBody2D" parent="Entities" unique_id=573850948 instance=ExtResource("10_lj4dg")]
+row = 3
+col = 4
 position = Vector2(966, 702)
 collision_mask = 0
 
@@ -9113,6 +9245,8 @@ position = Vector2(278, 714)
 collision_mask = 0
 
 [node name="RockMossy_035" type="StaticBody2D" parent="Entities" unique_id=1797993011 instance=ExtResource("11_j74rh")]
+row = 1
+col = 2
 position = Vector2(474, 718)
 collision_mask = 0
 
@@ -9157,6 +9291,8 @@ position = Vector2(151, 734)
 collision_mask = 0
 
 [node name="RockMossy_036" type="StaticBody2D" parent="Entities" unique_id=1946125880 instance=ExtResource("11_j74rh")]
+row = 1
+col = 2
 position = Vector2(185, 732)
 collision_mask = 0
 
@@ -9175,6 +9311,8 @@ position = Vector2(486, 732)
 collision_mask = 0
 
 [node name="RockMossy_037" type="StaticBody2D" parent="Entities" unique_id=534520179 instance=ExtResource("11_j74rh")]
+row = 3
+col = 5
 position = Vector2(551, 734)
 collision_mask = 0
 
@@ -9300,6 +9438,8 @@ scale = Vector2(-1, 1)
 collision_mask = 0
 
 [node name="RockMossy_038" type="StaticBody2D" parent="Entities" unique_id=1341239860 instance=ExtResource("11_j74rh")]
+row = 1
+col = 5
 position = Vector2(554, 780)
 collision_mask = 0
 
@@ -9404,6 +9544,8 @@ position = Vector2(1318, 797)
 collision_mask = 0
 
 [node name="RockMossy_039" type="StaticBody2D" parent="Entities" unique_id=1885089450 instance=ExtResource("11_j74rh")]
+row = 2
+col = 8
 position = Vector2(1383, 798)
 collision_mask = 0
 
@@ -9426,6 +9568,8 @@ position = Vector2(231, 811)
 collision_mask = 0
 
 [node name="RockMossy_040" type="StaticBody2D" parent="Entities" unique_id=349503651 instance=ExtResource("11_j74rh")]
+row = 5
+col = 2
 position = Vector2(456, 814)
 collision_mask = 0
 
@@ -9458,10 +9602,14 @@ scale = Vector2(-1, 1)
 collision_mask = 0
 
 [node name="Rock_033" type="StaticBody2D" parent="Entities" unique_id=1296726720 instance=ExtResource("10_lj4dg")]
+row = 1
+col = 3
 position = Vector2(1225, 813)
 collision_mask = 0
 
 [node name="RockMossy_041" type="StaticBody2D" parent="Entities" unique_id=1122672085 instance=ExtResource("11_j74rh")]
+row = 1
+col = 5
 position = Vector2(1304, 812)
 collision_mask = 0
 
@@ -9507,14 +9655,20 @@ scale = Vector2(-1, 1)
 collision_mask = 0
 
 [node name="Rock_034" type="StaticBody2D" parent="Entities" unique_id=1334017645 instance=ExtResource("10_lj4dg")]
+row = 3
+col = 4
 position = Vector2(664, 828)
 collision_mask = 0
 
 [node name="RockMossy_042" type="StaticBody2D" parent="Entities" unique_id=400407550 instance=ExtResource("11_j74rh")]
+row = 3
+col = 6
 position = Vector2(760, 829)
 collision_mask = 0
 
 [node name="RockMossy_043" type="StaticBody2D" parent="Entities" unique_id=1041215530 instance=ExtResource("11_j74rh")]
+row = 2
+col = 2
 position = Vector2(840, 830)
 collision_mask = 0
 
@@ -9603,6 +9757,8 @@ position = Vector2(360, 858)
 collision_mask = 0
 
 [node name="RockMossy_044" type="StaticBody2D" parent="Entities" unique_id=572037286 instance=ExtResource("11_j74rh")]
+row = 2
+col = 8
 position = Vector2(377, 860)
 collision_mask = 0
 
@@ -9625,6 +9781,8 @@ scale = Vector2(-1, 1)
 collision_mask = 0
 
 [node name="RockMossy_045" type="StaticBody2D" parent="Entities" unique_id=366092715 instance=ExtResource("11_j74rh")]
+row = 2
+col = 4
 position = Vector2(630, 862)
 collision_mask = 0
 
@@ -9651,6 +9809,8 @@ position = Vector2(1126, 862)
 collision_mask = 0
 
 [node name="RockMossy_046" type="StaticBody2D" parent="Entities" unique_id=535089266 instance=ExtResource("11_j74rh")]
+row = 1
+col = 6
 position = Vector2(1144, 862)
 collision_mask = 0
 
@@ -9668,10 +9828,14 @@ position = Vector2(1320, 859)
 collision_mask = 0
 
 [node name="RockMossy_047" type="StaticBody2D" parent="Entities" unique_id=2109734238 instance=ExtResource("11_j74rh")]
+row = 1
+col = 2
 position = Vector2(1382, 862)
 collision_mask = 0
 
 [node name="Rock_035" type="StaticBody2D" parent="Entities" unique_id=1026649787 instance=ExtResource("10_lj4dg")]
+row = 3
+col = 2
 position = Vector2(102, 876)
 collision_mask = 0
 
@@ -9685,6 +9849,8 @@ position = Vector2(215, 877)
 collision_mask = 0
 
 [node name="Rock_036" type="StaticBody2D" parent="Entities" unique_id=2019588648 instance=ExtResource("10_lj4dg")]
+row = 3
+col = 6
 position = Vector2(248, 878)
 collision_mask = 0
 
@@ -9740,6 +9906,8 @@ position = Vector2(1289, 878)
 collision_mask = 0
 
 [node name="Rock_037" type="StaticBody2D" parent="Entities" unique_id=329926330 instance=ExtResource("10_lj4dg")]
+row = 2
+col = 2
 position = Vector2(1304, 876)
 collision_mask = 0
 
@@ -9781,6 +9949,8 @@ position = Vector2(726, 892)
 collision_mask = 0
 
 [node name="RockMossy_048" type="StaticBody2D" parent="Entities" unique_id=1347242918 instance=ExtResource("11_j74rh")]
+row = 3
+col = 3
 position = Vector2(793, 892)
 collision_mask = 0
 
@@ -9852,6 +10022,8 @@ scale = Vector2(-1, 1)
 collision_mask = 0
 
 [node name="RockMossy_049" type="StaticBody2D" parent="Entities" unique_id=1704576838 instance=ExtResource("11_j74rh")]
+row = 2
+col = 6
 position = Vector2(648, 910)
 collision_mask = 0
 
@@ -9943,6 +10115,8 @@ position = Vector2(1351, 923)
 collision_mask = 0
 
 [node name="Rock_038" type="StaticBody2D" parent="Entities" unique_id=2129937172 instance=ExtResource("10_lj4dg")]
+row = 1
+col = 4
 position = Vector2(70, 941)
 collision_mask = 0
 
@@ -9992,6 +10166,8 @@ scale = Vector2(-1, 1)
 collision_mask = 0
 
 [node name="RockMossy_050" type="StaticBody2D" parent="Entities" unique_id=149118348 instance=ExtResource("11_j74rh")]
+row = 2
+col = 7
 position = Vector2(502, 956)
 collision_mask = 0
 
@@ -10055,6 +10231,8 @@ scale = Vector2(-1, 1)
 collision_mask = 0
 
 [node name="RockMossy_051" type="StaticBody2D" parent="Entities" unique_id=1436192035 instance=ExtResource("11_j74rh")]
+row = 2
+col = 6
 position = Vector2(343, 973)
 collision_mask = 0
 
@@ -10063,6 +10241,8 @@ position = Vector2(358, 972)
 collision_mask = 0
 
 [node name="Rock_039" type="StaticBody2D" parent="Entities" unique_id=317107461 instance=ExtResource("10_lj4dg")]
+row = 1
+col = 8
 position = Vector2(377, 974)
 collision_mask = 0
 
@@ -10077,6 +10257,8 @@ scale = Vector2(-1, 1)
 collision_mask = 0
 
 [node name="RockMossy_052" type="StaticBody2D" parent="Entities" unique_id=1556868921 instance=ExtResource("11_j74rh")]
+row = 3
+col = 6
 position = Vector2(600, 973)
 collision_mask = 0
 
@@ -10122,6 +10304,8 @@ scale = Vector2(-1, 1)
 collision_mask = 0
 
 [node name="Rock_040" type="StaticBody2D" parent="Entities" unique_id=998704370 instance=ExtResource("10_lj4dg")]
+row = 1
+col = 2
 position = Vector2(375, 990)
 collision_mask = 0
 
@@ -10156,10 +10340,14 @@ scale = Vector2(-1, 1)
 collision_mask = 0
 
 [node name="RockMossy_053" type="StaticBody2D" parent="Entities" unique_id=536417422 instance=ExtResource("11_j74rh")]
+row = 2
+col = 2
 position = Vector2(744, 990)
 collision_mask = 0
 
 [node name="RockMossy_054" type="StaticBody2D" parent="Entities" unique_id=2023741792 instance=ExtResource("11_j74rh")]
+row = 2
+col = 3
 position = Vector2(759, 988)
 collision_mask = 0
 
@@ -10178,6 +10366,8 @@ position = Vector2(1174, 990)
 collision_mask = 0
 
 [node name="Rock_041" type="StaticBody2D" parent="Entities" unique_id=1112916116 instance=ExtResource("10_lj4dg")]
+row = 3
+col = 4
 position = Vector2(1305, 990)
 collision_mask = 0
 
@@ -10288,6 +10478,8 @@ position = Vector2(537, 1021)
 collision_mask = 0
 
 [node name="Rock_042" type="StaticBody2D" parent="Entities" unique_id=1945521574 instance=ExtResource("10_lj4dg")]
+row = 1
+col = 8
 position = Vector2(601, 1020)
 collision_mask = 0
 
@@ -10342,6 +10534,8 @@ position = Vector2(136, 1037)
 collision_mask = 0
 
 [node name="RockMossy_055" type="StaticBody2D" parent="Entities" unique_id=480752580 instance=ExtResource("11_j74rh")]
+row = 2
+col = 1
 position = Vector2(313, 1038)
 collision_mask = 0
 
@@ -10382,6 +10576,8 @@ scale = Vector2(-1, 1)
 collision_mask = 0
 
 [node name="Rock_043" type="StaticBody2D" parent="Entities" unique_id=709017529 instance=ExtResource("10_lj4dg")]
+row = 2
+col = 1
 position = Vector2(874, 1037)
 collision_mask = 0
 
@@ -10408,6 +10604,8 @@ scale = Vector2(-1, 1)
 collision_mask = 0
 
 [node name="RockMossy_056" type="StaticBody2D" parent="Entities" unique_id=859531201 instance=ExtResource("11_j74rh")]
+row = 2
+col = 8
 position = Vector2(1146, 1036)
 collision_mask = 0
 
@@ -10430,6 +10628,8 @@ position = Vector2(102, 1052)
 collision_mask = 0
 
 [node name="RockMossy_057" type="StaticBody2D" parent="Entities" unique_id=1334781116 instance=ExtResource("11_j74rh")]
+row = 3
+col = 2
 position = Vector2(166, 1054)
 collision_mask = 0
 
@@ -10462,6 +10662,8 @@ position = Vector2(937, 1054)
 collision_mask = 0
 
 [node name="RockMossy_058" type="StaticBody2D" parent="Entities" unique_id=1415880582 instance=ExtResource("11_j74rh")]
+row = 1
+col = 8
 position = Vector2(1000, 1054)
 collision_mask = 0
 
@@ -10495,10 +10697,14 @@ position = Vector2(246, 1068)
 collision_mask = 0
 
 [node name="Rock_044" type="StaticBody2D" parent="Entities" unique_id=587968843 instance=ExtResource("10_lj4dg")]
+row = 1
+col = 5
 position = Vector2(506, 1070)
 collision_mask = 0
 
 [node name="RockMossy_059" type="StaticBody2D" parent="Entities" unique_id=696578105 instance=ExtResource("11_j74rh")]
+row = 1
+col = 7
 position = Vector2(519, 1069)
 collision_mask = 0
 

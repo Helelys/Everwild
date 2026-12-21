@@ -1,7 +1,7 @@
 extends Control
-## Barra de energia da HUD (canto de baixo a direita, como no Stardew):
-## moldura de madeira com um "E" de pixels no topo e o enchimento de baixo para
-## cima, verde -> amarelo -> vermelho conforme a energia cai.
+## Barra de energia da HUD (2026-12-21): horizontal, no topo a esquerda, logo
+## abaixo das moedas e dos rubis. Placa escura com um raio e dez gomos que
+## esvaziam da direita para a esquerda, verde -> amarelo -> vermelho.
 
 const Palette := preload("res://scripts/art/palette.gd")
 
@@ -14,9 +14,10 @@ var ratio: float = 1.0:
 var mid_ratio: float = 0.5
 var low_ratio: float = 0.2
 
-## "E" de 3x5 pixels.
-const LETTER_E := ["###", "#..", "##.", "#..", "###"]
-const HEADER := 9
+## Raio de 5x7 pixels.
+const BOLT := ["..##.", ".##..", "####.", ".####", "..##.", ".##..", ".#..."]
+const TRACK_X := 13
+const SEGMENTS := 10
 
 
 func _ready() -> void:
@@ -44,30 +45,30 @@ func _r(x: float, y: float, w: float, h: float, color: Color) -> void:
 func _draw() -> void:
 	var w := size.x
 	var h := size.y
-	# Moldura: contorno escuro, madeira e brilho dourado no alto.
-	_r(1, 0, w - 2, h, Palette.INK_DARK)
-	_r(0, 1, w, h - 2, Palette.INK_DARK)
-	_r(1, 1, w - 2, h - 2, Palette.WOOD_MID)
+	# Placa escura com os cantos chanfrados e filete dourado.
+	_r(2, 0, w - 4, h, Palette.INK_DARK)
+	_r(1, 1, w - 2, h - 2, Palette.INK_DARK)
+	_r(0, 2, w, h - 4, Palette.INK_DARK)
 	_r(2, 1, w - 4, 1, Palette.GOLD_SHADE)
-	_r(1, h - 2, w - 2, 1, Palette.WOOD_SHADE)
-	# "E" no cabecalho.
-	var ex := int((w - 3.0) * 0.5)
-	for row in LETTER_E.size():
-		for col in 3:
-			if LETTER_E[row][col] == "#":
-				_r(ex + col, 2 + row, 1, 1, Palette.GOLD_BRIGHT)
-	# Trilho vazio.
-	var tx := 3.0
-	var ty := float(HEADER)
-	var tw := w - 6.0
-	var th := h - HEADER - 3.0
-	_r(tx - 1, ty - 1, tw + 2, th + 2, Palette.INK_DARK)
+	_r(2, h - 2, w - 4, 1, Palette.GOLD_SHADE)
+	_r(1, 2, 1, h - 4, Palette.GOLD_SHADE)
+	_r(w - 2, 2, 1, h - 4, Palette.GOLD_SHADE)
+	# Raio, na cor do enchimento.
+	var ramp := get_fill_ramp()
+	for row in BOLT.size():
+		for col in String(BOLT[row]).length():
+			if BOLT[row][col] == "#":
+				_r(5 + col, 3 + row, 1, 1, ramp[0] if row < 3 else ramp[1])
+	# Trilho e enchimento da esquerda para a direita, em SEGMENTS gomos.
+	var tx := float(TRACK_X)
+	var ty := 4.0
+	var tw := w - TRACK_X - 5.0
+	var th := h - 8.0
 	_r(tx, ty, tw, th, Palette.WOOD_DEEP)
-	# Enchimento de baixo para cima.
-	var fh: float = round(th * ratio)
-	if fh > 0:
-		var ramp := get_fill_ramp()
-		_r(tx, ty + th - fh, tw, fh, ramp[1])
-		_r(tx, ty + th - fh, 1, fh, ramp[0])
-		_r(tx + tw - 1, ty + th - fh, 1, fh, ramp[2])
-		_r(tx, ty + th - fh, tw, 1, ramp[0])
+	var fw := ceilf(tw * ratio)
+	if fw > 0:
+		_r(tx, ty, fw, th, ramp[1])
+		_r(tx, ty, fw, 1, ramp[0])
+		_r(tx, ty + th - 1, fw, 1, ramp[2])
+	for i in range(1, SEGMENTS):
+		_r(tx + roundf(tw * i / SEGMENTS), ty, 1, th, Palette.INK_DARK)

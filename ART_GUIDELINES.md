@@ -272,7 +272,8 @@ funciona em `--headless --script`). Estrutura:
 | Personagem | `characters/player/player_sheet.png` | 96×96 = 6 col × 4 lin × 16×24 | pés na base do quadro; 1 tile de largura (**CH-01**) |
 | Tiles | `environment/tileset_atlas.png`, `forest_atlas.png` | 256×48 = 16×3 tiles de 16×16 | grade fixa; sem bleed |
 | Props grandes | `tree.png` 32×48, `tree_big.png` 40×56, `pine.png` 32×56 | base 16 ou 32 px | âncora na base do tronco; `y` ordenado pelo pé |
-| Props pequenos | `rock.png` 16×14, `rock_mossy.png` 16×14, `bush.png` 16×14, `bush_forest.png` 18×16 | 1 tile | centro na base |
+| Props pequenos | `bush.png` 16×14, `bush_forest.png` 18×16 | 1 tile | centro na base |
+| Pedras V2 | `environment/rocks/rock_<linha>_<coluna>.png` (32), de 12×11 a 68×45, geradas por `tools/generate_rocks.gd` | 1 a 4 tiles | centro na base |
 | Sombra | `props/canopy_shadow.png` | 48×26 | decalique sob copa; alpha; sem outline |
 | Agricultura | `farming/plot_tiles.png` 48×16 (3 tiles), `crop_stages.png` 48×24 (3 × 16×24), `plot_cursor.png` 16×16, `harvest_carrot.png` 16×16 | 16 px | `plot_tiles` = não preparado / seco / úmido (**EN-06**) |
 | Objetos | `objects/gate.png` 32×32, `gate_forest.png` 32×32, `sell_box.png` 16×24 | 1–2 tiles | base alinhada ao tile |

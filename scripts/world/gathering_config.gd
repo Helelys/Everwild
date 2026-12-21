@@ -3,16 +3,23 @@ extends Resource
 ## Regras de cortar arvores e quebrar pedras (2026-12-20). Os valores de jogo
 ## ficam no .tres (res://assets/data/gathering.tres), nao no codigo.
 
-## Golpes para derrubar uma arvore (qualquer tamanho) e para quebrar uma pedra.
+## Golpes para derrubar uma arvore (qualquer tamanho).
 @export var tree_hits: int = 4
-@export var rock_hits: int = 2
+## Pedras (2026-12-21): golpes e pedras que caem das pequenas (linha 2) e das
+## medias (linha 3); a pedrinha (linha 1) so' e' pega. Rochedos nao quebram.
+@export var pebble_stone: int = 1
+@export var small_rock_hits: int = 1
+@export var small_rock_stone: int = 1
+@export var medium_rock_hits: int = 3
+@export var medium_rock_stone: int = 3
+## Tremor do personagem ao bater num rochedo: duracao (s) e forca (px).
+@export var recoil_duration: float = 0.4
+@export var recoil_strength: float = 2.0
 ## Energia gasta em cada golpe (a barra tem 100). Sem energia nao ha' golpe.
 @export var energy_per_hit: int = 2
-## Quantos itens caem (sorteio inclusivo).
+## Quanta madeira cai (sorteio inclusivo).
 @export var wood_min: int = 3
 @export var wood_max: int = 5
-@export var stone_min: int = 2
-@export var stone_max: int = 3
 ## Duracao do golpe com o corpo inteiro (s); o impacto e' o 3o quadro da
 ## animacao (tools/player_swing_art.gd).
 @export var swing_duration: float = 0.45

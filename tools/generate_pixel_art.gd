@@ -9,7 +9,6 @@ const GrassArt := preload("res://tools/grass_art.gd")
 const CHARACTER_SHEET_PATH := "res://assets/characters/player/player_sheet.png"
 const TreeArt := preload("res://tools/tree_art.gd")
 const TREE_PATH := "res://assets/environment/props/tree.png"
-const ROCK_PATH := "res://assets/environment/props/rock.png"
 const BUSH_PATH := "res://assets/environment/props/bush.png"
 const TILESET_ATLAS_PATH := "res://assets/environment/tileset_atlas.png"
 const PLOT_TILES_PATH := "res://assets/farming/plot_tiles.png"
@@ -24,7 +23,6 @@ const FOREST_ATLAS_PATH := "res://assets/environment/forest_atlas.png"
 const TREE_BIG_PATH := "res://assets/environment/props/tree_big.png"
 const PINE_PATH := "res://assets/environment/props/pine.png"
 const BUSH_FOREST_PATH := "res://assets/environment/props/bush_forest.png"
-const ROCK_MOSSY_PATH := "res://assets/environment/props/rock_mossy.png"
 const CANOPY_SHADOW_PATH := "res://assets/environment/props/canopy_shadow.png"
 const GATE_PATH := "res://assets/objects/gate.png"
 const GATE_FOREST_PATH := "res://assets/objects/gate_forest.png"
@@ -155,7 +153,6 @@ const MONSTER_ART: Array[Dictionary] = [
 func _initialize() -> void:
 	_build_character_sheet()
 	_build_tree()
-	_build_rock()
 	_build_bush()
 	_build_tileset_atlas()
 	_build_plot_tiles()
@@ -171,7 +168,6 @@ func _initialize() -> void:
 	_build_tree_big()
 	_build_pine()
 	_build_bush_forest()
-	_build_rock_mossy()
 	_build_canopy_shadow()
 	_build_gates()
 	_build_monsters()
@@ -221,20 +217,6 @@ func _build_tree() -> void:
 	# Arvores V2 (2026-12-20): convertidas da referencia do usuario (tools/tree_art.gd).
 	_save_png(TreeArt.convert_for(TREE_PATH), TREE_PATH)
 	_save_preview(img, "tree_preview.png", 5)
-
-
-func _build_rock() -> void:
-	var img := Image.create_empty(16, 14, false, Image.FORMAT_RGBA8)
-	img.fill(Color(0, 0, 0, 0))
-	_ellipse(img, 7.5, 8.0, 6.5, 5.5, Palette.ROCK_MID)
-	_ellipse(img, 6.0, 6.0, 3.5, 2.5, Palette.ROCK_LIGHT)
-	_ellipse(img, 10.0, 10.0, 4.0, 2.5, Palette.ROCK_DARK)
-	_plot(img, 6, 7, Palette.ROCK_DARK)
-	_plot(img, 7, 8, Palette.ROCK_DARK)
-	_plot(img, 9, 5, Palette.ROCK_LIGHT)
-	_add_outline(img, Palette.ROCK_OUTLINE)
-	_save_png(img, ROCK_PATH)
-	_save_preview(img, "rock_preview.png", 8)
 
 
 func _build_bush() -> void:
@@ -1103,28 +1085,6 @@ func _build_bush_forest() -> void:
 	_save_preview(img, "bush_forest_preview.png", 8)
 
 
-func _build_rock_mossy() -> void:
-	# Pedra da floresta (16x14) coberta de musgo no topo.
-	var img := Image.create_empty(16, 14, false, Image.FORMAT_RGBA8)
-	img.fill(Color(0, 0, 0, 0))
-	_ellipse(img, 7.5, 8.0, 6.5, 5.5, Palette.ROCK_MID)
-	_ellipse(img, 6.0, 6.0, 3.5, 2.5, Palette.ROCK_LIGHT)
-	_ellipse(img, 10.0, 10.0, 4.0, 2.5, Palette.ROCK_DARK)
-	_plot(img, 6, 8, Palette.ROCK_DARK)
-	_plot(img, 7, 9, Palette.ROCK_DARK)
-	_ellipse(img, 6.5, 4.5, 4.2, 2.0, Palette.MOSS)
-	_ellipse(img, 5.0, 3.8, 2.2, 1.2, Palette.MOSS_LIGHT)
-	_plot(img, 7, 1, Palette.MOSS_LIGHT)
-	_plot(img, 8, 2, Palette.MOSS)
-	_plot(img, 9, 2, Palette.MOSS_LIGHT)
-	_plot(img, 9, 5, Palette.MOSS_DARK)
-	_plot(img, 10, 4, Palette.MOSS_DARK)
-	_plot(img, 3, 5, Palette.MOSS_DARK)
-	_add_outline(img, Palette.ROCK_OUTLINE)
-	_save_png(img, ROCK_MOSSY_PATH)
-	_save_preview(img, "rock_mossy_preview.png", 8)
-
-
 func _build_canopy_shadow() -> void:
 	# Sombra suave projetada pela copa das arvores no chao (dithering pixel art).
 	var img := Image.create_empty(48, 26, false, Image.FORMAT_RGBA8)
@@ -1153,10 +1113,12 @@ func _build_gate(path: String, mossy: bool, preview_name: String) -> void:
 	# Porteira de madeira 32x32 (base apoiada no rodape) que liga duas regioes.
 	var img := Image.create_empty(32, 32, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0, 0, 0, 0))
-	var wood := Palette.WOOD_MOSS_MID if mossy else Palette.WOOD_MID
-	var wood_light := Palette.WOOD_MOSS_LIGHT if mossy else Palette.WOOD_LIGHT
+	# A porteira da floresta nao aparece mais no jogo (saidas de borda): usa tons
+	# que outras imagens ja' tem, para liberar cores do orcamento (2026-12-21).
+	var wood := Palette.WOOD_SHADE if mossy else Palette.WOOD_MID
+	var wood_light := Palette.BARK_BROWN if mossy else Palette.WOOD_LIGHT
 	var wood_dark := Palette.WOOD_MOSS_SHADE if mossy else Palette.WOOD_SHADE
-	var wood_deep := Palette.WOOD_MOSS_DEEP if mossy else Palette.WOOD_DEEP
+	var wood_deep := Palette.INK_DARK if mossy else Palette.WOOD_DEEP
 	# Postes.
 	for post_x: int in [3, 26]:
 		_rect(img, post_x, 8, 3, 22, wood)
@@ -1196,7 +1158,7 @@ func _build_gate(path: String, mossy: bool, preview_name: String) -> void:
 		_ellipse(img, 26.5, 6.0, 3.4, 1.9, Palette.MOSS)
 		_plot(img, 4, 5, Palette.MOSS_LIGHT)
 		_plot(img, 26, 5, Palette.MOSS_LIGHT)
-		_plot(img, 27, 7, Palette.MOSS_DARK)
+		_plot(img, 27, 7, Palette.FOREST_LEAF_MID)
 	else:
 		# Emblema de moeda no centro da travessa (identidade da fazenda).
 		_ellipse(img, 15.5, 6.0, 2.2, 2.2, Palette.CURSOR_OUTLINE)

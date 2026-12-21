@@ -5,12 +5,16 @@
 [resource]
 script = ExtResource("1_cfg")
 tree_hits = 4
-rock_hits = 2
+pebble_stone = 1
+small_rock_hits = 1
+small_rock_stone = 1
+medium_rock_hits = 3
+medium_rock_stone = 3
+recoil_duration = 0.4
+recoil_strength = 2.0
 energy_per_hit = 2
 wood_min = 3
 wood_max = 5
-stone_min = 2
-stone_max = 3
 swing_duration = 0.45
 reach = 14.0
 magnet_radius = 44.0

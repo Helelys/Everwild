@@ -9,6 +9,7 @@ const GROUND_TILESET_PATH := "res://assets/environment/ground_tileset.tres"
 const WORLD_SCENE_PATH := "res://scenes/world/demo_world.tscn"
 const CabinLayout := preload("res://tools/cabin_layout.gd")
 const GrassOverlay := preload("res://tools/grass_overlay.gd")
+const RockLayout := preload("res://tools/rock_layout.gd")
 
 const PLAYER_SHEET_PATH := "res://assets/characters/player/player_sheet.png"
 const GROUND_TEXTURE_PATH := "res://assets/environment/tileset_atlas.png"
@@ -972,6 +973,9 @@ func _build_forest_scene() -> void:
 	# viram PNGs por cima (tools/grass_overlay.gd; os PNGs vem de
 	# tools/generate_grass_overlay.gd -- art, que le' estas celulas da cena).
 	GrassOverlay.apply_forest(root, Vector2i(FOREST_WIDTH, FOREST_HEIGHT), GrassOverlay.forest_cells(root), 20261221)
+	# Tamanho e cor de cada pedra (2026-12-21); usa as celulas da grama acima.
+	RockLayout.assign(entities, RockLayout.FOREST_QUOTA, RockLayout.FOREST_SEED,
+		RockLayout.forest_paths(root.get_node("GrassOverlay"), Vector2i(FOREST_WIDTH, FOREST_HEIGHT)))
 
 	var packed := PackedScene.new()
 	var pack_err := packed.pack(root)
