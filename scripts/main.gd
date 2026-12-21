@@ -954,6 +954,10 @@ func _connect_region(region: Node2D) -> void:
 	for node in get_tree().get_nodes_in_group(BED_GROUP):
 		if region.is_ancestor_of(node) and not node.is_connected(&"sleep_requested", on_sleep):
 			node.connect(&"sleep_requested", on_sleep)
+	var on_cave := Callable(self, "_on_cave_message")
+	for node in get_tree().get_nodes_in_group(CaveEntrance.GROUP):
+		if region.is_ancestor_of(node) and not node.is_connected(&"message", on_cave):
+			node.connect(&"message", on_cave)
 	var on_talk := Callable(self, "_on_npc_talk_requested")
 	for node in get_tree().get_nodes_in_group(Npc.GROUP):
 		if region.is_ancestor_of(node) and not node.is_connected(&"talk_requested", on_talk):
@@ -982,6 +986,11 @@ func _on_npc_talk_requested(npc: Npc) -> void:
 			and not npc.lines_after.is_empty():
 		lines = npc.lines_after
 	_ui.open_dialog(npc.npc_name, PlayerProfile.fmt_lines(lines))
+
+
+## Boca da caverna (ainda fechada): so' o aviso.
+func _on_cave_message(text: String) -> void:
+	_ui.show_notice(PlayerProfile.fmt(text), 4.0)
 
 
 func _on_dialog_finished() -> void:

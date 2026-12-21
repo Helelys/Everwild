@@ -124,9 +124,10 @@ func _check_world(world: Node) -> void:
 	if cliffs != null:
 		for y in 42:
 			for x in 60:
-				# Passagens abertas ate a borda (2026-12-20): sul (floresta) e leste (cidade).
+				# Passagens abertas ate a borda (2026-12-20): sul (floresta) e leste
+				# (cidade); norte (montanha) desde 2026-12-21.
 				if (x == 0 or y == 0 or x == 59 or y == 41) and not (y == 41 and x >= 30 and x <= 33) \
-						and not (x == 59 and y >= 20 and y <= 23):
+						and not (x == 59 and y >= 20 and y <= 23) and not (y == 0 and x >= 30 and x <= 33):
 					rim += 1
 					if cliffs.get_cell_source_id(Vector2i(x, y)) != -1:
 						walled += 1

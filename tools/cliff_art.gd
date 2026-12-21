@@ -14,7 +14,12 @@ extends RefCounted
 ## A camada "Cliffs" continua sendo um TileMapLayer comum.
 ##
 ## Usado por tools/generate_cliffs.gd (aplica nas cenas existentes), por
-## tools/farm_layout_v2.gd e por tools/generate_town.gd.
+## tools/farm_layout_v2.gd, tools/generate_town.gd e tools/generate_mountain.gd.
+##
+## Montanha (2026-12-21): "north" abre uma passagem no paredao de cima (a
+## fazenda sobe para a trilha da montanha); "ridges" sao faixas de pedra que
+## cruzam o mapa (os degraus da montanha), cada uma com uma abertura onde
+## entra a escada; "cave" esculpe a boca da caverna no paredao de cima.
 
 const Palette := preload("res://scripts/art/palette.gd")
 const RockArt := preload("res://tools/rock_art.gd")
@@ -33,9 +38,21 @@ const BOTTOM_ROWS := 2
 ## abertas; x > y = lado fechado).
 const CLOSED := Vector2i(1, 0)
 const MAPS := {
-	&"farm": {"size": Vector2i(60, 42), "west": CLOSED, "east": Vector2i(20, 23), "south": Vector2i(30, 33), "seed": 11},
+	&"farm": {"size": Vector2i(60, 42), "west": CLOSED, "east": Vector2i(20, 23), "south": Vector2i(30, 33),
+		"north": Vector2i(30, 33), "seed": 11},
 	&"town": {"size": Vector2i(64, 46), "west": Vector2i(20, 23), "east": CLOSED, "south": CLOSED, "seed": 29},
+	&"mountain": {"size": Vector2i(40, 52), "west": CLOSED, "east": CLOSED, "south": Vector2i(18, 21), "seed": 37,
+		"ridges": [
+			{"row": 37, "rows": 3, "open": Vector2i(28, 30)},
+			{"row": 24, "rows": 3, "open": Vector2i(8, 10)},
+			{"row": 11, "rows": 3, "open": Vector2i(27, 29)},
+		],
+		"cave": 320},
 }
+## Boca da caverna: largura e altura (px) do arco, com o pe' no chao (linha
+## TOP_ROWS) e a moldura de pedra em volta.
+const CAVE_SIZE := Vector2i(42, 40)
+const CAVE_RIM := 5
 
 ## Pecas da referencia (linha_coluna) por uso.
 const TALL_LEFT := ["1_1", "2_1"]
@@ -70,7 +87,26 @@ static func wall_cells(map: StringName) -> Array[Vector2i]:
 				continue
 			if y >= size.y - BOTTOM_ROWS and _open(info["south"], x):
 				continue
+			if y < TOP_ROWS and _open(info.get("north", CLOSED), x):
+				continue
 			out.append(Vector2i(x, y))
+	for ridge: Dictionary in info.get("ridges", []):
+		for y in range(ridge["row"], ridge["row"] + ridge["rows"]):
+			for x in range(SIDE_COLS, size.x - SIDE_COLS):
+				if not _open(ridge["open"], x):
+					out.append(Vector2i(x, y))
+	return out
+
+
+## Celulas das faixas de pedra (sem as aberturas), so' para quem monta o mapa.
+static func ridge_cells(map: StringName) -> Dictionary:
+	var out := {}
+	var size: Vector2i = MAPS[map]["size"]
+	for ridge: Dictionary in MAPS[map].get("ridges", []):
+		for y in range(ridge["row"], ridge["row"] + ridge["rows"]):
+			for x in range(SIDE_COLS, size.x - SIDE_COLS):
+				if not _open(ridge["open"], x):
+					out[Vector2i(x, y)] = true
 	return out
 
 
@@ -123,6 +159,8 @@ static func build(map: StringName) -> int:
 		img.blend_rect(piece, Rect2i(Vector2i.ZERO, piece.get_size()), stamp["pos"])
 	_fill_holes(img, info)
 	_soften_joints(img)
+	if info.has("cave"):
+		_carve_cave(img, int(info["cave"]))
 	_ground_shadow(img)
 	var wall := {}
 	for cell in wall_cells(map):
@@ -188,7 +226,31 @@ static func _layout(info: Dictionary, art: Dictionary) -> Array[Dictionary]:
 	rng.seed = info["seed"]
 	var size: Vector2i = Vector2i(info["size"]) * T
 	var out: Array[Dictionary] = []
-	_layout_top(out, art, size.x, rng)
+	var north: Vector2i = info.get("north", CLOSED)
+	if north.x > north.y:
+		_layout_top(out, art, 0, size.x, rng)
+	else:
+		var gx0 := north.x * T
+		var gx1 := (north.y + 1) * T
+		var first := out.size()
+		_layout_top(out, art, 0, gx0, rng)
+		_layout_top(out, art, gx1, size.x, rng)
+		# Nada do paredao entra no vao (seria cortado reto): as pontas ficam
+		# com as pecas de _gap_flanks.
+		var kept: Array[Dictionary] = out.slice(0, first)
+		for stamp: Dictionary in out.slice(first):
+			var x0: int = stamp["pos"].x
+			var x1: int = x0 + (stamp["image"] as Image).get_width()
+			if x1 <= gx0 - 6 or x0 >= gx1 + 6:
+				kept.append(stamp)
+		out.assign(kept)
+		_gap_flanks(out, art, gx0, gx1, rng)
+	for ridge: Dictionary in info.get("ridges", []):
+		var open: Vector2i = ridge["open"]
+		var base: int = (ridge["row"] + ridge["rows"]) * T - 1
+		# Nas pontas de fora a faixa entra por baixo do paredao lateral.
+		_layout_ridge(out, art, SIDE_COLS * T - 12, open.x * T, base, rng)
+		_layout_ridge(out, art, (open.y + 1) * T, size.x - SIDE_COLS * T + 12, base, rng)
 	var top := TOP_ROWS * T
 	var end := size.y
 	for side: String in ["west", "east"]:
@@ -233,15 +295,17 @@ static func _pick(rng: RandomNumberGenerator, names: Array, art: Dictionary) -> 
 	return art[names[rng.randi_range(0, names.size() - 1)]]
 
 
-static func _layout_top(out: Array[Dictionary], art: Dictionary, width: int, rng: RandomNumberGenerator) -> void:
+## Paredao de cima entre x0 e x1 (px). Com o mapa inteiro (0..largura) o
+## resultado e' o mesmo de antes da passagem norte.
+static func _layout_top(out: Array[Dictionary], art: Dictionary, x0: int, width: int, rng: RandomNumberGenerator) -> void:
 	# Fundo: montes altos mais atras, para o ceu nunca aparecer entre os da frente.
-	var x := 0
+	var x := x0
 	while x < width + 30:
 		_mound(out, _pick(rng, TALL_RIGHT, art), _pick(rng, TALL_LEFT, art), x, rng.randi_range(44, 52))
 		x += rng.randi_range(36, 42)
 	# Frente: montes altos que descem ate' o chao; entre um e outro, um monte
 	# baixo fecha o vao, e as vezes mais um fica na frente.
-	x = rng.randi_range(6, 20)
+	x = x0 + rng.randi_range(6, 20)
 	while x < width + 60:
 		_mound(out, _pick(rng, TALL_RIGHT, art), _pick(rng, TALL_LEFT, art), x, rng.randi_range(69, 75))
 		var step := rng.randi_range(46, 54)
@@ -249,6 +313,50 @@ static func _layout_top(out: Array[Dictionary], art: Dictionary, width: int, rng
 		if rng.randf() < 0.55:
 			_mound(out, _pick(rng, LOW_RIGHT, art), _pick(rng, LOW_LEFT, art), x + rng.randi_range(-6, 6), 79)
 		x += step
+
+
+## Lados da passagem norte: uma peca alta com o lado redondo virado para a
+## passagem (cobre a altura toda do paredao) e uma baixa no pe'.
+static func _gap_flanks(out: Array[Dictionary], art: Dictionary, x0: int, x1: int, rng: RandomNumberGenerator) -> void:
+	var foot := TOP_ROWS * T - 1
+	# Duas pecas altas de cada lado: a de tras fecha o vao que os montes
+	# tirados deixaram, a da frente da' a ponta redonda.
+	for i in 2:
+		var shift: int = 18 if i == 0 else 0
+		var lift: int = 6 if i == 0 else 0
+		var left: Image = art[TALL_LEFT[i % TALL_LEFT.size()]]
+		_stamp(out, left, Vector2i(x0 - left.get_width() - shift, foot - lift - left.get_height() + 1), 400 + i)
+		var right: Image = art[TALL_RIGHT[i % TALL_RIGHT.size()]]
+		_stamp(out, right, Vector2i(x1 + shift, foot - lift - right.get_height() + 1), 400 + i)
+	var low_l: Image = _pick(rng, LOW_LEFT, art)
+	_stamp(out, low_l, Vector2i(x0 - low_l.get_width() - 6, foot - low_l.get_height() + 1), 401)
+	var low_r: Image = _pick(rng, LOW_RIGHT, art)
+	_stamp(out, low_r, Vector2i(x1 + 6, foot - low_r.get_height() + 1), 401)
+
+
+## Faixa de pedra de x0 a x1 (px) com o pe' em `base`: montes baixos atras e
+## outros na frente, as pontas redondas viradas para a abertura da escada.
+static func _layout_ridge(out: Array[Dictionary], art: Dictionary, x0: int, x1: int, base: int,
+		rng: RandomNumberGenerator) -> void:
+	# Tres fileiras (de tras para a frente), para a faixa virar uma encosta
+	# cheia em vez de uma mureta de pedras soltas.
+	for row in 3:
+		var lift: int = [14, 7, 0][row]
+		# So' pecas que cabem na faixa (a de tras e' mais baixa).
+		var limit := 3 * T - 1 - lift
+		var rights := LOW_RIGHT.filter(func(k: String) -> bool: return (art[k] as Image).get_height() <= limit)
+		var lefts := LOW_LEFT.filter(func(k: String) -> bool: return (art[k] as Image).get_height() <= limit)
+		var x: int = x0 + 14 + int([12, 4, 0][row]) + rng.randi_range(0, 4)
+		while true:
+			var right := _pick(rng, rights, art)
+			var left := _pick(rng, lefts, art)
+			var last: bool = x + left.get_width() >= x1 - 2
+			if last:
+				x = x1 - left.get_width()
+			_mound(out, right, left, x, base - lift - rng.randi_range(0, 2))
+			if last:
+				break
+			x += rng.randi_range(17, 23)
 
 
 ## Coluna de pecas encostada na borda do mapa, de y0 (topo) a y1 (pe').
@@ -305,8 +413,18 @@ static func _fill_holes(img: Image, info: Dictionary) -> void:
 	var size := img.get_size()
 	var seen := PackedByteArray()
 	seen.resize(size.x * size.y)
-	# O que o miolo do mapa alcanca e' grama; o resto e' fresta.
-	var stack: Array[Vector2i] = [size / 2]
+	# O que o chao do mapa (celulas sem parede) alcanca e' grama; o resto e'
+	# fresta. Partir de todas as celulas livres serve a mapas com faixas de
+	# pedra no meio (o miolo pode cair em cima de uma).
+	var wall := {}
+	for cell in _wall_of(info):
+		wall[cell] = true
+	var cells := Vector2i(info["size"])
+	var stack: Array[Vector2i] = []
+	for cy in cells.y:
+		for cx in cells.x:
+			if not wall.has(Vector2i(cx, cy)):
+				stack.append(Vector2i(cx * T + T / 2, cy * T + T / 2))
 	while not stack.is_empty():
 		var p: Vector2i = stack.pop_back()
 		if p.x < 0 or p.y < 0 or p.x >= size.x or p.y >= size.y or seen[p.y * size.x + p.x] == 1:
@@ -320,6 +438,71 @@ static func _fill_holes(img: Image, info: Dictionary) -> void:
 		for x in size.x:
 			if seen[y * size.x + x] == 0 and img.get_pixel(x, y).a == 0.0:
 				img.set_pixel(x, y, Palette.CLIFF_DEEP)
+
+
+static func _wall_of(info: Dictionary) -> Array[Vector2i]:
+	for map: StringName in MAPS:
+		if MAPS[map] == info:
+			return wall_cells(map)
+	return []
+
+
+## Boca da caverna no pe' do paredao de cima, centrada em `cx` (px): arco
+## escuro com moldura de blocos de pedra e esteios de madeira dos lados.
+static func _carve_cave(img: Image, cx: int) -> void:
+	var foot := TOP_ROWS * T
+	var half := CAVE_SIZE.x / 2.0
+	var outer := half + CAVE_RIM
+	for y in range(foot - CAVE_SIZE.y - CAVE_RIM - 1, foot):
+		for x in range(int(cx - outer - 1), int(cx + outer + 2)):
+			var dx := x + 0.5 - cx
+			var h := foot - y - 0.5
+			# Arco: lados retos ate' a metade, depois a curva.
+			var r := _arch(dx, half, CAVE_SIZE.y)
+			var r_out := _arch(dx, outer, CAVE_SIZE.y + CAVE_RIM)
+			if h < r:
+				var depth := minf(r - h, absf(dx) - half if absf(dx) > half else half - absf(dx))
+				img.set_pixel(x, y, Palette.CLIFF_DEEP if depth < 2.0 and h > 2.0 else Palette.CLIFF_OUTLINE)
+			elif h < r_out:
+				# Moldura: blocos separados por juntas, luz do alto a' esquerda.
+				var angle := atan2(h, dx)
+				var block := int(floor(angle / (PI / 7.0)))
+				var joint := fposmod(angle, PI / 7.0) < 0.09 or h - r < 1.0
+				var lit := dx < 0.0 and h > CAVE_SIZE.y * 0.45
+				var color := Palette.CLIFF_LIGHT if lit else Palette.CLIFF_MID if block % 2 == 0 else Palette.CLIFF_DARK
+				if h >= r_out - 1.0:
+					color = Palette.CLIFF_OUTLINE
+				elif joint:
+					color = Palette.CLIFF_DEEP
+				elif lit and h >= r_out - 2.0:
+					color = Palette.ROCK_WARM_LIGHT
+				img.set_pixel(x, y, color)
+	# Esteios: dois postes e a viga em cima, por dentro da moldura.
+	var post_h := int(CAVE_SIZE.y * 0.62)
+	for side in [-1, 1]:
+		var px: int = cx + side * int(half - 3) - (2 if side > 0 else 0)
+		_wood(img, Rect2i(px - 1, foot - post_h, 4, post_h))
+	_wood(img, Rect2i(cx - int(half) + 1, foot - post_h - 4, int(half) * 2 - 2, 4))
+
+
+## Altura do arco a `dx` px do centro (meia largura `half`, altura total `height`).
+static func _arch(dx: float, half: float, height: float) -> float:
+	var ax := absf(dx)
+	if ax >= half:
+		return -1.0
+	var wall := height - half
+	return wall + sqrt(half * half - ax * ax)
+
+
+static func _wood(img: Image, rect: Rect2i) -> void:
+	img.fill_rect(rect, Palette.WOOD_MID)
+	img.fill_rect(Rect2i(rect.position, Vector2i(rect.size.x, 1)), Palette.WOOD_LIGHT)
+	img.fill_rect(Rect2i(rect.position.x, rect.end.y - 1, rect.size.x, 1), Palette.WOOD_SHADE)
+	if rect.size.y > rect.size.x:
+		img.fill_rect(Rect2i(rect.position.x, rect.position.y, 1, rect.size.y), Palette.WOOD_LIGHT)
+		img.fill_rect(Rect2i(rect.end.x - 1, rect.position.y, 1, rect.size.y), Palette.WOOD_DEEP)
+	else:
+		img.fill_rect(Rect2i(rect.position.x, rect.end.y - 1, rect.size.x, 1), Palette.WOOD_DEEP)
 
 
 ## O contorno preto fica so' na silhueta; entre as pedras vira sombra azulada.

@@ -216,8 +216,9 @@ func _press_interact() -> void:
 func _check_registry() -> void:
 	var regions: Array[RegionData] = _regions.get_regions()
 	# 2 -> 3 em 2026-12-19: o interior da cabana da fazenda virou regiao.
-	# 12 desde 2026-12-21: + a cidade grande da abertura (so' de cutscene).
-	_check(regions.size() == 12, "catalogo com 12 regioes: fazenda, floresta, cabana, vila, cidade grande e 7 interiores (encontradas: %d)" % regions.size())
+	# 12 desde 2026-12-21: + a cidade grande da abertura (so' de cutscene);
+	# 13 no mesmo dia: + a trilha da montanha.
+	_check(regions.size() == 13, "catalogo com 13 regioes: fazenda, floresta, cabana, vila, cidade grande, montanha e 7 interiores (encontradas: %d)" % regions.size())
 	var farm_data: RegionData = _regions.get_region_data(&"farm")
 	var forest_data: RegionData = _regions.get_region_data(&"forest")
 	_check(farm_data != null and farm_data.display_name == "Fazenda"
@@ -297,6 +298,9 @@ func _check_farm() -> void:
 				continue
 			# passagem do leste para a cidade, aberta ate a borda (2026-12-20)
 			if x == FARM_SIZE.x - 1 and y >= 20 and y <= 23:
+				continue
+			# passagem do norte para a trilha da montanha (2026-12-21)
+			if y == 0 and x >= 30 and x <= 33:
 				continue
 			rim_cells += 1
 			if cliffs != null and cliffs.get_cell_source_id(Vector2i(x, y)) != -1:

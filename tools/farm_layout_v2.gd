@@ -40,6 +40,12 @@ const FOREST_GATE := Vector2(512, 664)
 const FOREST_GATE_TRIGGER := Vector2(64, 16)
 const FROM_TOWN_SPAWN := Vector2(872, 344)
 const FROM_FOREST_SPAWN := Vector2(512, 616)
+## Passagem norte (2026-12-21): colunas 30..33 do paredao de cima, para a
+## trilha da montanha (tools/generate_mountain.gd).
+const NORTH_GAP_COLS := Vector2i(30, 33)
+const MOUNTAIN_GATE := Vector2(512, 8)
+const MOUNTAIN_GATE_TRIGGER := Vector2(64, 16)
+const FROM_MOUNTAIN_SPAWN := Vector2(512, 96)
 const GATE_SCENE := "res://scenes/world/region_exit.tscn"
 
 ## Trilhas de terra (em tiles).
@@ -49,6 +55,7 @@ const PATHS: Array[Rect2i] = [
 	Rect2i(20, 11, 8, 2),     # quintal na frente da casa
 	Rect2i(31, 23, 2, 6),     # descida ate a roca
 	Rect2i(31, 29, 2, 13),    # da roca ate a passagem da floresta (sul)
+	Rect2i(31, 0, 2, 21),     # da trilha principal ate a passagem norte (montanha)
 ]
 ## Areas sem arvores (alem das trilhas): casa, roca + caixa de vendas,
 ## clareira da porteira, ponto inicial e as props de referencia dos testes.
@@ -60,9 +67,10 @@ const CLEAR_RECTS: Array[Rect2i] = [
 	Rect2i(21, 17, 9, 8),     # clareira do spawn default (25,22)
 	Rect2i(14, 19, 5, 5),     # pedra de referencia (16,20) e acesso por baixo
 	Rect2i(34, 19, 5, 5),     # arvore de referencia (36,20) e acesso por baixo
+	Rect2i(29, 0, 6, 8),      # passagem norte e spawn from_mountain
 ]
 const REFERENCE_PROPS := {"Rock_": Vector2i(16, 20), "Tree_": Vector2i(36, 20)}
-const KEEP := [&"Player", &"Cabin", &"SellBox", &"ExitToTown", &"ExitToForest"]
+const KEEP := [&"Player", &"Cabin", &"SellBox", &"ExitToTown", &"ExitToForest", &"ExitToMountain"]
 
 # Atlas do chao (ver generate_resources.gd / cabin_layout.gd).
 const GRASS_VARIANTS := 4
@@ -225,9 +233,27 @@ static func _place_gates(root: Node2D, entities: Node2D) -> void:
 	south.set("target_spawn", &"from_farm")
 	south.set("walk_through", true)
 	south.set("trigger_size", FOREST_GATE_TRIGGER)
+	place_mountain_gate(root, entities)
 	var spawns := root.get_node("Spawns") as Node2D
 	_spawn(root, spawns, &"from_town", FROM_TOWN_SPAWN, PI)
 	_spawn(root, spawns, &"from_forest", FROM_FOREST_SPAWN, -PI * 0.5)
+
+
+## Saida de borda para a trilha da montanha (passagem norte) e o ponto de
+## chegada de quem desce de la'.
+static func place_mountain_gate(root: Node2D, entities: Node2D) -> void:
+	var north := entities.get_node_or_null(^"ExitToMountain") as Node2D
+	if north == null:
+		north = (load(GATE_SCENE) as PackedScene).instantiate() as Node2D
+		north.name = "ExitToMountain"
+		entities.add_child(north)
+		north.owner = root
+	north.position = MOUNTAIN_GATE
+	north.set("target_region", &"mountain")
+	north.set("target_spawn", &"from_farm")
+	north.set("walk_through", true)
+	north.set("trigger_size", MOUNTAIN_GATE_TRIGGER)
+	_spawn(root, root.get_node("Spawns") as Node2D, &"from_mountain", FROM_MOUNTAIN_SPAWN, PI * 0.5)
 
 
 static func _spawn(root: Node2D, spawns: Node2D, id: StringName, pos: Vector2, facing: float) -> void:
