@@ -19,6 +19,11 @@ const POTION: StringName = &"potion"
 ## Materiais de construcao (2026-12-20): caem de arvores e pedras quebradas.
 const WOOD: StringName = &"wood"
 const STONE: StringName = &"stone"
+## Ferramentas (2026-12-20): ficam no bau da cabana; usadas pela barra com F.
+## Machado so' corta arvores, picareta so' quebra pedras, regador so' rega.
+const AXE: StringName = &"axe"
+const PICKAXE: StringName = &"pickaxe"
+const WATERING_CAN: StringName = &"watering_can"
 
 const ITEMS := {
 	CARROT: {
@@ -57,7 +62,32 @@ const ITEMS := {
 		"icon": "res://assets/items/stone.png",
 		"sell_price": 1,
 	},
+	## "tool": acao da ferramenta (ver ToolSwing); "stack": maximo por espaco.
+	AXE: {
+		"display_name": "Machado",
+		"icon": "res://assets/items/axe.png",
+		"sell_price": 0,
+		"tool": &"axe",
+		"stack": 1,
+	},
+	PICKAXE: {
+		"display_name": "Picareta",
+		"icon": "res://assets/items/pickaxe.png",
+		"sell_price": 0,
+		"tool": &"pickaxe",
+		"stack": 1,
+	},
+	WATERING_CAN: {
+		"display_name": "Regador",
+		"icon": "res://assets/items/watering_can.png",
+		"sell_price": 0,
+		"tool": &"watering_can",
+		"stack": 1,
+	},
 }
+
+## Pilha maxima padrao (itens sem "stack").
+const DEFAULT_STACK := 99
 
 
 static func has_item(item_id: StringName) -> bool:
@@ -87,6 +117,16 @@ static func icon(item_id: StringName) -> Texture2D:
 ## True quando a mochila oferece "Usar" para o item (ex.: fincar o totem).
 static func is_usable(item_id: StringName) -> bool:
 	return bool(_item(item_id).get("usable", false))
+
+
+## Acao de ferramenta do item (&"" se nao for ferramenta).
+static func tool_of(item_id: StringName) -> StringName:
+	return StringName(_item(item_id).get("tool", &""))
+
+
+## Quantos deste item cabem num espaco da mochila (ferramentas: 1).
+static func max_stack(item_id: StringName) -> int:
+	return int(_item(item_id).get("stack", DEFAULT_STACK))
 
 
 static func sell_price(item_id: StringName) -> int:

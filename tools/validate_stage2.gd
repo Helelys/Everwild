@@ -206,9 +206,13 @@ func _check_interact_key_flow() -> void:
 		"E em solo cultivado planta a semente")
 	_check(crop.visible and crop.frame == 0, "cultura plantada visivel (quadro de semente)")
 
-	# E: regar.
+	# E na cultura seca: nao rega mais (2026-12-20: so' o regador rega).
 	await _press_interact()
-	_check(plot.watered and soil.frame == 2, "E na cultura plantada rega o lote (solo molhado)")
+	_check(not plot.watered and soil.frame == 1, "E na cultura plantada nao rega (precisa do regador)")
+
+	# Regador: rega o lote a frente (o que a tecla F faz com o regador na mao).
+	_field.call("water_target")
+	_check(plot.watered and soil.frame == 2, "regador rega o lote plantado (solo molhado)")
 
 	# E com a cultura recem-regada: nada muda.
 	await _press_interact()
@@ -231,9 +235,9 @@ func _check_interact_key_flow() -> void:
 	_check(not early["performed"] and plot.state == Plot.State.PLANTED,
 		"colheita bloqueada antes da maturidade (\"%s\")" % early["message"])
 
-	# E: regar de novo e concluir o segundo estagio.
-	await _press_interact()
-	_check(plot.watered, "E na cultura seca rega novamente")
+	# Regador de novo e concluir o segundo estagio.
+	_field.call("water_target")
+	_check(plot.watered, "regador rega novamente a cultura seca")
 	plot.advance_time(growing_time + 0.1)
 	_check(plot.state == Plot.State.MATURE and plot.growth_stage == CropData.Stage.MATURE,
 		"cultura amadurece apos o segundo estagio regado")

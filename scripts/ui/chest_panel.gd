@@ -1,7 +1,9 @@
 extends Control
 ## Painel do bau: troca itens entre a mochila (inventario do jogador) e o bau.
 ##
-## Duas grades lado a lado. Clique num item move 1 unidade para o outro lado;
+## Duas grades de 30 espacos (10 x 3) lado a lado, a mochila a esquerda e o
+## bau a direita (2026-12-20); os espacos vazios aparecem, como nos dois
+## inventarios. Clique num item move 1 unidade para o outro lado;
 ## Shift + clique move a pilha inteira. As trocas so usam add_item/remove_item
 ## dos dois Inventory, entao nada se perde nem se duplica. Fecha com E/Esc
 ## (game_ui.gd), pelo botao "Fechar" ou quando o jogador se afasta do bau.
@@ -10,11 +12,15 @@ const ItemData = preload("res://scripts/inventory/item_data.gd")
 const Palette := preload("res://scripts/art/palette.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 
-const FRAME_SIZE := Vector2(248, 148)
 const SLOT_SIZE := Vector2(22, 22)
-const GRID_COLUMNS := 4
-const COLUMN_WIDTH := 104
+const SLOT_GAP := 2
+## 10 colunas: a 1a fileira da mochila e' a mesma da barra de equipamentos.
+const GRID_COLUMNS := 10
+const GRID_ROWS := 3
+const COLUMN_GAP := 14
 const PANEL_MARGIN := 10
+const GRID_WIDTH := GRID_COLUMNS * 22 + (GRID_COLUMNS - 1) * SLOT_GAP
+const FRAME_SIZE := Vector2(PANEL_MARGIN * 2 + GRID_WIDTH * 2 + COLUMN_GAP, 150)
 
 var _inventory: Inventory
 var _chest: Chest
@@ -133,7 +139,7 @@ func _build() -> void:
 	title.label_settings = UiTheme.label_settings(UiTheme.ROLE_TITLE)
 	layout.add_child(title)
 	var columns := HBoxContainer.new()
-	columns.add_theme_constant_override("separation", 12)
+	columns.add_theme_constant_override("separation", COLUMN_GAP)
 	columns.alignment = BoxContainer.ALIGNMENT_CENTER
 	columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	layout.add_child(columns)
@@ -156,7 +162,7 @@ func _build() -> void:
 ## [coluna, grade, aviso de vazio]
 func _column(caption: String) -> Array:
 	var box := VBoxContainer.new()
-	box.custom_minimum_size = Vector2(COLUMN_WIDTH, 0)
+	box.custom_minimum_size = Vector2(GRID_WIDTH, 0)
 	box.add_theme_constant_override("separation", 4)
 	var label := Label.new()
 	label.text = caption
@@ -165,8 +171,8 @@ func _column(caption: String) -> Array:
 	box.add_child(label)
 	var grid := GridContainer.new()
 	grid.columns = GRID_COLUMNS
-	grid.add_theme_constant_override("h_separation", 4)
-	grid.add_theme_constant_override("v_separation", 4)
+	grid.add_theme_constant_override("h_separation", SLOT_GAP)
+	grid.add_theme_constant_override("v_separation", SLOT_GAP)
 	box.add_child(grid)
 	var empty := Label.new()
 	empty.text = "Vazio"
@@ -189,12 +195,34 @@ func _fill(grid: GridContainer, empty: Label, source: Inventory, from_backpack: 
 	for child in grid.get_children():
 		grid.remove_child(child)
 		child.queue_free()
-	var items: Array[Dictionary] = []
+	empty.visible = source == null
+	var slots := GRID_COLUMNS * GRID_ROWS
 	if source != null:
-		items = source.get_items()
-	empty.visible = items.is_empty()
-	for entry in items:
-		grid.add_child(_slot(entry["id"], entry["count"], from_backpack))
+		slots = maxi(slots, source.capacity)
+	for i in slots:
+		var entry = source.get_slot(i) if source != null and i < source.capacity else null
+		if entry == null:
+			grid.add_child(_empty_slot(i))
+		else:
+			grid.add_child(_slot(entry["id"], entry["count"], from_backpack))
+
+
+func _slot_style() -> StyleBoxTexture:
+	var normal := StyleBoxTexture.new()
+	normal.texture = _slot_texture
+	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		normal.set_texture_margin(side, UiTheme.SLOT_MARGIN)
+	return normal
+
+
+## Espaco vazio: so' a moldura, sem clique.
+func _empty_slot(index: int) -> Panel:
+	var slot := Panel.new()
+	slot.name = "Empty_%d" % index
+	slot.custom_minimum_size = SLOT_SIZE
+	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	slot.add_theme_stylebox_override("panel", _slot_style())
+	return slot
 
 
 func _slot(item_id: StringName, count: int, from_backpack: bool) -> Button:
@@ -203,10 +231,7 @@ func _slot(item_id: StringName, count: int, from_backpack: bool) -> Button:
 	button.custom_minimum_size = SLOT_SIZE
 	button.focus_mode = Control.FOCUS_NONE
 	button.tooltip_text = ItemData.display_name(item_id)
-	var normal := StyleBoxTexture.new()
-	normal.texture = _slot_texture
-	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
-		normal.set_texture_margin(side, UiTheme.SLOT_MARGIN)
+	var normal := _slot_style()
 	button.add_theme_stylebox_override("normal", normal)
 	var hover := normal.duplicate() as StyleBoxTexture
 	hover.modulate_color = Palette.GOLD_LIGHT
@@ -221,6 +246,8 @@ func _slot(item_id: StringName, count: int, from_backpack: bool) -> Button:
 	var count_label := Label.new()
 	count_label.name = "Count"
 	count_label.text = str(count)
+	# Como na mochila: o numero so' aparece em pilhas de 2 ou mais.
+	count_label.visible = count >= 2
 	count_label.position = Vector2(2, 7)
 	count_label.size = Vector2(19, 13)
 	count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT

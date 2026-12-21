@@ -41,15 +41,16 @@ func add_item(item_id: StringName, amount: int = 1) -> int:
 		push_warning("Inventario: item invalido (%s x%d)." % [item_id, amount])
 		return 0
 	var left: int = amount
+	var stack: int = mini(MAX_STACK, ItemData.max_stack(item_id))
 	for index in _slots.size():
 		var slot = _slots[index]
-		if left > 0 and slot != null and slot["id"] == item_id and int(slot["count"]) < MAX_STACK:
-			var put: int = mini(left, MAX_STACK - int(slot["count"]))
+		if left > 0 and slot != null and slot["id"] == item_id and int(slot["count"]) < stack:
+			var put: int = mini(left, stack - int(slot["count"]))
 			slot["count"] = int(slot["count"]) + put
 			left -= put
 	for index in _slots.size():
 		if left > 0 and _slots[index] == null:
-			var put: int = mini(left, MAX_STACK)
+			var put: int = mini(left, stack)
 			_slots[index] = {"id": item_id, "count": put}
 			left -= put
 	var added: int = amount - left
@@ -63,12 +64,24 @@ func space_for(item_id: StringName) -> int:
 	if not ItemData.has_item(item_id):
 		return 0
 	var room := 0
+	var stack: int = mini(MAX_STACK, ItemData.max_stack(item_id))
 	for slot in _slots:
 		if slot == null:
-			room += MAX_STACK
+			room += stack
 		elif slot["id"] == item_id:
-			room += MAX_STACK - int(slot["count"])
+			room += maxi(0, stack - int(slot["count"]))
 	return room
+
+
+## Troca o conteudo de dois espacos (organizar a mochila e a barra).
+func swap_slots(a: int, b: int) -> bool:
+	if a == b or a < 0 or b < 0 or a >= _slots.size() or b >= _slots.size():
+		return false
+	var held = _slots[a]
+	_slots[a] = _slots[b]
+	_slots[b] = held
+	changed.emit()
+	return true
 
 
 ## Remove itens. Devolve false (sem alteracoes) se nao houver estoque suficiente.

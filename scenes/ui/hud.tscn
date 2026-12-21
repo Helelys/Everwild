@@ -113,9 +113,9 @@ vertical_alignment = 1
 
 [node name="HintPlate" type="Control" parent="."]
 offset_left = 6.0
-offset_top = 334.0
-offset_right = 222.0
-offset_bottom = 354.0
+offset_top = 310.0
+offset_right = 192.0
+offset_bottom = 330.0
 mouse_filter = 2
 script = ExtResource("2_plate")
 style = 1
@@ -123,14 +123,14 @@ style = 1
 [node name="HintLabel" type="Label" parent="HintPlate"]
 offset_left = 4.0
 offset_top = 4.0
-offset_right = 212.0
+offset_right = 182.0
 offset_bottom = 16.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.960784, 0.901961, 0.784314, 1)
 theme_override_colors/font_outline_color = Color(0.168627, 0.121569, 0.101961, 1)
 theme_override_constants/outline_size = 2
 theme_override_font_sizes/font_size = 7
-text = "[I] Mochila   [R] Lumons   [F] Golpear"
+text = "[I] Mochila  [R] Lumons  [1-0] Barra  [F] Usar"
 horizontal_alignment = 1
 vertical_alignment = 1
 

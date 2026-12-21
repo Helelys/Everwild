@@ -25,11 +25,17 @@ const FRAME_OPEN := 1
 @onready var _prompt: Label = $Prompt
 @onready var storage: Inventory = $Storage
 
+## Itens que o bau ja' traz no comeco da partida (id do catalogo -> quantidade).
+## O bau da cabana guarda as ferramentas: machado, picareta e regador.
+@export var starting_items: Dictionary = {}
+
 var _player: Node2D
 var _open := false
 
 
 func _ready() -> void:
+	for item_id: StringName in starting_items:
+		storage.add_item(item_id, int(starting_items[item_id]))
 	_player = get_tree().get_first_node_in_group(PLAYER_GROUP) as Node2D
 	set_open(false)
 	_update_prompt()

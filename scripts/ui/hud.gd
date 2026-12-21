@@ -36,6 +36,10 @@ const ENERGY_BAR_MARGIN := 6
 const HudPlateScript := preload("res://scripts/ui/hud_plate.gd")
 const Palette := preload("res://scripts/art/palette.gd")
 ## Placa da missao atual, embaixo do relogio (tela base 640x360).
+## Barra de equipamentos (hotbar.gd), centralizada embaixo da tela.
+const HOTBAR_MARGIN := 4
+var _hotbar: Hotbar
+
 const QUEST_RECT := Rect2(452, 34, 182, 38)
 
 var _quest_plate: Control
@@ -63,6 +67,10 @@ func _ready() -> void:
 	_energy_bar.position = Vector2(640 - ENERGY_BAR_SIZE.x - ENERGY_BAR_MARGIN,
 		360 - ENERGY_BAR_SIZE.y - ENERGY_BAR_MARGIN)
 	add_child(_energy_bar)
+	_hotbar = Hotbar.new()
+	_hotbar.name = "Hotbar"
+	add_child(_hotbar)
+	_hotbar.position = Vector2(roundf((640.0 - _hotbar.size.x) / 2.0), 360.0 - _hotbar.size.y - HOTBAR_MARGIN)
 	_build_quest_plate()
 	_build_achievement_plate()
 	# Opcoes > Jogo > "Mostrar dicas de teclas" liga/desliga a placa de dicas.
@@ -160,6 +168,10 @@ func _next_achievement() -> void:
 
 
 ## Mostra o objetivo da missao atual; texto vazio esconde a placa.
+func get_hotbar() -> Hotbar:
+	return _hotbar
+
+
 func show_quest(text: String) -> void:
 	_quest_label.text = text
 	_quest_plate.visible = not text.is_empty()

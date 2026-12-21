@@ -26,8 +26,10 @@ const EXPECTED_UI_PANELS := ["HUD", "InventoryPanel", "SellPanel", "MonsterSelec
 const OPAQUE_EXCEPTIONS := ["CURSOR_GLOW", "UI_SCRIM"]
 ## 173 -> 177 e 151 -> 155 em 2026-12-19: HUD_PAPER_LIGHT/PAPER/PAPER_SHADE e
 ## HUD_INK (plaquinhas da HUD do mundo).
-const EXPECTED_TOKEN_COUNT := 177
-const EXPECTED_CANONICAL_COUNT := 155
+## 177 -> 195 e 155 -> 173 em 2026-12-20: 18 cores TITLE_* da tela inicial
+## (ceu de crepusculo, aurora, montanhas, lago e botoes; tools/title_art.gd).
+const EXPECTED_TOKEN_COUNT := 195
+const EXPECTED_CANONICAL_COUNT := 173
 const EXPECTED_ALIAS_COUNT := 22
 const EXPECTED_DUPLICATE_GROUPS := 10
 ## 251 -> 250 em 2026-12-19: o redesenho do protagonista (sem chapeu) usa uma
@@ -39,7 +41,11 @@ const EXPECTED_DUPLICATE_GROUPS := 10
 ## (tools/v5_icon.gd); as criaturas compartilham mais cores com o resto do jogo.
 ## 220 -> 223 em 2026-12-19: sementes e totem de plantacao (tools/generate_totem_art.gd)
 ## usam 3 tokens da paleta que nenhum PNG usava (sem hex novo).
-const EXPECTED_BASELINE_COLORS := 223
+## 223 -> 242 em 2026-12-20: as 18 cores TITLE_* da tela inicial + 1 tom dos
+## brilhos semitransparentes do rubi e da lanterna.
+## 242 -> 238 em 2026-12-20: arvores V2 (tools/tree_art.gd) so' com tokens; as
+## arvores antigas usavam 4 tons que nenhum outro PNG usava.
+const EXPECTED_BASELINE_COLORS := 238
 ## 36 -> 42 em 2026-12-19: cabana, cama, mesa, bau, tapete e cabin_atlas.png.
 ## 42 -> 43 em 2026-12-19: cliff_atlas.png (parede de terra da fazenda V2).
 ## 43 -> 46 em 2026-12-19: seeds_carrot.png, farm_totem_icon.png e farm_totem.png.
@@ -53,13 +59,20 @@ const EXPECTED_BASELINE_COLORS := 223
 ## 73 desde 2026-12-20: + icone de trofeu das conquistas (assets/ui/trophy.png).
 ## 75 desde 2026-12-20: + icones de madeira e pedra (assets/items/wood.png, stone.png).
 ## 76 desde 2026-12-20: + folha de golpe do protagonista (player_swing_sheet.png).
-const EXPECTED_PNG_COUNT := 76
+## 95 desde 2026-12-20: + 19 PNGs da tela inicial (assets/ui/title/: camadas do
+## cenario, nuvens, rubi, brilhos, logotipo, botoes, icones e a seta).
+## 102 desde 2026-12-20: + 7 arvores por estacao (assets/environment/trees/).
+## 105 desde 2026-12-20: + icones do machado, da picareta e do regador.
+const EXPECTED_PNG_COUNT := 105
 ## Cores unicas fora das criaturas (ambiente/personagem/UI); +1 com a cabana.
 ## 131 -> 129 em 2026-12-19: capim alto com a rampa LEAF_* (ver acima).
 ## 129 -> 132 em 2026-12-19: arte do totem e das sementes (ver acima).
 ## 132 -> 133 em 2026-12-20: a arte da cidade usa uma cor que antes so' as
 ## criaturas usavam (o total continua 223, sem hex novo).
-const EXPECTED_OTHER_PNG_COLORS := 133
+## 133 -> 152 em 2026-12-20: tela inicial (18 cores TITLE_* + 1 cor que antes
+## so' as criaturas usavam).
+## 152 -> 149 em 2026-12-20: arvores V2 (ver EXPECTED_BASELINE_COLORS).
+const EXPECTED_OTHER_PNG_COLORS := 149
 ## Cores unicas nos 14 icones de assets/monsters/. 120 -> 133 em 2026-12-19 com
 ## os icones V5 (rampas V2 das criaturas + tokens da paleta, sem hex novo).
 const EXPECTED_MONSTER_PNG_COLORS := 133
@@ -81,6 +94,7 @@ const REQUIRED_TOKENS := {
 	"Estados de interação": "BUTTON_NORMAL BUTTON_HOVER BUTTON_PRESSED BUTTON_DISABLED BUTTON_BORDER CARD_BG CARD_BG_HOVER CARD_BG_SELECTED CARD_BORDER CARD_BORDER_SELECTED HP_BG HP_BORDER HP_HIGH HP_MID HP_LOW",
 	"Efeitos visuais": "SHADOW_CANOPY SHADOW_CANOPY_TINT",
 	"Personagem": "C_OUTLINE C_EYE C_STRAW_LIGHT C_STRAW C_STRAW_DARK C_BAND C_HAIR C_HAIR_DARK C_SKIN C_SKIN_SHADE C_SHIRT C_OVERALL C_OVERALL_SHADE C_OVERALL_LIGHT C_BOOT C_BOOT_DARK",
+	"Tela inicial": "TITLE_SKY_TOP TITLE_SKY_HIGH TITLE_SKY_MID TITLE_SKY_LOW TITLE_HORIZON TITLE_HORIZON_GLOW TITLE_AURORA TITLE_AURORA_DIM TITLE_MOUNT_FAR TITLE_MOUNT_FAR_LIGHT TITLE_SNOW TITLE_MOUNT_MID TITLE_MOUNT_MID_LIGHT TITLE_WATER TITLE_WATER_DARK TITLE_BUTTON TITLE_BUTTON_HOVER TITLE_BUTTON_EDGE",
 }
 
 ## Trechos que cada script de UI precisa conter (além de preload de ui_theme).

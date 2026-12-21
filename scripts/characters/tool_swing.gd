@@ -8,8 +8,10 @@ extends Node
 
 const TOOL_AXE: StringName = &"axe"
 const TOOL_PICKAXE: StringName = &"pickaxe"
+## Regador: inclina e derrama agua (animacao propria, mesmo numero de quadros).
+const TOOL_WATERING_CAN: StringName = &"watering_can"
 ## Quadro em que a ferramenta acerta (igual a player_swing_art.IMPACT_FRAME).
-const IMPACT_FRAME := 2
+const IMPACT_FRAME := 3
 
 ## Emitido no instante do impacto.
 signal impact

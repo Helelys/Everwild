@@ -18,6 +18,8 @@ signal harvested(item_id: StringName, amount: int)
 ## Aviso curto para a HUD (ex.: "Voce precisa de sementes").
 signal message(text: String)
 
+## Aviso de E num lote plantado e seco: quem rega agora e' o regador.
+const NEED_CAN_NOTICE := "Use o regador (F) para regar."
 const PlotScene := preload("res://scenes/farming/plot.tscn")
 const ItemData := preload("res://scripts/inventory/item_data.gd")
 const Plot := preload("res://scripts/farming/plot.gd")
@@ -117,6 +119,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	_update_selection()
 	if _target_plot == null:
 		return
+	# Regar so' com o regador na barra (F); E so' cultiva, planta e colhe.
+	if int(_target_plot.get("state")) == Plot.State.PLANTED:
+		if not bool(_target_plot.get("watered")):
+			message.emit(NEED_CAN_NOTICE)
+		get_viewport().set_input_as_handled()
+		return
 	if _inventory != null and int(_target_plot.get("state")) == Plot.State.PREPARED:
 		if not _inventory.has_item(ItemData.CARROT_SEEDS):
 			message.emit("Voce precisa de sementes para plantar.")
@@ -151,6 +159,20 @@ func _spawn_harvest_feedback(plot: Node2D) -> void:
 ## Lote atualmente selecionado (a frente do jogador, ou sob os pes) ou null.
 func get_target_plot() -> Node2D:
 	return _target_plot
+
+
+## Recalcula o lote a frente do jogador agora (o regador usa no instante do uso).
+func refresh_target() -> Node2D:
+	_update_selection()
+	return _target_plot
+
+
+## Rega o lote a frente (o que o regador faz no fim da animacao; tambem testes).
+func water_target() -> Dictionary:
+	var plot := refresh_target()
+	if plot == null:
+		return {"performed": false, "message": "Nada para regar aqui."}
+	return plot.call("water")
 
 
 func get_plot_at(cell: Vector2i) -> Node2D:

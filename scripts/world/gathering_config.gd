@@ -25,3 +25,8 @@ extends Resource
 @export var magnet_max_speed: float = 240.0
 @export var magnet_acceleration: float = 520.0
 @export var settle_time: float = 0.45
+## Regador (2026-12-20): quantas regadas cabem, energia por regada e duracao
+## da animacao de regar (s). Enche no poco da fazenda.
+@export var watering_can_capacity: int = 20
+@export var water_energy: int = 1
+@export var watering_duration: float = 0.6

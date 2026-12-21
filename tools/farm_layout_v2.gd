@@ -167,6 +167,8 @@ static func apply(root: Node2D) -> Dictionary:
 
 	# 5b) Pedras para quebrar (2026-12-20): espalhadas na grama aberta.
 	scatter_stones(entities, root, trees)
+	# 5c) Poco da fazenda (2026-12-20): enche o regador, ao lado da casa.
+	place_well(entities, root, trees)
 
 	# 6) Decor (flores, capim baixo, pedrinhas) so' na grama livre.
 	decor.clear()
@@ -375,3 +377,32 @@ static func _dirt_coords(cell: Vector2i, path: Dictionary) -> Vector2i:
 static func _hash(cell: Vector2i) -> int:
 	var value: int = cell.x * 73856093 ^ cell.y * 19349663
 	return absi(value ^ (value >> 7))
+
+
+## Poco da fazenda (2026-12-20): o regador enche nele. Fica perto da casa, na
+## primeira celula livre (com folga em volta) da lista de candidatas.
+const WELL_SCENE := "res://scenes/town/well.tscn"
+const WELL_CANDIDATES: Array[Vector2i] = [Vector2i(20, 10), Vector2i(19, 11), Vector2i(21, 12),
+	Vector2i(31, 11), Vector2i(32, 12), Vector2i(18, 13), Vector2i(33, 14)]
+static func place_well(entities: Node2D, root: Node2D, taken: Dictionary) -> Vector2i:
+	if entities.get_node_or_null("Well") != null:
+		return Vector2i(-1, -1)
+	for cell in WELL_CANDIDATES:
+		var free := true
+		for dy in range(-2, 2):
+			for dx in range(-2, 3):
+				if taken.has(cell + Vector2i(dx, dy)):
+					free = false
+		if not free:
+			continue
+		var well := (load(WELL_SCENE) as PackedScene).instantiate() as Node2D
+		well.name = "Well"
+		well.position = Vector2(cell * 16) + Vector2(8, 14)
+		entities.add_child(well)
+		well.owner = root
+		for dy in range(-1, 1):
+			for dx in range(-1, 2):
+				taken[cell + Vector2i(dx, dy)] = true
+		return cell
+	push_warning("place_well: nenhuma celula livre perto da casa.")
+	return Vector2i(-1, -1)

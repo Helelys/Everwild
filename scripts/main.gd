@@ -34,6 +34,15 @@ const FarmTotemScript := preload("res://scripts/farming/farm_totem.gd")
 const GATHERING_CONFIG := preload("res://assets/data/gathering.tres")
 const USE_TOOL_ACTION: StringName = &"use_tool"
 const TIRED_NOTICE := "Voce esta' cansado demais para golpear. Va' dormir!"
+## Ferramenta certa para cada alvo (2026-12-20): avisos quando ela nao esta' na mao.
+const NEED_AXE_NOTICE := "Use o machado para cortar arvores."
+const NEED_PICKAXE_NOTICE := "Use a picareta para quebrar pedras."
+const EMPTY_CAN_NOTICE := "O regador esta' vazio. Encha no poco."
+const CAN_FULL_NOTICE := "Regador cheio!"
+## Poco: usar o regador olhando para ele enche o regador.
+const WELL_SCENE := "res://scenes/town/well.tscn"
+## Teclas da barra de equipamentos: 1..9 escolhem os espacos 1..9 e 0 o 10o.
+const HOTBAR_KEYS: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9, KEY_0]
 ## Totem a quantas celulas a frente do jogador (o campo 3x3 fica todo a frente).
 const TOTEM_DISTANCE: int = 2
 const TOTEM_TILE: int = 16
@@ -82,11 +91,15 @@ var _last_fainted_notice: float = -100.0
 var _talking_npc: Npc
 ## Sorteio de quantos materiais caem de arvores e pedras.
 var _gather_rng := RandomNumberGenerator.new()
+## F segurado: o golpe se repete sozinho.
+var _tool_held: bool = false
 ## Sorteio do nivel dos Lumons selvagens (LumonProgression.roll_wild_level).
 var _wild_rng := RandomNumberGenerator.new()
 var _fade: ColorRect
 ## Energia do jogador (barra na HUD). Criada em _ready; regras em energy.tres.
 var _energy: PlayerEnergy
+## Agua do regador (regadas que restam; enche no poco).
+var _can_water: int = 0
 
 
 func _ready() -> void:
@@ -96,6 +109,11 @@ func _ready() -> void:
 	add_child(_energy)
 	_economy.bind_inventory(_inventory)
 	_ui.bind(_inventory, _economy, GameState.get_soul_inventory())
+	_can_water = GATHERING_CONFIG.watering_can_capacity
+	var hotbar := get_hotbar()
+	if hotbar != null:
+		hotbar.bind(_inventory)
+		hotbar.set_water_ratio(get_can_water_ratio())
 	_ui.monster_selected.connect(_on_monster_selected)
 	_ui.item_use_requested.connect(_on_item_use_requested)
 	_ui.totem_pull_requested.connect(_on_totem_pull_requested)
@@ -124,12 +142,80 @@ func _on_achievement_unlocked(id: StringName) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(USE_TOOL_ACTION) and not event.is_echo():
-		var result := use_tool()
-		var message := String(result.get("message", ""))
-		if not message.is_empty():
-			_ui.show_notice(message)
+	if _handle_hotbar_input(event):
 		get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed(USE_TOOL_ACTION) and not event.is_echo():
+		# Segurar F golpeia sem parar (_process repete o golpe ao fim de cada um).
+		_tool_held = true
+		_try_use_tool()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_released(USE_TOOL_ACTION):
+		_tool_held = false
+
+
+## Golpeia e mostra o aviso, se houver. Sem energia, para de repetir (o aviso
+## aparece uma vez so', nao a cada quadro).
+func _try_use_tool() -> void:
+	var result := use_tool()
+	var message := String(result.get("message", ""))
+	if not message.is_empty():
+		_ui.show_notice(message)
+		_tool_held = false
+
+
+## Teclas 1 a 0 e a roda do mouse escolhem o espaco da barra (fora das telas).
+func _handle_hotbar_input(event: InputEvent) -> bool:
+	var hotbar := get_hotbar()
+	if hotbar == null or _ui.is_panel_open() or has_active_battle():
+		return false
+	if event is InputEventKey and event.pressed and not event.echo:
+		var index := HOTBAR_KEYS.find((event as InputEventKey).physical_keycode)
+		if index >= 0:
+			hotbar.select(index)
+			return true
+	if event is InputEventMouseButton and event.pressed:
+		var button := (event as InputEventMouseButton).button_index
+		if button == MOUSE_BUTTON_WHEEL_DOWN:
+			hotbar.select(hotbar.get_selected_index() + 1)
+			return true
+		if button == MOUSE_BUTTON_WHEEL_UP:
+			hotbar.select(hotbar.get_selected_index() - 1)
+			return true
+	return false
+
+
+## Barra de equipamentos da HUD (null sem interface).
+func get_hotbar() -> Hotbar:
+	var hud: Control = _ui.get_hud() if _ui != null else null
+	return hud.call("get_hotbar") as Hotbar if hud != null and hud.has_method("get_hotbar") else null
+
+
+## Ferramenta do item escolhido na barra (&"" se a mao esta' vazia ou nao e' ferramenta).
+func get_selected_tool() -> StringName:
+	var hotbar := get_hotbar()
+	return ItemData.tool_of(hotbar.get_selected_item()) if hotbar != null else &""
+
+
+func get_can_water() -> int:
+	return _can_water
+
+
+func get_can_water_ratio() -> float:
+	return float(_can_water) / float(maxi(1, GATHERING_CONFIG.watering_can_capacity))
+
+
+## Ajusta a agua do regador (testes e o poco).
+func set_can_water(value: int) -> void:
+	_can_water = clampi(value, 0, GATHERING_CONFIG.watering_can_capacity)
+	var hotbar := get_hotbar()
+	if hotbar != null:
+		hotbar.set_water_ratio(get_can_water_ratio())
+
+
+## True enquanto o jogador segura a tecla de golpear.
+func is_tool_held() -> bool:
+	return _tool_held
 
 
 ## Fixa o sorteio dos materiais (testes).
@@ -140,53 +226,112 @@ func set_gather_seed(value: int) -> void:
 ## Arvore ou pedra a frente do jogador que pode ser golpeada (ou null).
 ## So' na fazenda: as arvores da floresta e da cidade formam os limites do mapa.
 func get_gather_target() -> Node2D:
-	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Node2D
-	var region := _regions.get_current_instance()
-	if player == null or region == null or region.find_child(FARM_FIELD_NODE, true, false) == null:
+	if _current_farming_field() == null:
 		return null
-	var facing := Vector2(_player_facing_cell(player))
-	var shape := CircleShape2D.new()
-	shape.radius = 7.0
-	var query := PhysicsShapeQueryParameters2D.new()
-	query.shape = shape
-	query.transform = Transform2D(0.0, player.global_position + facing * GATHERING_CONFIG.reach)
-	query.collision_mask = 1
-	query.collide_with_areas = false
-	if player is CollisionObject2D:
-		query.exclude = [(player as CollisionObject2D).get_rid()]
-	for hit: Dictionary in region.get_world_2d().direct_space_state.intersect_shape(query, 8):
-		var body := hit.get("collider") as Node2D
+	for body: Node2D in _bodies_in_front():
 		if Gathering.kind_of(body) != &"":
 			return body
 	return null
 
 
-## Golpe com a ferramenta (tecla F). Na frente de uma arvore usa o machadinho,
-## de uma pedra a picareta; cada golpe gasta energia. Sem alvo, so' balanca
-## o machadinho no ar (sem gastar energia).
+## Usa a ferramenta escolhida na barra (tecla F). Cada uma serve para uma
+## coisa so': machado nas arvores, picareta nas pedras, regador nos lotes (e no
+## poco, para encher). Com a ferramenta errada aparece um aviso e nada e'
+## gasto; com a mao vazia nada acontece. Golpe no ar nao gasta energia.
 func use_tool() -> Dictionary:
 	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Player
 	if player == null or has_active_battle() or _sleeping or _ui.is_panel_open():
 		return {"performed": false, "message": ""}
 	if not player.is_control_enabled() or player.is_swinging():
 		return {"performed": false, "message": ""}
+	var tool := get_selected_tool()
+	if tool == ToolSwing.TOOL_WATERING_CAN:
+		return _use_watering_can(player)
+	if tool != ToolSwing.TOOL_AXE and tool != ToolSwing.TOOL_PICKAXE:
+		return {"performed": false, "message": ""}
 	var target := get_gather_target()
 	var config: GatheringConfig = GATHERING_CONFIG
 	if target == null:
-		player.swing_tool(ToolSwing.TOOL_AXE, config.swing_duration, func() -> void: pass)
-		return {"performed": false, "message": ""}
+		player.swing_tool(tool, config.swing_duration, func() -> void: pass)
+		return {"performed": false, "message": "", "tool": tool}
+	var kind := Gathering.kind_of(target)
+	var needed := ToolSwing.TOOL_AXE if kind == Gathering.KIND_WOOD else ToolSwing.TOOL_PICKAXE
+	if tool != needed:
+		return {"performed": false, "tool": tool,
+			"message": NEED_AXE_NOTICE if kind == Gathering.KIND_WOOD else NEED_PICKAXE_NOTICE}
 	if not _energy.spend(config.energy_per_hit):
 		return {"performed": false, "message": TIRED_NOTICE}
-	var kind := Gathering.kind_of(target)
-	var tool := ToolSwing.TOOL_AXE if kind == Gathering.KIND_WOOD else ToolSwing.TOOL_PICKAXE
 	player.swing_tool(tool, config.swing_duration, func() -> void: _on_tool_impact(target))
-	return {"performed": true, "message": "", "kind": kind, "target": target}
+	return {"performed": true, "message": "", "kind": kind, "target": target, "tool": tool}
+
+
+## Regador: olhando para o poco, enche; senao derrama agua a frente (gasta uma
+## regada e energia) e rega o lote que estiver ali no instante em que a agua cai.
+func _use_watering_can(player: Player) -> Dictionary:
+	var config: GatheringConfig = GATHERING_CONFIG
+	if get_well_target() != null:
+		set_can_water(config.watering_can_capacity)
+		ToolFx.spawn(player.get_parent(), player.global_position + Vector2(_player_facing_cell(player)) * config.reach,
+			ToolFx.KIND_WATER)
+		return {"performed": true, "message": CAN_FULL_NOTICE, "tool": ToolSwing.TOOL_WATERING_CAN, "refilled": true}
+	if _can_water <= 0:
+		return {"performed": false, "message": EMPTY_CAN_NOTICE, "tool": ToolSwing.TOOL_WATERING_CAN}
+	if not _energy.spend(config.water_energy):
+		return {"performed": false, "message": TIRED_NOTICE}
+	set_can_water(_can_water - 1)
+	var field := _current_farming_field()
+	var plot: Node2D = field.call("refresh_target") as Node2D if field != null else null
+	var splash_at := plot.global_position if plot != null \
+		else player.global_position + Vector2(_player_facing_cell(player)) * config.reach
+	player.swing_tool(ToolSwing.TOOL_WATERING_CAN, config.watering_duration, func() -> void:
+		ToolFx.spawn(player.get_parent(), splash_at, ToolFx.KIND_WATER)
+		if plot != null and is_instance_valid(plot) and plot.has_method("water"):
+			plot.call("water"))
+	return {"performed": true, "message": "", "tool": ToolSwing.TOOL_WATERING_CAN, "plot": plot}
+
+
+## Poco a frente do jogador (ou null).
+func get_well_target() -> Node2D:
+	for body: Node2D in _bodies_in_front():
+		if body.scene_file_path == WELL_SCENE:
+			return body
+	return null
+
+
+func _current_farming_field() -> Node:
+	var region := _regions.get_current_instance()
+	return region.find_child(FARM_FIELD_NODE, true, false) if region != null else null
+
+
+## Corpos solidos logo a frente dos pes do jogador.
+func _bodies_in_front() -> Array[Node2D]:
+	var found: Array[Node2D] = []
+	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Node2D
+	var region := _regions.get_current_instance()
+	if player == null or region == null:
+		return found
+	var shape := CircleShape2D.new()
+	shape.radius = 7.0
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = shape
+	query.transform = Transform2D(0.0, player.global_position + Vector2(_player_facing_cell(player)) * GATHERING_CONFIG.reach)
+	query.collision_mask = 1
+	query.collide_with_areas = false
+	if player is CollisionObject2D:
+		query.exclude = [(player as CollisionObject2D).get_rid()]
+	for hit: Dictionary in region.get_world_2d().direct_space_state.intersect_shape(query, 8):
+		var body := hit.get("collider") as Node2D
+		if body != null:
+			found.append(body)
+	return found
 
 
 func _on_tool_impact(target: Node2D) -> void:
 	if target == null or not is_instance_valid(target):
 		return
 	var result := Gathering.hit(target, GATHERING_CONFIG)
+	var fx_kind := ToolFx.KIND_WOOD if StringName(result.get("kind", &"")) == Gathering.KIND_WOOD else ToolFx.KIND_STONE
+	ToolFx.spawn(target.get_parent(), target.global_position + Vector2(0, -6), fx_kind)
 	var sprite := target.get_node_or_null("Sprite") as Node2D
 	if not bool(result.get("broken", false)):
 		if sprite != null:
@@ -219,6 +364,21 @@ func _break_gatherable(target: Node2D, kind: StringName) -> void:
 
 func _process(_delta: float) -> void:
 	_clock.paused = not _can_time_flow()
+	_repeat_held_tool()
+
+
+## Com F segurado, emenda um golpe no outro. Para ao soltar a tecla, ao abrir
+## uma tela ou numa batalha (use_tool recusa) e quando a energia acaba.
+func _repeat_held_tool() -> void:
+	if not _tool_held:
+		return
+	if not Input.is_action_pressed(USE_TOOL_ACTION):
+		_tool_held = false
+		return
+	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Player
+	if player == null or player.is_swinging():
+		return
+	_try_use_tool()
 
 
 ## O relogio so' anda com o jogador livre no mapa.

@@ -18,6 +18,7 @@
 [ext_resource type="Script" path="res://scripts/characters/player.gd" id="15_re3sy"]
 [ext_resource type="PackedScene" path="res://scenes/world/props/tree_big.tscn" id="17_r36et"]
 [ext_resource type="PackedScene" path="res://scenes/world/props/pine.tscn" id="18_rnxxt"]
+[ext_resource type="PackedScene" path="res://scenes/town/well.tscn" id="19_aj4bo"]
 
 [node name="DemoWorld" type="Node2D" unique_id=674527878]
 script = ExtResource("1_3x46r")
@@ -977,6 +978,10 @@ collision_mask = 0
 
 [node name="Stone_026" type="StaticBody2D" parent="Entities" unique_id=1887718833 instance=ExtResource("12_tol3b")]
 position = Vector2(357, 492)
+collision_mask = 0
+
+[node name="Well" type="StaticBody2D" parent="Entities" unique_id=978643619 instance=ExtResource("19_aj4bo")]
+position = Vector2(328, 174)
 collision_mask = 0
 
 [node name="Spawns" type="Node2D" parent="." unique_id=1740137683]

@@ -228,7 +228,37 @@ func _create_slot(index: int) -> Control:
 	slot.mouse_entered.connect(_show_detail.bind(index))
 	slot.mouse_exited.connect(_show_detail.bind(_selected))
 	slot.gui_input.connect(_on_slot_input.bind(index))
+	# Arrastar um item ate' outro espaco troca os dois de lugar (organiza a
+	# primeira fileira, que e' a barra de equipamentos da HUD).
+	slot.set_drag_forwarding(_drag_slot.bind(index), _can_drop_slot, _drop_slot.bind(index))
 	return slot
+
+
+func _drag_slot(_at: Vector2, index: int) -> Variant:
+	var slot = _inventory.get_slot(index) if _inventory != null else null
+	if slot == null:
+		return null
+	var preview := TextureRect.new()
+	preview.texture = ItemData.icon(slot["id"])
+	preview.modulate.a = 0.8
+	set_drag_preview(preview)
+	return {"backpack_slot": index}
+
+
+func _can_drop_slot(_at: Vector2, data: Variant) -> bool:
+	return data is Dictionary and (data as Dictionary).has("backpack_slot")
+
+
+func _drop_slot(_at: Vector2, data: Variant, index: int) -> void:
+	move_slot(int((data as Dictionary)["backpack_slot"]), index)
+
+
+## Troca dois espacos da mochila (arrastar e soltar; tambem usado pelos testes).
+func move_slot(from: int, to: int) -> bool:
+	if _inventory == null or not _inventory.swap_slots(from, to):
+		return false
+	select_slot(to)
+	return true
 
 
 func _on_slot_input(event: InputEvent, index: int) -> void:

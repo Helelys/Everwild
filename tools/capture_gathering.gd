@@ -1,8 +1,8 @@
 extends SceneTree
 ## Capturas do corte de arvores e da quebra de pedras. Executar SEM --headless:
 ##   godot --path . --resolution 1920x1080 --script res://tools/capture_gathering.gd
-## Grava em production/qa/evidence/coleta_*.png: o machadinho no meio do golpe,
-## a madeira caindo, a picareta na pedra e as pedras espalhadas na fazenda.
+## Grava em production/qa/evidence/coleta_*.png: a madeira caindo no chao e
+## a mochila com madeira e pedra. Os quadros do golpe: capture_swing_frames.gd.
 
 const MAIN_SCENE_PATH := "res://scenes/main.tscn"
 const OUT_DIR := "res://production/qa/evidence/"
@@ -32,15 +32,8 @@ func _run() -> void:
 	player.global_position = tree.global_position + Vector2(14, -1)
 	_face(player, Vector2.LEFT)
 	await _settle(player)
-	# Os quatro tempos do golpe, um por captura.
+	# Os quadros do golpe ficam em tools/capture_swing_frames.gd.
 	main.call("use_tool")
-	var animator: AnimatedSprite2D = player.get_node("Sprite")
-	animator.pause()
-	for f in 4:
-		animator.frame = f
-		await _physics(2)
-		await _capture("coleta_machadinho_%d" % f)
-	animator.play()
 	await create_timer(CONFIG.swing_duration + 0.1, true, true).timeout
 	for i in CONFIG.tree_hits - 1:
 		main.call("use_tool")
@@ -52,16 +45,9 @@ func _run() -> void:
 	player.global_position = stone.global_position + Vector2(-14, -1)
 	_face(player, Vector2.RIGHT)
 	await _settle(player)
-	main.call("use_tool")
-	var anim2: AnimatedSprite2D = player.get_node("Sprite")
-	anim2.pause()
-	anim2.frame = 1
-	await _physics(2)
-	await _capture("coleta_picareta_alto")
-	anim2.frame = 2
-	await _physics(2)
-	await _capture("coleta_picareta_golpe")
-	anim2.play()
+	for i in CONFIG.rock_hits:
+		main.call("use_tool")
+		await create_timer(CONFIG.swing_duration + 0.05, true, true).timeout
 	await create_timer(2.5, true, true).timeout
 	main.get_node("GameUI").toggle_inventory()
 	await _physics(6)

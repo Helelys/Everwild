@@ -333,11 +333,11 @@ func _check_grid_3x3_watering() -> void:
 			var cell := GRID_ORIGIN + Vector2i(column, row)
 			var plot := _field.get_plot_at(cell) as StaticBody2D
 			await _place_actor_cell(cell + Vector2i.UP, Vector2.DOWN)
-			await _press_interact()
+			_field.call("water_target")
 			if not plot.watered:
 				all_watered = false
 				print("  rega falhou em ", cell)
-	_check(all_watered, "todos os 9 lotes da grade 3x3 podem ser regados com E")
+	_check(all_watered, "todos os 9 lotes da grade 3x3 podem ser regados com o regador")
 	var center_plot := _field.get_plot_at(GRID_ORIGIN + Vector2i(1, 1)) as StaticBody2D
 	var center_soil := center_plot.get_node("Soil") as Sprite2D
 	var center_crop := center_plot.get_node("Crop") as Sprite2D
@@ -514,15 +514,15 @@ func _check_full_integration_flow() -> void:
 	await _press_interact()
 	_check(plot.state == Plot.State.PLANTED and plot.growth_stage == CropData.Stage.SEED,
 		"fluxo 2/9: E planta a cenoura")
-	await _press_interact()
-	_check(plot.watered, "fluxo 3/9: E rega")
+	_field.call("water_target")
+	_check(plot.watered, "fluxo 3/9: o regador rega")
 	var seed_time: float = CropData.stage_duration(CropData.CARROT, CropData.Stage.SEED)
 	var growing_time: float = CropData.stage_duration(CropData.CARROT, CropData.Stage.GROWING)
 	plot.advance_time(seed_time + 0.1)
 	_check(plot.growth_stage == CropData.Stage.GROWING and not plot.watered,
 		"fluxo 4/9: crescimento avanca e consome a agua")
-	await _press_interact()
-	_check(plot.watered, "fluxo 4b/9: E rega novamente")
+	_field.call("water_target")
+	_check(plot.watered, "fluxo 4b/9: o regador rega novamente")
 	plot.advance_time(growing_time + 0.1)
 	_check(plot.state == Plot.State.MATURE and plot.is_mature(), "fluxo 4c/9: cenoura madura")
 	var before_count: int = _inventory.get_count(ItemData.CARROT)
