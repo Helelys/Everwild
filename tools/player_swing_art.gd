@@ -272,17 +272,27 @@ static func _body_layers(direction: String, dx: int, dy: int, stride: int) -> Di
 	var ox := BODY_AT.x
 	var oy := BODY_AT.y
 	if direction == "left":
-		_rows(under, PlayerArt.LEG_BACK, ox + 7 - stride, oy + PlayerArt.LEG_TOP, ox + 6 - stride)
-		_rows(under, PlayerArt.LEG, ox + 4 + stride, oy + PlayerArt.LEG_TOP, ox + 3 + stride)
-		_part(under, PlayerArt.TORSO_SIDE, ox + dx, oy + dy)
-		_part(head, PlayerArt.HEAD_SIDE, ox + dx, oy + dy)
+		_rows(under, PlayerArt.leg_back(), ox + 7 - stride, oy + PlayerArt.LEG_TOP, ox + 6 - stride)
+		_rows(under, PlayerArt.leg(), ox + 4 + stride, oy + PlayerArt.LEG_TOP, ox + 3 + stride)
+		_part(under, PlayerArt.torso("left"), ox + dx, oy + dy)
+		_hem(under, "left", ox + dx, oy + dy)
+		_part(head, PlayerArt.head("left"), ox + dx, oy + dy)
 	else:
 		var front := direction == "down"
-		_rows(under, PlayerArt.LEG, ox + 4, oy + PlayerArt.LEG_TOP, ox + 3)
-		_rows(under, PlayerArt.LEG, ox + 9, oy + PlayerArt.LEG_TOP, ox + 9)
-		_part(under, PlayerArt.TORSO_FRONT if front else PlayerArt.TORSO_BACK, ox + dx, oy + dy)
-		_part(head, PlayerArt.HEAD_FRONT if front else PlayerArt.HEAD_BACK, ox + dx, oy + dy)
+		var dir := "down" if front else "up"
+		_rows(under, PlayerArt.leg(), ox + 4, oy + PlayerArt.LEG_TOP, ox + 3)
+		_rows(under, PlayerArt.leg(), ox + 9, oy + PlayerArt.LEG_TOP, ox + 9)
+		_part(under, PlayerArt.torso(dir), ox + dx, oy + dy)
+		_hem(under, dir, ox + dx, oy + dy)
+		_part(head, PlayerArt.head(dir), ox + dx, oy + dy)
 	return {"under": under, "head": head, "over_head": []}
+
+
+## Barra da saia da jardineira (nada no macacao).
+static func _hem(out: Array, direction: String, x: int, y: int) -> void:
+	var part := PlayerArt.hem(direction)
+	if not part.is_empty():
+		_part(out, part, x, y)
 
 
 static func _shoulders(direction: String, dx: int, dy: int) -> Array[Vector2i]:

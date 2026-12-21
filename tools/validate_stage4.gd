@@ -216,7 +216,8 @@ func _press_interact() -> void:
 func _check_registry() -> void:
 	var regions: Array[RegionData] = _regions.get_regions()
 	# 2 -> 3 em 2026-12-19: o interior da cabana da fazenda virou regiao.
-	_check(regions.size() == 11, "catalogo com 11 regioes: fazenda, floresta, cabana, cidade e 7 interiores (encontradas: %d)" % regions.size())
+	# 12 desde 2026-12-21: + a cidade grande da abertura (so' de cutscene).
+	_check(regions.size() == 12, "catalogo com 12 regioes: fazenda, floresta, cabana, vila, cidade grande e 7 interiores (encontradas: %d)" % regions.size())
 	var farm_data: RegionData = _regions.get_region_data(&"farm")
 	var forest_data: RegionData = _regions.get_region_data(&"forest")
 	_check(farm_data != null and farm_data.display_name == "Fazenda"

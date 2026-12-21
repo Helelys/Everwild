@@ -1,0 +1,22 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/backdrop_region.gd" id="1_city"]
+[ext_resource type="Texture2D" path="res://assets/world/city/city.png" id="2_city"]
+
+[node name="City" type="Node2D"]
+script = ExtResource("1_city")
+region_id = &"city"
+map_size = Vector2(400, 180)
+
+[node name="Backdrop" type="Sprite2D" parent="."]
+z_index = -10
+texture = ExtResource("2_city")
+centered = false
+
+[node name="Entities" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Spawns" type="Node2D" parent="."]
+
+[node name="default" type="Marker2D" parent="Spawns"]
+position = Vector2(24, 130)

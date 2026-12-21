@@ -20,6 +20,7 @@ signal item_use_requested(item_id: StringName)
 signal totem_pull_requested(totem: FarmTotem)
 
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
+const Palette := preload("res://scripts/art/palette.gd")
 const ChestPanelScript := preload("res://scripts/ui/chest_panel.gd")
 const TotemPanelScript := preload("res://scripts/ui/totem_panel.gd")
 const DialogBoxScript := preload("res://scripts/ui/dialog_box.gd")
@@ -59,6 +60,11 @@ var _achievements_panel: Control
 ## Abas de craft (tambem usada pela bancada) e do menu (por codigo).
 var _craft_panel: Control
 var _system_panel: Control
+## Cutscene (2026-12-21): faixas pretas, letreiro e aviso de pular.
+var _cutscene_mode: bool = false
+var _letterbox: Control
+var _card: Label
+var _skip_hint: Label
 
 
 func _ready() -> void:
@@ -96,6 +102,7 @@ func _ready() -> void:
 	_system_panel.name = "SystemPanel"
 	add_child(_system_panel)
 	_system_panel.connect(&"tab_requested", _on_tab_requested)
+	_build_cutscene_overlay()
 	_dialog_box = DialogBoxScript.new()
 	_dialog_box.name = "DialogBox"
 	add_child(_dialog_box)
@@ -181,6 +188,93 @@ func get_inventory_panel() -> Control:
 
 
 ## Conversa com um morador (main.gd). O sinal `finished` da caixa avisa o fim.
+# ---------------------------------------------------------------- cutscene
+
+const LETTERBOX_HEIGHT := 22.0
+
+
+func _build_cutscene_overlay() -> void:
+	_letterbox = Control.new()
+	_letterbox.name = "Letterbox"
+	_letterbox.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_letterbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_letterbox.visible = false
+	add_child(_letterbox)
+	for top in [true, false]:
+		var bar := ColorRect.new()
+		bar.name = "Top" if top else "Bottom"
+		bar.color = Palette.INK_DARK
+		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bar.set_anchors_preset(Control.PRESET_TOP_WIDE if top else Control.PRESET_BOTTOM_WIDE)
+		if top:
+			bar.offset_bottom = LETTERBOX_HEIGHT
+		else:
+			bar.offset_top = -LETTERBOX_HEIGHT
+		_letterbox.add_child(bar)
+	_skip_hint = Label.new()
+	_skip_hint.name = "SkipHint"
+	_skip_hint.text = "Segure Esc para pular"
+	_skip_hint.add_theme_font_size_override("font_size", UiTheme.FONT_SIZE_SMALL)
+	_skip_hint.add_theme_color_override("font_color", Palette.TEXT_DIM)
+	_skip_hint.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	_skip_hint.offset_left = -130
+	_skip_hint.offset_top = -17
+	_skip_hint.offset_right = -8
+	_skip_hint.offset_bottom = -5
+	_skip_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_letterbox.add_child(_skip_hint)
+	_card = Label.new()
+	_card.name = "CutsceneCard"
+	_card.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_card.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_card.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_card.add_theme_font_size_override("font_size", UiTheme.FONT_SIZE_DISPLAY)
+	_card.add_theme_color_override("font_color", Palette.TEXT_LIGHT)
+	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_card.visible = false
+	add_child(_card)
+
+
+## Liga/desliga o modo cutscene: esconde a HUD, mostra as faixas pretas e
+## bloqueia o teclado (menos a caixa de dialogo).
+func set_cutscene_mode(on: bool) -> void:
+	_cutscene_mode = on
+	close_panels()
+	_hud.visible = not on
+	_letterbox.visible = on
+	if not on:
+		hide_card()
+		set_skip_progress(0.0)
+
+
+func is_cutscene_mode() -> bool:
+	return _cutscene_mode
+
+
+## Letreiro no meio da tela, por cima de tudo (inclusive do escurecer).
+func show_card(text: String) -> void:
+	_card.text = text
+	_card.visible = true
+	move_child(_card, get_child_count() - 1)
+
+
+func hide_card() -> void:
+	_card.visible = false
+
+
+func get_card_text() -> String:
+	return _card.text if _card.visible else ""
+
+
+## Aviso "Segure Esc para pular": aparece mais forte enquanto Esc e' segurado.
+func set_skip_progress(ratio: float) -> void:
+	if _skip_hint == null:
+		return
+	var r := clampf(ratio, 0.0, 1.0)
+	_skip_hint.add_theme_color_override("font_color", Palette.TEXT_GOLD if r > 0.0 else Palette.TEXT_DIM)
+	_skip_hint.text = "Segure Esc para pular" if r <= 0.0 else "Pulando... %d%%" % int(r * 100.0)
+
+
 func open_dialog(speaker: String, lines: PackedStringArray) -> void:
 	close_panels()
 	_dialog_box.open(speaker, lines)
@@ -437,6 +531,14 @@ func get_last_reward() -> Dictionary:
 
 
 func _input(event: InputEvent) -> void:
+	# Cutscene: so' a caixa de dialogo recebe teclas (E avanca); o resto do
+	# teclado nao abre paineis nem chega ao mundo. Esc e' lido pelo
+	# CutscenePlayer (segurar para pular).
+	if _cutscene_mode and event is InputEventKey:
+		if _dialog_box.is_open() and (event.is_action_pressed(INTERACT_ACTION) or event.is_action_pressed(&"ui_accept")):
+			_dialog_box.advance()
+		get_viewport().set_input_as_handled()
+		return
 	# Selecao inicial do monstro: bloqueia teclado/acoes do mundo enquanto a
 	# tela esta aberta, mas deixa passar o mouse (cartoes e botoes da selecao).
 	if _monster_selection.is_open():

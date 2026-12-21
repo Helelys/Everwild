@@ -21,11 +21,14 @@ const FURNITURE_SHOP_ID: StringName = &"furniture_shop"
 const HOUSE_A_ID: StringName = &"house_a"
 const HOUSE_B_ID: StringName = &"house_b"
 const HOUSE_C_ID: StringName = &"house_c"
+## Cidade grande da abertura (2026-12-21): so' para a cutscene, sem saidas.
+const CITY_ID: StringName = &"city"
 
 const FARM_SCENE_PATH := "res://scenes/world/demo_world.tscn"
 const FOREST_SCENE_PATH := "res://scenes/world/regions/forest.tscn"
 const CABIN_SCENE_PATH := "res://scenes/world/regions/cabin_interior.tscn"
 const TOWN_SCENE_PATH := "res://scenes/world/regions/town.tscn"
+const CITY_SCENE_PATH := "res://scenes/world/regions/city.tscn"
 
 ## Interiores da cidade (cenas geradas por tools/generate_town.gd): id -> nome.
 const TOWN_INTERIORS := {
@@ -41,7 +44,7 @@ const TOWN_INTERIORS := {
 
 ## Monta o catalogo completo (uma RegionData nova a cada chamada).
 static func build_all() -> Array[RegionData]:
-	var regions: Array[RegionData] = [_build_farm(), _build_forest(), _build_cabin(), _build_town()]
+	var regions: Array[RegionData] = [_build_farm(), _build_forest(), _build_cabin(), _build_town(), _build_city()]
 	for id: StringName in TOWN_INTERIORS:
 		regions.append(_build_interior(id))
 	return regions
@@ -54,6 +57,15 @@ static func _build_town() -> RegionData:
 	data.display_name = "Vila"
 	data.scene_path = TOWN_SCENE_PATH
 	data.encounters = _encounters(TOWN_ID)
+	return data
+
+
+static func _build_city() -> RegionData:
+	var data := RegionData.new()
+	data.id = CITY_ID
+	data.display_name = "Cidade grande"
+	data.scene_path = CITY_SCENE_PATH
+	data.encounters = _encounters(CITY_ID)
 	return data
 
 

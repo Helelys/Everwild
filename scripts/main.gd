@@ -36,7 +36,7 @@ const GATHERING_CONFIG := preload("res://assets/data/gathering.tres")
 ## Niveis das ferramentas no ferreiro.
 const TOOL_UPGRADE_CONFIG := preload("res://assets/data/tool_upgrades.tres")
 const USE_TOOL_ACTION: StringName = &"use_tool"
-const TIRED_NOTICE := "Voce esta' cansado demais para golpear. Va' dormir!"
+const TIRED_NOTICE := "Voce esta' {cansado|cansada|cansade} demais para golpear. Va' dormir!"
 ## Ferramenta certa para cada alvo (2026-12-20): avisos quando ela nao esta' na mao.
 const NEED_AXE_NOTICE := "Use o machado para cortar arvores."
 const NEED_PICKAXE_NOTICE := "Use a picareta para quebrar pedras."
@@ -126,6 +126,8 @@ var _hoe_grid: PlacementGrid
 var _seating: Seating
 ## Rotina dos moradores.
 var _town_life: TownLife
+## Abertura depois da criacao de personagem (scripts/cutscene/intro_cutscene.gd).
+var _cutscene: CutscenePlayer
 
 
 func _ready() -> void:
@@ -207,7 +209,7 @@ func _unhandled_input(event: InputEvent) -> void:
 ## aparece uma vez so', nao a cada quadro).
 func _try_use_tool() -> void:
 	var result := use_tool()
-	var message := String(result.get("message", ""))
+	var message := PlayerProfile.fmt(String(result.get("message", "")))
 	if not message.is_empty():
 		_ui.show_notice(message)
 		_tool_held = false
@@ -793,9 +795,59 @@ func _begin_new_game_if_needed() -> void:
 	if GameState.is_selection_confirmed():
 		return
 	Achievements.reset()
+	if PlayerProfile.intro_pending:
+		# Vindo da criacao de personagem: a abertura termina na cabana.
+		PlayerProfile.intro_pending = false
+		play_intro.call_deferred()
+		return
 	# Partida nova: acorda dentro da cabana, ao lado da cama. Deferido para
 	# rodar depois do inicio (tambem deferido) do RegionManager.
 	_regions.change_region.call_deferred(RegionCatalog.CABIN_ID, BED_SPAWN)
+	_ui.show_notice(FIRST_QUEST_NOTICE, 5.0)
+
+
+## Toca a abertura (IntroCutscene). Pulada ou nao, termina na cabana, as 6:00
+## do dia 1, com o controle de volta e a primeira missao.
+func play_intro() -> void:
+	if _cutscene == null:
+		_cutscene = CutscenePlayer.new()
+		_cutscene.name = "Cutscene"
+		add_child(_cutscene)
+		_cutscene.bind(_regions, _ui, _clock, _fade_to)
+	if _cutscene.is_running():
+		return
+	_cutscene.finished.connect(_on_intro_finished, CONNECT_ONE_SHOT)
+	_cutscene.play(IntroCutscene.steps(_hide_residents))
+
+
+func get_cutscene() -> CutscenePlayer:
+	return _cutscene
+
+
+func is_cutscene_running() -> bool:
+	return _cutscene != null and _cutscene.is_running()
+
+
+func _hide_residents() -> void:
+	for npc: Npc in _town_life.residents():
+		npc.set_present(false)
+
+
+func _on_intro_finished(skipped: bool) -> void:
+	if skipped:
+		await _fade_to(1.0)
+		_clock.set_time(1, IntroCutscene.MORNING_MINUTE)
+		_regions.change_region(RegionCatalog.CABIN_ID, BED_SPAWN)
+	_ui.set_cutscene_mode(false)
+	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Player
+	if player != null:
+		player.visible = true
+		player.set_puppet(false)
+		player.set_control_enabled(true)
+	_town_life.snap()
+	_refresh_time_of_day()
+	if skipped:
+		await _fade_to(0.0)
 	_ui.show_notice(FIRST_QUEST_NOTICE, 5.0)
 
 
@@ -929,7 +981,7 @@ func _on_npc_talk_requested(npc: Npc) -> void:
 	if npc.service == Npc.SERVICE_RESEARCH and GameState.is_selection_confirmed() \
 			and not npc.lines_after.is_empty():
 		lines = npc.lines_after
-	_ui.open_dialog(npc.npc_name, lines)
+	_ui.open_dialog(npc.npc_name, PlayerProfile.fmt_lines(lines))
 
 
 func _on_dialog_finished() -> void:

@@ -135,6 +135,233 @@ const SHIN_SIDE := ["OOo", "kkk", "wwww"]
 const LEG_TOP := 18
 const ARM_TOP := 13
 
+# ---------------------------------------------------------- estilos (2026-12-21)
+# Criacao de personagem: 4 penteados e 2 corpos. Cada penteado troca as 3
+# cabecas; o corpo 1 (saia-jardineira) troca o tronco, as pernas (pele e meias)
+# e acrescenta a barra da saia por cima das coxas. As cores (pele, cabelo,
+# camiseta e calca/saia) sao trocadas no jogo por shader (scripts/player/player_look.gd).
+
+const HAIR_IDS := PlayerLook.HAIR_IDS
+const BODY_IDS := PlayerLook.BODY_IDS
+
+const HAIRS: Array[Dictionary] = [
+	{},  # 0: espetado (HEAD_FRONT/BACK/SIDE)
+	{"front": [2, [
+		".....HHjjHH.....",
+		"....HjjjHHHHh...",
+		"...HjjHHHHHHhh..",
+		"..HjjHHHHHHHHh..",
+		"..HjHSSHHSSHhh..",
+		"..HSSSSSSSSSSh..",
+		"..HSSeSSSSeSSh..",
+		"..HSSESSSSESSh..",
+		"..HhSpSSSSpShh..",
+		"..Hh.sSSSSs.hh..",
+		"..Hh........hh..",
+		"..hh........hh..",
+		"...h........h...",
+]], "back": [2, [
+		".....HHjjHH.....",
+		"....HjjjHHHHh...",
+		"...HjjHHHHHHhh..",
+		"..HjjHHHHHHHHh..",
+		"..HjHHHHHHHHhh..",
+		"..HHHHHHHHHHhh..",
+		"..HHHHHHHHHHhh..",
+		"..HhHHHHHHHHhh..",
+		"..HhHHhHHhHHhh..",
+		"..HhhHhhhhhhhh..",
+		"..hhhhhhhhhhhh..",
+		"...hhhhhhhhhh...",
+		"....hh.hh.hh....",
+]], "side": [2, [
+		"......HHjjH.....",
+		"....HjjjHHHH....",
+		"...HjjHHHHHHh...",
+		"..HjjHHHHHHHhh..",
+		"..HjSHHSHHHHhh..",
+		"..SSSSSSHHHHhh..",
+		"..SeSSSSSHHHhh..",
+		".SSESSSSSHHHhh..",
+		"..spSSSSSHHhhh..",
+		"...sSSSSsHHhhh..",
+		".........Hhhh...",
+		".........hhhh...",
+		"..........hh....",
+]]},
+	{"front": [2, [
+		"......HjjH......",
+		"......hHHh......",
+		"....HjjHHHHh....",
+		"...HjjHHHHHHh...",
+		"..HjHSHHHSSHhh..",
+		"..HSSSSSSSSShh..",
+		"..hSSeSSSSeSSh..",
+		"..hSSESSSSESSh..",
+		"...SpSSSSSSpS...",
+		"....sSSSSSSs....",
+]], "back": [2, [
+		"......HjjH......",
+		"......hHHh......",
+		"....HjjHHHHh....",
+		"...HjjHHHHHHh...",
+		"..HjHHHHHHHHhh..",
+		"..HHHHHHHHHHhh..",
+		"..hHHHHHHHHHhh..",
+		"..hhHHHHHHHhhh..",
+		"...Shhhhhhhhs...",
+		".....sSSSSs.....",
+]], "side": [2, [
+		"........HjjH....",
+		"........hHHh....",
+		"....HjjHHHHh....",
+		"...HjjHHHHHHh...",
+		"..HjSHHSHHHhhh..",
+		"..SSSSSSHHHhhh..",
+		"..SeSSSSSHHhhh..",
+		".SSESSSSSHhhh...",
+		"..spSSSSSHhh....",
+		"...sSSSSsh......",
+]]},
+	{"front": [2, [
+		"................",
+		".....HHjjHH.....",
+		"....HjjjHHHHh...",
+		"...HjjHHHHHHhh..",
+		"..HjHSHHSSHHhh..",
+		"..HSSSSSSSSShh..",
+		"..hSSeSSSSeSSh..",
+		"..hSSESSSSESSh..",
+		"...SpSSSSSSpS...",
+		"....sSSSSSSs....",
+]], "back": [2, [
+		"................",
+		".....HHjjHH.....",
+		"....HjjjHHHHh...",
+		"...HjjHHHHHHhh..",
+		"..HjHHHHHHHHhh..",
+		"..HHHHHjHHHHhh..",
+		"..hHHHhHhHHhhh..",
+		"..hhHHHHHHHhhh..",
+		"...ShhhHhhhhs...",
+		".....sSHhSs.....",
+		"......HHh.......",
+		"......Hhh.......",
+		".......h........",
+]], "side": [2, [
+		"................",
+		".....HHjjH......",
+		"....HjjjHHHH....",
+		"...HjjHHHHHHh...",
+		"..HjSHHSHHHhhh..",
+		"..SSSSSSHHHhhhh.",
+		"..SeSSSSSHHhhHh.",
+		".SSESSSSSHhhhHh.",
+		"..spSSSSSHhh.Hh.",
+		"...sSSSSsh...Hh.",
+		"............hh..",
+		"............h...",
+]]},
+]
+
+const SKIRT_TORSO_FRONT := [12, [
+		"....FRRssRRr....",
+		"....FLRRRRor....",
+		"....RLOOOOor....",
+		"....RLOOOOor....",
+		"...LLOOOOOooo...",
+		"...LOOOOOOOoo...",
+]]
+const SKIRT_TORSO_BACK := [12, [
+		"....FRRRRRRr....",
+		"....RnnnnnnR....",
+		"....RnmmmmnR....",
+		"....RnnggnnR....",
+		"...LLnnnnnmoo...",
+		"...LOOOOOOOoo...",
+]]
+const SKIRT_TORSO_SIDE := [12, [
+		"....FRRRRrnn....",
+		"....FLRRRonm....",
+		"....RLOOOonm....",
+		"....RLOOOonm....",
+		"...LOOOOOomm....",
+		"...LOOOOOOo.....",
+]]
+## Barra da saia (linhas 18..19), por cima das pernas.
+const SKIRT_HEM_FRONT := [18, [
+		"...LOOOOOOOoo...",
+		"...oooooooooo...",
+]]
+const SKIRT_HEM_SIDE := [18, [
+		"...LOOOOOOoo....",
+		"...ooooooooo....",
+]]
+const SKIRT_LEG := ["SSs", "SSs", "SSs", "www", "kkk", "wwww"]
+const SKIRT_LEG_BACK := ["sss", "sss", "sss", "sss", "kkk", "kkkk"]
+const SKIRT_LEG_SIT := ["LOo", "SSs", "Sss", "kkk", "wwww"]
+const SKIRT_SHIN_SIDE := ["SSs", "kkk", "wwww"]
+
+## Estilo em uso por build_sheet/build_frame e pelos golpes (player_swing_art).
+static var _hair: int = 0
+static var _body: int = 0
+
+
+static func set_style(hair: int, body: int) -> void:
+	_hair = clampi(hair, 0, HAIRS.size() - 1)
+	_body = clampi(body, 0, BODY_IDS.size() - 1)
+
+
+static func get_hair() -> int:
+	return _hair
+
+
+static func get_body() -> int:
+	return _body
+
+
+## Arquivo da folha de um estilo; o padrao (0, 0) e' a folha original.
+static func sheet_path(hair: int, body: int, swing: bool = false) -> String:
+	return PlayerLook.sheet_path(hair, body, swing)
+
+
+## direction: "down", "up" ou "left".
+static func head(direction: String) -> Array:
+	if _hair > 0:
+		var key := "front" if direction == "down" else ("back" if direction == "up" else "side")
+		return HAIRS[_hair][key]
+	return HEAD_FRONT if direction == "down" else (HEAD_BACK if direction == "up" else HEAD_SIDE)
+
+
+static func torso(direction: String) -> Array:
+	if _body == 1:
+		return SKIRT_TORSO_FRONT if direction == "down" else (SKIRT_TORSO_BACK if direction == "up" else SKIRT_TORSO_SIDE)
+	return TORSO_FRONT if direction == "down" else (TORSO_BACK if direction == "up" else TORSO_SIDE)
+
+
+## Barra da saia ([] no macacao).
+static func hem(direction: String) -> Array:
+	if _body != 1:
+		return []
+	return SKIRT_HEM_SIDE if direction == "left" else SKIRT_HEM_FRONT
+
+
+static func leg() -> Array:
+	return SKIRT_LEG if _body == 1 else LEG
+
+
+static func leg_back() -> Array:
+	return SKIRT_LEG_BACK if _body == 1 else LEG_BACK
+
+
+static func leg_sit() -> Array:
+	return SKIRT_LEG_SIT if _body == 1 else LEG_SIT
+
+
+static func shin_side() -> Array:
+	return SKIRT_SHIN_SIDE if _body == 1 else SHIN_SIDE
+
+
 
 static func colors() -> Dictionary:
 	return {
@@ -191,12 +418,14 @@ static func _draw_front_back(img: Image, pal: Dictionary, pose: Dictionary, fron
 	# sobe); na passagem a perna levantada sobe 1 px.
 	var left_up: int = 1 if (lift < 0 or stride > 0) else 0
 	var right_up: int = 1 if (lift > 0 or stride < 0) else 0
-	_stamp_leg(img, pal, LEG, 4, left_up, 3)
-	_stamp_leg(img, pal, LEG, 9, right_up, 9)
-	_stamp(img, pal, TORSO_FRONT if front else TORSO_BACK, 0, dy)
+	var dir := "down" if front else "up"
+	_stamp_leg(img, pal, leg(), 4, left_up, 3)
+	_stamp_leg(img, pal, leg(), 9, right_up, 9)
+	_stamp(img, pal, torso(dir), 0, dy)
+	_stamp_hem(img, pal, dir, dy)
 	_stamp_rows(img, pal, ARM_LEFT, 2, ARM_TOP + dy + arm)
 	_stamp_rows(img, pal, ARM_RIGHT, 12, ARM_TOP + dy - arm)
-	_stamp(img, pal, HEAD_FRONT if front else HEAD_BACK, 0, dy)
+	_stamp(img, pal, head(dir), 0, dy)
 
 
 static func _draw_side(img: Image, pal: Dictionary, pose: Dictionary) -> void:
@@ -210,33 +439,44 @@ static func _draw_side(img: Image, pal: Dictionary, pose: Dictionary) -> void:
 	var front_up: int = 1 if lift < 0 else 0
 	var back_up: int = 1 if lift > 0 else 0
 	_stamp_rows(img, pal, ARM_BACK, 8 + arm, ARM_TOP + dy)
-	_stamp_leg(img, pal, LEG_BACK, back_x, back_up, back_x - 1)
-	_stamp_leg(img, pal, LEG, front_x, front_up, front_x - 1)
-	_stamp(img, pal, TORSO_SIDE, 0, dy)
+	_stamp_leg(img, pal, leg_back(), back_x, back_up, back_x - 1)
+	_stamp_leg(img, pal, leg(), front_x, front_up, front_x - 1)
+	_stamp(img, pal, torso("left"), 0, dy)
+	_stamp_hem(img, pal, "left", dy)
 	_stamp_rows(img, pal, ARM_SIDE, 6 - arm, ARM_TOP + dy)
-	_stamp(img, pal, HEAD_SIDE, 0, dy)
+	_stamp(img, pal, head("left"), 0, dy)
 
 
 ## Sentado: o tronco desce, as coxas vem para a frente e os pes ficam no lugar.
 ## De costas as pernas nao aparecem (ficam do outro lado).
 static func _draw_sitting(img: Image, pal: Dictionary, direction: int) -> void:
 	if direction == ROW_LEFT:
-		_stamp(img, pal, TORSO_SIDE, 1, SIT_DROP)
+		var shin := shin_side()
+		_stamp(img, pal, torso("left"), 1, SIT_DROP)
 		_stamp_rows(img, pal, THIGH_SIDE, 2, 19)
-		_stamp_rows(img, pal, [SHIN_SIDE[0], SHIN_SIDE[1]], 2, 21)
-		_stamp_rows(img, pal, [SHIN_SIDE[2]], 1, 23)
+		_stamp_rows(img, pal, [shin[0], shin[1]], 2, 21)
+		_stamp_rows(img, pal, [shin[2]], 1, 23)
 		_stamp_rows(img, pal, ARM_SIDE, 6, ARM_TOP + SIT_DROP - 1)
-		_stamp(img, pal, HEAD_SIDE, 1, SIT_DROP)
+		_stamp(img, pal, head("left"), 1, SIT_DROP)
 		return
 	var front := direction == ROW_DOWN
-	_stamp(img, pal, TORSO_FRONT if front else TORSO_BACK, 0, SIT_DROP)
+	var dir := "down" if front else "up"
+	_stamp(img, pal, torso(dir), 0, SIT_DROP)
 	if front:
+		var sit_leg := leg_sit()
 		for i in 2:
-			_stamp_rows(img, pal, LEG_SIT.slice(0, 4), [4, 9][i], 19)
-			_stamp_rows(img, pal, LEG_SIT.slice(4), [3, 9][i], 23)
+			_stamp_rows(img, pal, sit_leg.slice(0, 4), [4, 9][i], 19)
+			_stamp_rows(img, pal, sit_leg.slice(4), [3, 9][i], 23)
 	_stamp_rows(img, pal, ARM_LEFT, 2, ARM_TOP + SIT_DROP)
 	_stamp_rows(img, pal, ARM_RIGHT, 12, ARM_TOP + SIT_DROP)
-	_stamp(img, pal, HEAD_FRONT if front else HEAD_BACK, 0, SIT_DROP)
+	_stamp(img, pal, head(dir), 0, SIT_DROP)
+
+
+## Barra da saia: acompanha o tronco e cobre o alto das pernas.
+static func _stamp_hem(img: Image, pal: Dictionary, direction: String, dy: int) -> void:
+	var part := hem(direction)
+	if not part.is_empty():
+		_stamp(img, pal, part, 0, dy)
 
 
 ## Perna de 3 colunas com sola de 4 (o bico do tenis aponta para sole_x).

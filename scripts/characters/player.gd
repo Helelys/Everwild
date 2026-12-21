@@ -33,9 +33,17 @@ var _control_enabled: bool = true
 ## Assento em uso (ver Seating.seats_of) e onde o jogador estava antes.
 var _seat: Dictionary = {}
 var _stand_position: Vector2 = Vector2.ZERO
+## Em cutscene (CutscenePlayer): o teclado e a fisica param, sem colisao (as
+## saidas de mapa nao disparam) e a cena move o corpo e escolhe as animacoes.
+var _puppet: bool = false
+var _puppet_layers: Vector2i = Vector2i.ZERO
+## Animacoes originais do player.tscn (a aparencia troca as folhas a partir delas).
+var _base_frames: SpriteFrames
 
 
 func _ready() -> void:
+	_base_frames = _animator.sprite_frames
+	apply_look(PlayerProfile.look)
 	_tool_swing = ToolSwing.new()
 	_tool_swing.name = "ToolSwing"
 	add_child(_tool_swing)
@@ -43,6 +51,8 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _puppet:
+		return
 	if is_sitting():
 		_check_stand_up()
 		return
@@ -54,6 +64,43 @@ func _physics_process(delta: float) -> void:
 	velocity = _apply_acceleration(velocity, input_direction, delta, running)
 	move_and_slide()
 	_update_animations(input_direction, running)
+
+
+## Aparencia da criacao de personagem: folhas do penteado/corpo e troca de cores.
+func apply_look(look: PlayerLook) -> void:
+	if look != null and _base_frames != null:
+		look.apply(_animator, _base_frames)
+
+
+func get_animator() -> PlayerAnimator:
+	return _animator
+
+
+func set_puppet(on: bool) -> void:
+	if on == _puppet:
+		return
+	_puppet = on
+	velocity = Vector2.ZERO
+	if on:
+		_puppet_layers = Vector2i(collision_layer, collision_mask)
+		collision_layer = 0
+		collision_mask = 0
+	else:
+		collision_layer = _puppet_layers.x
+		collision_mask = _puppet_layers.y
+	_control_enabled = not on
+	_animator.set_moving(false)
+
+
+func is_puppet() -> bool:
+	return _puppet
+
+
+## Cena: olha para `direction` (se nao for zero) e anda ou fica parado.
+func puppet_step(direction: Vector2, moving: bool) -> void:
+	if direction != Vector2.ZERO:
+		_animator.set_facing(direction)
+	_animator.set_moving(moving)
 
 
 ## Liga/desliga o controle do jogador (ex.: bloqueado ate escolher o monstro).

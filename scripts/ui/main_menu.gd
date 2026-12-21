@@ -19,6 +19,8 @@ extends Control
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const Palette := preload("res://scripts/art/palette.gd")
 const GAME_SCENE_PATH := "res://scenes/main.tscn"
+## "Novo jogo" passa pela criacao de personagem (2026-12-21), que abre o jogo.
+const CREATOR_SCENE_PATH := "res://scenes/ui/character_creator.tscn"
 const TITLE_DIR := "res://assets/ui/title/"
 
 const BUTTON_SIZE := Vector2(160, 26)
@@ -204,10 +206,7 @@ func _has_saved_game() -> bool:
 func _on_new_game_pressed() -> void:
 	if _leaving:
 		return
-	GameState.clear_selection()
-	GameState.clear_souls()
-	GameState.reset_progress()
-	_leave_to(GAME_SCENE_PATH)
+	_leave_to(CREATOR_SCENE_PATH)
 
 
 func _on_continue_pressed() -> void:
