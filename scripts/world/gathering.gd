@@ -10,7 +10,7 @@ extends RefCounted
 ##
 ## Pedras (2026-12-21): a linha da pedra (WorldRock.row) decide a regra.
 ## Linha 1 e' pega com F, sem ferramenta nem energia; 2 e 3 quebram com a
-## picareta; 4 e 5 sao duras demais por enquanto.
+## picareta; 4 e 5 so' com a picareta no nivel maximo do ferreiro.
 
 const ItemData := preload("res://scripts/inventory/item_data.gd")
 
@@ -51,9 +51,9 @@ static func is_pebble(node: Node) -> bool:
 	return rock_row(node) == 1
 
 
-## Rochedo que nenhuma ferramenta quebra ainda.
-static func is_unbreakable(node: Node) -> bool:
-	return rock_row(node) >= 4
+## Rochedo duro demais: so' quebra se `config` ja' tiver a melhoria.
+static func is_unbreakable(node: Node, config: GatheringConfig = null) -> bool:
+	return rock_row(node) >= 4 and (config == null or not config.boulders_breakable)
 
 
 ## Golpes necessarios para quebrar `node`.
@@ -63,6 +63,10 @@ static func hits_needed(node: Node, config: GatheringConfig) -> int:
 			return maxi(1, config.tree_hits)
 		3:
 			return maxi(1, config.medium_rock_hits)
+		4:
+			return maxi(1, config.boulder_hits)
+		5:
+			return maxi(1, config.huge_boulder_hits)
 	return maxi(1, config.small_rock_hits)
 
 
@@ -82,7 +86,7 @@ static func hit(node: Node, config: GatheringConfig) -> Dictionary:
 	var kind := kind_of(node)
 	if kind == &"":
 		return {"kind": &"", "hits": 0, "needed": 0, "broken": false}
-	if is_unbreakable(node):
+	if is_unbreakable(node, config):
 		return {"kind": kind, "hits": 0, "needed": 0, "broken": false}
 	var hits := hits_taken(node) + 1
 	var needed := hits_needed(node, config)
@@ -104,4 +108,8 @@ static func roll_drop_count(node: Node, config: GatheringConfig, rng: RandomNumb
 			return config.small_rock_stone
 		3:
 			return config.medium_rock_stone
+		4:
+			return config.boulder_stone
+		5:
+			return config.huge_boulder_stone
 	return 0

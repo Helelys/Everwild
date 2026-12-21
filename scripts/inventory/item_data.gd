@@ -19,6 +19,11 @@ const POTION: StringName = &"potion"
 ## Materiais de construcao (2026-12-20): caem de arvores e pedras quebradas.
 const WOOD: StringName = &"wood"
 const STONE: StringName = &"stone"
+## Minerios (2026-12-21): o ferreiro pede nas melhorias. So' virao das cavernas,
+## que ainda nao existem; por enquanto nada no jogo os entrega.
+const COPPER_ORE: StringName = &"copper_ore"
+const EMERALD_ORE: StringName = &"emerald_ore"
+const OBSIDIAN_ORE: StringName = &"obsidian_ore"
 ## Ferramentas (2026-12-20): ficam no bau da cabana; usadas pela barra com F.
 ## Machado so' corta arvores, picareta so' quebra pedras, regador so' rega.
 const AXE: StringName = &"axe"
@@ -61,6 +66,21 @@ const ITEMS := {
 		"display_name": "Pedra",
 		"icon": "res://assets/items/stone.png",
 		"sell_price": 1,
+	},
+	COPPER_ORE: {
+		"display_name": "Cobre",
+		"icon": "res://assets/items/copper_ore.png",
+		"sell_price": 8,
+	},
+	EMERALD_ORE: {
+		"display_name": "Esmeralda",
+		"icon": "res://assets/items/emerald_ore.png",
+		"sell_price": 25,
+	},
+	OBSIDIAN_ORE: {
+		"display_name": "Obsidiana",
+		"icon": "res://assets/items/obsidian_ore.png",
+		"sell_price": 25,
 	},
 	## "tool": acao da ferramenta (ver ToolSwing); "stack": maximo por espaco.
 	AXE: {

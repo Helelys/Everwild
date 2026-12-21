@@ -32,6 +32,8 @@ const ItemData := preload("res://scripts/inventory/item_data.gd")
 const FarmTotemScript := preload("res://scripts/farming/farm_totem.gd")
 ## Cortar arvores e quebrar pedras (tecla F): regras em gathering.tres.
 const GATHERING_CONFIG := preload("res://assets/data/gathering.tres")
+## Niveis das ferramentas no ferreiro.
+const TOOL_UPGRADE_CONFIG := preload("res://assets/data/tool_upgrades.tres")
 const USE_TOOL_ACTION: StringName = &"use_tool"
 const TIRED_NOTICE := "Voce esta' cansado demais para golpear. Va' dormir!"
 ## Ferramenta certa para cada alvo (2026-12-20): avisos quando ela nao esta' na mao.
@@ -64,7 +66,7 @@ const PLOT_GROUP: StringName = &"plots"
 ## Ponto da cabana ao lado da cama (acordar e partida nova).
 const BED_SPAWN: StringName = &"bed"
 ## Regioes cobertas (luz de dentro de casa, sem o escuro da noite).
-const INDOOR_REGIONS: Array[StringName] = [&"cabin", &"shop", &"hospital", &"house_a", &"house_b", &"house_c"]
+const INDOOR_REGIONS: Array[StringName] = [&"cabin", &"shop", &"smithy", &"hospital", &"house_a", &"house_b", &"house_c"]
 ## Intervalo minimo (s) entre avisos de "parceiro sem forcas" no capim.
 const FAINTED_NOTICE_COOLDOWN: float = 6.0
 ## Primeira missao (2026-12-20): a partida comeca sem Lumon; a Professora
@@ -101,6 +103,9 @@ var _fade: ColorRect
 var _energy: PlayerEnergy
 ## Agua do regador (regadas que restam; enche no poco).
 var _can_water: int = 0
+## Melhorias do ferreiro e as regras de coleta com elas aplicadas.
+var _upgrades: ToolUpgrades = ToolUpgrades.new(TOOL_UPGRADE_CONFIG)
+var _gathering: GatheringConfig = GATHERING_CONFIG
 
 
 func _ready() -> void:
@@ -110,7 +115,9 @@ func _ready() -> void:
 	add_child(_energy)
 	_economy.bind_inventory(_inventory)
 	_ui.bind(_inventory, _economy, GameState.get_soul_inventory())
-	_can_water = GATHERING_CONFIG.watering_can_capacity
+	_ui.get_smith_panel().bind(_inventory, _economy, _upgrades)
+	_upgrades.upgraded.connect(_on_tool_upgraded)
+	_can_water = _gathering.watering_can_capacity
 	var hotbar := get_hotbar()
 	if hotbar != null:
 		hotbar.bind(_inventory)
@@ -198,17 +205,30 @@ func get_selected_tool() -> StringName:
 	return ItemData.tool_of(hotbar.get_selected_item()) if hotbar != null else &""
 
 
+## Melhorias das ferramentas nesta partida.
+func get_upgrades() -> ToolUpgrades:
+	return _upgrades
+
+
+## Ferreiro melhorou uma ferramenta: as regras de coleta passam a valer na hora.
+## O regador volta cheio.
+func _on_tool_upgraded(item_id: StringName, _level: int) -> void:
+	_gathering = _upgrades.gathering(GATHERING_CONFIG)
+	if item_id == ItemData.WATERING_CAN:
+		set_can_water(_gathering.watering_can_capacity)
+
+
 func get_can_water() -> int:
 	return _can_water
 
 
 func get_can_water_ratio() -> float:
-	return float(_can_water) / float(maxi(1, GATHERING_CONFIG.watering_can_capacity))
+	return float(_can_water) / float(maxi(1, _gathering.watering_can_capacity))
 
 
 ## Ajusta a agua do regador (testes e o poco).
 func set_can_water(value: int) -> void:
-	_can_water = clampi(value, 0, GATHERING_CONFIG.watering_can_capacity)
+	_can_water = clampi(value, 0, _gathering.watering_can_capacity)
 	var hotbar := get_hotbar()
 	if hotbar != null:
 		hotbar.set_water_ratio(get_can_water_ratio())
@@ -261,12 +281,12 @@ func use_tool() -> Dictionary:
 		return _use_watering_can(player)
 	if tool != ToolSwing.TOOL_AXE and tool != ToolSwing.TOOL_PICKAXE:
 		return {"performed": false, "message": ""}
-	var config: GatheringConfig = GATHERING_CONFIG
+	var config: GatheringConfig = _gathering
 	if target == null:
 		player.swing_tool(tool, config.swing_duration, func() -> void: pass)
 		return {"performed": false, "message": "", "tool": tool}
 	var kind := Gathering.kind_of(target)
-	if Gathering.is_unbreakable(target):
+	if Gathering.is_unbreakable(target, config):
 		# Um golpe por aperto: segurar F nao fica batendo no rochedo.
 		_tool_held = false
 		player.swing_tool(tool, config.swing_duration, func() -> void: _on_boulder_impact(player, target))
@@ -285,7 +305,7 @@ func use_tool() -> Dictionary:
 ## Regador: olhando para o poco, enche; senao derrama agua a frente (gasta uma
 ## regada e energia) e rega o lote que estiver ali no instante em que a agua cai.
 func _use_watering_can(player: Player) -> Dictionary:
-	var config: GatheringConfig = GATHERING_CONFIG
+	var config: GatheringConfig = _gathering
 	if get_well_target() != null:
 		set_can_water(config.watering_can_capacity)
 		ToolFx.spawn(player.get_parent(), player.global_position + Vector2(_player_facing_cell(player)) * config.reach,
@@ -331,7 +351,7 @@ func _bodies_in_front() -> Array[Node2D]:
 	shape.radius = 7.0
 	var query := PhysicsShapeQueryParameters2D.new()
 	query.shape = shape
-	query.transform = Transform2D(0.0, player.global_position + Vector2(_player_facing_cell(player)) * GATHERING_CONFIG.reach)
+	query.transform = Transform2D(0.0, player.global_position + Vector2(_player_facing_cell(player)) * _gathering.reach)
 	query.collision_mask = 1
 	query.collide_with_areas = false
 	if player is CollisionObject2D:
@@ -355,15 +375,15 @@ func _pick_up_pebble(target: Node2D) -> Dictionary:
 ## Ferramenta batendo num rochedo: faiscas e o corpo inteiro tremendo.
 func _on_boulder_impact(player: Player, target: Node2D) -> void:
 	if target != null and is_instance_valid(target):
-		var at := player.global_position + Vector2(_player_facing_cell(player)) * GATHERING_CONFIG.reach
+		var at := player.global_position + Vector2(_player_facing_cell(player)) * _gathering.reach
 		ToolFx.spawn(target.get_parent(), at + Vector2(0, -6), ToolFx.KIND_STONE)
-	player.get_tool_swing().recoil(GATHERING_CONFIG.recoil_duration, GATHERING_CONFIG.recoil_strength)
+	player.get_tool_swing().recoil(_gathering.recoil_duration, _gathering.recoil_strength)
 
 
 func _on_tool_impact(target: Node2D) -> void:
 	if target == null or not is_instance_valid(target):
 		return
-	var result := Gathering.hit(target, GATHERING_CONFIG)
+	var result := Gathering.hit(target, _gathering)
 	var fx_kind := ToolFx.KIND_WOOD if StringName(result.get("kind", &"")) == Gathering.KIND_WOOD else ToolFx.KIND_STONE
 	ToolFx.spawn(target.get_parent(), target.global_position + Vector2(0, -6), fx_kind)
 	var sprite := target.get_node_or_null("Sprite") as Node2D
@@ -384,13 +404,13 @@ func _break_gatherable(target: Node2D, kind: StringName) -> void:
 	var parent := target.get_parent()
 	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Node2D
 	var origin := target.global_position
-	var count := Gathering.roll_drop_count(target, GATHERING_CONFIG, _gather_rng)
+	var count := Gathering.roll_drop_count(target, _gathering, _gather_rng)
 	for i in count:
 		var drop := ItemDrop.new()
 		drop.name = "Drop_%s" % kind
 		parent.add_child(drop)
 		var to := origin + Vector2(_gather_rng.randf_range(-14.0, 14.0), _gather_rng.randf_range(2.0, 12.0))
-		drop.setup(Gathering.item_for(kind), _inventory, player, GATHERING_CONFIG, origin + Vector2(0, -4), to)
+		drop.setup(Gathering.item_for(kind), _inventory, player, _gathering, origin + Vector2(0, -4), to)
 	var fade := target.create_tween()
 	fade.tween_property(target, "modulate:a", 0.0, 0.25)
 	fade.tween_callback(target.queue_free)
@@ -680,6 +700,12 @@ func _on_dialog_finished() -> void:
 			_ui.open_monster_selection()
 			return
 		_on_service_closed()
+		return
+	if npc != null and is_instance_valid(npc) and npc.service == Npc.SERVICE_SMITH:
+		var smith: Control = _ui.get_smith_panel()
+		if not smith.is_connected(&"closed", _on_service_closed):
+			smith.connect(&"closed", _on_service_closed)
+		_ui.open_smith_panel(npc.service_title)
 		return
 	if npc != null and is_instance_valid(npc) and npc.has_service():
 		var panel: Control = _ui.get_shop_panel()

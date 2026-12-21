@@ -1,0 +1,71 @@
+[gd_resource type="Resource" script_class="ToolUpgradeConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/tool_upgrade_config.gd" id="1_cfg"]
+
+[resource]
+script = ExtResource("1_cfg")
+tools = {
+&"axe": [{
+"changes": {
+&"tree_hits": 3
+},
+"coins": 150,
+"effect": "Arvores caem com 3 golpes",
+"materials": {
+&"copper_ore": 5,
+&"wood": 10
+}
+}, {
+"changes": {
+&"tree_hits": 2
+},
+"coins": 400,
+"effect": "Arvores caem com 2 golpes",
+"materials": {
+&"copper_ore": 5,
+&"emerald_ore": 5
+}
+}],
+&"pickaxe": [{
+"changes": {
+&"medium_rock_hits": 2
+},
+"coins": 150,
+"effect": "Pedras medias quebram com 2 golpes",
+"materials": {
+&"copper_ore": 5,
+&"stone": 10
+}
+}, {
+"changes": {
+&"boulders_breakable": true,
+&"medium_rock_hits": 1
+},
+"coins": 500,
+"effect": "Quebra ate os rochedos",
+"materials": {
+&"copper_ore": 5,
+&"obsidian_ore": 5
+}
+}],
+&"watering_can": [{
+"changes": {
+&"watering_can_capacity": 35
+},
+"coins": 120,
+"effect": "Leva 35 regadas",
+"materials": {
+&"copper_ore": 4
+}
+}, {
+"changes": {
+&"watering_can_capacity": 50
+},
+"coins": 350,
+"effect": "Leva 50 regadas",
+"materials": {
+&"copper_ore": 4,
+&"emerald_ore": 4
+}
+}]
+}

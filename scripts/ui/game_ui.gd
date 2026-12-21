@@ -23,6 +23,7 @@ const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const ChestPanelScript := preload("res://scripts/ui/chest_panel.gd")
 const TotemPanelScript := preload("res://scripts/ui/totem_panel.gd")
 const DialogBoxScript := preload("res://scripts/ui/dialog_box.gd")
+const SmithPanelScript := preload("res://scripts/ui/smith_panel.gd")
 const ShopPanelScript := preload("res://scripts/ui/shop_panel.gd")
 const AchievementsPanelScript := preload("res://scripts/ui/achievements_panel.gd")
 const TOGGLE_INVENTORY_ACTION: StringName = &"toggle_inventory"
@@ -49,6 +50,7 @@ var _totem_panel: Control
 ## Caixa de dialogo dos moradores e painel da venda/hospital (por codigo).
 var _dialog_box: Control
 var _shop_panel: Control
+var _smith_panel: Control
 ## Aba de conquistas da mochila (por codigo).
 var _achievements_panel: Control
 
@@ -73,6 +75,9 @@ func _ready() -> void:
 	_shop_panel = ShopPanelScript.new()
 	_shop_panel.name = "ShopPanel"
 	add_child(_shop_panel)
+	_smith_panel = SmithPanelScript.new()
+	_smith_panel.name = "SmithPanel"
+	add_child(_smith_panel)
 	_achievements_panel = AchievementsPanelScript.new()
 	_achievements_panel.name = "AchievementsPanel"
 	add_child(_achievements_panel)
@@ -184,6 +189,16 @@ func is_shop_panel_open() -> bool:
 	return _shop_panel != null and _shop_panel.is_open()
 
 
+## Melhorias do ferreiro (depois da conversa com ele).
+func open_smith_panel(title: String) -> void:
+	close_panels()
+	_smith_panel.open(title)
+
+
+func get_smith_panel() -> Control:
+	return _smith_panel
+
+
 func get_shop_panel() -> Control:
 	return _shop_panel
 
@@ -252,7 +267,7 @@ func get_monster_selection() -> Control:
 ## True quando algum painel sobreposto (inventario/venda/almas) esta aberto.
 func is_panel_open() -> bool:
 	return is_inventory_open() or is_sell_panel_open() or is_soul_panel_open() or is_chest_panel_open() \
-		or is_totem_panel_open() or is_dialog_open() or is_shop_panel_open() or is_achievements_panel_open()
+		or is_totem_panel_open() or is_dialog_open() or is_shop_panel_open() or _smith_panel.is_open() or is_achievements_panel_open()
 
 
 func toggle_inventory() -> void:
@@ -344,6 +359,8 @@ func close_panels() -> void:
 	_totem_panel.close()
 	if _shop_panel != null:
 		_shop_panel.close()
+	if _smith_panel != null:
+		_smith_panel.close()
 
 
 ## Exibe a recompensa de uma batalha: mensagem no painel de almas e aviso
@@ -377,6 +394,13 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		elif event.is_action_pressed(INTERACT_ACTION) or event.is_action_pressed(&"ui_accept"):
 			_dialog_box.advance()
+			get_viewport().set_input_as_handled()
+		elif event.is_action_pressed(TOGGLE_INVENTORY_ACTION) or event.is_action_pressed(TOGGLE_SOULS_ACTION):
+			get_viewport().set_input_as_handled()
+		return
+	if _smith_panel.is_open():
+		if event.is_action_pressed(CANCEL_ACTION) or event.is_action_pressed(INTERACT_ACTION):
+			_smith_panel.close()
 			get_viewport().set_input_as_handled()
 		elif event.is_action_pressed(TOGGLE_INVENTORY_ACTION) or event.is_action_pressed(TOGGLE_SOULS_ACTION):
 			get_viewport().set_input_as_handled()

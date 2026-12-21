@@ -12,6 +12,13 @@ extends Resource
 @export var small_rock_stone: int = 1
 @export var medium_rock_hits: int = 3
 @export var medium_rock_stone: int = 3
+## Rochedos (linhas 4 e 5): so' quebram com a picareta no nivel maximo do
+## ferreiro (assets/data/tool_upgrades.tres liga boulders_breakable).
+@export var boulders_breakable: bool = false
+@export var boulder_hits: int = 5
+@export var boulder_stone: int = 6
+@export var huge_boulder_hits: int = 8
+@export var huge_boulder_stone: int = 10
 ## Tremor do personagem ao bater num rochedo: duracao (s) e forca (px).
 @export var recoil_duration: float = 0.4
 @export var recoil_strength: float = 2.0
