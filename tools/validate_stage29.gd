@@ -35,29 +35,29 @@ func _run() -> void:
 	var element := panel.find_child("ElementLabel", true, false) as Label
 	var sheet_button := panel.find_child("SheetButton", true, false) as Button
 	_check(String(panel.call("get_selected_name")) == "Varkhan" and element.text.contains("Nv. 20")
-		and sheet_button.visible, "ficha curta: nome, nivel 20 e o botao Ficha tecnica")
+		and sheet_button.visible, "ficha curta: nome, nível 20 e o botão Ficha técnica")
 
 	sheet_button.pressed.emit()
 	await process_frame
 	var sheet: Control = panel.call("get_sheet")
 	var frame := panel.get_node("Frame") as Control
-	_check(bool(panel.call("is_sheet_open")) and not frame.visible, "o botao abre a ficha tecnica")
+	_check(bool(panel.call("is_sheet_open")) and not frame.visible, "o botão abre a ficha técnica")
 	var values: PackedFloat32Array = sheet.call("get_radar_values")
 	var in_range := values.size() == 6
 	for v in values:
 		in_range = in_range and v > 0.0 and v <= 1.0
-	_check(in_range, "hexagono com os 6 atributos (0 a 1)")
+	_check(in_range, "hexágono com os 6 atributos (0 a 1)")
 	var texts: Array = sheet.call("get_stat_texts")
 	var hp := LumonProgression.max_hp_at(GameState.get_selected_monster(), 20)
-	_check(texts.size() == 6 and String(texts[0]) == "HP %d" % hp, "atributos do nivel ao redor do hexagono (HP %d)" % hp)
+	_check(texts.size() == 6 and String(texts[0]) == "HP %d" % hp, "atributos do nível ao redor do hexágono (HP %d)" % hp)
 	var names: Array = sheet.call("get_move_names")
-	_check(names.size() == 8 and int(sheet.call("get_battle_slots")) == 4, "8 ataques na ficha, 4 vao para a batalha")
+	_check(names.size() == 8 and int(sheet.call("get_battle_slots")) == 4, "8 ataques na ficha, 4 vão para a batalha")
 	var rows := sheet.find_child("MoveRows", true, false) as Control
 	_check(rows != null and rows.find_child("ReserveLabel", false, false) != null
 		and rows.find_child("Move_8", false, false) != null, "linhas dos ataques com a separacao da reserva")
 
 	var before := GameState.get_monster_known_moves()
-	_check(not bool(sheet.call("move_up", 0)), "o primeiro nao sobe mais")
+	_check(not bool(sheet.call("move_up", 0)), "o primeiro não sobe mais")
 	_check(bool(sheet.call("move_down", 0)) and GameState.get_monster_known_moves()[1] == before[0]
 		and GameState.get_monster_known_moves()[0] == before[1], "seta para baixo troca com o de baixo")
 	var known := GameState.get_monster_known_moves()
@@ -106,7 +106,7 @@ func _run() -> void:
 	_check(GameState.get_selected_monster_id() == MonsterCatalog.NERITH_ID
 		and GameState.get_soul_inventory().has_soul(&"myrthalis")
 		and inventory.get_count(&"farm_totem") == totems_before + 1,
-		"ao escolher o inicial vem o rubi do Myrthalis (Agua + Grama) e um totem")
+		"ao escolher o inicial vem o rubi do Myrthalis (Água + Grama) e um totem")
 	main.queue_free()
 	await process_frame
 	print("TODAS AS VERIFICACOES PASSARAM" if _failures == 0 else "%d VERIFICACAO(OES) FALHARAM" % _failures)

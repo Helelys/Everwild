@@ -21,6 +21,6 @@ func _initialize() -> void:
 		var packed := PackedScene.new()
 		packed.pack(root)
 		ResourceSaver.save(packed, SCENE)
-	print("Poco da fazenda: ", cell)
+	print("Poço da fazenda: ", cell)
 	root.free()
 	quit()

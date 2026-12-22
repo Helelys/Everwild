@@ -10,8 +10,8 @@ const BackpackUi := preload("res://scripts/ui/backpack_ui.gd")
 const FRAME_SIZE := Vector2(268, 226)
 const TITLE_SCENE := "res://scenes/ui/main_menu.tscn"
 const BUTTON_SIZE := Vector2(150, 30)
-const WARNING := "O jogo ainda nao salva: o progresso sera' perdido. Clique de novo para confirmar."
-const ACTIONS := {&"resume": "Voltar ao jogo", &"options": "Opcoes", &"title": "Tela inicial", &"quit": "Sair do jogo"}
+const WARNING := "O jogo ainda não salva: o progresso será perdido. Clique de novo para confirmar."
+const ACTIONS := {&"resume": "Voltar ao jogo", &"options": "Opções", &"title": "Tela inicial", &"quit": "Sair do jogo"}
 
 signal tab_requested(tab: StringName)
 

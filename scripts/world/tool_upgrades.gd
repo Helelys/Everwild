@@ -49,9 +49,9 @@ func next_step(item_id: StringName) -> Dictionary:
 ## O que impede a melhoria agora ("" = pode melhorar).
 func blocker(item_id: StringName, inventory: Inventory, economy: Economy) -> String:
 	if not _config.tools.has(item_id) or inventory == null or economy == null:
-		return "Isso eu nao sei melhorar."
+		return "Isso eu não sei melhorar."
 	if is_maxed(item_id):
-		return "Essa ja' esta no nivel maximo."
+		return "Essa já está no nível máximo."
 	if inventory.get_count(item_id) <= 0:
 		return "Traga a ferramenta na mochila."
 	var step := next_step(item_id)
@@ -82,7 +82,7 @@ func upgrade(item_id: StringName, inventory: Inventory, economy: Economy) -> Dic
 		inventory.remove_item(material, int(step["materials"][material]))
 	upgraded.emit(item_id, level(item_id))
 	return {"performed": true, "level": level(item_id),
-		"message": "%s subiu de nivel! %s." % [ItemData.display_name(item_id), step["effect"]]}
+		"message": "%s subiu de nível! %s." % [ItemData.display_name(item_id), step["effect"]]}
 
 
 ## Regras de coleta com as melhorias aplicadas (copia; `base` nao muda).
@@ -99,3 +99,17 @@ func gathering(base: GatheringConfig) -> GatheringConfig:
 
 func _steps(item_id: StringName) -> Array:
 	return _config.tools.get(item_id, [])
+
+
+## Niveis das ferramentas para o jogo salvo.
+func to_save() -> Dictionary:
+	var out := {}
+	for id: StringName in _levels:
+		out[String(id)] = int(_levels[id])
+	return out
+
+
+func load_save(data: Dictionary) -> void:
+	_levels.clear()
+	for id: Variant in data:
+		_levels[StringName(str(id))] = clampi(int(data[id]), 0, max_level(StringName(str(id))))

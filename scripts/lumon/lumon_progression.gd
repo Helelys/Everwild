@@ -88,9 +88,9 @@ static func effectiveness(attack_element: MonsterData.Element, target_elements: 
 ## Texto da batalha para o multiplicador ("" quando neutro).
 static func effectiveness_text(multiplier: float) -> String:
 	if multiplier > 1.0:
-		return "E' super eficaz!"
+		return "É super eficaz!"
 	if multiplier < 1.0:
-		return "Nao e' muito eficaz..."
+		return "Não é muito eficaz..."
 	return ""
 
 

@@ -118,7 +118,7 @@ func _save_panels() -> void:
 		out.blit_rect(_panels[i], Rect2i(0, 0, w, h), Vector2i(i * (w + 8), 0))
 	out.resize(out.get_width() * 2, out.get_height() * 2, Image.INTERPOLATE_NEAREST)
 	out.save_png(ProjectSettings.globalize_path(OUT_DIR + "battle_v3_panel_2x.png"))
-	print("Paineis: battle_v3_panel_2x.png")
+	print("Painéis: battle_v3_panel_2x.png")
 
 
 func _frames(n: int) -> void:

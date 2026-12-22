@@ -63,7 +63,7 @@ const MONSTER_SPECS: Array[Dictionary] = [
 		"display_name": "Nerith",
 		"element": "water",
 		"soul_chance": 40,
-		"description": "Espirito da lagoa: uma agua-viva que flutua entre as ondas. Curiosa, vive salpicando por onde passa.",
+		"description": "Espirito da lagoa: uma água-viva que flutua entre as ondas. Curiosa, vive salpicando por onde passa.",
 		"texture": "res://assets/monsters/nerith.png",
 		"resource": "res://assets/monsters/nerith.tres",
 		"hp": 22,
@@ -108,7 +108,7 @@ const MONSTER_SPECS: Array[Dictionary] = [
 		"display_name": "Thalassor",
 		"element": "water",
 		"soul_chance": 60,
-		"description": "Orca brincalhona dos lagos da floresta. Salta das ondas e ergue paredes de agua para proteger os amigos.",
+		"description": "Orca brincalhona dos lagos da floresta. Salta das ondas e ergue paredes de água para proteger os amigos.",
 		"texture": "res://assets/monsters/thalassor.png",
 		"resource": "res://assets/monsters/thalassor.tres",
 		"hp": 28,
@@ -123,7 +123,7 @@ const MONSTER_SPECS: Array[Dictionary] = [
 		"display_name": "Nymbryalis",
 		"element": "water",
 		"soul_chance": 40,
-		"description": "Caranguejo elemental de agua, pequeno, robusto e agitado. Grandes patas laterais e pincas expressivas.",
+		"description": "Caranguejo elemental de água, pequeno, robusto e agitado. Grandes patas laterais e pinças expressivas.",
 		"texture": "res://assets/monsters/nymbryalis.png",
 		"resource": "res://assets/monsters/nymbryalis.tres",
 		"hp": 22,
@@ -153,7 +153,7 @@ const MONSTER_SPECS: Array[Dictionary] = [
 		"display_name": "Caldrak",
 		"element": "fire",
 		"soul_chance": 55,
-		"description": "Grande roedor elemental de fogo, robusto e teimoso. Placas vulcanicas, magma sob a pele e dois dentes frontais incandescentes.",
+		"description": "Grande roedor elemental de fogo, robusto e teimoso. Placas vulcânicas, magma sob a pele e dois dentes frontais incandescentes.",
 		"texture": "res://assets/monsters/caldrak.png",
 		"resource": "res://assets/monsters/caldrak.tres",
 		"hp": 28,
@@ -168,7 +168,7 @@ const MONSTER_SPECS: Array[Dictionary] = [
 		"display_name": "Verdaryn",
 		"element": "grass",
 		"soul_chance": 60,
-		"description": "Guardiao folhoso das clareiras. Onde passa, o mato cresce mais verde.",
+		"description": "Guardião folhoso das clareiras. Onde passa, o mato cresce mais verde.",
 		"texture": "res://assets/monsters/verdaryn.png",
 		"resource": "res://assets/monsters/verdaryn.tres",
 		"hp": 24,
@@ -183,7 +183,7 @@ const MONSTER_SPECS: Array[Dictionary] = [
 		"display_name": "Elarion",
 		"element": "grass",
 		"soul_chance": 45,
-		"description": "Espirito das flores do campo, coberto de folhas e com uma flor rosa na cabeca. Alegre, espalha petalas por onde corre.",
+		"description": "Espirito das flores do campo, coberto de folhas e com uma flor rosa na cabeça. Alegre, espalha pétalas por onde corre.",
 		"texture": "res://assets/monsters/elarion.png",
 		"resource": "res://assets/monsters/elarion.tres",
 		"hp": 20,
@@ -229,7 +229,7 @@ const MONSTER_SPECS: Array[Dictionary] = [
 		"element": "water",
 		"secondary_element": "grass",
 		"soul_chance": 45,
-		"description": "Raposa dos brejos coberta de folhas, com cristais de agua no corpo e uma onda na cauda. Calma, cuida das nascentes da mata.",
+		"description": "Raposa dos brejos coberta de folhas, com cristais de água no corpo e uma onda na cauda. Calma, cuida das nascentes da mata.",
 		"texture": "res://assets/monsters/myrthalis.png",
 		"resource": "res://assets/monsters/myrthalis.tres",
 		"hp": 24,
@@ -428,7 +428,7 @@ func _initialize() -> void:
 	_forest_rng.seed = FOREST_MAP_SEED
 	_build_forest_scene()
 	_build_monsters()
-	print("Recursos e cenario gerados com sucesso.")
+	print("Recursos e cenário gerados com sucesso.")
 	quit(0)
 
 
@@ -495,7 +495,7 @@ func _build_monsters() -> void:
 func _build_monster(spec: Dictionary) -> void:
 	var texture: Texture2D = load(spec["texture"])
 	if texture == null:
-		push_error("Textura de monstro nao encontrada: %s" % spec["texture"])
+		push_error("Textura de monstro não encontrada: %s" % spec["texture"])
 		return
 	var data := MonsterData.new()
 	data.id = spec["id"]
@@ -586,7 +586,7 @@ func _build_world_scene() -> void:
 	var packed := PackedScene.new()
 	var pack_err := packed.pack(root)
 	if pack_err != OK:
-		push_error("Falha ao empacotar a cena do cenario (erro %d)" % pack_err)
+		push_error("Falha ao empacotar a cena do cenário (erro %d)" % pack_err)
 		root.free()
 		return
 	_save_resource(packed, WORLD_SCENE_PATH)
@@ -652,7 +652,7 @@ func _place_farm_exit(entities: Node2D, root: Node2D) -> void:
 	gate.set("target_spawn", FARM_EXIT_TARGET_SPAWN)
 	entities.add_child(gate)
 	gate.owner = root
-	print("Saida da fazenda -> %s em %s." % [FARM_EXIT_TARGET_REGION, gate.position])
+	print("Saída da fazenda -> %s em %s." % [FARM_EXIT_TARGET_REGION, gate.position])
 
 
 func _place_farm_spawns(root: Node2D) -> void:
@@ -700,7 +700,7 @@ func _place_farm(root: Node2D, occupied: Dictionary) -> void:
 		for column in FARM_COLUMNS:
 			var cell := FARM_ORIGIN + Vector2i(column, row)
 			if _is_path(cell) or occupied.has(cell):
-				push_warning("Lote de plantio ignorado em %s (celula ocupada ou trilha)." % cell)
+				push_warning("Lote de plantio ignorado em %s (célula ocupada ou trilha)." % cell)
 				continue
 			occupied[cell] = true
 			count += 1
@@ -722,7 +722,7 @@ func _place_farm(root: Node2D, occupied: Dictionary) -> void:
 func _place_sell_box(entities: Node2D, root: Node2D, occupied: Dictionary) -> void:
 	# Ponto de venda da fazenda: o jogador interage com E para vender produtos.
 	if _is_path(SELL_BOX_CELL) or occupied.has(SELL_BOX_CELL):
-		push_warning("Caixa de vendas ignorada em %s (celula ocupada ou trilha)." % SELL_BOX_CELL)
+		push_warning("Caixa de vendas ignorada em %s (célula ocupada ou trilha)." % SELL_BOX_CELL)
 		return
 	occupied[SELL_BOX_CELL] = true
 	var box_scene: PackedScene = load(SELL_BOX_SCENE_PATH)
@@ -801,7 +801,7 @@ func _place_props(entities: Node2D, root: Node2D, occupied: Dictionary) -> void:
 			node.scale = Vector2(-1, 1)
 		entities.add_child(node)
 		node.owner = root
-	print("Props: %d arvores, %d pedras, %d arbustos." % [counters["Tree"], counters["Rock"], counters["Bush"]])
+	print("Props: %d árvores, %d pedras, %d arbustos." % [counters["Tree"], counters["Rock"], counters["Bush"]])
 
 
 func _add_feature(placements: Array[Dictionary], occupied: Dictionary, scene: PackedScene,
@@ -1134,7 +1134,7 @@ func _place_forest_gate(entities: Node2D, root: Node2D) -> void:
 	gate.set("trigger_size", Vector2(16, 64))
 	entities.add_child(gate)
 	gate.owner = root
-	print("Saida da floresta -> %s em %s." % [FOREST_GATE_TARGET_REGION, gate.position])
+	print("Saída da floresta -> %s em %s." % [FOREST_GATE_TARGET_REGION, gate.position])
 
 
 func _place_forest_props(entities: Node2D, shadows: Node2D, root: Node2D, placed: Dictionary) -> void:
@@ -1337,7 +1337,7 @@ func _paint_forest_grass_patches(decor: TileMapLayer) -> PackedVector2Array:
 		var variant: int = _forest_hash(cell.x, cell.y, 109) % FOREST_DENSE_GRASS_VARIANTS
 		decor.set_cell(cell, 0, Vector2i(FOREST_DENSE_GRASS_FIRST_COLUMN + variant, 2))
 		packed.append(Vector2(cell.x, cell.y))
-	print("Floresta: %d celulas de capim alto em %d manchas." % [packed.size(), FOREST_GRASS_PATCHES.size()])
+	print("Floresta: %d células de capim alto em %d manchas." % [packed.size(), FOREST_GRASS_PATCHES.size()])
 	return packed
 
 
@@ -1354,7 +1354,7 @@ func _place_forest_grass_encounter(root: Node2D, cells: PackedVector2Array) -> v
 	node.owner = root
 	# O no so' entra na arvore quando a cena e' instanciada: aqui o _ready ainda
 	# nao rodou, entao o total vem das celulas passadas para o patch_cells.
-	print("GrassEncounters: %d celulas de capim alto na floresta." % cells.size())
+	print("GrassEncounters: %d células de capim alto na floresta." % cells.size())
 
 
 func _place_forest_spawns(root: Node2D) -> void:

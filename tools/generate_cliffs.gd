@@ -23,7 +23,7 @@ func _initialize() -> void:
 			var err := CliffArt.build_tileset(map)
 			if err == OK:
 				err = _swap_layer(SCENES[map], map)
-			print("%s: %d celulas de parede | salvar: %d" % [SCENES[map], CliffArt.wall_cells(map).size(), err])
+			print("%s: %d células de parede | salvar: %d" % [SCENES[map], CliffArt.wall_cells(map).size(), err])
 			failures += int(err != OK)
 	quit(1 if failures > 0 else 0)
 

@@ -189,10 +189,10 @@ func _refresh() -> void:
 	_coins.text = "%d moedas" % _economy.get_coins()
 	for item_id in _upgrades.tools():
 		var row := _rows.get_node("Row_%s" % item_id) as Control
-		(row.get_node("LevelLabel") as Label).text = "Nivel %d de %d" % [_upgrades.level(item_id) + 1,
+		(row.get_node("LevelLabel") as Label).text = "Nível %d de %d" % [_upgrades.level(item_id) + 1,
 			_upgrades.max_level(item_id) + 1]
 		var step := _upgrades.next_step(item_id)
-		(row.get_node("EffectLabel") as Label).text = "Nivel maximo!" if step.is_empty() else String(step["effect"])
+		(row.get_node("EffectLabel") as Label).text = "Nível máximo!" if step.is_empty() else String(step["effect"])
 		(row.get_node("UpgradeButton") as Button).disabled = \
 			not _upgrades.blocker(item_id, _inventory, _economy).is_empty()
 		_fill_costs(row.get_node("Costs") as Control, step)
@@ -207,7 +207,7 @@ func _hint() -> String:
 		var reason := _upgrades.blocker(item_id, _inventory, _economy)
 		return "%s: %s" % [ItemData.display_name(item_id), reason] if not reason.is_empty() \
 			else "Escolha a ferramenta que quer melhorar."
-	return "Suas ferramentas estao no nivel maximo!"
+	return "Suas ferramentas estão no nível máximo!"
 
 
 func _fill_costs(costs: Control, step: Dictionary) -> void:

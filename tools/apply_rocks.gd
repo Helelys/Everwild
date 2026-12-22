@@ -17,7 +17,7 @@ func _initialize() -> void:
 	var ground := forest.get_node("Ground") as TileMapLayer
 	var blocked := RockLayout.forest_paths(forest.get_node("GrassOverlay"), ground.get_used_rect().size)
 	print("Floresta: ", RockLayout.assign(forest.get_node("Entities") as Node2D, RockLayout.FOREST_QUOTA,
-		RockLayout.FOREST_SEED, blocked), " (", blocked.size(), " celulas de trilha)")
+		RockLayout.FOREST_SEED, blocked), " (", blocked.size(), " células de trilha)")
 	_save(forest, FOREST)
 	quit()
 

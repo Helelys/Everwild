@@ -51,7 +51,7 @@ static func next_description() -> String:
 ## Motivo para nao reformar agora ("" = pode).
 static func blocker(economy: Economy) -> String:
 	if is_maxed():
-		return "Sua casa ja' esta' no maior tamanho."
+		return "Sua casa já está no maior tamanho."
 	if economy == null or economy.get_coins() < next_cost():
 		return "Faltam moedas: a reforma custa %d." % next_cost()
 	return ""
@@ -69,4 +69,4 @@ static func upgrade(economy: Economy, tree: SceneTree = null) -> Dictionary:
 	GameState.set_house_level(level() + 1)
 	if tree != null:
 		tree.call_group(VIEWS_GROUP, REFRESH_METHOD)
-	return {"performed": true, "message": "Reforma pronta! Sua casa agora e' o nivel %s." % level_name(level())}
+	return {"performed": true, "message": "Reforma pronta! Sua casa agora é o nível %s." % level_name(level())}

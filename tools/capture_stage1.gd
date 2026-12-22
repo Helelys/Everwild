@@ -47,7 +47,7 @@ func _run() -> void:
 		_player.position = tree.global_position + Vector2(0, 34)
 		Input.action_press("move_up")
 		await _wait_frames(45)
-		print("Colisoes ativas no ultimo passo: ", (_player as CharacterBody2D).get_slide_collision_count())
+		print("Colisões ativas no último passo: ", (_player as CharacterBody2D).get_slide_collision_count())
 		await _capture("game_04_tree_collision.png")
 		Input.action_release("move_up")
 

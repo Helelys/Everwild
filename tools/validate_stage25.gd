@@ -71,14 +71,14 @@ func _check_sitting() -> void:
 	var sprite := _player.get_node("Sprite") as AnimatedSprite2D
 	_check(_player.is_sitting() and _player.global_position == seat["position"], "E senta na cadeira")
 	_check(String(sprite.animation).begins_with("sit_"), "pose sentada (%s)" % sprite.animation)
-	_check(_main.call("get_furniture_placer").take(chair)["action"] == "blocked", "a cadeira em uso nao vai para a mochila")
-	_check(bool(_main.call("_can_time_flow")), "o relogio continua com o jogador sentado")
+	_check(_main.call("get_furniture_placer").take(chair)["action"] == "blocked", "a cadeira em uso não vai para a mochila")
+	_check(bool(_main.call("_can_time_flow")), "o relógio continua com o jogador sentado")
 	await _key(KEY_E)
 	_check(not _player.is_sitting() and _player.global_position.distance_to(before) < 2.0, "E levanta no mesmo lugar")
 	await _stand(before, Vector2.UP)
 	await _key(KEY_E)
 	await _key(KEY_S)
-	_check(not _player.is_sitting() and not Seating.is_taken(seat), "andar tambem levanta e libera a cadeira")
+	_check(not _player.is_sitting() and not Seating.is_taken(seat), "andar também levanta e libera a cadeira")
 	# Os 18 assentos do catalogo, nas quatro direcoes.
 	var wrong: Array[String] = []
 	var piece := (load("res://scenes/furniture/furniture.tscn") as PackedScene).instantiate() as Furniture
@@ -110,7 +110,7 @@ func _check_town() -> void:
 	var fountain := town.get_node_or_null("Entities/Fountain") as Node2D
 	var center := town.get_map_rect().get_center()
 	_check(fountain != null and absf(fountain.position.x - center.x) < 16.0, "a fonte fica no meio da cidade")
-	_check((fountain.get_node("Sprite") as AnimatedSprite2D).is_playing(), "a agua da fonte se mexe")
+	_check((fountain.get_node("Sprite") as AnimatedSprite2D).is_playing(), "a água da fonte se mexe")
 	var benches := 0
 	for body in Seating.seat_bodies(town):
 		if body.position.distance_to(fountain.position) < 170.0 and Seating.seats_of(body).size() == 2:
@@ -119,7 +119,7 @@ func _check_town() -> void:
 	var rows := {}
 	for building: String in ["Shop", "Smithy", "Hospital", "FurnitureShop", "HouseA", "HouseB", "HouseC"]:
 		rows[(town.get_node("Entities/%s" % building) as Node2D).position.y] = true
-	_check(rows.size() == 7, "nenhum predio na mesma fileira de outro")
+	_check(rows.size() == 7, "nenhum prédio na mesma fileira de outro")
 	# Fonte enche o regador.
 	_inventory.add_item(ItemData.WATERING_CAN, 1)
 	_select(ItemData.WATERING_CAN)
@@ -132,7 +132,7 @@ func _check_town() -> void:
 	var bench := town.get_node("Entities/Bench_01") as Furniture
 	await _stand(bench.global_position + Vector2(-8, 9), Vector2.UP)
 	await _key(KEY_E)
-	_check(_player.is_sitting(), "senta no banco da praca")
+	_check(_player.is_sitting(), "senta no banco da praça")
 	_regions.change_region(RegionCatalog.FARM_ID, &"from_town")
 	await _physics(3)
 	_check(not _player.is_sitting(), "trocar de mapa levanta")
@@ -147,7 +147,7 @@ func _check_town() -> void:
 	_check(lamps.all(func(l: LampPost) -> bool: return l.is_lit()), "as 20:00 acendem sozinhos")
 	_clock.set_time(2, 400)
 	await _physics(2)
-	_check(not lamps.any(func(l: LampPost) -> bool: return l.is_lit()), "de manha apagam")
+	_check(not lamps.any(func(l: LampPost) -> bool: return l.is_lit()), "de manhã apagam")
 
 
 ## Todo lugar de rotina tem ponto na cidade e caminho ate' ele, e todo morador
@@ -167,7 +167,7 @@ func _check_routes() -> void:
 		for id: StringName in NpcSchedule.HOMES:
 			var door := town.get_spawn_position(StringName("from_%s" % NpcSchedule.home_of(id)))
 			if grid.path(door, marker.position).is_empty():
-				missing.append("%s ate %s" % [id, spot])
+				missing.append("%s até %s" % [id, spot])
 	_check(missing.is_empty(), "todas as portas ligam a todos os lugares %s" % [missing])
 	var stuck: Array[String] = []
 	for id: StringName in NpcSchedule.HOMES:
@@ -190,8 +190,8 @@ func _check_routine() -> void:
 	_clock.set_time(1, 370)
 	_regions.change_region(RegionCatalog.TOWN_ID, &"from_farm")
 	await _physics(3)
-	_check(_walkers().is_empty(), "as 6:10 todos ainda estao em casa")
-	_check(_present().is_empty(), "e ninguem aparece na rua")
+	_check(_walkers().is_empty(), "as 6:10 todos ainda estão em casa")
+	_check(_present().is_empty(), "e ninguém aparece na rua")
 	_clock.set_time(1, 390)
 	await _physics(3)
 	var lia := _npc(&"lia")
@@ -199,12 +199,12 @@ func _check_routine() -> void:
 	await _physics(60)
 	_check(lia.is_present() and lia.is_walking() and lia.global_position.distance_to(start) > 20.0,
 		"as 6:30 a Lia sai andando (%.0f px em 1 s)" % lia.global_position.distance_to(start))
-	_check((lia.get_node("Sprite") as AnimatedSprite2D).animation.begins_with("walk_"), "com a animacao de andar")
+	_check((lia.get_node("Sprite") as AnimatedSprite2D).animation.begins_with("walk_"), "com a animação de andar")
 	# Acelera a caminhada para ver a chegada.
 	lia.walk_speed = 900.0
 	await _physics(90)
 	var well := _town().get_node("Spots/well") as Marker2D
-	_check(not lia.is_walking() and lia.global_position.distance_to(well.position) < 2.0, "e chega ao poco")
+	_check(not lia.is_walking() and lia.global_position.distance_to(well.position) < 2.0, "e chega ao poço")
 	lia.walk_speed = 36.0
 	# Meio-dia: Lauro e Lia nos bancos; entrar na cidade ja' os encontra la'.
 	_regions.change_region(&"shop", &"from_town")
@@ -214,8 +214,8 @@ func _check_routine() -> void:
 	_regions.change_region(RegionCatalog.TOWN_ID, &"from_shop")
 	await _physics(2)
 	var lauro := _npc(&"lauro")
-	_check(lauro.is_present() and lauro.is_sitting(), "ele esta' sentado na praca")
-	_check(lauro.service == Npc.SERVICE_SHOP, "e atende de la' mesmo")
+	_check(lauro.is_present() and lauro.is_sitting(), "ele está sentado na praça")
+	_check(lauro.service == Npc.SERVICE_SHOP, "e atende de lá mesmo")
 	_check((lauro.get_node("Sprite") as AnimatedSprite2D).animation.begins_with("sit_"), "na pose sentada")
 	# Conversa para o morador; dois nunca dividem o mesmo assento.
 	_clock.set_time(1, 1150)
@@ -250,7 +250,7 @@ func _check_routine() -> void:
 
 
 func _check_quest_hold() -> void:
-	print("--- Primeira missao ---")
+	print("--- Primeira missão ---")
 	GameState.clear_selection()
 	_clock.set_time(3, 980)
 	_regions.change_region(RegionCatalog.HOUSE_C_ID, &"from_town")
@@ -259,7 +259,7 @@ func _check_quest_hold() -> void:
 	GameState.confirm_monster_selection(MonsterCatalog.KAEDRON_ID)
 	_clock.set_time(3, 990)
 	await _physics(3)
-	_check(_npc(&"iara").is_walking() or not _npc(&"iara").is_present(), "depois da missao ela tambem passeia")
+	_check(_npc(&"iara").is_walking() or not _npc(&"iara").is_present(), "depois da missão ela também passeia")
 
 
 # ------------------------------------------------------------------ menu
@@ -270,11 +270,11 @@ func _check_menu() -> void:
 	_regions.change_region(RegionCatalog.FARM_ID, &"default")
 	await _physics(3)
 	await _key(KEY_ESCAPE)
-	_check(_ui.is_inventory_open(), "Esc abre o inventario")
+	_check(_ui.is_inventory_open(), "Esc abre o inventário")
 	await _key(KEY_ESCAPE)
 	_check(not _ui.is_inventory_open(), "Esc fecha")
 	await _key(KEY_I)
-	_check(_ui.is_inventory_open(), "I tambem abre")
+	_check(_ui.is_inventory_open(), "I também abre")
 	var tabs: Array[StringName] = [&"bag", &"monsters", &"achievements", &"craft", &"system"]
 	var frame: Node = _ui.get_inventory_panel().get_node("Frame")
 	_check(tabs.all(func(t: StringName) -> bool: return frame.has_node("Tab_%s" % t)), "cinco abas: %s" % [tabs])
@@ -284,16 +284,16 @@ func _check_menu() -> void:
 	var system: Control = _ui.get_system_panel()
 	_check(_ui.is_system_panel_open() and not _ui.is_craft_panel_open(), "a aba Menu abre")
 	system.activate(&"title")
-	_check(not String(system.get_warning_text()).is_empty(), "sair para a tela inicial pede confirmacao")
+	_check(not String(system.get_warning_text()).is_empty(), "sair para a tela inicial pede confirmação")
 	await _click(system.get_node("Frame/Button_options") as Control)
-	_check(system.is_options_open(), "Opcoes abre a tela de opcoes")
+	_check(system.is_options_open(), "Opções abre a tela de opções")
 	await _key(KEY_ESCAPE)
-	_check(not system.is_options_open() and _ui.is_system_panel_open(), "Esc volta das opcoes para o menu")
+	_check(not system.is_options_open() and _ui.is_system_panel_open(), "Esc volta das opções para o menu")
 	await _key(KEY_ESCAPE)
 	_check(not _ui.is_panel_open(), "e outro Esc volta ao jogo")
 	_player.set_control_enabled(false)
 	await _key(KEY_ESCAPE)
-	_check(not _ui.is_inventory_open(), "com o jogador preso (batalha, sono) o Esc nao abre nada")
+	_check(not _ui.is_inventory_open(), "com o jogador preso (batalha, sono) o Esc não abre nada")
 	_player.set_control_enabled(true)
 
 
@@ -303,9 +303,9 @@ func _check_crafting() -> void:
 	var panel: Control = _ui.get_craft_panel()
 	_ui.open_craft_panel()
 	await _physics(2)
-	_check(panel.get_recipe_ids() == HAND, "a mao: bau de madeira, bau de pedra e bancada")
+	_check(panel.get_recipe_ids() == HAND, "a mão: baú de madeira, baú de pedra e bancada")
 	_check(CRAFTING.recipe_for(&"workbench_wood")["cost"] == {&"wood": 5, &"stone": 5}, "a bancada custa 5 madeiras e 5 pedras")
-	_check(panel.get_craft_button(&"workbench_wood").disabled, "sem materiais o botao fica apagado")
+	_check(panel.get_craft_button(&"workbench_wood").disabled, "sem materiais o botão fica apagado")
 	_inventory.add_item(ItemData.WOOD, 5)
 	_inventory.add_item(ItemData.STONE, 5)
 	await _physics(2)
@@ -313,7 +313,7 @@ func _check_crafting() -> void:
 	_check(_inventory.get_count(&"workbench_wood") == 1 and _inventory.get_count(ItemData.WOOD) == 0
 		and _inventory.get_count(ItemData.STONE) == 0, "um clique cria a bancada e gasta os materiais")
 	for id in TABLE_ONLY:
-		_check(not CRAFTING.craft(_inventory, id, false)["performed"], "%s nao sai sem a bancada" % id)
+		_check(not CRAFTING.craft(_inventory, id, false)["performed"], "%s não sai sem a bancada" % id)
 	# Mochila cheia: nada e' gasto.
 	_inventory.clear()
 	_inventory.add_item(ItemData.WOOD, 20)
@@ -326,7 +326,7 @@ func _check_crafting() -> void:
 
 
 func _check_placing() -> void:
-	print("--- Baus e bancada no chao ---")
+	print("--- Baús e bancada no chão ---")
 	for id: StringName in [&"chest_wood", &"chest_stone", &"workbench_wood"]:
 		_inventory.add_item(id, 1)
 	# Na cidade nao pode.
@@ -334,7 +334,7 @@ func _check_placing() -> void:
 	await _physics(3)
 	_select(&"chest_wood")
 	await _check_grid(false, "na cidade")
-	_check(_main.call("use_tool")["performed"] == false and _inventory.has_item(&"chest_wood"), "na cidade nao da' para colocar")
+	_check(_main.call("use_tool")["performed"] == false and _inventory.has_item(&"chest_wood"), "na cidade não dá para colocar")
 	_regions.change_region(RegionCatalog.CABIN_ID, &"from_farm")
 	await _physics(3)
 	await _stand(Vector2(110, 140), Vector2.LEFT)
@@ -342,21 +342,21 @@ func _check_placing() -> void:
 	var result: Dictionary = _main.call("use_tool")
 	await _physics(2)
 	var chest := result.get("placed") as Chest
-	_check(chest != null and not _inventory.has_item(&"chest_wood"), "F coloca o bau a frente do jogador")
+	_check(chest != null and not _inventory.has_item(&"chest_wood"), "F coloca o baú a frente do jogador")
 	if chest == null:
 		return
-	_check(chest.storage.capacity == 30, "bau de madeira com 30 espacos")
+	_check(chest.storage.capacity == 30, "baú de madeira com 30 espacos")
 	_check(is_zero_approx(fmod(chest.position.x - 8, 16)) and is_zero_approx(fmod(chest.position.y, 16)),
-		"o bau encaixa numa casa da grade %s" % chest.position)
+		"o baú encaixa numa casa da grade %s" % chest.position)
 	_check_sizes()
-	_check(_placer.get_blocker(_regions.get_current_instance(), &"chest_stone", chest.position) != "", "um bau nao entra no outro")
+	_check(_placer.get_blocker(_regions.get_current_instance(), &"chest_stone", chest.position) != "", "um baú não entra no outro")
 	await _key(KEY_E)
-	_check(_ui.is_chest_panel_open(), "E abre o bau")
+	_check(_ui.is_chest_panel_open(), "E abre o baú")
 	_inventory.add_item(ItemData.CARROT, 2)
 	_ui.get_chest_panel().store(ItemData.CARROT, 2)
 	await _key(KEY_ESCAPE)
 	_hotbar.select(9)
-	_check(_placer.take(chest)["action"] == "blocked", "bau com itens nao sai do lugar")
+	_check(_placer.take(chest)["action"] == "blocked", "baú com itens não sai do lugar")
 	_check(chest.storage.get_count(ItemData.CARROT) == 2, "e nada se perde")
 	chest.storage.clear()
 	var taken: Dictionary = _placer.click_at(chest.global_position - Vector2(0, 8))
@@ -364,7 +364,7 @@ func _check_placing() -> void:
 	await _physics(2)
 	_select(&"chest_stone")
 	var stone := _main.call("use_tool").get("placed") as Chest
-	_check(stone != null and stone.storage.capacity == 30, "bau de pedra tambem com 30")
+	_check(stone != null and stone.storage.capacity == 30, "baú de pedra também com 30")
 	await _physics(2)
 	# Bancada: E abre todas as receitas.
 	await _stand(Vector2(230, 142), Vector2.UP)
@@ -377,17 +377,17 @@ func _check_placing() -> void:
 	await _key(KEY_E)
 	var panel: Control = _ui.get_craft_panel()
 	_check(_ui.is_craft_panel_open() and panel.is_at_table(), "E abre a bancada")
-	_check(panel.get_recipe_ids() == HAND + TABLE_ONLY, "nela aparecem os baus de minerio")
+	_check(panel.get_recipe_ids() == HAND + TABLE_ONLY, "nela aparecem os baús de minério")
 	_inventory.add_item(ItemData.WOOD, 5)
 	_inventory.add_item(ItemData.COPPER_ORE, 5)
-	_check(panel.craft(&"chest_copper")["performed"], "com 5 cobres e 5 madeiras sai o bau de cobre")
+	_check(panel.craft(&"chest_copper")["performed"], "com 5 cobres e 5 madeiras sai o baú de cobre")
 	await _key(KEY_E)
 	_check(not _ui.is_panel_open(), "E fecha a bancada")
 	var broken: Array[StringName] = []
 	for id: StringName in PlaceableCatalog.ids():
 		if PlaceableCatalog.texture(id) == null or ItemData.icon(id) == null or not ItemData.has_item(id):
 			broken.append(id)
-	_check(PlaceableCatalog.ids().size() == 11 and broken.is_empty(), "5 baus, 5 bancadas e a semente no catalogo %s" % [broken])
+	_check(PlaceableCatalog.ids().size() == 11 and broken.is_empty(), "5 baús, 5 bancadas e a semente no catálogo %s" % [broken])
 
 
 func _check_sizes() -> void:
@@ -402,13 +402,13 @@ func _check_sizes() -> void:
 		# O bau fechado cabe na casa; aberto, a tampa sobe 3 px.
 		if cells != (Vector2i(1, 1) if chest else Vector2i(2, 1)) or art.x != cells.x * 16 or art.y > (17 if chest else 16):
 			wrong.append(id)
-	_check(wrong.is_empty(), "todo bau ocupa 1x1 e toda bancada 2x1 na grade %s" % [wrong])
+	_check(wrong.is_empty(), "todo baú ocupa 1x1 e toda bancada 2x1 na grade %s" % [wrong])
 
 
 func _check_grid(shown: bool, where: String) -> void:
 	await _physics(3)
 	var grid := _placer.get_grid()
-	_check((grid != null and grid.is_visible_in_tree()) == shown, "%s a grade %s" % [where, "aparece" if shown else "nao aparece"])
+	_check((grid != null and grid.is_visible_in_tree()) == shown, "%s a grade %s" % [where, "aparece" if shown else "não aparece"])
 
 
 func _check_saplings() -> void:
@@ -418,13 +418,13 @@ func _check_saplings() -> void:
 	_select(PlaceableCatalog.TREE_SEED)
 	await _stand(Vector2(150, 120), Vector2.LEFT)
 	_main.call("use_tool")
-	_check(_inventory.get_count(PlaceableCatalog.TREE_SEED) == 2, "dentro de casa a semente nao e' plantada")
+	_check(_inventory.get_count(PlaceableCatalog.TREE_SEED) == 2, "dentro de casa a semente não é plantada")
 	_regions.change_region(RegionCatalog.FARM_ID, &"default")
 	await _physics(3)
 	var farm := _regions.get_current_instance() as RegionBase
 	var spot := _free_spot(farm)
 	await _stand(spot, Vector2.DOWN)
-	await _check_grid(true, "na fazenda, com a semente na mao,")
+	await _check_grid(true, "na fazenda, com a semente na mão,")
 	_check(not _placer.get_grid().get_marks().values().has(true) or _placer.get_ghost().position.distance_to(spot) <= PlaceablePlacer.REACH,
 		"longe do jogador a casa fica vermelha")
 	var sapling := _main.call("use_tool").get("placed") as Sapling
@@ -432,7 +432,7 @@ func _check_saplings() -> void:
 	if sapling == null:
 		return
 	var at := sapling.global_position
-	_check(sapling.get_stage() == 0, "comeca como um brotinho")
+	_check(sapling.get_stage() == 0, "começa como um brotinho")
 	await _main.call("sleep")
 	_check(sapling.get_stage() == 1, "depois de uma noite cresce")
 	for i in GATHERING.sapling_days - 1:
@@ -442,7 +442,7 @@ func _check_saplings() -> void:
 	for child in farm.get_entities().get_children():
 		if Gathering.kind_of(child) == Gathering.KIND_WOOD and (child as Node2D).global_position == at:
 			tree = child
-	_check(tree != null and not is_instance_valid(sapling), "em %d noites vira uma arvore que da' para cortar" % GATHERING.sapling_days)
+	_check(tree != null and not is_instance_valid(sapling), "em %d noites vira uma árvore que dá para cortar" % GATHERING.sapling_days)
 
 
 # ------------------------------------------------------------------ apoio

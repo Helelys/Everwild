@@ -30,7 +30,7 @@ func _run() -> void:
 	var farm := _regions.get_current_instance() as Node2D
 	var farm_gate := farm.get_node("Entities/ExitToForest") as Node2D
 	await _face_and_wait(farm_gate.global_position + Vector2(-20, -14), Vector2.RIGHT, 60)
-	print("Regiao inicial: ", _regions.get_current_region_id(), " | jogador=", _player.global_position,
+	print("Região inicial: ", _regions.get_current_region_id(), " | jogador=", _player.global_position,
 		" | camera=", _camera.get_screen_center_position())
 	await _capture("stage4_01_farm_gate.png")
 
@@ -38,7 +38,7 @@ func _run() -> void:
 	await _press_interact()
 	await _wait_frames(45)
 	var forest := _regions.get_current_instance() as Node2D
-	print("Apos E na porteira: regiao=", _regions.get_current_region_id(), " | jogador=", _player.global_position)
+	print("Após E na porteira: regiao=", _regions.get_current_region_id(), " | jogador=", _player.global_position)
 	await _capture("stage4_02_forest_entry.png")
 
 	# Visao geral do mapa da floresta (camera temporariamente afastada).
@@ -72,7 +72,7 @@ func _run() -> void:
 	await _capture("stage4_07_forest_gate_prompt.png")
 	await _press_interact()
 	await _wait_frames(40)
-	print("Apos E na porteira da floresta: regiao=", _regions.get_current_region_id(),
+	print("Após E na porteira da floresta: regiao=", _regions.get_current_region_id(),
 		" | jogador=", _player.global_position)
 	await _capture("stage4_08_back_to_farm.png")
 	quit(0)

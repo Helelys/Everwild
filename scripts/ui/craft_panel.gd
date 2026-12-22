@@ -15,8 +15,8 @@ const ROW_HEIGHT := 34
 const LIST_RECT := Rect2(10, 24, 248, 166)
 const BUTTON_SIZE := Vector2(48, 18)
 const COST_WIDTH := 48
-const HAND_HINT := "Na bancada de trabalho ha' mais receitas."
-const TABLE_HINT := "Baus de minerio so' podem ser feitos aqui."
+const HAND_HINT := "Na bancada de trabalho há mais receitas."
+const TABLE_HINT := "Baús de minério só podem ser feitos aqui."
 
 signal tab_requested(tab: StringName)
 ## Resultado de um craft (a mensagem tambem aparece no rodape).

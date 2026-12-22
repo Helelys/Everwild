@@ -76,13 +76,13 @@ func resolve_reward(monster_id: StringName, inventory: SoulInventory = null, lev
 	var result: Dictionary = {}
 	if roll >= float(chance):
 		result = _make_result(monster_id, monster.display_name, false, RESULT_NO_DROP, chance, roll,
-			"%s nao deixou nenhum rubi." % monster.display_name, null, bag)
+			"%s não deixou nenhum rubi." % monster.display_name, null, bag)
 	elif bag.has_soul(monster_id):
 		result = _make_result(monster_id, monster.display_name, false, RESULT_DUPLICATE, chance, roll,
-			"Voce ja guarda a alma de %s." % monster.display_name, null, bag)
+			"Você já guarda a alma de %s." % monster.display_name, null, bag)
 	elif bag.is_full():
 		result = _make_result(monster_id, monster.display_name, false, RESULT_FULL, chance, roll,
-			"Bau de almas cheio (%d/%d): o rubi de %s se desfez." % [bag.count(), bag.get_capacity(), monster.display_name],
+			"Baú de almas cheio (%d/%d): o rubi de %s se desfez." % [bag.count(), bag.get_capacity(), monster.display_name],
 			null, bag)
 	else:
 		var had_space: bool = bag.add_soul(monster_id)

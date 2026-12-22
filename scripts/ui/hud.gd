@@ -90,7 +90,7 @@ func _build_quest_plate() -> void:
 	add_child(_quest_plate)
 	var title := Label.new()
 	title.name = "QuestTitle"
-	title.text = "Missao"
+	title.text = "Missão"
 	title.position = Vector2(7, 3)
 	title.size = Vector2(QUEST_RECT.size.x - 14, 10)
 	title.add_theme_font_size_override("font_size", 7)

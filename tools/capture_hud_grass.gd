@@ -45,7 +45,7 @@ func _run() -> void:
 	var camera := player.get_node_or_null("Camera2D") as Camera2D
 	if camera != null:
 		camera.reset_smoothing()
-	hud.show_notice("Vitoria! +12 moedas e 1 alma de Zarveth")
+	hud.show_notice("Vitória! +12 moedas e 1 alma de Zarveth")
 	await _physics(6)
 	await _capture("hud_forest")
 	if camera != null:

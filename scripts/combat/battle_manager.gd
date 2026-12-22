@@ -116,16 +116,16 @@ func start(player: BattleMonster, opponent: BattleMonster) -> bool:
 	_outcome = Outcome.ONGOING
 	_turn_count = 0
 	_log.clear()
-	_add_message("Batalha iniciada: %s (jogador) x %s (adversario)." % [_player.display_name, _opponent.display_name])
+	_add_message("Batalha iniciada: %s (jogador) x %s (adversário)." % [_player.display_name, _opponent.display_name])
 	if _player.speed >= _opponent.speed:
 		_current_side = SIDE_PLAYER
 		if _player.speed == _opponent.speed:
-			_add_message("Empate de velocidade (%d): %s comeca." % [_player.speed, _player.display_name])
+			_add_message("Empate de velocidade (%d): %s começa." % [_player.speed, _player.display_name])
 		else:
-			_add_message("%s comeca (velocidade %d contra %d)." % [_player.display_name, _player.speed, _opponent.speed])
+			_add_message("%s começa (velocidade %d contra %d)." % [_player.display_name, _player.speed, _opponent.speed])
 	else:
 		_current_side = SIDE_OPPONENT
-		_add_message("%s comeca (velocidade %d contra %d)." % [_opponent.display_name, _opponent.speed, _player.speed])
+		_add_message("%s começa (velocidade %d contra %d)." % [_opponent.display_name, _opponent.speed, _player.speed])
 	turn_changed.emit(_get_side_monster(_current_side))
 	return true
 
@@ -225,13 +225,13 @@ func player_defend() -> Dictionary:
 ## turno. Recusa com a vida cheia (o item nao deve ser gasto a toa).
 func player_use_item(item_name: String, heal: int) -> Dictionary:
 	if _outcome != Outcome.ONGOING:
-		return _fail(SIDE_PLAYER, ACTION_ITEM, &"battle_over", "A batalha ja terminou.")
+		return _fail(SIDE_PLAYER, ACTION_ITEM, &"battle_over", "A batalha já terminou.")
 	if _current_side != SIDE_PLAYER:
-		return _fail(SIDE_PLAYER, ACTION_ITEM, &"not_your_turn", "Nao e' o turno do jogador.")
+		return _fail(SIDE_PLAYER, ACTION_ITEM, &"not_your_turn", "Não é o turno do jogador.")
 	if _player == null or _player.is_defeated():
-		return _fail(SIDE_PLAYER, ACTION_ITEM, &"invalid_state", "Estado da batalha invalido.")
+		return _fail(SIDE_PLAYER, ACTION_ITEM, &"invalid_state", "Estado da batalha inválido.")
 	if heal <= 0 or _player.hp >= _player.max_hp:
-		return _fail(SIDE_PLAYER, ACTION_ITEM, &"no_effect", "%s ja esta com a vida cheia." % _player.display_name)
+		return _fail(SIDE_PLAYER, ACTION_ITEM, &"no_effect", "%s já está com a vida cheia." % _player.display_name)
 	var before: int = _player.hp
 	_player.hp = mini(_player.max_hp, _player.hp + heal)
 	var healed: int = _player.hp - before
@@ -268,11 +268,11 @@ func player_use_item(item_name: String, heal: int) -> Dictionary:
 ## sem XP); falhando, o turno passa para o adversario.
 func player_flee() -> Dictionary:
 	if _outcome != Outcome.ONGOING:
-		return _fail(SIDE_PLAYER, ACTION_FLEE, &"battle_over", "A batalha ja terminou.")
+		return _fail(SIDE_PLAYER, ACTION_FLEE, &"battle_over", "A batalha já terminou.")
 	if _current_side != SIDE_PLAYER:
-		return _fail(SIDE_PLAYER, ACTION_FLEE, &"not_your_turn", "Nao e' o turno do jogador.")
+		return _fail(SIDE_PLAYER, ACTION_FLEE, &"not_your_turn", "Não é o turno do jogador.")
 	if _player == null or _opponent == null or _player.is_defeated():
-		return _fail(SIDE_PLAYER, ACTION_FLEE, &"invalid_state", "Estado da batalha invalido.")
+		return _fail(SIDE_PLAYER, ACTION_FLEE, &"invalid_state", "Estado da batalha inválido.")
 	var messages: Array[String] = []
 	_tick_fortify(_player, messages)
 	var chance := flee_chance(_player, _opponent)
@@ -281,7 +281,7 @@ func player_flee() -> Dictionary:
 		_outcome = Outcome.FLED
 		messages.append("%s fugiu da batalha!" % _player.display_name)
 	else:
-		messages.append("%s tentou fugir, mas nao conseguiu!" % _player.display_name)
+		messages.append("%s tentou fugir, mas não conseguiu!" % _player.display_name)
 		_current_side = SIDE_OPPONENT
 	_turn_count += 1
 	_player.last_action = ACTION_FLEE
@@ -312,9 +312,9 @@ func player_flee() -> Dictionary:
 ## Turno automatico do adversario (acao escolhida por BattleAI).
 func enemy_take_turn() -> Dictionary:
 	if _outcome != Outcome.ONGOING:
-		return _fail(SIDE_OPPONENT, &"", &"battle_over", "A batalha ja terminou.")
+		return _fail(SIDE_OPPONENT, &"", &"battle_over", "A batalha já terminou.")
 	if _current_side != SIDE_OPPONENT:
-		return _fail(SIDE_OPPONENT, &"", &"not_your_turn", "Nao e' o turno do adversario.")
+		return _fail(SIDE_OPPONENT, &"", &"not_your_turn", "Não é o turno do adversário.")
 	var action: StringName = BattleAI.choose_action(_opponent, _player)
 	if action == ACTION_ATTACK:
 		return perform_move(SIDE_OPPONENT, BattleAI.choose_move(_opponent, _player))
@@ -325,13 +325,13 @@ func enemy_take_turn() -> Dictionary:
 ## Devolve um dicionario com o resultado (performed, action, damage, messages...).
 func perform_action(side: StringName, action: StringName) -> Dictionary:
 	if _outcome != Outcome.ONGOING:
-		return _fail(side, action, &"battle_over", "A batalha ja terminou.")
+		return _fail(side, action, &"battle_over", "A batalha já terminou.")
 	if side != SIDE_PLAYER and side != SIDE_OPPONENT:
-		return _fail(side, action, &"invalid_side", "Lado invalido.")
+		return _fail(side, action, &"invalid_side", "Lado inválido.")
 	if side != _current_side:
-		return _fail(side, action, &"not_your_turn", "Nao e' o turno deste monstro.")
+		return _fail(side, action, &"not_your_turn", "Não é o turno deste monstro.")
 	if action != ACTION_ATTACK and action != ACTION_DEFEND:
-		return _fail(side, action, &"invalid_action", "Acao invalida.")
+		return _fail(side, action, &"invalid_action", "Ação inválida.")
 	if action == ACTION_ATTACK:
 		# "Atacar" sem escolher: o ataque basico (Investida, se ele souber).
 		return perform_move(side, _basic_move(_get_side_monster(side)))
@@ -341,11 +341,11 @@ func perform_action(side: StringName, action: StringName) -> Dictionary:
 ## Usa um ataque do Lumon do lado informado (precisa ser um que ele conhece).
 func perform_move(side: StringName, move_id: StringName) -> Dictionary:
 	if _outcome != Outcome.ONGOING:
-		return _fail(side, ACTION_ATTACK, &"battle_over", "A batalha ja terminou.")
+		return _fail(side, ACTION_ATTACK, &"battle_over", "A batalha já terminou.")
 	if side != SIDE_PLAYER and side != SIDE_OPPONENT:
-		return _fail(side, ACTION_ATTACK, &"invalid_side", "Lado invalido.")
+		return _fail(side, ACTION_ATTACK, &"invalid_side", "Lado inválido.")
 	if side != _current_side:
-		return _fail(side, ACTION_ATTACK, &"not_your_turn", "Nao e' o turno deste Lumon.")
+		return _fail(side, ACTION_ATTACK, &"not_your_turn", "Não é o turno deste Lumon.")
 	var user: BattleMonster = _get_side_monster(side)
 	if user == null or not MoveCatalog.has_move(move_id) \
 			or (not user.moves.is_empty() and not user.moves.has(move_id)):
@@ -367,7 +367,7 @@ func _resolve(side: StringName, action: StringName, move_id: StringName) -> Dict
 	var actor: BattleMonster = _get_side_monster(side)
 	var target: BattleMonster = _get_side_monster(_other_side(side))
 	if actor == null or target == null or actor.is_defeated() or target.is_defeated():
-		return _fail(side, action, &"invalid_state", "Estado da batalha invalido.")
+		return _fail(side, action, &"invalid_state", "Estado da batalha inválido.")
 
 	var messages: Array[String] = []
 	var damage: int = 0
@@ -395,22 +395,23 @@ func _resolve(side: StringName, action: StringName, move_id: StringName) -> Dict
 		var note := LumonProgression.effectiveness_text(multiplier)
 		if note != "":
 			messages.append(note)
+		_check_enrage(target, messages)
 	elif action == ACTION_MOVE:
 		healed = _apply_status(actor, target, move_id, messages)
 	else:
 		# Defender apenas ativa o efeito (nao cura e nao acumula).
 		actor.start_defending()
 		if actor_had_defense:
-			messages.append("%s continua se defendendo (o efeito nao acumula)." % actor.display_name)
+			messages.append("%s continua se defendendo (o efeito não acumula)." % actor.display_name)
 		else:
-			messages.append("%s esta se defendendo: o proximo dano recebido sera reduzido em 50%%." % actor.display_name)
+			messages.append("%s está se defendendo: o próximo dano recebido será reduzido em 50%%." % actor.display_name)
 
 	if target.is_defeated():
 		# Fim imediato: o turno nao passa para o derrotado.
 		_outcome = Outcome.PLAYER_VICTORY if side == SIDE_PLAYER else Outcome.PLAYER_DEFEAT
 		messages.append("%s foi derrotado!" % target.display_name)
 		if _outcome == Outcome.PLAYER_VICTORY:
-			messages.append("Vitoria! %s venceu a batalha." % actor.display_name)
+			messages.append("Vitória! %s venceu a batalha." % actor.display_name)
 		else:
 			messages.append("Derrota... %s venceu a batalha." % actor.display_name)
 	else:
@@ -447,6 +448,18 @@ func _resolve(side: StringName, action: StringName, move_id: StringName) -> Dict
 	return result
 
 
+## Furia do chefe: na primeira vez que a vida cai ate' `enrage_at`, ataque e
+## defesa sobem um estagio (com aviso no registro da batalha).
+func _check_enrage(monster: BattleMonster, messages: Array[String]) -> void:
+	if monster.enrage_at <= 0.0 or monster.enraged or monster.is_defeated() \
+			or monster.get_hp_ratio() > monster.enrage_at:
+		return
+	monster.enraged = true
+	monster.attack_stage = mini(2, monster.attack_stage + 1)
+	monster.defense_stage = mini(2, monster.defense_stage + 1)
+	messages.append("%s se enfurece! A força das marés aumenta!" % monster.display_name)
+
+
 ## Ataques de status. Devolve a vida curada (0 nos outros).
 func _apply_status(actor: BattleMonster, target: BattleMonster, move_id: StringName, messages: Array[String]) -> int:
 	var move_name := MoveCatalog.move_name(move_id)
@@ -458,11 +471,11 @@ func _apply_status(actor: BattleMonster, target: BattleMonster, move_id: StringN
 			if actor.hp > before:
 				messages.append("%s usa %s e recupera %d de vida." % [actor.display_name, move_name, actor.hp - before])
 			else:
-				messages.append("%s usa %s, mas a vida ja esta cheia." % [actor.display_name, move_name])
+				messages.append("%s usa %s, mas a vida já está cheia." % [actor.display_name, move_name])
 			return actor.hp - before
 		MoveCatalog.Kind.GUARD:
 			if actor.defense_stage >= 2:
-				messages.append("%s usa %s, mas a defesa nao sobe mais." % [actor.display_name, move_name])
+				messages.append("%s usa %s, mas a defesa não sobe mais." % [actor.display_name, move_name])
 			else:
 				actor.defense_stage += 1
 				messages.append("%s usa %s: a defesa subiu!" % [actor.display_name, move_name])
@@ -477,7 +490,7 @@ func _apply_status(actor: BattleMonster, target: BattleMonster, move_id: StringN
 					actor.fortify_turns])
 		MoveCatalog.Kind.WEAKEN:
 			if target.attack_stage <= -2:
-				messages.append("%s usa %s, mas o ataque de %s nao cai mais." % [actor.display_name, move_name, target.display_name])
+				messages.append("%s usa %s, mas o ataque de %s não cai mais." % [actor.display_name, move_name, target.display_name])
 			else:
 				target.attack_stage -= 1
 				messages.append("%s usa %s: o ataque de %s caiu!" % [actor.display_name, move_name, target.display_name])

@@ -62,7 +62,7 @@ func _forest(args: PackedStringArray) -> void:
 			patch[Vector2i(c)] = true
 		var tall := GrassOverlay.build_tall_image(size, patch, FOREST_SEED)
 		tall.save_png(ProjectSettings.globalize_path(GrassOverlay.TALL_PNG))
-		print("Gerado: ", GrassOverlay.TALL_PNG, " (", patch.size(), " celulas de capim alto)")
+		print("Gerado: ", GrassOverlay.TALL_PNG, " (", patch.size(), " células de capim alto)")
 	if args.has("scenes"):
 		GrassOverlay.apply_forest(root, size, cells, FOREST_SEED)
 		var packed := PackedScene.new()

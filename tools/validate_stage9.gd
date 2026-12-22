@@ -22,7 +22,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	print("=== Validacao da Etapa 9 (opcoes) ===")
+	print("=== Validação da Etapa 9 (opções) ===")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_PATH))
 	await _check_settings_unit()
 	await _check_menu()
@@ -52,14 +52,14 @@ func _new_settings() -> GameSettings:
 func _check_settings_unit() -> void:
 	var settings := _new_settings()
 	await process_frame
-	_check(settings.get_value(&"window_mode") == GameSettings.WINDOWED, "padrao: modo janela")
-	_check(settings.get_value(&"resolution") == GameSettings.DEFAULT_RESOLUTION, "padrao: 1280x720")
+	_check(settings.get_value(&"window_mode") == GameSettings.WINDOWED, "padrão: modo janela")
+	_check(settings.get_value(&"resolution") == GameSettings.DEFAULT_RESOLUTION, "padrão: 1280x720")
 	_check(settings.get_value(&"vsync") == true and settings.get_value(&"pixel_perfect") == true,
-		"padrao: VSync e pixels perfeitos ligados")
+		"padrão: VSync e pixels perfeitos ligados")
 	_check(settings.get_value(&"show_hints") == true and settings.get_value(&"show_fps") == false,
-		"padrao: dicas ligadas, FPS desligado")
+		"padrão: dicas ligadas, FPS desligado")
 	_check(settings.keys_in("video").size() == 5 and settings.keys_in("audio").size() == 3
-		and settings.keys_in("game").size() == 2, "5 opcoes de video, 3 de audio, 2 de jogo")
+		and settings.keys_in("game").size() == 2, "5 opções de vídeo, 3 de áudio, 2 de jogo")
 
 	settings.set_value(&"max_fps", 60)
 	_check(Engine.max_fps == 60, "limite de FPS aplicado (60)")
@@ -71,13 +71,13 @@ func _check_settings_unit() -> void:
 	_check(bus >= 0 and is_equal_approx(AudioServer.get_bus_volume_db(bus), linear_to_db(0.5)),
 		"volume dos efeitos aplicado no barramento SFX")
 	settings.set_value(&"max_fps", 999)
-	_check(settings.get_value(&"max_fps") == 0, "escolha invalida volta ao padrao (sem limite)")
+	_check(settings.get_value(&"max_fps") == 0, "escolha inválida volta ao padrão (sem limite)")
 	settings.set_value(&"max_fps", 120)
 
 	var reread := GameSettings.new()
 	reread.load_from(TEST_PATH)
 	_check(reread.get_value(&"window_mode") == GameSettings.FULLSCREEN and reread.get_value(&"max_fps") == 120
-		and is_equal_approx(float(reread.get_value(&"sfx_volume")), 0.5), "opcoes gravadas e relidas do arquivo")
+		and is_equal_approx(float(reread.get_value(&"sfx_volume")), 0.5), "opções gravadas e relidas do arquivo")
 	reread.free()
 
 	settings.cycle(&"window_mode", 1)
@@ -85,7 +85,7 @@ func _check_settings_unit() -> void:
 	settings.cycle(&"window_mode", 1)
 	_check(settings.get_value(&"window_mode") == GameSettings.WINDOWED, "ciclo: volta para janela no fim")
 	settings.cycle(&"window_mode", -1)
-	_check(settings.get_value(&"window_mode") == GameSettings.EXCLUSIVE, "ciclo para tras: janela -> exclusiva")
+	_check(settings.get_value(&"window_mode") == GameSettings.EXCLUSIVE, "ciclo para trás: janela -> exclusiva")
 	settings.cycle(&"show_fps", 1)
 	_check(settings.get_value(&"show_fps") == true and settings.value_label(&"show_fps") == "Ligado",
 		"liga/desliga troca e mostra 'Ligado'")
@@ -93,13 +93,13 @@ func _check_settings_unit() -> void:
 
 	var sizes: Array = settings.resolution_choices()
 	_check(sizes == ["640x360", "1280x720", "1920x1080"],
-		"resolucoes: 640x360, 1280x720 e 1920x1080 (maximo)")
+		"resoluções: 640x360, 1280x720 e 1920x1080 (máximo)")
 	_check(GameSettings.parse_resolution("1920x1080") == Vector2i(1920, 1080)
-		and GameSettings.parse_resolution("abc") == Vector2i(1280, 720), "leitura de resolucao com padrao")
+		and GameSettings.parse_resolution("abc") == Vector2i(1280, 720), "leitura de resolução com padrão")
 
 	settings.reset_defaults()
 	_check(settings.get_value(&"window_mode") == GameSettings.WINDOWED and settings.get_value(&"max_fps") == 0
-		and settings.get_value(&"show_fps") == false, "restaurar padroes")
+		and settings.get_value(&"show_fps") == false, "restaurar padrões")
 	settings.queue_free()
 	await process_frame
 
@@ -113,29 +113,29 @@ func _check_menu() -> void:
 	options_button.emit_signal("pressed")
 	await process_frame
 	var options: OptionsMenu = menu.get_options_menu()
-	_check(options != null and options.visible and menu.is_options_open(), "'Opcoes' abre a tela de opcoes")
-	_check(not (menu.get_node("Center") as Control).visible, "menu principal escondido com as opcoes abertas")
+	_check(options != null and options.visible and menu.is_options_open(), "'Opcoes' abre a tela de opções")
+	_check(not (menu.get_node("Center") as Control).visible, "menu principal escondido com as opções abertas")
 	var settings := GameSettings.instance(menu)
 	if settings == null:
-		_check(options.get_node_or_null("Center/Panel") != null, "tela de opcoes montada (sem autoload)")
+		_check(options.get_node_or_null("Center/Panel") != null, "tela de opções montada (sem autoload)")
 	else:
 		for section in ["video", "audio", "game"]:
 			options.open(section)
 			await process_frame
 			var rows := options.find_child("Rows", true, false) as VBoxContainer
 			_check(rows != null and rows.get_child_count() == settings.keys_in(section).size(),
-				"aba %s mostra %d opcoes" % [section, settings.keys_in(section).size()])
-		_check(options.get_control(&"show_fps") is Button, "liga/desliga e' um botao de escolha")
+				"aba %s mostra %d opções" % [section, settings.keys_in(section).size()])
+		_check(options.get_control(&"show_fps") is Button, "liga/desliga é um botão de escolha")
 		options.open("audio")
 		await process_frame
-		_check(options.get_control(&"music_volume") is HSlider, "volume e' um controle deslizante")
+		_check(options.get_control(&"music_volume") is HSlider, "volume é um controle deslizante")
 	var esc := InputEventAction.new()
 	esc.action = &"ui_cancel"
 	esc.pressed = true
 	Input.parse_input_event(esc)
 	await process_frame
 	await process_frame
-	_check(not menu.is_options_open(), "Esc fecha a tela de opcoes")
+	_check(not menu.is_options_open(), "Esc fecha a tela de opções")
 	_check((menu.get_node("Center") as Control).visible and options_button.has_focus(),
 		"menu volta com o foco em 'Opcoes'")
 	menu.queue_free()

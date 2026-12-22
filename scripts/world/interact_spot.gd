@@ -1,0 +1,77 @@
+class_name InteractSpot
+extends StaticBody2D
+## Objeto que faz algo ao ser usado (2026-12-22): o barco do pescador (vai e
+## volta da gruta da ilha) e o pedestal do Thalassor. Perto dele, E (acao
+## "interact") ou o botao direito / F (acao "use_tool") emitem `used`; quem
+## decide o que acontece e' main.gd (_on_spot_used), pelo `kind`.
+
+## Pedido de uso (main.gd responde conforme `kind`).
+signal used(spot: InteractSpot)
+
+const GROUP: StringName = &"interact_spots"
+const ACTIONS: Array[StringName] = [&"interact", &"use_tool"]
+const PLAYER_GROUP: StringName = &"player"
+## Tipos usados por main.gd.
+const KIND_BOAT: StringName = &"boat"
+const KIND_ALTAR: StringName = &"altar"
+
+## O que e' (KIND_*).
+@export var kind: StringName = &""
+## Para onde leva (barco): regiao e ponto de chegada.
+@export var target_region: StringName = &""
+@export var target_spawn: StringName = &""
+## Distancia maxima (px) entre os pes do jogador e o pe' do objeto.
+@export var interact_range: float = 30.0
+## Desligado: sem o "E" e sem resposta (o barco antes da missao liberar).
+@export var enabled: bool = true
+
+var _player: Node2D
+var _prompt: Label
+
+
+func _ready() -> void:
+	add_to_group(GROUP)
+	_prompt = get_node_or_null(^"Prompt") as Label
+	_update_prompt()
+
+
+func _physics_process(_delta: float) -> void:
+	_update_prompt()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var pressed := false
+	for action in ACTIONS:
+		pressed = pressed or event.is_action_pressed(action)
+	if not pressed or not can_interact() or _npc_wants_talk():
+		return
+	use()
+	get_viewport().set_input_as_handled()
+
+
+## Mesma resposta da tecla (os testes chamam direto).
+func use() -> void:
+	used.emit(self)
+
+
+func can_interact() -> bool:
+	if not enabled:
+		return false
+	if _player == null or not is_instance_valid(_player):
+		_player = get_tree().get_first_node_in_group(PLAYER_GROUP) as Node2D
+	return _player != null and is_visible_in_tree() and _player.process_mode != Node.PROCESS_MODE_DISABLED \
+		and _player.global_position.distance_to(global_position) <= interact_range
+
+
+## Um morador ao alcance tem a vez: o E vai para a conversa, nao para o objeto.
+func _npc_wants_talk() -> bool:
+	for node in get_tree().get_nodes_in_group(Npc.GROUP):
+		var npc := node as Npc
+		if npc != null and npc.can_talk():
+			return true
+	return false
+
+
+func _update_prompt() -> void:
+	if _prompt != null:
+		_prompt.visible = can_interact() and not _npc_wants_talk()

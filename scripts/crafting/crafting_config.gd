@@ -40,7 +40,7 @@ func craft(inventory: Inventory, item_id: StringName, at_table: bool) -> Diction
 	if recipe.is_empty():
 		return {"performed": false, "message": "Receita desconhecida."}
 	if bool(recipe.get("table", false)) and not at_table:
-		return {"performed": false, "message": "Isso so' pode ser feito na bancada de trabalho."}
+		return {"performed": false, "message": "Isso só pode ser feito na bancada de trabalho."}
 	if not has_materials(inventory, recipe):
 		return {"performed": false, "message": "Faltam materiais."}
 	var cost: Dictionary = recipe["cost"]

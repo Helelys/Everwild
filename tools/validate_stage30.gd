@@ -37,14 +37,14 @@ func _check_config() -> void:
 	print("--- Regras ---")
 	GameState.reset_progress()
 	var config := HouseUpgrades.config()
-	_check(config != null and HouseUpgrades.max_level() == 2, "dois niveis de reforma alem da cabana")
-	_check(config.costs[1] == 0 and config.costs[2] > 0, "a primeira reforma e' de graca, a segunda custa moedas")
-	_check(HouseUpgrades.level() == 0 and HouseUpgrades.level_name(0) == "Cabana", "o jogo comeca na cabana")
-	_check(not HouseUpgrades.blocker(null).is_empty(), "sem carteira nao da' para reformar")
+	_check(config != null and HouseUpgrades.max_level() == 2, "dois níveis de reforma além da cabana")
+	_check(config.costs[1] == 0 and config.costs[2] > 0, "a primeira reforma é de graça, a segunda custa moedas")
+	_check(HouseUpgrades.level() == 0 and HouseUpgrades.level_name(0) == "Cabana", "o jogo começa na cabana")
+	_check(not HouseUpgrades.blocker(null).is_empty(), "sem carteira não dá para reformar")
 	GameState.set_house_level(2)
 	GameState.reset_progress()
-	_check(HouseUpgrades.level() == 0, "comecar de novo volta para a cabana")
-	_check(RegionCatalog.TOWN_INTERIORS.has(RegionCatalog.CARPENTRY_ID), "marcenaria no catalogo de regioes")
+	_check(HouseUpgrades.level() == 0, "começar de novo volta para a cabana")
+	_check(RegionCatalog.TOWN_INTERIORS.has(RegionCatalog.CARPENTRY_ID), "marcenaria no catálogo de regiões")
 
 
 func _check_game() -> void:
@@ -66,14 +66,14 @@ func _check_game() -> void:
 	var shop := town.find_child("Carpentry", true, false)
 	var door := shop.get_node_or_null("Door") if shop != null else null
 	_check(door != null and door.get("target_region") == RegionCatalog.CARPENTRY_ID, "marcenaria na vila, com a porta para dentro")
-	_check(town.find_child("from_carpentry", true, false) != null, "saida da marcenaria na rua")
+	_check(town.find_child("from_carpentry", true, false) != null, "saída da marcenaria na rua")
 
 	# Fachada na fazenda.
 	_regions.change_region(RegionCatalog.FARM_ID, &"from_cabin")
 	await _wait_physics(3)
 	var farm := _regions.get_current_instance()
 	var house := farm.find_child("Cabin", true, false) as HouseExterior
-	_check(house != null and house.get_shown_level() == 0, "na fazenda a casa comeca como cabana")
+	_check(house != null and house.get_shown_level() == 0, "na fazenda a casa começa como cabana")
 	var start_box := ((house.get_node("CollisionShape2D") as CollisionShape2D).shape as RectangleShape2D).size
 
 	# Interior na cabana: so' a sala.
@@ -81,16 +81,16 @@ func _check_game() -> void:
 	await _wait_physics(3)
 	var cabin := _regions.get_current_instance() as CabinInterior
 	_check(cabin != null and cabin.get_extra_areas().is_empty() and not cabin.is_wing_open("Bedroom"),
-		"a cabana comeca so' com a sala")
+		"a cabana começa só com a sala")
 	var room_width := cabin.get_map_rect().size.x
-	_check(_is_wall(cabin, Vector2(264, 112)), "sem reforma a parede da direita esta' fechada")
+	_check(_is_wall(cabin, Vector2(264, 112)), "sem reforma a parede da direita está fechada")
 
 	# Conversa com a marceneira.
 	_regions.change_region(RegionCatalog.CARPENTRY_ID, &"from_town")
 	await _wait_physics(3)
 	var workshop := _regions.get_current_instance()
 	var dalva := workshop.find_child("Npc_Dalva", true, false) as Npc
-	_check(dalva != null and dalva.service == Npc.SERVICE_CARPENTER, "a Dalva esta' na marcenaria e faz reformas")
+	_check(dalva != null and dalva.service == Npc.SERVICE_CARPENTER, "a Dalva está na marcenaria e faz reformas")
 	_main.set("_talking_npc", dalva)
 	_main.call("_on_dialog_finished")
 	await process_frame
@@ -99,24 +99,24 @@ func _check_game() -> void:
 	var coins := economy.get_coins()
 	var first: Dictionary = panel.call("upgrade")
 	_check(first["performed"] and HouseUpgrades.level() == 1 and economy.get_coins() == coins,
-		"primeira reforma: de graca e pronta na hora (%s)" % first["message"])
+		"primeira reforma: de graça e pronta na hora (%s)" % first["message"])
 	panel.call("close")
 
 	# Nivel 1: fachada nova e quarto.
-	_check(house.get_shown_level() == 1, "a fachada na fazenda virou a casa do nivel 1")
+	_check(house.get_shown_level() == 1, "a fachada na fazenda virou a casa do nível 1")
 	var box := ((house.get_node("CollisionShape2D") as CollisionShape2D).shape as RectangleShape2D).size
 	_check(box.x > start_box.x, "a casa ocupa mais espaco (%d -> %d px)" % [start_box.x, box.x])
 	_regions.change_region(RegionCatalog.CABIN_ID, &"from_farm")
 	await _wait_physics(3)
-	_check(cabin.is_wing_open("Bedroom") and not cabin.is_wing_open("Kitchen"), "nivel 1 abre o quarto")
-	_check(cabin.get_map_rect().size.x > room_width, "a casa ficou maior por dentro (camera ate' o quarto)")
+	_check(cabin.is_wing_open("Bedroom") and not cabin.is_wing_open("Kitchen"), "nível 1 abre o quarto")
+	_check(cabin.get_map_rect().size.x > room_width, "a casa ficou maior por dentro (câmera até o quarto)")
 	var bedroom := cabin.get_wing_center("Bedroom")
-	_check(not _is_wall(cabin, Vector2(264, 112)) and not _is_wall(cabin, bedroom), "o corredor e o quarto sao andaveis")
+	_check(not _is_wall(cabin, Vector2(264, 112)) and not _is_wall(cabin, bedroom), "o corredor e o quarto são andaveis")
 	_check(_is_wall(cabin, Vector2(272, 64)) and _is_wall(cabin, Vector2(456, 112)), "o quarto tem paredes")
-	_check(FurniturePlacer.in_home(cabin, Rect2(bedroom, Vector2(16, 16))), "da' para arrumar moveis no quarto")
-	_check(not FurniturePlacer.in_home(cabin, Rect2(240, 104, 16, 16)), "a frente do corredor fica livre de moveis")
+	_check(FurniturePlacer.in_home(cabin, Rect2(bedroom, Vector2(16, 16))), "dá para arrumar móveis no quarto")
+	_check(not FurniturePlacer.in_home(cabin, Rect2(240, 104, 16, 16)), "a frente do corredor fica livre de móveis")
 	_check(not FurniturePlacer.in_home(cabin, Rect2(cabin.get_wing_center("Kitchen"), Vector2(16, 16))),
-		"a cozinha ainda nao existe")
+		"a cozinha ainda não existe")
 	_check(cabin.find_child("Wing_Bedroom_Wardrobe", true, false) != null, "o quarto vem com guarda-roupa")
 
 	# Nivel 2: paga e abre a cozinha.
@@ -126,40 +126,40 @@ func _check_game() -> void:
 	_check(second["performed"] and economy.get_coins() == coins - HouseUpgrades.config().costs[2],
 		"segunda reforma cobra %d moedas" % HouseUpgrades.config().costs[2])
 	await _wait_physics(2)
-	_check(cabin.is_wing_open("Kitchen") and cabin.get_extra_areas().size() == 2, "nivel 2 abre a cozinha")
+	_check(cabin.is_wing_open("Kitchen") and cabin.get_extra_areas().size() == 2, "nível 2 abre a cozinha")
 	_check(not _is_wall(cabin, Vector2(56, 112)) and not _is_wall(cabin, cabin.get_wing_center("Kitchen")),
-		"o corredor da cozinha e' andavel")
-	_check(house.get_shown_level() == 2, "a fachada virou o casarao")
-	_check(HouseUpgrades.is_maxed() and not HouseUpgrades.blocker(economy).is_empty(), "nao ha' reforma depois do casarao")
+		"o corredor da cozinha é andavel")
+	_check(house.get_shown_level() == 2, "a fachada virou o casarão")
+	_check(HouseUpgrades.is_maxed() and not HouseUpgrades.blocker(economy).is_empty(), "não há reforma depois do casarão")
 
 	# Totem com o mouse.
 	print("--- Totem ---")
 	_inventory.add_item(ItemData.FARM_TOTEM, 1)
 	_main.call("_on_item_use_requested", ItemData.FARM_TOTEM)
 	var aim := _main.call("get_totem_aim") as TotemAim
-	_check(not aim.is_active(), "dentro de casa o totem nao entra na mira")
+	_check(not aim.is_active(), "dentro de casa o totem não entra na mira")
 	_regions.change_region(RegionCatalog.FARM_ID, &"from_cabin")
 	await _wait_physics(3)
 	_main.call("_on_item_use_requested", ItemData.FARM_TOTEM)
-	_check(aim.is_active() and aim.visible, "'Usar' o totem mostra a area no mouse")
+	_check(aim.is_active() and aim.visible, "'Usar' o totem mostra a área no mouse")
 	aim.aim_at(Vector2(FREE_CENTER * TILE) + Vector2(4, 4))
-	_check(aim.get_center() == FREE_CENTER and aim.get_reason().is_empty(), "num lugar livre a area fica verde")
+	_check(aim.get_center() == FREE_CENTER and aim.get_reason().is_empty(), "num lugar livre a área fica verde")
 	var placed := aim.confirm()
 	_check(placed["performed"] and not aim.is_active() and _inventory.get_count(ItemData.FARM_TOTEM) == 0,
 		"o clique finca o totem ali (%s)" % placed["message"])
 	var totem := placed.get("totem") as FarmTotem
 	_check(totem != null and totem.global_position == Vector2(FREE_CENTER * TILE) + Vector2(8, 8),
-		"o totem ficou no meio da area escolhida")
+		"o totem ficou no meio da área escolhida")
 	_inventory.add_item(ItemData.FARM_TOTEM, 1)
 	_main.call("_on_item_use_requested", ItemData.FARM_TOTEM)
 	aim.aim_at(Vector2((FREE_CENTER + Vector2i(1, 0)) * TILE))
-	_check(not aim.get_reason().is_empty(), "por cima de outro campo a area fica vermelha (%s)" % aim.get_reason())
-	_check(not aim.confirm()["performed"] and aim.is_active(), "clicar no vermelho nao finca")
+	_check(not aim.get_reason().is_empty(), "por cima de outro campo a área fica vermelha (%s)" % aim.get_reason())
+	_check(not aim.confirm()["performed"] and aim.is_active(), "clicar no vermelho não finca")
 	var cancel := InputEventMouseButton.new()
 	cancel.button_index = MOUSE_BUTTON_RIGHT
 	cancel.pressed = true
 	aim._unhandled_input(cancel)
-	_check(not aim.is_active() and _inventory.get_count(ItemData.FARM_TOTEM) == 1, "botao direito cancela e o totem fica")
+	_check(not aim.is_active() and _inventory.get_count(ItemData.FARM_TOTEM) == 1, "botão direito cancela e o totem fica")
 
 	_main.queue_free()
 	await process_frame

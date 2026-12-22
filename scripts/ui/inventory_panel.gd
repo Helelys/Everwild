@@ -149,7 +149,7 @@ func _build() -> void:
 	player.size = PLAYER_FRAME.size
 	player.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	portrait.add_child(player)
-	var you := BackpackUi.ink_label("PlayerName", "Voce", UiTheme.FONT_SIZE_SMALL)
+	var you := BackpackUi.ink_label("PlayerName", "Você", UiTheme.FONT_SIZE_SMALL)
 	you.position = Vector2(16, DIVIDER_Y + 63)
 	you.size = Vector2(40, 10)
 	you.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -182,7 +182,7 @@ func _build() -> void:
 	_detail_label.position = Vector2(70, DIVIDER_Y + 63)
 	_detail_label.size = Vector2(186, 10)
 	_frame.add_child(_detail_label)
-	_empty_label = BackpackUi.ink_label("EmptyLabel", "A mochila esta vazia.", UiTheme.FONT_SIZE_BODY,
+	_empty_label = BackpackUi.ink_label("EmptyLabel", "A mochila está vazia.", UiTheme.FONT_SIZE_BODY,
 		Palette.WOOD_SHADE)
 	_empty_label.position = _detail_label.position
 	_empty_label.size = _detail_label.size

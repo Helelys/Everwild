@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/coconut_palm.gd" id="1_4ug5y"]
+[ext_resource type="Texture2D" path="res://art/beach/palm_00.png" id="2_r0kuc"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_vhxpy"]
+size = Vector2(10, 6)
+
+[node name="Palm" type="StaticBody2D" unique_id=765765339]
+collision_mask = 0
+script = ExtResource("1_4ug5y")
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=988078545]
+texture = ExtResource("2_r0kuc")
+offset = Vector2(0, -30.5)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=494575211]
+position = Vector2(0, -2)
+shape = SubResource("RectangleShape2D_vhxpy")

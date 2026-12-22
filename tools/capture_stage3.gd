@@ -71,7 +71,7 @@ func _run() -> void:
 	_ui.get_node("SellPanel").confirm_sell(ItemData.CARROT)
 	await _wait_frames(3)
 	await _capture("stage3_05_after_sell.png")
-	print("Moedas apos venda: ", _economy.get_coins(), " | cenouras restantes: ",
+	print("Moedas após venda: ", _economy.get_coins(), " | cenouras restantes: ",
 		_inventory.get_count(ItemData.CARROT))
 	quit(0)
 

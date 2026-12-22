@@ -53,7 +53,7 @@ static func convert_for(out_path: String) -> Image:
 	for entry: Dictionary in TREES:
 		if entry["out"] == out_path:
 			return convert_tree(entry)
-	push_error("TreeArt: nenhuma arvore para %s" % out_path)
+	push_error("TreeArt: nenhuma árvore para %s" % out_path)
 	return null
 
 

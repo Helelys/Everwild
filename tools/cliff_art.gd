@@ -40,7 +40,8 @@ const CLOSED := Vector2i(1, 0)
 const MAPS := {
 	&"farm": {"size": Vector2i(60, 42), "west": CLOSED, "east": Vector2i(20, 23), "south": Vector2i(30, 33),
 		"north": Vector2i(30, 33), "seed": 11},
-	&"town": {"size": Vector2i(64, 46), "west": Vector2i(20, 23), "east": CLOSED, "south": CLOSED, "seed": 29},
+	# Passagem sul da cidade (2026-12-22): a estrada para a praia.
+	&"town": {"size": Vector2i(64, 46), "west": Vector2i(20, 23), "east": CLOSED, "south": Vector2i(30, 33), "seed": 29},
 	&"mountain": {"size": Vector2i(40, 52), "west": CLOSED, "east": CLOSED, "south": Vector2i(18, 21), "seed": 37,
 		"ridges": [
 			{"row": 37, "rows": 3, "open": Vector2i(28, 30)},

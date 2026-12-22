@@ -96,6 +96,8 @@ const PATHS: Array[Rect2i] = [
 	Rect2i(23, 15, 18, 13),
 	# Da praca para o sul e a rua de baixo.
 	Rect2i(31, 28, 2, 8), Rect2i(14, 36, 36, 2),
+	# Da rua de baixo ate' a passagem sul: a estrada da praia (2026-12-22).
+	Rect2i(31, 38, 2, 8),
 	# Ramais ate as portas.
 	Rect2i(8, 12, 2, 9), Rect2i(18, 15, 2, 6), Rect2i(31, 13, 2, 2), Rect2i(46, 14, 2, 7), Rect2i(55, 18, 2, 3),
 	Rect2i(48, 33, 2, 3),
@@ -144,6 +146,10 @@ const GARDENS: Array[Rect2i] = [Rect2i(3, 28, 11, 6), Rect2i(49, 27, 12, 6), Rec
 ## Saida de borda oeste (2026-12-20): faixa invisivel colada na borda.
 const GATE_POSITION := Vector2(8, 352)
 const FROM_FARM_SPAWN := Vector2(88, 344)
+## Saida de borda sul (2026-12-22): a estrada da praia.
+const BEACH_GATE_POSITION := Vector2(512, 728)
+const BEACH_GATE_TRIGGER := Vector2(64, 16)
+const FROM_BEACH_SPAWN := Vector2(512, 690)
 
 ## Arvores e arbustos soltos (px, pes no chao).
 const TREES: Array = [
@@ -171,43 +177,43 @@ const NPCS: Array = [
 		"service": &"smith", "title": "Ferraria do Mestre Bras", "stock": [],
 		"lines": ["Opa! Eu sou o Bras, o ferreiro da vila.",
 			"Traga o seu machado, a picareta ou o regador que eu deixo melhor do que novo.",
-			"Mas preciso de minerio, e isso so' existe nas cavernas..."]},
+			"Mas preciso de minério, e isso só existe nas cavernas..."]},
 	{"id": &"clara", "name": "Enfermeira Clara", "region": &"hospital", "pos": Vector2(176, 82), "range": 46.0,
 		"service": &"hospital", "title": "Hospital da Vila", "stock": [&"potion"],
-		"lines": ["Ola! Aqui no hospital cuidamos do seu Lumon.",
-			"A cura e' gratis. As pocoes ficam a venda para as suas viagens."]},
+		"lines": ["Olá! Aqui no hospital cuidamos do seu Lumon.",
+			"A cura é grátis. As poções ficam a venda para as suas viagens."]},
 	# Loja de moveis (2026-12-21): vende o catalogo inteiro (FurnitureCatalog).
 	{"id": &"lena", "name": "Moveleira Lena", "region": &"furniture_shop", "pos": Vector2(170, 82), "range": 46.0,
-		"service": &"shop", "title": "Moveis da Lena", "stock": "furniture",
+		"service": &"shop", "title": "Móveis da Lena", "stock": "furniture",
 		"lines": ["Oi! Eu sou a Lena. Cada cama e cadeira daqui sai da minha oficina.",
-			"Em casa, clique no movel para guardar na mochila e clique de novo para colocar.",
-			"E o botao direito do mouse gira o movel. Fique a vontade!"]},
+			"Em casa, clique no móvel para guardar na mochila e clique de novo para colocar.",
+			"E o botão direito do mouse gira o móvel. Fique a vontade!"]},
 	# Marceneira (2026-12-21): reforma e aumenta a casa (servico "carpenter").
 	{"id": &"dalva", "name": "Marceneira Dalva", "region": &"carpentry", "pos": Vector2(176, 82), "range": 46.0,
 		"service": &"carpenter", "title": "Marcenaria da Dalva", "stock": [],
-		"lines": ["Ola! Eu sou a Dalva, a marceneira da vila.",
-			"Sua cabana e' charmosa, mas cabe pouca coisa nela, nao e'?",
-			"Eu aumento a sua casa: comodos novos por dentro e uma fachada caprichada por fora."]},
+		"lines": ["Olá! Eu sou a Dalva, a marceneira da vila.",
+			"Sua cabana é charmosa, mas cabe pouca coisa nela, não é?",
+			"Eu aumento a sua casa: cômodos novos por dentro e uma fachada caprichada por fora."]},
 	{"id": &"rosa", "name": "Dona Rosa", "region": &"house_a", "pos": Vector2(216, 112),
-		"lines": ["Bom dia! Eu cuido das flores da praca.",
+		"lines": ["Bom dia! Eu cuido das flores da praça.",
 			"Dizem que de noite aparecem Lumons diferentes na floresta..."]},
 	{"id": &"tito", "name": "Tito", "region": &"house_b", "pos": Vector2(216, 112),
-		"lines": ["Ei! Voce e' o novo fazendeiro?", "Leve sempre pocoes quando for para a floresta. Confia em mim!"]},
+		"lines": ["Ei! Você é o novo fazendeiro?", "Leve sempre poções quando for para a floresta. Confia em mim!"]},
 	# Pesquisadora: na primeira conversa entrega o Lumon inicial (servico
 	# "research"); depois disso usa as falas de `lines_after`.
 	{"id": &"iara", "name": "Professora Iara", "region": &"house_c", "pos": Vector2(176, 82), "range": 46.0,
 		"service": &"research", "title": "Centro de Pesquisa", "stock": [],
-		"lines": ["Ah, voce deve ser o novo fazendeiro! Eu sou a Professora Iara.",
+		"lines": ["Ah, você deve ser o novo fazendeiro! Eu sou a Professora Iara.",
 			"Eu estudo os Lumons, as criaturas que vivem por aqui.",
-			"Ninguem deve andar pelo capim alto sem um Lumon. Tenho quatro filhotes que precisam de um lar.",
+			"Ninguém deve andar pelo capim alto sem um Lumon. Tenho quatro filhotes que precisam de um lar.",
 			"Escolha um deles para ser o seu parceiro!"],
 		"lines_after": ["Como vai o seu Lumon? Cuide bem dele!",
-			"Lumons ficam mais fortes a cada batalha. Na floresta, ao sul da sua fazenda, voce encontra outros."]},
+			"Lumons ficam mais fortes a cada batalha. Na floresta, ao sul da sua fazenda, você encontra outros."]},
 	{"id": &"lia", "name": "Lia", "region": &"house_a", "pos": Vector2(112, 128),
-		"lines": ["Adoro o barulho da fonte da praca! Da' ate para encher o regador nela.",
+		"lines": ["Adoro o barulho da fonte da praça! Dá até para encher o regador nela.",
 			"A floresta fica ao sul da sua fazenda. Cuidado no capim alto!"]},
 	{"id": &"joca", "name": "Seu Joca", "region": &"house_b", "pos": Vector2(112, 128),
-		"lines": ["De noite os postes da praca acendem sozinhos. Fica uma beleza!", "A venda e' a do telhado verde.", "O ferreiro e' o da chamine soltando fumaca. E o hospital, o de telhado rosa. Nao tem erro!"]},
+		"lines": ["De noite os postes da praça acendem sozinhos. Fica uma beleza!", "A venda é a do telhado verde.", "O ferreiro é o da chaminé soltando fumaça. E o hospital, o de telhado rosa. Não tem erro!"]},
 ]
 
 ## Faixa do corredor da porta nas salas pintadas: pisar nela sai do predio.
@@ -729,6 +735,19 @@ func _build_town() -> void:
 		marker.position = FROM_FARM_SPAWN
 		marker.rotation = 0.0
 		spawns.add_child(marker)
+	var beach_gate := (load(GATE_SCENE) as PackedScene).instantiate() as Node2D
+	beach_gate.name = "ExitToBeach"
+	beach_gate.position = BEACH_GATE_POSITION
+	beach_gate.set("target_region", &"beach")
+	beach_gate.set("target_spawn", &"from_town")
+	beach_gate.set("walk_through", true)
+	beach_gate.set("trigger_size", BEACH_GATE_TRIGGER)
+	entities.add_child(beach_gate)
+	var from_beach := Marker2D.new()
+	from_beach.name = "from_beach"
+	from_beach.position = FROM_BEACH_SPAWN
+	from_beach.rotation = -PI * 0.5
+	spawns.add_child(from_beach)
 	# Flores e capim baixo na grama livre.
 	for y in range(TOP_ROWS + 1, SIZE.y - 2):
 		for x in range(2, SIZE.x - 2):

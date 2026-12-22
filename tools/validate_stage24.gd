@@ -36,7 +36,7 @@ func _physics(frames: int) -> void:
 
 
 func _run() -> void:
-	print("=== Validacao da Etapa 24 (moveis) ===")
+	print("=== Validação da Etapa 24 (móveis) ===")
 	_check_catalog()
 	GameState.confirm_monster_selection(MonsterCatalog.KAEDRON_ID)
 	_main = (load(MAIN_SCENE_PATH) as PackedScene).instantiate()
@@ -66,7 +66,7 @@ func _run() -> void:
 
 
 func _check_catalog() -> void:
-	print("--- Catalogo ---")
+	print("--- Catálogo ---")
 	var beds := 0
 	var broken: Array[StringName] = []
 	for id in FurnitureCatalog.ids():
@@ -77,39 +77,39 @@ func _check_catalog() -> void:
 			fine = fine and FurnitureCatalog.view_size(id, facing).x > 0
 		if not fine:
 			broken.append(id)
-	_check(FurnitureCatalog.ids().size() == 34 and beds == 16, "34 moveis: 16 camas e 18 assentos (camas: %d)" % beds)
-	_check(broken.is_empty(), "todos com desenho, icone, preco e 4 direcoes %s" % [broken])
+	_check(FurnitureCatalog.ids().size() == 34 and beds == 16, "34 móveis: 16 camas e 18 assentos (camas: %d)" % beds)
+	_check(broken.is_empty(), "todos com desenho, ícone, preço e 4 direções %s" % [broken])
 
 
 func _check_coins() -> void:
-	print("--- Moedas do inicio (teste) ---")
+	print("--- Moedas do início (teste) ---")
 	var total := 0
 	for id in FurnitureCatalog.ids():
 		total += ItemData.buy_price(id)
 	_check(_economy.get_coins() >= 10000 and _economy.get_coins() > total,
-		"comeca com %d moedas; a loja inteira custa %d" % [_economy.get_coins(), total])
+		"começa com %d moedas; a loja inteira custa %d" % [_economy.get_coins(), total])
 
 
 func _check_move_bed() -> void:
 	print("--- Pegar e colocar ---")
-	_check(_pieces().size() == 3 and _bed() != null, "a casa comeca com 1 cama e 2 cadeiras")
+	_check(_pieces().size() == 3 and _bed() != null, "a casa começa com 1 cama e 2 cadeiras")
 	_inventory.add_item(ItemData.CARROT, 3)
 	await _click(_middle(_bed()))
 	var slot = _inventory.get_slot(1)
 	_check(_bed() == null and slot != null and slot["id"] == BED, "um clique: a cama vai para o primeiro espaco vazio")
-	_check(_placer.get_held_item() == BED, "a cama fica na mao")
+	_check(_placer.get_held_item() == BED, "a cama fica na mão")
 	await _move(Vector2(216, 112))
-	_check(_placer.get_ghost().visible, "a previa aparece sob o mouse")
+	_check(_placer.get_ghost().visible, "a prévia aparece sob o mouse")
 	_check_grid(true, Vector2i(1, 2), "a cama de solteiro")
 	await _move(Vector2(160, 104))
 	_check_grid(false, Vector2i(1, 2), "a cama sobre a mesa")
 	await _move(Vector2(216, 112))
 	await _click(Vector2(216, 112))
 	_check(_bed() != null and _middle(_bed()).distance_to(Vector2(216, 112)) <= 4.0 and _inventory.get_count(BED) == 0,
-		"outro clique: a cama e' colocada ali e sai da mochila")
+		"outro clique: a cama é colocada ali e sai da mochila")
 	await _physics(2)
-	_check(not _placer.get_ghost().visible and not _placer.get_grid().visible, "sem movel na mao, sem previa e sem grade")
-	_check(_inventory.get_count(ItemData.CARROT) == 3, "os outros itens nao mudam")
+	_check(not _placer.get_ghost().visible and not _placer.get_grid().visible, "sem móvel na mão, sem prévia e sem grade")
+	_check(_inventory.get_count(ItemData.CARROT) == 3, "os outros itens não mudam")
 
 
 func _check_rotate() -> void:
@@ -120,19 +120,19 @@ func _check_rotate() -> void:
 	for i in 4:
 		await _click(_middle(bed), MOUSE_BUTTON_RIGHT)
 		seen.append(bed.orientation)
-	_check(seen == [1, 2, 3, 0], "botao direito gira a cama 90 graus por clique, dando a volta %s" % [seen])
+	_check(seen == [1, 2, 3, 0], "botão direito gira a cama 90 graus por clique, dando a volta %s" % [seen])
 	_check(bed.position == from, "quatro giros deixam a cama no mesmo lugar")
 	var chair := _chair()
 	var before := chair.orientation
 	await _click(_middle(chair), MOUSE_BUTTON_RIGHT)
-	_check(chair.orientation == (before + 1) % 4, "botao direito gira a cadeira")
+	_check(chair.orientation == (before + 1) % 4, "botão direito gira a cadeira")
 	await _click(_middle(chair))
 	_check(_placer.get_held_item() == CHAIR and _placer.get_orientation() == (before + 1) % 4,
-		"a cadeira na mao mantem a direcao")
+		"a cadeira na mão mantem a direção")
 	await _click(Vector2(110, 136), MOUSE_BUTTON_RIGHT)
 	await _click(Vector2(110, 136))
 	var placed := _piece_near(Vector2(110, 136))
-	_check(placed != null and placed.orientation == (before + 2) % 4, "girar com o movel na mao vale ao colocar")
+	_check(placed != null and placed.orientation == (before + 2) % 4, "girar com o móvel na mão vale ao colocar")
 
 
 func _check_blocked() -> void:
@@ -142,7 +142,7 @@ func _check_blocked() -> void:
 		"a porta": Vector2(160, 150)}
 	for what: String in spots:
 		_check(not _placer.get_blocker(_region(), CHAIR, 0, _placer.base_for(CHAIR, 0, spots[what])).is_empty(),
-			"nao da' para colocar em cima de: %s" % what)
+			"não dá para colocar em cima de: %s" % what)
 	await _click(spots["a mesa"])
 	_check(_inventory.get_count(CHAIR) == 1, "clique em lugar proibido: a cadeira continua na mochila")
 	_regions.change_region(RegionCatalog.FARM_ID, &"from_cabin")
@@ -150,12 +150,12 @@ func _check_blocked() -> void:
 	var pieces := get_nodes_in_group(&"furniture").size()
 	await _click(_player.global_position + Vector2(40, 40))
 	_check(_inventory.get_count(CHAIR) == 1 and get_nodes_in_group(&"furniture").size() == pieces,
-		"fora de casa o movel nao e' colocado")
+		"fora de casa o móvel não é colocado")
 	_regions.change_region(RegionCatalog.CABIN_ID, &"from_farm")
 	await _physics(80)
-	_check(_bed() != null and _middle(_bed()).distance_to(Vector2(216, 112)) <= 20.0, "a arrumacao continua ao sair e voltar")
+	_check(_bed() != null and _middle(_bed()).distance_to(Vector2(216, 112)) <= 20.0, "a arrumação continua ao sair e voltar")
 	await _click(Vector2(110, 136))
-	_check(_inventory.get_count(CHAIR) == 0, "de volta em casa, a cadeira e' colocada")
+	_check(_inventory.get_count(CHAIR) == 0, "de volta em casa, a cadeira é colocada")
 
 
 func _check_sleep() -> void:
@@ -167,10 +167,11 @@ func _check_sleep() -> void:
 	await _physics(3)
 	var day: int = clock.day
 	bed.request_sleep()
+	_main.get_node("GameUI").get_confirm_panel().call("answer", true)  # "Até amanhã"
 	await _wait_sleep()
 	_check(clock.day == day + 1, "dormir na cama que mudou de lugar passa o dia")
 	_check(FurniturePlacer.distance_to_rect(bed.get_footprint(), _player.global_position) <= Bed.SIDE_RANGE
-		and _player_is_free(), "acorda ao lado da cama nova, fora dos moveis")
+		and _player_is_free(), "acorda ao lado da cama nova, fora dos móveis")
 	await _click(_middle(bed))
 	_check(_inventory.get_count(BED) == 1, "cama guardada na mochila")
 	_regions.change_region(RegionCatalog.FARM_ID, &"from_cabin")
@@ -200,28 +201,28 @@ func _check_lower_slot() -> void:
 	print("--- Barra cheia ---")
 	_inventory.remove_item(ItemData.CARROT, 99 * 5)
 	var expected := _inventory.first_empty_slot()
-	_check(expected >= 10, "so' ha' espaco abaixo da barra (%d)" % expected)
+	_check(expected >= 10, "só há espaco abaixo da barra (%d)" % expected)
 	await _click(_middle(_bed()))
 	_check(_placer.get_held_slot() == expected and _placer.get_held_item() == BED,
-		"a cama vai para baixo e mesmo assim fica na mao")
+		"a cama vai para baixo e mesmo assim fica na mão")
 	await _click(Vector2(216, 112))
-	_check(_bed() != null and _inventory.get_count(BED) == 0, "e o proximo clique coloca")
+	_check(_bed() != null and _inventory.get_count(BED) == 0, "e o próximo clique coloca")
 	_inventory.remove_item(ItemData.CARROT, _inventory.get_count(ItemData.CARROT))
 
 
 func _check_shop() -> void:
-	print("--- Loja de moveis ---")
+	print("--- Loja de móveis ---")
 	_regions.change_region(RegionCatalog.FURNITURE_SHOP_ID, &"from_town")
 	await _physics(80)
 	var npc: Npc = null
 	for node in get_nodes_in_group(&"npcs"):
 		if _region().is_ancestor_of(node):
 			npc = node
-	_check(npc != null and npc.stock == FurnitureCatalog.ids(), "a Lena vende todos os moveis do catalogo")
+	_check(npc != null and npc.stock == FurnitureCatalog.ids(), "a Lena vende todos os móveis do catálogo")
 	var shown := _pieces()
-	_check(shown.size() >= 10, "a loja tem moveis expostos (%d)" % shown.size())
+	_check(shown.size() >= 10, "a loja tem móveis expostos (%d)" % shown.size())
 	await _click(_middle(shown[0]))
-	_check(_pieces().size() == shown.size(), "os moveis expostos nao podem ser levados")
+	_check(_pieces().size() == shown.size(), "os móveis expostos não podem ser levados")
 	_ui.open_shop_panel(npc.service_title, npc.stock)
 	await _physics(3)
 	var panel = _ui.get_shop_panel()
@@ -230,13 +231,13 @@ func _check_shop() -> void:
 	var button := panel.find_child("Row_%s" % npc.stock[0], true, false).get_node("BuyButton") as Button
 	await _click_screen(button.get_global_rect().get_center())
 	_check(_inventory.get_count(npc.stock[0]) == 1 and _economy.get_coins() == before - ItemData.buy_price(npc.stock[0]),
-		"clicar em Comprar entrega o movel e cobra o preco")
+		"clicar em Comprar entrega o móvel e cobra o preço")
 	var refused := 0
 	for id in npc.stock.slice(1):
 		if _inventory.first_empty_slot() < 0:
 			_inventory.take_from_slot(29)
 		refused += int(not panel.buy(id, 1)["performed"])
-	_check(refused == 0, "as moedas do inicio compram a loja inteira (sobram %d)" % _economy.get_coins())
+	_check(refused == 0, "as moedas do início compram a loja inteira (sobram %d)" % _economy.get_coins())
 	panel.close()
 	await _physics(3)
 	_regions.change_region(RegionCatalog.CABIN_ID, &"from_farm")
@@ -244,7 +245,7 @@ func _check_shop() -> void:
 	_select(npc.stock[1])
 	var beds := _pieces().size()
 	await _click(Vector2(100, 90))
-	_check(_pieces().size() == beds + 1, "o movel comprado pode ser colocado em casa")
+	_check(_pieces().size() == beds + 1, "o móvel comprado pode ser colocado em casa")
 
 
 func _check_cells() -> void:
@@ -256,7 +257,7 @@ func _check_cells() -> void:
 			var room := Rect2(-cells.x * 8, -cells.y * 16, cells.x * 16, cells.y * 16)
 			if not room.encloses(FurnitureCatalog.footprint(id, o)) or FurnitureCatalog.view_size(id, o).x > cells.x * 16:
 				bad.append("%s/%d" % [id, o])
-	_check(bad.is_empty(), "todo movel cabe na largura das casas que ocupa %s" % [bad])
+	_check(bad.is_empty(), "todo móvel cabe na largura das casas que ocupa %s" % [bad])
 
 
 ## A grade do chao esta' visivel e as casas sob o movel tem a cor certa.
@@ -265,7 +266,7 @@ func _check_grid(free: bool, size: Vector2i, what: String) -> void:
 	var marks := grid.get_marks() if grid != null else {}
 	_check(grid != null and grid.is_visible_in_tree() and grid.get_cells().size() == 12 * 7
 		and marks.size() == size.x * size.y and marks.values().has(false) != free,
-		"grade no chao: %s fica %s" % [what, "verde" if free else "vermelha"])
+		"grade no chão: %s fica %s" % [what, "verde" if free else "vermelha"])
 
 
 # ------------------------------------------------------------------ apoio

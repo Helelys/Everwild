@@ -83,6 +83,12 @@ func has_ended() -> bool:
 	return _ended
 
 
+## Minuto em que a noite comeca (20:00 no padrao).
+func night_start() -> int:
+	_ensure_config()
+	return config.night_start_minute
+
+
 func is_night() -> bool:
 	_ensure_config()
 	return minute >= config.night_start_minute

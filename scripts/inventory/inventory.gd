@@ -38,7 +38,7 @@ func _init() -> void:
 ## Com a mochila quase cheia pode entrar so' parte da quantidade pedida.
 func add_item(item_id: StringName, amount: int = 1) -> int:
 	if amount <= 0 or not ItemData.has_item(item_id):
-		push_warning("Inventario: item invalido (%s x%d)." % [item_id, amount])
+		push_warning("Inventário: item inválido (%s x%d)." % [item_id, amount])
 		return 0
 	var left: int = amount
 	var stack: int = mini(MAX_STACK, ItemData.max_stack(item_id))
@@ -186,4 +186,23 @@ func clear() -> void:
 		return
 	for index in _slots.size():
 		_slots[index] = null
+	changed.emit()
+
+
+## Espacos para o jogo salvo: [{"id", "count"} ou null], na ordem.
+func to_save() -> Array:
+	var out: Array = []
+	for slot: Variant in _slots:
+		out.append(null if slot == null else {"id": String(slot["id"]), "count": int(slot["count"])})
+	return out
+
+
+## Troca o conteudo pelo do jogo salvo (itens que nao existem mais somem).
+func load_save(saved: Array) -> void:
+	for index in _slots.size():
+		_slots[index] = null
+	for index in mini(saved.size(), _slots.size()):
+		var slot: Variant = saved[index]
+		if slot is Dictionary and ItemData.has_item(StringName(str(slot.get("id", "")))):
+			_slots[index] = {"id": StringName(str(slot["id"])), "count": maxi(1, int(slot.get("count", 1)))}
 	changed.emit()

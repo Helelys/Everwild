@@ -10,8 +10,8 @@ extends Control
 ## Navegacao: mouse, teclado e controle. O foco usa o mesmo visual do hover
 ## e o hover do mouse puxa o foco, entao ha sempre um unico botao destacado.
 ##
-## "Continuar": ainda nao existe salvamento em disco (ver game_state.gd), entao
-## o botao so fica ativo quando ha uma partida em andamento na sessao.
+## "Novo jogo" e "Continuar" abrem a lista dos 3 espacos de jogo salvo
+## (slot_panel.gd, 2026-12-22). "Continuar" so fica ativo com algum jogo salvo.
 ##
 ## "Opcoes": esconde o menu e abre a tela de opcoes (options_menu.gd). Esc ou
 ## "Voltar" fecham e devolvem o foco ao botao "Opcoes".
@@ -22,6 +22,7 @@ const GAME_SCENE_PATH := "res://scenes/main.tscn"
 ## "Novo jogo" passa pela criacao de personagem (2026-12-21), que abre o jogo.
 const CREATOR_SCENE_PATH := "res://scenes/ui/character_creator.tscn"
 const TITLE_DIR := "res://assets/ui/title/"
+const SlotPanelScript := preload("res://scripts/ui/slot_panel.gd")
 
 const BUTTON_SIZE := Vector2(160, 26)
 const BUTTON_SEPARATION := 6
@@ -47,6 +48,7 @@ const LOGO_DROP := 8.0
 
 var _leaving: bool = false
 var _options: OptionsMenu
+var _slots: Control
 var _time: float = 0.0
 
 
@@ -63,6 +65,11 @@ func _ready() -> void:
 	_quit.pressed.connect(_on_quit_pressed)
 	_options_button.pressed.connect(_show_options.bind(true))
 	_setup_options()
+	_slots = SlotPanelScript.new()
+	_slots.name = "SlotPanel"
+	add_child(_slots)
+	_slots.chosen.connect(_on_slot_chosen)
+	_slots.closed.connect(_show_slots.bind(false))
 	_link_focus()
 	(_continue if not _continue.disabled else _new_game).grab_focus()
 	# Entrada: o conteudo surge e o logotipo desce para o lugar.
@@ -198,21 +205,44 @@ func get_options_menu() -> OptionsMenu:
 	return _options
 
 
-## True se ha partida para continuar. Hoje: so a da sessao atual.
+## True se ha algum jogo salvo em disco.
 func _has_saved_game() -> bool:
-	return GameState.is_selection_confirmed()
+	return SaveGame.has_any()
 
 
 func _on_new_game_pressed() -> void:
 	if _leaving:
 		return
-	_leave_to(CREATOR_SCENE_PATH)
+	_slots.call("open", 0)
+	_show_slots(true)
 
 
 func _on_continue_pressed() -> void:
 	if _leaving or not _has_saved_game():
 		return
-	_leave_to(GAME_SCENE_PATH)
+	_slots.call("open", 1)
+	_show_slots(true)
+
+
+## Lista de espacos (para testes e capturas).
+func get_slot_panel() -> Control:
+	return _slots
+
+
+func _show_slots(visible_now: bool) -> void:
+	if _leaving:
+		return
+	_content.visible = not visible_now
+	_version.visible = not visible_now and not _version.text.is_empty()
+	if not visible_now:
+		_continue.disabled = not _has_saved_game()
+		(_continue if not _continue.disabled else _new_game).grab_focus()
+
+
+## Espaco pronto: jogo novo vai para a criacao; jogo salvo abre o jogo.
+func _on_slot_chosen(_slot: int) -> void:
+	_content.visible = true
+	_leave_to(GAME_SCENE_PATH if SaveGame.is_loading() else CREATOR_SCENE_PATH)
 
 
 func _on_quit_pressed() -> void:

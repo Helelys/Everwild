@@ -64,7 +64,7 @@ func _initialize() -> void:
 	_save_attack_defeat()
 	_save_real_scale_lineup()
 	_save_zoom_lineup()
-	print("Apresentacao do Lote 2 gerada em ", OUT_DIR)
+	print("Apresentação do Lote 2 gerada em ", OUT_DIR)
 	quit(0)
 
 
@@ -279,4 +279,4 @@ func _save(image: Image, file_name: String) -> void:
 	if err != OK:
 		push_error("Falha ao salvar %s (erro %d)" % [file_name, err])
 	else:
-		print("Apresentacao: ", file_name, " (", image.get_width(), "x", image.get_height(), ")")
+		print("Apresentação: ", file_name, " (", image.get_width(), "x", image.get_height(), ")")

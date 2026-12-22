@@ -60,7 +60,7 @@ const RAVOK_DESCRIPTION := "Urso-panda robusto e brincalhao que vive entre os ba
 	+ " Forte, calmo e adora brincar com a haste."
 ## Em 2026-12-20 a Myrthalis ganhou a arte de referencia do usuario (raposa de
 ## folhas e agua) e a descricao nova.
-const MYRTHALIS_DESCRIPTION := "Raposa dos brejos coberta de folhas, com cristais de agua no corpo" \
+const MYRTHALIS_DESCRIPTION := "Raposa dos brejos coberta de folhas, com cristais de água no corpo" \
 	+ " e uma onda na cauda. Calma, cuida das nascentes da mata."
 ## Em 2026-12-20 o Draeven ganhou a arte de referencia do usuario (fera de
 ## chamas) e a descricao nova.
@@ -93,7 +93,7 @@ func _run() -> void:
 	GameState.clear_souls()
 	GameState.reset_progress()
 	_snapshot_catalog()
-	print("=== Validacao da Etapa 7 (catalogo, capim alto, almas e recompensas) ===")
+	print("=== Validação da Etapa 7 (catálogo, capim alto, almas e recompensas) ===")
 	_check_catalog()
 	_check_encounter_config()
 	_check_soul_data()
@@ -235,7 +235,7 @@ func _check_catalog() -> void:
 	var all: Array[MonsterData] = MonsterCatalog.get_all()
 	_check(ids.size() == EXPECTED_MONSTER_COUNT and all.size() == EXPECTED_MONSTER_COUNT
 		and MonsterCatalog.wild_monsters().size() == EXPECTED_WILD_COUNT,
-		"catalogo carrega os 17 monstros (4 iniciais + 10 selvagens + 3 da caverna)")
+		"catálogo carrega os 17 monstros (4 iniciais + 10 selvagens + 3 da caverna)")
 	_check(starter_ids.size() == EXPECTED_STARTER_COUNT and wild_ids.size() == EXPECTED_WILD_COUNT
 		and starter_ids == [MonsterCatalog.VARKHAN_ID, MonsterCatalog.NERITH_ID,
 			MonsterCatalog.SYLVARN_ID, MonsterCatalog.KAEDRON_ID],
@@ -254,7 +254,7 @@ func _check_catalog() -> void:
 	combined.sort()
 	var sorted_ids: Array[StringName] = ids.duplicate()
 	sorted_ids.sort()
-	_check(overlap_ok and combined == sorted_ids, "iniciais, selvagens e caverna sao disjuntos e cobrem o catalogo")
+	_check(overlap_ok and combined == sorted_ids, "iniciais, selvagens e caverna são disjuntos e cobrem o catálogo")
 	var loaded_ok := true
 	var names: Array[String] = []
 	var chance_ok := true
@@ -281,18 +281,18 @@ func _check_catalog() -> void:
 		and _description_is(MonsterCatalog.DRAEVEN_ID, DRAEVEN_DESCRIPTION)
 	_check(loaded_ok and names.size() == EXPECTED_MONSTER_COUNT
 		and unique_names.size() == EXPECTED_MONSTER_COUNT and descriptions_ok,
-		"17 criaturas com nome unico, sprite, descricao e id consistente no catalogo"
+		"17 criaturas com nome único, sprite, descrição e id consistente no catálogo"
 		+ " (Ravok, Myrthalis e Draeven descrevem a arte do Lote 4)")
 	_check(chance_ok, "chance de alma positiva e limitada a 95% em todas as criaturas")
 	_check(stats_ok and _stats_match(MonsterCatalog.DRAEVEN_ID, 28, 10, 5, 7)
 		and _stats_match(MonsterCatalog.VERDARYN_ID, 22, 7, 4, 5),
-		"atributos minimos respeitados (Draeven 28/10/5/7, Verdaryn 22/7/4/5)")
+		"atributos mínimos respeitados (Draeven 28/10/5/7, Verdaryn 22/7/4/5)")
 	_check(MonsterCatalog.get_monster(MonsterCatalog.DRAEVEN_ID).soul_chance == 30
 		and MonsterCatalog.get_monster(MonsterCatalog.THALASSOR_ID).soul_chance == 60
 		and MonsterCatalog.get_monster(MonsterCatalog.VERDARYN_ID).soul_chance == 60
 		and MonsterCatalog.get_monster(MonsterCatalog.NERITH_ID).soul_chance == 40
 		and MonsterCatalog.get_monster(MonsterCatalog.ZARVETH_ID).soul_chance == 55,
-		"chances de alma do catalogo (Draeven 30, Thalassor/Verdaryn 60, Nerith 40, Zarveth 55)")
+		"chances de alma do catálogo (Draeven 30, Thalassor/Verdaryn 60, Nerith 40, Zarveth 55)")
 	var dual_ok := true
 	var labels_ok := true
 	for monster: MonsterData in all:
@@ -310,7 +310,7 @@ func _check_catalog() -> void:
 			labels_ok = false
 	_check(dual_ok and _count_dual() == EXPECTED_DUAL_COUNT
 		and all.size() - _count_dual() == EXPECTED_MONSTER_COUNT - EXPECTED_DUAL_COUNT,
-		"2 criaturas duais (Myrthalis, Draeven) e 15 de elemento unico")
+		"2 criaturas duais (Myrthalis, Draeven) e 15 de elemento único")
 	_check(labels_ok and _element_name(MonsterCatalog.DRAEVEN_ID) == "Fogo / Normal"
 		and _element_name(MonsterCatalog.MYRTHALIS_ID) == "Água / Grama"
 		and _element_name(MonsterCatalog.RAVOK_ID) == "Normal"
@@ -321,7 +321,7 @@ func _check_catalog() -> void:
 		and _element_name(MonsterCatalog.NYMBRYALIS_ID) == "Água"
 		and _element_name(MonsterCatalog.ZARVETH_ID) == "Fogo"
 		and _element_name(MonsterCatalog.CALDRAK_ID) == "Fogo",
-		"nomes de elemento unico e combinado (ex.: 'Fogo / Normal', 'Água / Grama')")
+		"nomes de elemento único e combinado (ex.: 'Fogo / Normal', 'Água / Grama')")
 	var nerith: MonsterData = MonsterCatalog.get_monster(MonsterCatalog.NERITH_ID)
 	var varkhan: MonsterData = MonsterCatalog.get_monster(MonsterCatalog.VARKHAN_ID)
 	var draeven: MonsterData = MonsterCatalog.get_monster(MonsterCatalog.DRAEVEN_ID)
@@ -353,7 +353,7 @@ func _check_catalog() -> void:
 func _check_encounter_config() -> void:
 	var config: EncounterConfig = RegionCatalog.get_encounter_config(RegionCatalog.FOREST_ID)
 	_check(config != null and not config.is_empty() and config.region_id == RegionCatalog.FOREST_ID,
-		"floresta tem configuracao de encontros valida")
+		"floresta tem configuração de encontros valida")
 	if config == null:
 		return
 	_check(config.daytime_entries.size() == EXPECTED_DAY_ENTRIES
@@ -379,14 +379,14 @@ func _check_encounter_config() -> void:
 	_check(all_valid and config.get_monster_ids(false).size() == EXPECTED_DAY_ENTRIES
 		and config.get_monster_ids(true).size() == EXPECTED_NIGHT_ENTRIES
 		and seen.size() == EXPECTED_FOREST_SPECIES,
-		"todas as entradas sao monstros do catalogo (4 especies entre dia e noite)")
-	_check(only_forest_elements, "na floresta so' aparecem Lumons de Grama e Normais")
+		"todas as entradas são monstros do catálogo (4 especies entre dia e noite)")
+	_check(only_forest_elements, "na floresta só aparecem Lumons de Grama e Normais")
 	var others_absent := true
 	for id: StringName in [MonsterCatalog.ZARVETH_ID, MonsterCatalog.CALDRAK_ID, MonsterCatalog.THALASSOR_ID,
 			MonsterCatalog.NYMBRYALIS_ID, MonsterCatalog.MYRTHALIS_ID, MonsterCatalog.DRAEVEN_ID]:
 		if config.has_monster(id, false) or config.has_monster(id, true):
 			others_absent = false
-	_check(others_absent, "Lumons de Fogo e Agua ficam fora da floresta (Myrthalis e Draeven tambem)")
+	_check(others_absent, "Lumons de Fogo e Água ficam fora da floresta (Myrthalis e Draeven também)")
 	var starters_absent := true
 	for starter: StringName in MonsterCatalog.starter_ids():
 		if config.has_monster(starter, false) or config.has_monster(starter, true):
@@ -395,12 +395,12 @@ func _check_encounter_config() -> void:
 	_check(config.has_monster(MonsterCatalog.MORVANE_ID, true) and not config.has_monster(MonsterCatalog.MORVANE_ID, false)
 		and config.has_monster(MonsterCatalog.VERDARYN_ID, false) and not config.has_monster(MonsterCatalog.VERDARYN_ID, true)
 		and config.has_monster(MonsterCatalog.ELARION_ID, false) and not config.has_monster(MonsterCatalog.ELARION_ID, true),
-		"criaturas exclusivas de periodo (Morvane a noite, Verdaryn/Elarion de dia)")
+		"criaturas exclusivas de período (Morvane a noite, Verdaryn/Elarion de dia)")
 	var farm: EncounterConfig = RegionCatalog.get_encounter_config(RegionCatalog.FARM_ID)
 	_check(farm != null and farm.is_empty() and farm.total_weight(false) == 0,
 		"fazenda continua sem criaturas configuradas")
 	_check(RegionCatalog.get_encounter_config(&"regiao_inexistente") == null,
-		"regiao desconhecida devolve configuracao nula")
+		"região desconhecida devolve configuração nula")
 
 func _check_soul_data() -> void:
 	var draeven: MonsterData = MonsterCatalog.get_monster(MonsterCatalog.DRAEVEN_ID)
@@ -410,12 +410,12 @@ func _check_soul_data() -> void:
 		and soul.element_names.size() == 2 and soul.element_names[0] == "Fogo"
 		and soul.element_names[1] == "Normal" and soul.sprite == draeven.sprite
 		and soul.soul_chance == 30,
-		"SoulData copia id, nome, elementos duais, sprite e chance do catalogo")
+		"SoulData copia id, nome, elementos duais, sprite e chance do catálogo")
 	_check(soul != null and soul.matches(MonsterCatalog.DRAEVEN_ID)
 		and not soul.matches(MonsterCatalog.THALASSOR_ID) and not soul.matches(&""),
 		"matches() identifica apenas o dono da alma")
 	_check(SoulData.from_monster_data(null) == null and SoulData.from_monster_data(MonsterData.new()) == null,
-		"SoulData.from_monster_data recusa dados invalidos")
+		"SoulData.from_monster_data recusa dados inválidos")
 	var custom := MonsterData.new()
 	custom.id = &"teste"
 	custom.display_name = "Teste"
@@ -424,7 +424,7 @@ func _check_soul_data() -> void:
 	custom.display_name = "Alterado"
 	_check(custom_soul != null and custom_soul.get_element_name() == "Grama"
 		and custom_soul.display_name == "Teste" and custom_soul.soul_chance == 60,
-		"alma e' copia leve dos dados (nao muda com o recurso original)")
+		"alma é copia leve dos dados (não muda com o recurso original)")
 
 func _check_soul_inventory() -> void:
 	var bag := SoulInventory.new()
@@ -432,17 +432,17 @@ func _check_soul_inventory() -> void:
 	bag.changed.connect(_on_bag_changed)
 	_check(SoulInventory.CAPACITY == 5 and bag.get_capacity() == 5 and bag.count() == 0
 		and bag.is_empty() and not bag.is_full(),
-		"bau de almas comeca vazio com 5 espacos")
+		"baú de almas começa vazio com 5 espacos")
 	_check(bag.get_souls().is_empty() and bag.get_monster_ids().is_empty() and bag.get_soul(0) == null,
-		"bau vazio: lista, ids e espacos nulos")
+		"baú vazio: lista, ids e espacos nulos")
 	_check(bag.add_soul(MonsterCatalog.VERDARYN_ID) and bag.count() == 1
 		and bag.has_soul(MonsterCatalog.VERDARYN_ID) and not bag.has_soul(MonsterCatalog.THALASSOR_ID)
 		and _bag_changes == 1,
 		"add_soul guarda a alma e emite changed")
 	_check(not bag.add_soul(MonsterCatalog.VERDARYN_ID) and bag.count() == 1 and _bag_changes == 1,
-		"alma repetida e' recusada sem alterar o bau")
+		"alma repetida é recusada sem alterar o baú")
 	_check(not bag.add_soul(&"criatura_inexistente") and bag.count() == 1 and _bag_changes == 1,
-		"id invalido e' recusado sem alterar o bau")
+		"id inválido é recusado sem alterar o baú")
 	var first: SoulData = bag.get_soul(0)
 	var ids: Array[StringName] = bag.get_monster_ids()
 	_check(first != null and first.monster_id == MonsterCatalog.VERDARYN_ID
@@ -450,7 +450,7 @@ func _check_soul_inventory() -> void:
 		and ids[0] == MonsterCatalog.VERDARYN_ID,
 		"get_soul/get_monster_ids devolvem a alma guardada (Verdaryn, Grama)")
 	_check(bag.get_soul(-1) == null and bag.get_soul(1) == null and bag.get_soul(99) == null,
-		"get_soul devolve null para espacos vazios ou indices invalidos")
+		"get_soul devolve null para espacos vazios ou índices inválidos")
 	var copy: Array[SoulData] = bag.get_souls()
 	copy.append(SoulData.from_monster_data(MonsterCatalog.get_monster(MonsterCatalog.THALASSOR_ID)))
 	_check(bag.count() == 1 and copy.size() == 2, "get_souls devolve uma copia da lista")
@@ -459,21 +459,21 @@ func _check_soul_inventory() -> void:
 		bag.add_soul(id)
 	_check(bag.count() == 5 and bag.is_full() and not bag.is_empty() and _bag_changes == 5
 		and bag.get_monster_ids()[4] == MonsterCatalog.CALDRAK_ID,
-		"bau cheio com 5 almas na ordem de entrada")
+		"baú cheio com 5 almas na ordem de entrada")
 	var before := _bag_changes
 	_check(not bag.add_soul(MonsterCatalog.ELARION_ID) and bag.count() == 5 and _bag_changes == before,
-		"bau cheio recusa novas almas")
+		"baú cheio recusa novas almas")
 	_check(bag.remove_soul(MonsterCatalog.THALASSOR_ID) and bag.count() == 4 and not bag.is_full()
 		and not bag.has_soul(MonsterCatalog.THALASSOR_ID) and _bag_changes == before + 1
 		and bag.get_monster_ids()[0] == MonsterCatalog.VERDARYN_ID,
 		"remove_soul libera o espaco e emite changed")
 	_check(not bag.remove_soul(MonsterCatalog.THALASSOR_ID) and bag.count() == 4 and _bag_changes == before + 1,
-		"remove_soul de alma ausente nao altera o bau")
+		"remove_soul de alma ausente não altera o baú")
 	bag.clear()
 	_check(bag.count() == 0 and bag.is_empty() and _bag_changes == before + 2,
-		"clear esvazia o bau e emite changed")
+		"clear esvazia o baú e emite changed")
 	bag.clear()
-	_check(bag.count() == 0 and _bag_changes == before + 2, "clear com o bau vazio nao emite changed")
+	_check(bag.count() == 0 and _bag_changes == before + 2, "clear com o baú vazio não emite changed")
 
 func _check_reward_manager() -> void:
 	var manager := SoulRewardManager.new(1)
@@ -487,14 +487,14 @@ func _check_reward_manager() -> void:
 		"chances de alma base (Draeven 30, Thalassor 60, Zarveth 55) e constantes do balanceamento")
 	_check(manager.effective_chance(draeven, 2) == 35 and manager.effective_chance(draeven, 4) == 45
 		and manager.effective_chance(thalassor, 3) == 70 and manager.effective_chance(draeven, 0) == 30,
-		"cada nivel acima do 1 soma +5 pontos percentuais")
+		"cada nível acima do 1 soma +5 pontos percentuais")
 	_check(manager.effective_chance(draeven, 14) == 95 and manager.effective_chance(thalassor, 6) == 85
 		and manager.effective_chance(null) == 0,
 		"chance limitada a 95% e monstro nulo devolve 0")
 	_check(SoulRewardManager.xp_reward_for(draeven) == 12 and SoulRewardManager.xp_reward_for(thalassor) == 9
 		and SoulRewardManager.xp_reward_for(zarveth) == 10 and SoulRewardManager.xp_reward_for(null) == 0,
 		"XP de batalha = soma dos atributos / 4 (Draeven 12, Thalassor 9, Zarveth 10)")
-	_check(manager.get_last_result().is_empty(), "get_last_result comeca vazio")
+	_check(manager.get_last_result().is_empty(), "get_last_result começa vazio")
 
 	var bag := SoulInventory.new()
 	var no_drop: Dictionary = manager.resolve_reward(MonsterCatalog.THALASSOR_ID, bag, 1, 60.0)
@@ -502,7 +502,7 @@ func _check_reward_manager() -> void:
 		and bag.count() == 0 and int(no_drop.get("chance", 0)) == 60
 		and String(no_drop.get("message", "")).contains("Thalassor")
 		and no_drop.get("soul") == null and manager.get_last_result() == no_drop,
-		"sorteio >= chance: sem queda (no_drop), bau intacto e resultado guardado")
+		"sorteio >= chance: sem queda (no_drop), baú intacto e resultado guardado")
 	var found: Dictionary = manager.resolve_reward(MonsterCatalog.THALASSOR_ID, bag, 1, 0.0)
 	var found_soul: SoulData = found.get("soul") as SoulData
 	_check(found.get("reason", &"") == SoulRewardManager.RESULT_FOUND and bool(found.get("found", false))
@@ -515,7 +515,7 @@ func _check_reward_manager() -> void:
 	var duplicate: Dictionary = manager.resolve_reward(MonsterCatalog.THALASSOR_ID, bag, 1, 0.0)
 	_check(duplicate.get("reason", &"") == SoulRewardManager.RESULT_DUPLICATE
 		and not bool(duplicate.get("found", true)) and bag.count() == 1
-		and String(duplicate.get("message", "")).contains("ja guarda"),
+		and String(duplicate.get("message", "")).contains("já guarda"),
 		"alma repetida: duplicate sem consumir espaco")
 	var full_bag := SoulInventory.new()
 	for id: StringName in [MonsterCatalog.VERDARYN_ID, MonsterCatalog.ELARION_ID, MonsterCatalog.ZARVETH_ID,
@@ -527,7 +527,7 @@ func _check_reward_manager() -> void:
 		and not full_bag.has_soul(MonsterCatalog.DRAEVEN_ID)
 		and String(full_result.get("message", "")).contains("cheio")
 		and int(full_result.get("inventory_count", 0)) == 5,
-		"bau cheio: o rubi nao cabe (full) e nada e' alterado")
+		"baú cheio: o rubi não cabe (full) e nada é alterado")
 	var invalid: Dictionary = manager.resolve_reward(&"criatura_inexistente", bag, 1, 0.0)
 	_check(invalid.get("reason", &"") == SoulRewardManager.RESULT_INVALID
 		and not bool(invalid.get("found", true)) and bag.count() == 1
@@ -544,14 +544,14 @@ func _check_reward_manager() -> void:
 		and level_result.get("reason", &"") == SoulRewardManager.RESULT_FOUND
 		and int(level_result.get("chance", 0)) == 35
 		and level_bag.has_soul(MonsterCatalog.DRAEVEN_ID),
-		"bonus de nivel entra no sorteio (roll 34: nivel 1 falha, nivel 2 acha)")
+		"bonus de nível entra no sorteio (roll 34: nível 1 falha, nível 2 acha)")
 	# Sem bau informado o Manager usa o bau de GameState.
 	var game_bag: SoulInventory = GameState.get_soul_inventory()
 	GameState.clear_souls()
 	var default_bag: Dictionary = manager.resolve_reward(MonsterCatalog.VERDARYN_ID, null, 1, 0.0)
 	_check(default_bag.get("reason", &"") == SoulRewardManager.RESULT_FOUND
 		and game_bag.count() == 1 and game_bag.has_soul(MonsterCatalog.VERDARYN_ID),
-		"sem bau informado a recompensa vai para o bau de GameState")
+		"sem baú informado a recompensa vai para o baú de GameState")
 	GameState.clear_souls()
 	# Mesma semente repete a mesma sequencia de sorteios.
 	var seeded_a := SoulRewardManager.new(4242)
@@ -581,34 +581,34 @@ func _check_game_state_progress() -> void:
 	_check(GameState.XP_PER_LEVEL == 30 and GameState.MAX_PLAYER_LEVEL == 6
 		and GameState.get_player_level() == 1 and GameState.get_player_xp() == 0
 		and GameState.get_xp_to_next_level() == 30,
-		"progresso inicial: nivel 1, 0 XP e 30 XP para o proximo nivel")
+		"progresso inicial: nível 1, 0 XP e 30 XP para o próximo nível")
 	_check(GameState.add_battle_xp(10) == 0 and GameState.get_player_level() == 1
 		and GameState.get_player_xp() == 10 and GameState.get_xp_to_next_level() == 30,
-		"10 XP nao sobem de nivel")
+		"10 XP não sobem de nível")
 	_check(GameState.add_battle_xp(20) == 1 and GameState.get_player_level() == 2
 		and GameState.get_player_xp() == 0 and GameState.get_xp_to_next_level() == 60,
-		"30 XP sobem para o nivel 2 (60 para o proximo)")
+		"30 XP sobem para o nível 2 (60 para o próximo)")
 	_check(GameState.add_battle_xp(75) == 1 and GameState.get_player_level() == 3
 		and GameState.get_player_xp() == 15 and GameState.get_xp_to_next_level() == 90,
-		"XP excedente fica no nivel novo (75 XP -> nivel 3 com 15)")
+		"XP excedente fica no nível novo (75 XP -> nível 3 com 15)")
 	_check(GameState.add_battle_xp(500) == 3 and GameState.get_player_level() == 6
 		and GameState.get_player_xp() == 0 and GameState.get_xp_to_next_level() == 0,
-		"nivel maximo 6 com XP zerada e sem proximo nivel")
+		"nível máximo 6 com XP zerada e sem próximo nível")
 	_check(GameState.add_battle_xp(50) == 0 and GameState.get_player_level() == 6
 		and GameState.get_player_xp() == 0,
-		"no nivel maximo nao acumula mais XP")
+		"no nível máximo não acumula mais XP")
 	GameState.reset_progress()
 	_check(GameState.add_battle_xp(0) == 0 and GameState.add_battle_xp(-30) == 0
 		and GameState.get_player_level() == 1 and GameState.get_player_xp() == 0,
-		"XP zero ou negativa e' ignorada")
+		"XP zero ou negativa é ignorada")
 	var bag_a: SoulInventory = GameState.get_soul_inventory()
 	var bag_b: SoulInventory = GameState.get_soul_inventory()
 	GameState.clear_souls()
 	bag_a.add_soul(MonsterCatalog.NERITH_ID)
 	_check(bag_a == bag_b and bag_a.count() == 1,
-		"GameState expoe sempre o mesmo bau de almas da partida")
+		"GameState expoe sempre o mesmo baú de almas da partida")
 	GameState.clear_souls()
-	_check(bag_b.is_empty(), "GameState.clear_souls esvazia o bau compartilhado")
+	_check(bag_b.is_empty(), "GameState.clear_souls esvazia o baú compartilhado")
 
 ## Semente em que o primeiro selvagem diurno sai no nivel 1: a batalha do
 ## Kaedron (nivel 1) fica deterministica.
@@ -630,7 +630,7 @@ func _find_reward_seed(chance: int) -> int:
 
 func _check_forest_scene() -> void:
 	var packed: PackedScene = load(FOREST_SCENE_PATH) as PackedScene
-	_check(packed != null, "forest.tscn carregada para a validacao do capim alto")
+	_check(packed != null, "forest.tscn carregada para a validação do capim alto")
 	if packed == null:
 		return
 	_forest = packed.instantiate() as Node2D
@@ -643,7 +643,7 @@ func _check_forest_scene() -> void:
 	_check(_encounters != null, "no GrassEncounters (GrassEncounter) na raiz da floresta")
 	if _encounters == null:
 		return
-	_check(_encounters.region_id == RegionCatalog.FOREST_ID, "capim alto aponta para a regiao 'forest'")
+	_check(_encounters.region_id == RegionCatalog.FOREST_ID, "capim alto aponta para a região 'forest'")
 	_check(get_nodes_in_group(&"encounters").is_empty(),
 		"floresta sem encontros fixos (grupo 'encounters' vazio)")
 	_check(_count_monster_sprites(_forest) == 0,
@@ -654,10 +654,10 @@ func _check_forest_scene() -> void:
 	_check(config != null and config.total_weight(false) == 100 and config.total_weight(true) == 100
 		and config.has_monster(MonsterCatalog.VERDARYN_ID, false)
 		and config.has_monster(MonsterCatalog.MORVANE_ID, true),
-		"capim alto usa a configuracao dia/noite da floresta")
+		"capim alto usa a configuração dia/noite da floresta")
 	_check(_encounters.get_patch_cell_count() == EXPECTED_PATCH_CELLS
 		and cells.size() == EXPECTED_PATCH_CELLS,
-		"capim alto com exatamente 70 celulas registradas")
+		"capim alto com exatamente 70 células registradas")
 	_check_patches(cells)
 	_check_forest_grass(cells)
 	_fake_player = CharacterBody2D.new()
@@ -688,7 +688,7 @@ func _check_patches(cells: PackedVector2Array) -> void:
 		if not _encounters.is_in_patch_cell(PATCH_CENTERS[index]):
 			centers_in_cells = false
 	_check(patches_ok and total == EXPECTED_PATCH_CELLS,
-		"5 manchas de capim alto nos centros esperados (>= 8 celulas cada, 70 no total)")
+		"5 manchas de capim alto nos centros esperados (>= 8 células cada, 70 no total)")
 	_check(centers_in_cells
 		and _encounters.is_in_patch_at(Vector2(PATCH_CENTERS[0] * 16) + Vector2(8, 8))
 		and not _encounters.is_in_patch_at(Vector2(8, 8)),
@@ -728,8 +728,8 @@ func _check_forest_grass(cells: PackedVector2Array) -> void:
 			if not near and img.get_pixel(x + far.x, y + far.y).a > 0.0:
 				outside += 1
 	_check(covered == cells.size() and covered == EXPECTED_PATCH_CELLS,
-		"o PNG do capim cobre o centro das %d celulas das manchas (%d cobertas)" % [EXPECTED_PATCH_CELLS, covered])
-	_check(outside == 0, "capim alto so' nas manchas (celulas longe delas com capim: %d)" % outside)
+		"o PNG do capim cobre o centro das %d células das manchas (%d cobertas)" % [EXPECTED_PATCH_CELLS, covered])
+	_check(outside == 0, "capim alto só nas manchas (células longe delas com capim: %d)" % outside)
 
 
 func _is_grass_tile(decor: TileMapLayer, cell: Vector2i) -> bool:
@@ -771,7 +771,7 @@ func _check_encounter_pick_monster() -> void:
 		for monster_id: StringName in picked.keys():
 			if not expected.has(monster_id):
 				coverage_ok = false
-	_check(coverage_ok, "cada criatura configurada no periodo sai em algum sorteio (nada fora da lista)")
+	_check(coverage_ok, "cada criatura configurada no período sai em algum sorteio (nada fora da lista)")
 	_encounters.set_night(false)
 
 
@@ -779,7 +779,7 @@ func _check_encounter_roll_rules() -> void:
 	_check(_encounters.encounter_chance > 0.0 and _encounters.encounter_chance < 1.0
 		and _encounters.check_interval == 0.4 and _encounters.post_encounter_protection == 5.0
 		and _encounters.tile_size == 16,
-		"ajustes padrao do capim (chance 18%, passo 0.4 s, protecao 5 s, tile 16)")
+		"ajustes padrão do capim (chance 18%, passo 0.4 s, proteção 5 s, tile 16)")
 	var default_chance: float = _encounters.encounter_chance
 	var expected_ids: Array[StringName] = _encounters.get_config().get_monster_ids(false)
 	_encounters.set_night(false)
@@ -796,10 +796,10 @@ func _check_encounter_roll_rules() -> void:
 		"um encontro pendente bloqueia novo sorteio")
 	_encounters.cancel_pending()
 	_check(not _encounters.is_battle_pending() and _encounters.get_protection_remaining() == 0.0,
-		"cancel_pending libera o capim sem conceder protecao")
+		"cancel_pending libera o capim sem conceder proteção")
 	_encounters.set_blocked(true)
 	_check(_encounters.roll_encounter() == &"" and _emitted.size() == 1,
-		"capim bloqueado nao sorteia encontro")
+		"capim bloqueado não sorteia encontro")
 	_encounters.set_blocked(false)
 	_encounters.set_rng_seed(4321)
 	_encounters.encounter_chance = 0.0
@@ -808,16 +808,16 @@ func _check_encounter_roll_rules() -> void:
 	_encounters.set_rng_seed(4321)
 	_encounters.encounter_chance = 1.0
 	_check(_encounters.roll_encounter() != &"" and _encounters.is_battle_pending()
-		and _emitted.size() == 2, "chance maxima sempre dispara quando o sorteio roda")
+		and _emitted.size() == 2, "chance máxima sempre dispara quando o sorteio roda")
 	# Protecao pos-batalha: libera o proximo encontro, mas segura o capim por 5 s.
 	_encounters.notify_battle_finished()
 	_check(not _encounters.is_battle_pending() and _encounters.get_protection_remaining() == 5.0,
-		"notify_battle_finished libera o capim e inicia a protecao pos-batalha")
+		"notify_battle_finished libera o capim e inicia a proteção pós-batalha")
 	_check(_encounters.roll_encounter() == &"" and _emitted.size() == 2,
-		"durante a protecao pos-batalha o capim nao sorteia")
+		"durante a proteção pós-batalha o capim não sorteia")
 	_encounters.set_rng_seed(99)
 	_check(_encounters.get_protection_remaining() == 0.0 and _encounters.roll_encounter() != &""
-		and _emitted.size() == 3, "com a protecao zerada o capim volta a sortear")
+		and _emitted.size() == 3, "com a proteção zerada o capim volta a sortear")
 	_encounters.cancel_pending()
 	_encounters.encounter_chance = default_chance
 	_encounters.set_blocked(true)
@@ -830,8 +830,8 @@ func _check_encounter_determinism() -> void:
 	var second: Array[StringName] = _roll_sequence(777, 16)
 	var other: Array[StringName] = _roll_sequence(778, 16)
 	_check(first.size() == 16 and first == second,
-		"mesma semente repete exatamente a mesma sequencia de encontros")
-	_check(other.size() == 16 and other != first, "sementes diferentes mudam a sequencia sorteada")
+		"mesma semente repete exatamente a mesma sequência de encontros")
+	_check(other.size() == 16 and other != first, "sementes diferentes mudam a sequência sorteada")
 	_encounters.set_night(true)
 	var night_first: Array[StringName] = _roll_sequence(777, 12)
 	var night_ids: Array[StringName] = _encounters.get_config().get_monster_ids(true)
@@ -839,7 +839,7 @@ func _check_encounter_determinism() -> void:
 	for monster_id: StringName in night_first:
 		if not night_ids.has(monster_id):
 			night_ok = false
-	_check(night_ok, "sequencia noturna so' sorteia criaturas da lista da noite")
+	_check(night_ok, "sequência noturna só sorteia criaturas da lista da noite")
 	_encounters.set_night(false)
 	_encounters.encounter_chance = 0.18
 	_encounters.set_blocked(true)
@@ -879,14 +879,14 @@ func _check_encounter_process_rules() -> void:
 	grass.set_rng_seed(31)
 	await _wait_physics(50)
 	_check(_emitted.is_empty() and not grass.is_battle_pending(),
-		"capim alto nao dispara com o jogador parado")
+		"capim alto não dispara com o jogador parado")
 	# 2) Jogador andando fora do capim: nada acontece.
 	_fake_player.global_position = Vector2(8, 8)
 	_fake_player.velocity = Vector2(30, 0)
 	grass.set_rng_seed(31)
 	await _wait_physics(50)
 	_check(_emitted.is_empty() and not grass.is_battle_pending(),
-		"capim alto nao dispara com o jogador andando fora do capim")
+		"capim alto não dispara com o jogador andando fora do capim")
 	# 3) Capim bloqueado: nada acontece mesmo andando dentro.
 	_fake_player.global_position = patch_position
 	_fake_player.velocity = Vector2(30, 0)
@@ -894,7 +894,7 @@ func _check_encounter_process_rules() -> void:
 	grass.set_rng_seed(31)
 	await _wait_physics(50)
 	_check(_emitted.is_empty() and not grass.is_battle_pending(),
-		"capim bloqueado (set_blocked) nao dispara encontro")
+		"capim bloqueado (set_blocked) não dispara encontro")
 	# 4) Solto e andando dentro do capim: dispara exatamente um encontro.
 	grass.set_blocked(false)
 	grass.set_rng_seed(31)
@@ -904,19 +904,19 @@ func _check_encounter_process_rules() -> void:
 		"caminhar dentro do capim dispara um encontro (sinal encounter_triggered)")
 	# 5) Encontro pendente segura novos disparos.
 	await _wait_physics(50)
-	_check(_emitted.size() == 1, "com encontro pendente o capim nao dispara outro")
+	_check(_emitted.size() == 1, "com encontro pendente o capim não dispara outro")
 	# 6) Protecao pos-batalha: 5 s sem encontros.
 	grass.set_rng_seed(31)
 	grass.notify_battle_finished()
 	await _wait_physics(50)
 	_check(_emitted.size() == 1 and grass.get_protection_remaining() > 0.0,
-		"protecao pos-batalha impede novos encontros logo depois da batalha")
+		"proteção pós-batalha impede novos encontros logo depois da batalha")
 	# 7) Com a protecao zerada o capim volta a disparar.
 	grass.post_encounter_protection = 0.0
 	grass.notify_battle_finished()
 	grass.set_rng_seed(31)
 	await _wait_physics(50)
-	_check(_emitted.size() == 2, "sem protecao o capim volta a disparar ao caminhar no capim")
+	_check(_emitted.size() == 2, "sem proteção o capim volta a disparar ao caminhar no capim")
 	_fake_player.velocity = Vector2.ZERO
 	grass.set_blocked(true)
 	grass.cancel_pending()
@@ -944,12 +944,12 @@ func _check_unconfigured_encounter() -> void:
 	_check(empty.get_config() != null and empty.get_config().is_empty()
 		and empty.pick_monster(0.5) == &"" and empty.pick_monster(0.99) == &""
 		and empty.roll_encounter() == &"",
-		"regiao sem criaturas configuradas nunca sorteia monstro")
+		"região sem criaturas configuradas nunca sorteia monstro")
 	_fake_player.global_position = Vector2(PATCH_CENTERS[0] * 16) + Vector2(8, 8)
 	_fake_player.velocity = Vector2(40, 0)
 	await _wait_physics(50)
 	_check(emitted.is_empty() and not empty.is_battle_pending(),
-		"capim de regiao sem encontros configurados nunca dispara")
+		"capim de região sem encontros configurados nunca dispara")
 	_fake_player.velocity = Vector2.ZERO
 	empty.set_blocked(true)
 	empty.get_parent().remove_child(empty)
@@ -975,7 +975,7 @@ func _free_forest_fixture() -> void:
 	_forest = null
 	_emitted.clear()
 	_check(get_first_node_in_group(&"player") == null,
-		"fixture removida: nenhum jogador falso sobrando na arvore")
+		"fixture removida: nenhum jogador falso sobrando na árvore")
 
 
 func _check_main_flow() -> void:
@@ -1004,7 +1004,7 @@ func _check_main_flow() -> void:
 		return
 	_check(_player.is_control_enabled() and _regions.get_current_region_id() == RegionCatalog.FARM_ID
 		and not _ui.is_monster_selection_open(),
-		"jogo abre na fazenda com controle liberado (selecao inicial ja' confirmada)")
+		"jogo abre na fazenda com controle liberado (seleção inicial já confirmada)")
 	_check(_hud.get_displayed_souls() == "0/5" and _panel.get_slot_count() == 5
 		and _panel.get_soul_count() == 0 and _panel.get_capacity() == 5
 		and _panel.get_capacity_text() == "0/5" and _panel.get_message_text().is_empty(),
@@ -1027,10 +1027,10 @@ func _check_main_flow() -> void:
 	await _wait_frames(1)
 	_check(not _ui.is_soul_panel_open() and not _panel.is_open() and not _ui.is_panel_open(),
 		"atalho de almas (R) fecha o painel de almas")
-	_check(_regions.change_region(RegionCatalog.FOREST_ID), "troca de regiao para a floresta")
+	_check(_regions.change_region(RegionCatalog.FOREST_ID), "troca de região para a floresta")
 	await _wait_physics(6)
 	_check(_regions.get_current_region_id() == RegionCatalog.FOREST_ID,
-		"floresta passa a ser a regiao ativa da partida")
+		"floresta passa a ser a região ativa da partida")
 	var forest := _regions.get_current_instance()
 	_grass = forest.get_node_or_null("GrassEncounters") as GrassEncounter \
 		if forest != null else null
@@ -1100,17 +1100,17 @@ func _check_wild_victory() -> void:
 	var xp_gain: int = SoulRewardManager.xp_reward_for(monster)
 	_check(xp_gain > 0 and GameState.get_player_level() == level_before
 		and GameState.get_player_xp() == xp_before + xp_gain,
-		"vitoria contra selvagem rende XP de batalha (+%d XP)" % xp_gain)
+		"vitória contra selvagem rende XP de batalha (+%d XP)" % xp_gain)
 	var bag: SoulInventory = GameState.get_soul_inventory()
 	_check(bag.count() == souls_before + 1 and bag.has_soul(opponent_id),
-		"vitoria rende o rubi com a alma do selvagem derrotado")
+		"vitória rende o rubi com a alma do selvagem derrotado")
 	var reward: Dictionary = _ui.get_last_reward()
 	_check(reward.get("found", false)
 		and StringName(reward.get("reason", &"")) == SoulRewardManager.RESULT_FOUND
 		and StringName(reward.get("monster_id", &"")) == opponent_id
 		and int(reward.get("inventory_count", 0)) == bag.count()
 		and int(reward.get("chance", 0)) == chance,
-		"recompensa da vitoria registrada como rubi encontrado (%s)" % reward.get("reason", ""))
+		"recompensa da vitória registrada como rubi encontrado (%s)" % reward.get("reason", ""))
 	_check(_hud.get_displayed_souls() == "1/5" and _panel.get_capacity_text() == "1/5"
 		and _panel.get_soul_count() == 1 and _panel.get_slot_count() == 5,
 		"HUD e painel de almas atualizados para 1/5")
@@ -1122,7 +1122,7 @@ func _check_wild_victory() -> void:
 		and _hud.get_notice_text() == expected_message,
 		"painel de almas e HUD avisam que o rubi foi encontrado")
 	_check(_grass.get_last_monster_id() == opponent_id,
-		"capim guarda o ultimo monstro sorteado (%s)" % opponent_id)
+		"capim guarda o último monstro sorteado (%s)" % opponent_id)
 
 
 ## Segunda batalha selvagem: so' defende ate' perder; derrota nao rende nada.
@@ -1139,7 +1139,7 @@ func _check_wild_defeat() -> void:
 	Input.action_press("move_right")
 	var battle: Control = await _wait_for_wild_battle(300)
 	Input.action_release("move_right")
-	_check(battle != null, "capim alto dispara um novo encontro depois da vitoria")
+	_check(battle != null, "capim alto dispara um novo encontro depois da vitória")
 	if battle == null:
 		return
 	battle.set_action_delay(0.02)
@@ -1168,12 +1168,12 @@ func _check_wild_defeat() -> void:
 		"voltar depois da derrota fecha a WildBattle e libera o jogador")
 	_check(GameState.get_player_level() == level_before and GameState.get_player_xp() == xp_before
 		and bag.count() == souls_before,
-		"derrota nao rende XP nem rubi de alma")
+		"derrota não rende XP nem rubi de alma")
 	_check(_ui.get_last_reward() == reward_before and _panel.get_message_text()
 		== String(reward_before.get("message", "")) and _hud.get_displayed_souls() == "1/5",
-		"derrota nao troca a recompensa exibida no painel nem no HUD")
+		"derrota não troca a recompensa exibida no painel nem no HUD")
 	_check(_grass.is_battle_pending() == false and _grass.get_protection_remaining() > 0.0,
-		"fim da batalha (derrota) devolve o capim com protecao pos-batalha")
+		"fim da batalha (derrota) devolve o capim com proteção pós-batalha")
 
 
 ## Espera a cena principal abrir a batalha selvagem (ou desiste depois de N quadros).
@@ -1219,12 +1219,12 @@ func _check_catalog_untouched() -> void:
 			and monster.base_speed == entry["base_speed"])
 		if not meta_ok or not dual_ok or not stats_ok:
 			all_ok = false
-	_check(all_ok, "catalogo da Etapa 7 intacto depois do fluxo (elementos, almas e atributos)")
+	_check(all_ok, "catálogo da Etapa 7 intacto depois do fluxo (elementos, almas e atributos)")
 	_check(MonsterCatalog.get_all().size() == _catalog_snapshot.size()
 		and MonsterCatalog.get_all().size() == EXPECTED_MONSTER_COUNT,
-		"catalogo continua com as 17 criaturas cadastradas")
+		"catálogo continua com as 17 criaturas cadastradas")
 	if _panel != null and _hud != null:
 		var bag: SoulInventory = GameState.get_soul_inventory()
 		_check(bag.count() == 1 and _panel.get_soul_count() == 1
 			and _hud.get_displayed_souls() == "1/5",
-			"bau de almas termina a validacao com o rubi unico da vitoria (1/5)")
+			"baú de almas termina a validação com o rubi único da vitória (1/5)")

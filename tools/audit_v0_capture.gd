@@ -62,9 +62,9 @@ func _run() -> void:
 	await _capture("v0_01_monster_selection.png")
 
 	# 2) Confirma (Varkhan: pedir confirmacao + confirmar) e observa a fazenda.
-	print("Confirmacao: pedido=", _selection.request_confirmation(),
+	print("Confirmação: pedido=", _selection.request_confirmation(),
 		" | confirmado=", _selection.confirm_selection(),
-		" | selecao aberta=", _selection.is_open())
+		" | seleção aberta=", _selection.is_open())
 	await _wait_physics(30)
 	await _capture("v0_02_farm_overview.png")
 
@@ -156,7 +156,7 @@ func _finish() -> void:
 	GameState.clear_souls()
 	GameState.reset_progress()
 	GameState.clear_selection()
-	print("Capturas da Etapa V0 concluidas em ", OUTPUT_DIR)
+	print("Capturas da Etapa V0 concluídas em ", OUTPUT_DIR)
 	quit(0)
 
 
@@ -222,7 +222,7 @@ func _capture_battle() -> void:
 	attack_button.pressed.emit()
 	await _wait_until_idle()
 	await _wait_frames(3)
-	print("Batalha apos ataque: HP ", _manager.get_player().hp, "/", _manager.get_player().max_hp,
+	print("Batalha após ataque: HP ", _manager.get_player().hp, "/", _manager.get_player().max_hp,
 		" vs ", _manager.get_opponent().hp, "/", _manager.get_opponent().max_hp)
 	await _capture("v0_13_battle_after_attack.png")
 	_battle.queue_free()
@@ -238,7 +238,7 @@ func _capture_catalog() -> void:
 	bg.size = Vector2(640, 360)
 	board.add_child(bg)
 	var title := Label.new()
-	title.text = "Etapa V0 - 14 criaturas do catalogo (sprite 32x32)"
+	title.text = "Etapa V0 - 14 criaturas do catálogo (sprite 32x32)"
 	title.position = Vector2(12, 8)
 	title.add_theme_font_size_override("font_size", 12)
 	title.add_theme_color_override("font_color", Color("e8f5d0"))

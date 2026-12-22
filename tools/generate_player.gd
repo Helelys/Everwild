@@ -39,5 +39,5 @@ func _add_sitting() -> Error:
 		atlas.region = Rect2(Vector2(i, PlayerArt.ROW_SIT) * Vector2(PlayerArt.FRAME_SIZE), PlayerArt.FRAME_SIZE)
 		frames.add_frame(anim, atlas)
 	var err := ResourceSaver.save(frames, FRAMES_PATH)
-	print("Animacoes sit_* no player_frames.tres: ", error_string(err))
+	print("Animações sit_* no player_frames.tres: ", error_string(err))
 	return err

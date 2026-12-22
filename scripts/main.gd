@@ -36,6 +36,12 @@ const GATHERING_CONFIG := preload("res://assets/data/gathering.tres")
 const CAVE_CONFIG := preload("res://assets/data/cave.tres")
 ## Caverna (2026-12-21): regiao dos andares e ponto de volta na montanha.
 const CAVE_REGION: StringName = &"cave"
+## Thalassor subindo do lago da gruta antes da batalha de chefe.
+const THALASSOR_WORLD_FRAMES := "res://art/thalassor/thalassor_frames.tres"
+const THALASSOR_WORLD_SCALE := 0.55
+## Cutscene do conserto: o Anselmo agachado ao lado do barco, no pier.
+const REPAIR_FISHER_FRAMES := "res://art/beach/anselmo_frames.tres"
+const REPAIR_FISHER_AT := Vector2(160, 628)
 const BattleField := preload("res://scripts/combat/battle_field.gd")
 const MOUNTAIN_REGION: StringName = &"mountain"
 const FROM_CAVE_SPAWN: StringName = &"from_cave"
@@ -44,15 +50,22 @@ const CAVE_FLOOR_NOTICE := "Caverna - Andar %d"
 ## Niveis das ferramentas no ferreiro.
 const TOOL_UPGRADE_CONFIG := preload("res://assets/data/tool_upgrades.tres")
 const USE_TOOL_ACTION: StringName = &"use_tool"
-const TIRED_NOTICE := "Voce esta' {cansado|cansada|cansade} demais para golpear. Va' dormir!"
+const TIRED_NOTICE := "Você está {cansado|cansada|cansade} demais para golpear. Vá dormir!"
 ## Ferramenta certa para cada alvo (2026-12-20): avisos quando ela nao esta' na mao.
-const NEED_AXE_NOTICE := "Use o machado para cortar arvores."
+const NEED_AXE_NOTICE := "Use o machado para cortar árvores."
 const NEED_PICKAXE_NOTICE := "Use a picareta para quebrar pedras."
-const TOO_HARD_NOTICE := "Essa pedra e' dura demais para a sua ferramenta!"
-const EMPTY_CAN_NOTICE := "O regador esta' vazio. Encha no poco ou na fonte."
-const CANT_TILL_NOTICE := "Aqui nao da' para arar."
-const ONLY_FARM_NOTICE := "A enxada so' ara o chao da fazenda."
+const TOO_HARD_NOTICE := "Essa pedra é dura demais para a sua ferramenta!"
+const EMPTY_CAN_NOTICE := "O regador está vazio. Encha no poço ou na fonte."
+const CANT_TILL_NOTICE := "Aqui não dá para arar."
+const ONLY_FARM_NOTICE := "A enxada só ara o chão da fazenda."
 const CAN_FULL_NOTICE := "Regador cheio!"
+## Coqueiros da praia (2026-12-22).
+const COCONUT_NOTICE := "Você pegou um coco!"
+const NO_COCONUT_NOTICE := "Nenhum coco maduro neste coqueiro hoje."
+const BARE_PALM_NOTICE := "Esse coqueiro não dá coco."
+const BAG_FULL_NOTICE := "A mochila está cheia."
+const ENERGY_FULL_NOTICE := "Sua energia já está cheia."
+const ATE_NOTICE := "%s: +%d de energia."
 ## Poco: usar o regador olhando para ele enche o regador.
 const WELL_SCENE := "res://scenes/town/well.tscn"
 ## A fonte da praca tambem enche.
@@ -83,15 +96,20 @@ const BED_GROUP: StringName = &"beds"
 const PLOT_GROUP: StringName = &"plots"
 ## Ponto da cabana ao lado da cama (acordar e partida nova).
 const BED_SPAWN: StringName = &"bed"
+const BED_TITLE := "Cama"
+const BED_TEXT := "Ainda são %s. Dormir até amanhã ou só descansar até a noite?"
+const BED_SLEEP := "Até amanhã"
+const BED_REST := "Até a noite"
+const BED_RESTED := "Você descansou até a noite (%s)."
 ## Regioes cobertas (luz de dentro de casa, sem o escuro da noite).
 const INDOOR_REGIONS: Array[StringName] = [&"cabin", &"shop", &"smithy", &"hospital", &"furniture_shop", &"house_a", &"house_b", &"house_c", &"carpentry"]
 ## Intervalo minimo (s) entre avisos de "parceiro sem forcas" no capim.
 const FAINTED_NOTICE_COOLDOWN: float = 6.0
 ## Primeira missao (2026-12-20): a partida comeca sem Lumon; a Professora
 ## Iara, no centro de pesquisa da cidade, entrega o inicial.
-const FIRST_QUEST_TEXT := "Va a cidade e fale com a Professora Iara no Centro de Pesquisa."
-const FIRST_QUEST_NOTICE := "Nova missao: va a cidade, a leste da fazenda."
-const NO_LUMON_NOTICE := "Sem um Lumon, e' perigoso andar no capim alto!"
+const FIRST_QUEST_TEXT := "Vá a cidade e fale com a Professora Iara no Centro de Pesquisa."
+const FIRST_QUEST_NOTICE := "Nova missão: vá a cidade, a leste da fazenda."
+const NO_LUMON_NOTICE := "Sem um Lumon, é perigoso andar no capim alto!"
 ## Duracao (s) de cada metade do escurecer ao dormir.
 const SLEEP_FADE: float = 0.6
 
@@ -111,6 +129,12 @@ const SLEEP_FADE: float = 0.6
 
 var _battle: Control
 var _active_opponent_id: StringName = &""
+## Chefe da batalha atual (ThalassorQuest.BOSS) ou vazio numa batalha comum.
+var _active_boss: Dictionary = {}
+## Chefe pedido pelo pedestal, lido por _on_wild_encounter_requested.
+var _pending_boss: Dictionary = {}
+## Viagem de barco ou chamado do chefe em andamento (bloqueia outro uso).
+var _quest_busy: bool = false
 var _battle_return_position: Vector2 = Vector2.ZERO
 var _battle_return_position_valid: bool = false
 var _reward_manager: SoulRewardManager = SoulRewardManager.new()
@@ -147,11 +171,16 @@ var _town_life: TownLife
 var _cutscene: CutscenePlayer
 ## Troca de andar/saida da caverna em andamento (ignora novos pedidos).
 var _cave_moving: bool = false
+## True quando esta partida veio de um espaco salvo (SaveGame.load_slot).
+var _loaded_game: bool = false
+## Retratos das regioes do jogo salvo que ainda nao foram criadas nesta sessao.
+var _saved_regions: Dictionary = {}
 var _cave_light: PointLight2D
 
 
 func _ready() -> void:
 	_wild_rng.randomize()
+	_regions.instance_created.connect(_on_region_instance_created)
 	_energy = PlayerEnergy.new()
 	_energy.name = "Energy"
 	add_child(_energy)
@@ -202,6 +231,7 @@ func _ready() -> void:
 	_clock.time_changed.connect(_on_time_changed)
 	_clock.day_ended.connect(_on_day_ended)
 	Achievements.add_listener(_on_achievement_unlocked)
+	_apply_loaded_world()
 	_begin_new_game_if_needed()
 	_play_region_music()
 	_refresh_time_of_day()
@@ -352,13 +382,19 @@ func set_gather_seed(value: int) -> void:
 ## Arvore ou pedra a frente do jogador que pode ser golpeada (ou null).
 ## Arvores so' na fazenda: as da floresta e da cidade formam os limites do
 ## mapa. Pedras valem em qualquer lugar. Com varios alvos, vale o mais perto.
+## Fora da fazenda nada e' cortado nem quebrado (2026-12-22): arvores so' na
+## fazenda, pedras na fazenda e na caverna (que existe para minerar). Pegar
+## pedrinha do chao continua valendo em todo lugar.
 func get_gather_target() -> Node2D:
 	var on_farm := _current_farming_field() != null
+	var in_cave := _regions.get_current_region_id() == RegionCatalog.CAVE_ID
 	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Node2D
 	var best: Node2D = null
 	for body: Node2D in _bodies_in_front():
 		var kind := Gathering.kind_of(body)
 		if kind == &"" or (kind == Gathering.KIND_WOOD and not on_farm):
+			continue
+		if kind == Gathering.KIND_STONE and not on_farm and not in_cave and not Gathering.is_pebble(body):
 			continue
 		if best == null or body.global_position.distance_squared_to(player.global_position) \
 				< best.global_position.distance_squared_to(player.global_position):
@@ -381,6 +417,9 @@ func use_tool() -> Dictionary:
 	var target := get_gather_target()
 	if target != null and Gathering.is_pebble(target):
 		return _pick_up_pebble(target)
+	var palm := get_palm_in_front()
+	if palm != null:
+		return _pick_coconut(palm)
 	if _placer.get_held_item() != &"":
 		# Um por aperto: segurar F nao sai plantando.
 		_tool_held = false
@@ -607,6 +646,41 @@ func _bodies_in_front() -> Array[Node2D]:
 	return found
 
 
+## Coqueiro logo a frente do jogador (null se nao houver).
+func get_palm_in_front() -> CoconutPalm:
+	for body: Node2D in _bodies_in_front():
+		if body is CoconutPalm:
+			return body as CoconutPalm
+	return null
+
+
+## Colhe o coco do dia (F ou botao direito): sem ferramenta e sem energia.
+func _pick_coconut(palm: CoconutPalm) -> Dictionary:
+	_tool_held = false
+	palm.sway()
+	if not palm.has_coconuts:
+		return {"performed": false, "message": BARE_PALM_NOTICE, "palm": palm}
+	if not palm.has_coconut(_clock.day):
+		return {"performed": false, "message": NO_COCONUT_NOTICE, "palm": palm}
+	if _inventory.add_item(ItemData.COCONUT, 1) < 1:
+		return {"performed": false, "message": BAG_FULL_NOTICE, "palm": palm}
+	palm.harvest(_clock.day)
+	return {"performed": true, "message": COCONUT_NOTICE, "palm": palm, "coconut": true}
+
+
+## Come um item que devolve energia (o coco). Energia cheia: nao gasta o item.
+func eat_item(item_id: StringName) -> Dictionary:
+	var amount := ItemData.energy_amount(item_id)
+	if amount <= 0 or _inventory.get_count(item_id) < 1:
+		return {"eaten": false, "message": ""}
+	if _energy.get_energy() >= _energy.get_max():
+		return {"eaten": false, "message": ENERGY_FULL_NOTICE}
+	var before := _energy.get_energy()
+	_energy.restore(amount)
+	_inventory.remove_item(item_id, 1)
+	return {"eaten": true, "message": ATE_NOTICE % [ItemData.display_name(item_id), _energy.get_energy() - before]}
+
+
 ## Pega uma pedrinha do chao: sem ferramenta, sem golpe e sem energia.
 func _pick_up_pebble(target: Node2D) -> Dictionary:
 	# Cada aperto pega uma; segurar F nao emenda um golpe depois.
@@ -745,8 +819,50 @@ func _refresh_time_of_day() -> void:
 		encounters.call("set_night", night)
 
 
+## Cama: de noite dorme direto; antes disso pergunta se dorme ate' amanha ou
+## so' descansa ate' a noite (Esc ou o X desistem).
 func _on_bed_sleep_requested(_bed: Node) -> void:
-	sleep()
+	if _sleeping:
+		return
+	if _clock.is_night():
+		sleep()
+		return
+	ask_bed_choice()
+
+
+func ask_bed_choice() -> void:
+	_set_player_control(false)
+	var panel: Control = _ui.get_confirm_panel()
+	panel.closed.connect(_on_bed_choice_closed, CONNECT_ONE_SHOT)
+	_ui.open_confirm(BED_TITLE, BED_TEXT % _clock.get_time_text(), BED_SLEEP, BED_REST, false)
+
+
+func _on_bed_choice_closed() -> void:
+	var choice := int(_ui.get_confirm_panel().get("last_answer"))
+	if choice == 1:
+		sleep()
+	elif choice == 0:
+		rest_until_night()
+	else:
+		_set_player_control(true)
+
+
+## Descansa na cama ate' o comeco da noite: a tela escurece e o relogio pula
+## para as 20:00 do mesmo dia. Nao passa o dia, nao salva e nao repoe energia.
+func rest_until_night() -> void:
+	if _sleeping or _clock.is_night():
+		_set_player_control(true)
+		return
+	_sleeping = true
+	_leave_seat()
+	_set_player_control(false)
+	_ui.close_panels()
+	await _fade_to(1.0)
+	_clock.set_time(_clock.day, _clock.night_start())
+	await _fade_to(0.0)
+	_sleeping = false
+	_set_player_control(true)
+	_ui.show_notice(BED_RESTED % _clock.get_time_text())
 
 
 func _on_day_ended(_day: int) -> void:
@@ -797,7 +913,10 @@ func _end_day(passed_out: bool) -> void:
 	_set_player_control(true)
 	var notice := "Dia %d" % _clock.day
 	if passed_out:
-		notice = "Voce desmaiou de cansaco... Dia %d (-%d moedas)" % [_clock.day, lost]
+		notice = "Você desmaiou de cansaço... Dia %d (-%d moedas)" % [_clock.day, lost]
+	_deliver_thalassor_letter()
+	if save_game() == OK:
+		notice += " - Jogo salvo"
 	_ui.show_notice(notice)
 
 
@@ -830,6 +949,12 @@ func _fade_to(alpha: float) -> void:
 ## a escolha do inicial). So e' chamada aqui (ao carregar o jogo).
 func _begin_new_game_if_needed() -> void:
 	_refresh_quest()
+	if _loaded_game:
+		# Jogo salvo: acorda na cama, na manha do dia salvo.
+		_regions.change_region.call_deferred(RegionCatalog.CABIN_ID, BED_SPAWN)
+		_move_player_to_bed.call_deferred()
+		_ui.show_notice("Dia %d" % _clock.day, 3.0)
+		return
 	if GameState.is_selection_confirmed():
 		return
 	Achievements.reset()
@@ -891,7 +1016,10 @@ func _on_intro_finished(skipped: bool) -> void:
 
 ## Placa de missao da HUD: a primeira missao fica ativa ate escolher o inicial.
 func _refresh_quest() -> void:
-	_ui.show_quest(FIRST_QUEST_TEXT if not GameState.is_selection_confirmed() else "")
+	if not GameState.is_selection_confirmed():
+		_ui.show_quest(FIRST_QUEST_TEXT)
+		return
+	_ui.show_quest(ThalassorQuest.quest_text(GameState.get_thalassor_stage()))
 
 
 ## True enquanto a primeira missao (pegar o Lumon inicial) nao foi cumprida.
@@ -917,7 +1045,7 @@ func _on_monster_selected(monster_id: StringName) -> void:
 	Achievements.unlock(&"first_lumon")
 	var monster := GameState.get_selected_monster()
 	if monster != null:
-		_ui.show_notice("%s agora e' o seu parceiro! Missao cumprida." % monster.display_name, 4.5)
+		_ui.show_notice("%s agora é o seu parceiro! Missão cumprida." % monster.display_name, 4.5)
 	if _talking_npc != null and is_instance_valid(_talking_npc):
 		_talking_npc.end_talk()
 	_talking_npc = null
@@ -951,6 +1079,9 @@ func _on_region_changed(_region_id: StringName, _spawn_id: StringName) -> void:
 	_connect_region(_regions.get_current_instance())
 	_play_region_music()
 	_refresh_time_of_day()
+	if _region_id == RegionCatalog.BEACH_ID and GameState.get_thalassor_stage() == ThalassorQuest.Stage.LETTER \
+			and not is_cutscene_running():
+		play_boat_repair.call_deferred()
 
 
 ## Trilha da regiao ativa (a batalha tem a sua; ao voltar, a da regiao retorna).
@@ -1012,6 +1143,14 @@ func _connect_region(region: Node2D) -> void:
 			node.connect(&"message", on_cave)
 		if region.is_ancestor_of(node) and not node.is_connected(&"enter_requested", on_enter):
 			node.connect(&"enter_requested", on_enter)
+	for node in get_tree().get_nodes_in_group(NoticeSign.GROUP):
+		if region.is_ancestor_of(node) and not node.is_connected(&"message", on_cave):
+			node.connect(&"message", on_cave)
+	var on_spot := Callable(self, "_on_spot_used")
+	for node in get_tree().get_nodes_in_group(InteractSpot.GROUP):
+		if region.is_ancestor_of(node) and not node.is_connected(&"used", on_spot):
+			node.connect(&"used", on_spot)
+	_refresh_quest_spots()
 	if region is CaveFloor:
 		var floor_node := region as CaveFloor
 		if not floor_node.message.is_connected(_on_cave_message):
@@ -1047,6 +1186,15 @@ func _on_npc_talk_requested(npc: Npc) -> void:
 	if npc.service == Npc.SERVICE_RESEARCH and GameState.is_selection_confirmed() \
 			and not npc.lines_after.is_empty():
 		lines = npc.lines_after
+	if npc.service == Npc.SERVICE_FISHER:
+		if GameState.get_thalassor_stage() == ThalassorQuest.Stage.LETTER:
+			# Veio pela carta: a conversa e' a cutscene do conserto do barco.
+			npc.end_talk()
+			_talking_npc = null
+			_set_player_control(true)
+			play_boat_repair()
+			return
+		lines = ThalassorQuest.lines_for(GameState.get_thalassor_stage(), _clock.day, GameState.get_thalassor_day())
 	_ui.open_dialog(npc.npc_name, PlayerProfile.fmt_lines(lines))
 
 
@@ -1140,6 +1288,10 @@ func get_cave_light() -> PointLight2D:
 
 func _on_dialog_finished() -> void:
 	var npc := _talking_npc
+	if npc != null and is_instance_valid(npc) and npc.service == Npc.SERVICE_FISHER:
+		_advance_thalassor_quest()
+		_on_service_closed()
+		return
 	if npc != null and is_instance_valid(npc) and npc.service == Npc.SERVICE_RESEARCH:
 		# Pesquisadora: na primeira conversa abre a escolha do inicial; o
 		# jogador fica parado ate escolher (_on_monster_selected libera).
@@ -1201,6 +1353,9 @@ func _on_item_use_requested(item_id: StringName) -> void:
 	if item_id == ItemData.POTION:
 		_ui.show_notice(String(PartnerCare.use_potion(_inventory).get("message", "")))
 		return
+	if ItemData.energy_amount(item_id) > 0:
+		_ui.show_notice(String(eat_item(item_id).get("message", "")))
+		return
 	if PlaceableCatalog.has_placeable(item_id):
 		_placer.hold(item_id)
 		_ui.close_panels()
@@ -1209,11 +1364,11 @@ func _on_item_use_requested(item_id: StringName) -> void:
 	if item_id == ItemData.FARM_TOTEM:
 		# Escolher o lugar com o mouse (2026-12-21): a area 3x3 segue o mouse.
 		if _farm_field() == null:
-			_ui.show_notice("O totem so' pode ser fincado na fazenda.")
+			_ui.show_notice("O totem só pode ser fincado na fazenda.")
 			return
 		_ui.close_panels()
 		_totem_aim.start()
-		_ui.show_notice("Clique onde quer fincar o totem (botao direito cancela).")
+		_ui.show_notice("Clique onde quer fincar o totem (botão direito cancela).")
 
 
 ## Mira do totem com o mouse (null antes do _ready).
@@ -1230,7 +1385,7 @@ func _farm_field() -> Node2D:
 func _totem_blocker_here(center: Vector2i) -> String:
 	var field := _farm_field()
 	if field == null:
-		return "O totem so' pode ser fincado na fazenda."
+		return "O totem só pode ser fincado na fazenda."
 	return _totem_area_blocker(_regions.get_current_instance(), field, center)
 
 
@@ -1247,34 +1402,40 @@ func get_totem_target_cell() -> Vector2i:
 ## na mochila e um espaco 3x3 livre (sem lotes, totens ou obstaculos).
 func place_totem() -> Dictionary:
 	if not _inventory.has_item(ItemData.FARM_TOTEM):
-		return {"performed": false, "message": "Voce nao tem um totem."}
+		return {"performed": false, "message": "Você não tem um totem."}
 	var region := _regions.get_current_instance()
 	var field := region.find_child(FARM_FIELD_NODE, true, false) as Node2D if region != null else null
 	if field == null:
-		return {"performed": false, "message": "O totem so' pode ser fincado na fazenda."}
+		return {"performed": false, "message": "O totem só pode ser fincado na fazenda."}
 	return place_totem_at(get_totem_target_cell())
 
 
 ## Finca o totem com o meio da area 3x3 em `center` (a mira do mouse usa).
 func place_totem_at(center: Vector2i) -> Dictionary:
 	if not _inventory.has_item(ItemData.FARM_TOTEM):
-		return {"performed": false, "message": "Voce nao tem um totem."}
+		return {"performed": false, "message": "Você não tem um totem."}
 	var region := _regions.get_current_instance()
 	var field := _farm_field()
 	if field == null:
-		return {"performed": false, "message": "O totem so' pode ser fincado na fazenda."}
+		return {"performed": false, "message": "O totem só pode ser fincado na fazenda."}
 	var reason := _totem_area_blocker(region, field, center)
 	if not reason.is_empty():
 		return {"performed": false, "message": reason}
+	var totem := _spawn_totem(region, field, center)
+	_inventory.remove_item(ItemData.FARM_TOTEM, 1)
+	Achievements.unlock(&"first_totem")
+	return {"performed": true, "message": "Totem fincado! Coloque um rubi e sementes nele.", "totem": totem}
+
+
+## Cria o totem na celula `center` do canteiro e liga o painel dele.
+func _spawn_totem(region: Node2D, field: Node2D, center: Vector2i) -> FarmTotem:
 	var totem := FarmTotemScript.new() as FarmTotem
 	totem.name = "FarmTotem_%d_%d" % [center.x, center.y]
 	var entities := region.get_node_or_null(RegionBase.ENTITIES_NODE)
 	(entities if entities != null else region).add_child(totem)
 	totem.setup(field, center)
 	totem.interaction_requested.connect(Callable(_ui, "open_totem_panel"))
-	_inventory.remove_item(ItemData.FARM_TOTEM, 1)
-	Achievements.unlock(&"first_totem")
-	return {"performed": true, "message": "Totem fincado! Coloque um rubi e sementes nele.", "totem": totem}
+	return totem
 
 
 ## Motivo para nao fincar o totem em `center` ("" quando o espaco 3x3 esta livre).
@@ -1291,7 +1452,7 @@ func _totem_area_blocker(region: Node2D, field: Node2D, center: Vector2i) -> Str
 			if map_rect.size != Vector2.ZERO and not map_rect.grow(-TOTEM_TILE).has_point(middle):
 				return "Muito perto da borda da fazenda."
 			if field.call("get_plot_at", cell) != null:
-				return "Ja' existe plantacao aqui."
+				return "Já existe plantação aqui."
 			var query := PhysicsShapeQueryParameters2D.new()
 			query.shape = shape
 			query.transform = Transform2D(0.0, middle)
@@ -1330,7 +1491,7 @@ func _on_totem_pull_requested(totem: FarmTotem) -> void:
 	_ui.close_totem_panel()
 	totem.get_parent().remove_child(totem)
 	totem.queue_free()
-	_ui.show_notice("Totem arrancado. O chao voltou ao normal.")
+	_ui.show_notice("Totem arrancado. O chão voltou ao normal.")
 
 
 func _on_harvested(item_id: StringName, amount: int) -> void:
@@ -1408,19 +1569,25 @@ func _on_wild_encounter_requested(monster_id: StringName, level: int = 0) -> voi
 		_battle_return_position = player.global_position
 		_battle_return_position_valid = true
 	_active_opponent_id = monster_id
+	_active_boss = _pending_boss
+	_pending_boss = {}
 	_battle = battle
 	battle.name = WILD_BATTLE_NODE_NAME
 	battle.set("opponent_id", monster_id)
 	battle.set("opponent_level", LumonProgression.clamp_level(level) if level > 0
 		else LumonProgression.roll_wild_level(_wild_rng, _clock.is_night()))
 	battle.set("action_delay", BATTLE_ACTION_DELAY)
-	if _regions.get_current_region_id() == CAVE_REGION:
+	var region_id := _regions.get_current_region_id()
+	if region_id == CAVE_REGION or region_id == RegionCatalog.TIDAL_GROTTO_ID:
 		battle.set("field_style", BattleField.STYLE_CAVE)
+	if not _active_boss.is_empty():
+		battle.set("boss", _active_boss)
 	battle.set("inventory", _inventory)
 	battle.connect(&"return_requested", _on_wild_battle_return_requested)
 	_set_player_control(false)
 	_ui.add_child(battle)
-	MusicPlayer.request(self, &"battle", BATTLE_MUSIC_FADE)
+	if _active_boss.is_empty():
+		MusicPlayer.request(self, &"battle", BATTLE_MUSIC_FADE)
 
 
 func _can_start_wild_battle(monster_id: StringName) -> bool:
@@ -1446,7 +1613,7 @@ func _notify_fainted() -> void:
 	if now - _last_fainted_notice < FAINTED_NOTICE_COOLDOWN:
 		return
 	_last_fainted_notice = now
-	_ui.show_notice("%s esta sem forcas! Cure-o no hospital da cidade." % GameState.get_selected_monster().display_name)
+	_ui.show_notice("%s está sem forças! Cure-o no hospital da cidade." % GameState.get_selected_monster().display_name)
 
 
 ## Aviso (com o mesmo intervalo do de "sem forcas") de que, sem Lumon, o
@@ -1472,6 +1639,8 @@ func _on_wild_battle_return_requested(outcome: int) -> void:
 		return
 	var monster_id := _active_opponent_id
 	_active_opponent_id = &""
+	var was_boss := not _active_boss.is_empty()
+	_active_boss = {}
 	var battle := _battle
 	_battle = null
 	battle.visible = false
@@ -1488,12 +1657,16 @@ func _on_wild_battle_return_requested(outcome: int) -> void:
 		Achievements.unlock(&"first_victory")
 		if _clock.is_night():
 			Achievements.unlock(&"night_victory")
-		_resolve_wild_victory(monster_id)
+		if was_boss:
+			_resolve_boss_victory(monster_id)
+		else:
+			_resolve_wild_victory(monster_id)
 	elif outcome == BattleManager.Outcome.FLED:
 		Achievements.unlock(&"first_flee")
 	elif outcome == BattleManager.Outcome.PLAYER_DEFEAT and GameState.get_selected_monster() != null:
 		_last_fainted_notice = Time.get_ticks_msec() / 1000.0
-		_ui.show_notice("%s desmaiou! Leve-o ao hospital da cidade." % GameState.get_selected_monster().display_name)
+		_ui.show_notice("%s desmaiou! Leve-o ao hospital da cidade." % GameState.get_selected_monster().display_name
+			+ (" " + ThalassorQuest.BOSS_RETRY if was_boss else ""), 5.0 if was_boss else 3.5)
 	var node := _current_encounter_node()
 	if node != null and node.has_method("notify_battle_finished"):
 		node.call("notify_battle_finished")
@@ -1514,3 +1687,379 @@ func _resolve_wild_victory(monster_id: StringName) -> void:
 		Achievements.unlock(&"full_chest")
 	if _ui.has_method("show_soul_reward"):
 		_ui.call("show_soul_reward", result)
+
+# ---------------------------------------------------------------- missao do Thalassor
+# (2026-12-22) Pescador Anselmo na praia -> fica forte -> barco -> Gruta das
+# Mares -> pedestal -> chefe Thalassor. Etapas em GameState, textos e regras
+# em ThalassorQuest; aqui so' a ligacao com a HUD, a cutscene e a batalha.
+
+## Fim da conversa com o pescador: avanca a etapa e avisa.
+func _advance_thalassor_quest() -> void:
+	var before := GameState.get_thalassor_stage()
+	var next := ThalassorQuest.after_talk(before, _clock.day, GameState.get_thalassor_day())
+	GameState.set_thalassor_day(int(next["day"]))
+	if int(next["stage"]) == before:
+		return
+	GameState.set_thalassor_stage(int(next["stage"]))
+	_refresh_quest()
+	if before == ThalassorQuest.Stage.NONE:
+		_ui.show_notice(ThalassorQuest.NOTICE_STARTED, 4.5)
+
+
+## De manha: 3 dias depois do silencio, a carta do Anselmo chega.
+func _deliver_thalassor_letter() -> void:
+	if not ThalassorQuest.letter_due(GameState.get_thalassor_stage(), _clock.day, GameState.get_thalassor_day()):
+		return
+	GameState.set_thalassor_stage(ThalassorQuest.Stage.LETTER)
+	_refresh_quest()
+	_ui.show_notice(ThalassorQuest.NOTICE_LETTER, 4.0)
+	_set_player_control(false)
+	var box: Control = _ui.get_dialog_box()
+	if not box.is_connected(&"finished", _on_dialog_finished):
+		box.connect(&"finished", _on_dialog_finished)
+	_ui.open_dialog(ThalassorQuest.LETTER_TITLE, PackedStringArray(ThalassorQuest.LETTER_LINES))
+
+
+## Barco liberado so' depois do conserto (antes, sem "E" e sem resposta).
+func _refresh_quest_spots() -> void:
+	var region := _regions.get_current_instance()
+	if region == null:
+		return
+	var sail := ThalassorQuest.can_sail(GameState.get_thalassor_stage())
+	for node in get_tree().get_nodes_in_group(InteractSpot.GROUP):
+		var spot := node as InteractSpot
+		if region.is_ancestor_of(spot) and spot.kind == InteractSpot.KIND_BOAT \
+				and spot.target_region == RegionCatalog.TIDAL_GROTTO_ID:
+			spot.enabled = sail
+
+
+## Cutscene na praia: o Anselmo consertando o barco conta do Thalassor e de
+## como chegar ate' ele; no fim o barco fica livre.
+func play_boat_repair() -> void:
+	var cutscene := _ensure_cutscene()
+	if cutscene.is_running() or GameState.get_thalassor_stage() != ThalassorQuest.Stage.LETTER:
+		return
+	_quest_busy = true
+	var steps: Array = [
+		{"do": "fade", "alpha": 1.0},
+		{"do": "region", "id": RegionCatalog.BEACH_ID, "spawn": &"from_boat", "facing": Vector2.DOWN},
+		{"do": "call", "fn": _show_fisher.bind(false)},
+		{"do": "spawn", "id": &"anselmo", "frames": REPAIR_FISHER_FRAMES, "at": REPAIR_FISHER_AT, "facing": Vector2.LEFT},
+		{"do": "fade", "alpha": 0.0},
+		{"do": "wait", "time": 0.4},
+		{"do": "say", "speaker": ThalassorQuest.FISHER_NAME, "lines": ThalassorQuest.REPAIR_HAMMER},
+		{"do": "face", "who": &"anselmo", "dir": Vector2.UP},
+		{"do": "say", "speaker": ThalassorQuest.FISHER_NAME, "lines": ThalassorQuest.REPAIR_LINES},
+		{"do": "face", "who": &"anselmo", "dir": Vector2.LEFT},
+		{"do": "wait", "time": 0.3},
+	]
+	cutscene.finished.connect(_on_boat_repair_finished, CONNECT_ONE_SHOT)
+	cutscene.play(steps)
+
+
+## O pescador de verdade (e a vara) somem durante a cutscene do conserto.
+func _show_fisher(show: bool) -> void:
+	var region := _regions.get_current_instance()
+	if region == null:
+		return
+	var fisher := region.find_child("Npc_Anselmo", true, false) as Npc
+	if fisher != null:
+		fisher.set_present(show)
+	var rod := region.find_child("FishingRod", true, false) as CanvasItem
+	if rod != null:
+		rod.visible = show
+
+
+func _on_boat_repair_finished(skipped: bool) -> void:
+	_show_fisher(true)
+	GameState.set_thalassor_stage(ThalassorQuest.Stage.BOAT)
+	_refresh_quest()
+	_refresh_quest_spots()
+	_ui.set_cutscene_mode(false)
+	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Player
+	if player != null:
+		player.visible = true
+		player.set_puppet(false)
+	if skipped:
+		await _fade_to(0.0)
+	_set_player_control(true)
+	_ui.show_notice(ThalassorQuest.NOTICE_BOAT, 4.5)
+	_quest_busy = false
+
+
+## Barco liberado: o alerta de missao pergunta se quer MESMO ir.
+func ask_to_sail(boat: InteractSpot) -> void:
+	_set_player_control(false)
+	var panel: Control = _ui.get_confirm_panel()
+	panel.answered.connect(_on_sail_answered.bind(boat), CONNECT_ONE_SHOT)
+	_ui.open_confirm(ThalassorQuest.CONFIRM_TITLE, ThalassorQuest.CONFIRM_TEXT,
+		ThalassorQuest.CONFIRM_YES, ThalassorQuest.CONFIRM_NO)
+
+
+## Resposta do alerta. Por enquanto o "Sim" ainda nao leva a lugar nenhum: a
+## viagem (sail_to_grotto) entra na proxima etapa da missao.
+func _on_sail_answered(_yes: bool, _boat: InteractSpot) -> void:
+	_set_player_control(true)
+
+
+## E / botao direito num InteractSpot (barco ou pedestal).
+func _on_spot_used(spot: InteractSpot) -> void:
+	if spot == null or _quest_busy or has_active_battle() or is_cutscene_running() \
+			or _ui.is_panel_open() or _talking_npc != null:
+		return
+	var stage := GameState.get_thalassor_stage()
+	match spot.kind:
+		InteractSpot.KIND_BOAT:
+			if spot.target_region == RegionCatalog.TIDAL_GROTTO_ID:
+				if ThalassorQuest.can_sail(stage):
+					ask_to_sail(spot)
+			else:
+				sail_back(spot)
+		InteractSpot.KIND_ALTAR:
+			if not ThalassorQuest.can_summon(stage):
+				_ui.show_notice(ThalassorQuest.ALTAR_SILENT, 3.5)
+			elif _can_start_wild_battle(MonsterCatalog.THALASSOR_ID):
+				summon_thalassor(spot)
+
+
+func _ensure_cutscene() -> CutscenePlayer:
+	if _cutscene == null:
+		_cutscene = CutscenePlayer.new()
+		_cutscene.name = "Cutscene"
+		add_child(_cutscene)
+		_cutscene.bind(_regions, _ui, _clock, _fade_to)
+	return _cutscene
+
+
+## Cutscene do barco: o jogador entra no barco no fim do pier, rema mar
+## adentro, a nevoa abre na ilha e ele chega na Gruta das Mares.
+func sail_to_grotto(boat: Node2D) -> void:
+	var cutscene := _ensure_cutscene()
+	if cutscene.is_running():
+		return
+	_quest_busy = true
+	var seat := boat.global_position + Vector2(0, -6)
+	var steps: Array = [
+		{"do": "walk", "to": boat.global_position + Vector2(24, -26)},
+		{"do": "face", "dir": Vector2.LEFT},
+		{"do": "say", "speaker": ThalassorQuest.FISHER_NAME, "lines": ThalassorQuest.SAIL_FISHER_LINE},
+		{"do": "call", "fn": _board_boat.bind(boat)},
+		{"do": "move", "to": seat, "time": 0.45},
+		{"do": "face", "dir": Vector2.DOWN},
+		{"do": "wait", "time": 0.3},
+		{"do": "move", "to": seat + Vector2(0, 150), "time": 2.6},
+		{"do": "fade", "alpha": 1.0},
+	]
+	for text: String in ThalassorQuest.SAIL_CARDS:
+		steps.append({"do": "card", "text": text, "time": 2.4})
+	steps.append_array([
+		{"do": "call", "fn": _unboard_boat.bind(boat)},
+		{"do": "region", "id": RegionCatalog.TIDAL_GROTTO_ID, "spawn": &"from_boat", "facing": Vector2.UP},
+		{"do": "fade", "alpha": 0.0},
+		{"do": "say", "speaker": "{nome}", "lines": ThalassorQuest.ARRIVE_LINES},
+	])
+	cutscene.finished.connect(_on_sail_finished.bind(boat), CONNECT_ONE_SHOT)
+	cutscene.play(steps)
+
+
+## O barco da praia some e um igual vai junto com o jogador (atras dele).
+func _board_boat(boat: Node2D) -> void:
+	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Node2D
+	if player == null:
+		return
+	if is_instance_valid(boat):
+		boat.visible = false
+	var ride := Sprite2D.new()
+	ride.name = "BoatRide"
+	var sprite := boat.get_node_or_null(^"Sprite") as Sprite2D if is_instance_valid(boat) else null
+	if sprite != null:
+		ride.texture = sprite.texture
+	ride.show_behind_parent = true
+	ride.position = Vector2(0, -8)
+	player.add_child(ride)
+
+
+func _unboard_boat(boat: Node2D) -> void:
+	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Node2D
+	if player != null:
+		var ride := player.get_node_or_null(^"BoatRide")
+		if ride != null:
+			player.remove_child(ride)
+			ride.queue_free()
+	if is_instance_valid(boat):
+		boat.visible = true
+
+
+func _on_sail_finished(skipped: bool, boat: Node2D) -> void:
+	if skipped:
+		_unboard_boat(boat)
+		if _regions.get_current_region_id() != RegionCatalog.TIDAL_GROTTO_ID:
+			await _fade_to(1.0)
+			_regions.change_region(RegionCatalog.TIDAL_GROTTO_ID, &"from_boat")
+		await _fade_to(0.0)
+	_ui.set_cutscene_mode(false)
+	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Player
+	if player != null:
+		player.visible = true
+		player.set_puppet(false)
+	_set_player_control(true)
+	_play_region_music()
+	_quest_busy = false
+
+
+## Barco da gruta: volta para o pier da praia (so' um escurecer).
+func sail_back(boat: InteractSpot) -> void:
+	_quest_busy = true
+	_set_player_control(false)
+	await _fade_to(1.0)
+	_regions.change_region(boat.target_region, boat.target_spawn)
+	await _fade_to(0.0)
+	_set_player_control(true)
+	_play_region_music()
+	_ui.show_notice(ThalassorQuest.BACK_TO_BEACH, 3.0)
+	_quest_busy = false
+
+
+## Pedestal: a musica fica epica, as aguas tremem, o Thalassor sobe do lago e
+## a batalha de chefe comeca.
+func summon_thalassor(altar: Node2D) -> void:
+	_quest_busy = true
+	_set_player_control(false)
+	MusicPlayer.request(self, &"boss", 0.5)
+	_ui.show_notice(ThalassorQuest.BOSS_RISING, 3.0)
+	var region: Node2D = _regions.get_current_instance()
+	var spot := region.find_child("ThalassorSpot", true, false) as Node2D if region != null else null
+	var at := spot.global_position if spot != null else altar.global_position + Vector2(0, -60)
+	var rising := AnimatedSprite2D.new()
+	rising.name = "ThalassorRising"
+	rising.sprite_frames = load(THALASSOR_WORLD_FRAMES) as SpriteFrames
+	if rising.sprite_frames != null and not rising.sprite_frames.get_animation_names().is_empty():
+		rising.play(rising.sprite_frames.get_animation_names()[0])
+	rising.scale = Vector2.ONE * THALASSOR_WORLD_SCALE
+	rising.modulate.a = 0.0
+	rising.z_index = 1
+	if region != null:
+		region.add_child(rising)
+	rising.global_position = at + Vector2(0, 26)
+	var tween := create_tween().set_parallel(true)
+	tween.tween_property(rising, "modulate:a", 1.0, 1.2)
+	tween.tween_property(rising, "global_position", at, 2.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	# A camera sobe ate' o lago para mostrar o chefe surgindo, tremendo.
+	var camera := get_viewport().get_camera_2d()
+	var focus := Vector2.ZERO
+	if camera != null:
+		focus = ((at - camera.get_screen_center_position()) * 0.75).round()
+	_shake_camera(2.4, 3.0, focus)
+	await get_tree().create_timer(2.6).timeout
+	if is_instance_valid(rising):
+		rising.queue_free()
+	if is_instance_valid(camera):
+		camera.offset = Vector2.ZERO
+	_quest_busy = false
+	var boss: Dictionary = ThalassorQuest.BOSS
+	_pending_boss = boss
+	_on_wild_encounter_requested(StringName(boss["id"]), int(boss["level"]))
+	if not has_active_battle():
+		_pending_boss = {}
+		_set_player_control(true)
+		_play_region_music()
+
+
+## Tremor da camera (offset com ruido que diminui), indo do ponto atual ate'
+## `focus` no primeiro terco do tempo (e ficando la').
+func _shake_camera(seconds: float, strength: float, focus: Vector2 = Vector2.ZERO) -> void:
+	var camera := get_viewport().get_camera_2d()
+	if camera == null:
+		return
+	var rng := RandomNumberGenerator.new()
+	var t := 0.0
+	while t < seconds and is_instance_valid(camera):
+		await get_tree().process_frame
+		t += get_process_delta_time()
+		var amount := strength * (1.0 - t / seconds)
+		var base := Vector2.ZERO.lerp(focus, smoothstep(0.0, seconds / 3.0, t))
+		camera.offset = (base + Vector2(rng.randf_range(-amount, amount), rng.randf_range(-amount, amount))).round()
+	if is_instance_valid(camera):
+		camera.offset = focus
+
+
+## Vitoria sobre o chefe: o rubi do Thalassor sempre cai (100%) e a missao acaba.
+func _resolve_boss_victory(monster_id: StringName) -> void:
+	var monster: MonsterData = MonsterCatalog.get_monster(monster_id)
+	if monster == null:
+		return
+	var result: Dictionary = _reward_manager.resolve_reward(
+			monster_id, GameState.get_soul_inventory(), GameState.get_player_level(), 0.0)
+	GameState.add_battle_xp(SoulRewardManager.xp_reward_for(monster))
+	GameState.set_thalassor_stage(ThalassorQuest.Stage.DONE)
+	_refresh_quest()
+	if bool(result.get("found", false)):
+		Achievements.unlock(&"first_soul")
+	_ui.show_notice(ThalassorQuest.NOTICE_DONE, 5.0)
+	if _ui.has_method("show_soul_reward"):
+		_ui.call("show_soul_reward", result)
+
+
+# ------------------------------------------------------------------ salvamento
+
+## Aplica o mundo do jogo salvo (mochila, moedas, relogio, energia, ferramentas).
+## As regioes recebem o retrato delas quando sao criadas (_on_region_instance_created).
+func _apply_loaded_world() -> void:
+	if not SaveGame.is_loading():
+		return
+	var world := SaveGame.pending_world
+	SaveGame.pending_world = {}
+	_loaded_game = true
+	_saved_regions = (world.get("regioes", {}) as Dictionary).duplicate(true)
+	_inventory.load_save(world.get("mochila", []) as Array)
+	var coins := int(world.get("moedas", _economy.get_coins()))
+	if coins > _economy.get_coins():
+		_economy.add_coins(coins - _economy.get_coins())
+	elif coins < _economy.get_coins():
+		_economy.remove_coins(_economy.get_coins() - coins)
+	_clock.set_time(int(world.get("dia", 1)), int(world.get("minuto", _clock.minute)))
+	_energy.set_energy(int(world.get("energia", _energy.get_max())))
+	_upgrades.load_save(world.get("ferramentas", {}) as Dictionary)
+	_can_water = int(world.get("regador", _can_water))
+	var hotbar := get_hotbar()
+	if hotbar != null:
+		hotbar.set_water_ratio(get_can_water_ratio())
+	# Regioes que ja existem (a fazenda vem montada em main.tscn).
+	for region_id: StringName in [RegionCatalog.FARM_ID, RegionCatalog.CABIN_ID]:
+		var instance := _regions.get_instance(region_id)
+		if instance != null:
+			_on_region_instance_created(region_id, instance)
+
+
+func _on_region_instance_created(region_id: StringName, instance: Node2D) -> void:
+	var key := String(region_id)
+	if not _saved_regions.has(key):
+		return
+	var snapshot := _saved_regions[key] as Dictionary
+	_saved_regions.erase(key)
+	var field := instance.find_child("FarmingField", true, false) as Node2D
+	SaveGame.restore_region(instance, snapshot, func(data: Dictionary) -> void:
+		if field == null:
+			return
+		var totem := _spawn_totem(instance, field, Vector2i(int(data.get("x", 0)), int(data.get("y", 0))))
+		totem.load_state(data))
+
+
+## Mundo desta partida para o arquivo (o resto vem dos estaticos, em SaveGame).
+func build_save_world() -> Dictionary:
+	var regions := _saved_regions.duplicate(true)
+	for region_id: StringName in SaveGame.PERSISTENT_REGIONS:
+		var instance := _regions.get_instance(region_id)
+		var data := _regions.get_region_data(region_id)
+		if instance != null and data != null:
+			regions[String(region_id)] = SaveGame.snapshot_region(instance, data.scene_path)
+	return {"mochila": _inventory.to_save(), "moedas": _economy.get_coins(), "dia": _clock.day,
+		"minuto": _clock.minute, "energia": _energy.get_energy(), "ferramentas": _upgrades.to_save(),
+		"regador": _can_water, "regioes": regions}
+
+
+## Salva no espaco da partida. Sem espaco (testes, cena aberta direto): nao salva.
+func save_game() -> Error:
+	if SaveGame.current_slot < 0:
+		return ERR_UNCONFIGURED
+	return SaveGame.write_slot(SaveGame.current_slot, build_save_world(), _clock.day, _economy.get_coins())

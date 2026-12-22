@@ -28,9 +28,9 @@ const ARRIVE_SPAWN: StringName = &"default"
 const PLAYER_GROUP: StringName = &"player"
 const SOLID_TILE := Vector2i(4, 0)
 const FLOOR_VARIANTS := 4
-const LOCKED_TEXT := "A escada esta' trancada. Alguma pedra deste andar guarda a chave."
-const KEY_TEXT := "Voce achou a chave! A escada para cima foi destrancada."
-const TOP_TEXT := "Daqui se ve' o topo da montanha... mas a passagem ainda esta' fechada."
+const LOCKED_TEXT := "A escada está trancada. Alguma pedra deste andar guarda a chave."
+const KEY_TEXT := "Você achou a chave! A escada para cima foi destrancada."
+const TOP_TEXT := "Daqui se vê o topo da montanha... mas a passagem ainda está fechada."
 
 var config: CaveConfig = CONFIG
 var _layout: Dictionary = {}

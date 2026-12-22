@@ -29,7 +29,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	print("=== Validacao da Etapa 17 (conquistas) ===")
+	print("=== Validação da Etapa 17 (conquistas) ===")
 	_check_catalog()
 	_check_registry()
 	GameState.clear_selection()
@@ -88,7 +88,7 @@ func _finish() -> void:
 
 
 func _check_catalog() -> void:
-	print("--- Catalogo ---")
+	print("--- Catálogo ---")
 	_check(Achievements.total() >= 10, "pelo menos 10 conquistas (%d)" % Achievements.total())
 	var seen := {}
 	var complete := true
@@ -97,8 +97,8 @@ func _check_catalog() -> void:
 			complete = false
 		seen[id] = true
 	_check(complete and seen.size() == Achievements.CATALOG.size(),
-		"cada conquista tem id unico, titulo e descricao, e todas estao na lista")
-	_check(ResourceLoader.exists("res://assets/ui/trophy.png"), "icone de trofeu")
+		"cada conquista tem id único, título e descrição, e todas estão na lista")
+	_check(ResourceLoader.exists("res://assets/ui/trophy.png"), "ícone de troféu")
 
 
 func _check_registry() -> void:
@@ -108,9 +108,9 @@ func _check_registry() -> void:
 	var listener := func(id: StringName) -> void: calls.append(id)
 	Achievements.add_listener(listener)
 	_check(Achievements.unlock(&"first_sale") and Achievements.is_unlocked(&"first_sale"), "desbloqueia na primeira vez")
-	_check(not Achievements.unlock(&"first_sale"), "a mesma conquista nao desbloqueia duas vezes")
-	_check(not Achievements.unlock(&"nao_existe"), "id desconhecido e' recusado")
-	_check(calls.size() == 1 and calls[0] == &"first_sale", "o ouvinte e' avisado uma vez")
+	_check(not Achievements.unlock(&"first_sale"), "a mesma conquista não desbloqueia duas vezes")
+	_check(not Achievements.unlock(&"nao_existe"), "id desconhecido é recusado")
+	_check(calls.size() == 1 and calls[0] == &"first_sale", "o ouvinte é avisado uma vez")
 	Achievements.remove_listener(listener)
 	Achievements.reset()
 	_check(Achievements.unlocked_count() == 0, "reset zera o registro")
@@ -127,7 +127,7 @@ func _check_first_lumon() -> void:
 	_check(Achievements.is_unlocked(&"first_lumon"), "receber o inicial: Parceiro de Jornada")
 	_check(String(_hud.call("get_achievement_text")) == Achievements.title(&"first_lumon"),
 		"aviso dourado na HUD com o nome da conquista")
-	_check(bool(_hud.get_node("AchievementPlate").visible), "placa de conquista visivel")
+	_check(bool(_hud.get_node("AchievementPlate").visible), "placa de conquista visível")
 
 
 func _stand(cell: Vector2i, facing: Vector2) -> void:
@@ -146,7 +146,7 @@ func _check_farm_events() -> void:
 	await _wait_physics(3)
 	await _stand(STAND_CELL, Vector2.DOWN)
 	var placed: Dictionary = _main.call("place_totem")
-	_check(placed["performed"] and Achievements.is_unlocked(&"first_totem"), "fincar o totem: Raizes Firmes")
+	_check(placed["performed"] and Achievements.is_unlocked(&"first_totem"), "fincar o totem: Raízes Firmes")
 	var totem := placed.get("totem") as FarmTotem
 	GameState.get_soul_inventory().add_soul(MonsterCatalog.VERDARYN_ID)
 	if totem != null:
@@ -154,7 +154,7 @@ func _check_farm_events() -> void:
 		await _wait_physics(1)
 		_ui.get_totem_panel().insert_soul(MonsterCatalog.VERDARYN_ID)
 		_ui.close_totem_panel()
-	_check(Achievements.is_unlocked(&"totem_keeper"), "rubi no totem: Guardiao da Roca")
+	_check(Achievements.is_unlocked(&"totem_keeper"), "rubi no totem: Guardião da Roca")
 	_main.call("_on_harvested", ItemData.CARROT, 2)
 	_check(Achievements.is_unlocked(&"first_harvest"), "colher: Primeira Colheita")
 	var sold: Dictionary = _economy.sell(ItemData.CARROT, 1)
@@ -169,19 +169,19 @@ func _check_town_events() -> void:
 	var shop = _ui.get_shop_panel()
 	var bought: Dictionary = shop.buy(ItemData.CARROT_SEEDS, 1)
 	_check(bool(bought.get("performed", false)) and Achievements.is_unlocked(&"first_purchase"),
-		"comprar na venda: Fregues da Vila")
+		"comprar na venda: Freguês da Vila")
 	shop.close()
 	GameState.set_monster_hp(3)
 	_inventory.add_item(ItemData.POTION, 1)
 	var used: Dictionary = PartnerCare.use_potion(_inventory)
 	_check(bool(used.get("performed", false)) and Achievements.is_unlocked(&"first_potion"),
-		"usar pocao: Primeiros Socorros")
+		"usar poção: Primeiros Socorros")
 	GameState.set_monster_hp(3)
 	_ui.open_shop_panel("Hospital da Vila", [ItemData.POTION] as Array[StringName], true)
 	await _wait_physics(1)
 	var healed: Dictionary = _ui.get_shop_panel().heal()
 	_check(bool(healed.get("performed", false)) and Achievements.is_unlocked(&"hospital_heal"),
-		"curar no hospital: Em Boas Maos")
+		"curar no hospital: Em Boas Mãos")
 	_ui.get_shop_panel().close()
 	await _wait_physics(1)
 
@@ -207,10 +207,10 @@ func _check_battle_events() -> void:
 	var clock: DayClock = _main.call("get_day_clock")
 	clock.minute = 12 * 60
 	await _battle(BattleManager.Outcome.FLED)
-	_check(Achievements.is_unlocked(&"first_flee"), "fugir: Fuga Estrategica")
+	_check(Achievements.is_unlocked(&"first_flee"), "fugir: Fuga Estratégica")
 	await _battle(BattleManager.Outcome.PLAYER_VICTORY)
-	_check(Achievements.is_unlocked(&"first_victory"), "vencer: Primeira Vitoria")
-	_check(not Achievements.is_unlocked(&"night_victory"), "vitoria de dia nao conta como noturna")
+	_check(Achievements.is_unlocked(&"first_victory"), "vencer: Primeira Vitória")
+	_check(not Achievements.is_unlocked(&"night_victory"), "vitória de dia não conta como noturna")
 	clock.minute = 21 * 60
 	await _battle(BattleManager.Outcome.PLAYER_VICTORY)
 	_check(Achievements.is_unlocked(&"night_victory"), "vencer depois das 20:00: Cria da Noite")
@@ -220,28 +220,28 @@ func _check_battle_events() -> void:
 	while not Achievements.is_unlocked(&"first_soul") and tries < 40:
 		await _battle(BattleManager.Outcome.PLAYER_VICTORY)
 		tries += 1
-	_check(Achievements.is_unlocked(&"first_soul"), "ganhar um rubi: Cacador de Rubis (%d vitorias)" % tries)
+	_check(Achievements.is_unlocked(&"first_soul"), "ganhar um rubi: Caçador de Rubis (%d vitórias)" % tries)
 	var souls := GameState.get_soul_inventory()
 	for id: StringName in [MonsterCatalog.RAVOK_ID, MonsterCatalog.ZARVETH_ID, MonsterCatalog.THALASSOR_ID,
 			MonsterCatalog.CALDRAK_ID, MonsterCatalog.ELARION_ID]:
 		if not souls.is_full():
 			souls.add_soul(id)
 	await _battle(BattleManager.Outcome.PLAYER_VICTORY)
-	_check(Achievements.is_unlocked(&"full_chest"), "bau com 5 rubis: Bau Cheio")
+	_check(Achievements.is_unlocked(&"full_chest"), "baú com 5 rubis: Baú Cheio")
 	GameState.add_monster_xp(100000)
 	_check(GameState.get_monster_level() >= 5 and Achievements.is_unlocked(&"level_5"),
-		"Lumon no nivel 5: Crescendo Juntos")
+		"Lumon no nível 5: Crescendo Juntos")
 
 
 func _check_sleep() -> void:
 	print("--- Dormir ---")
-	_check(not Achievements.is_unlocked(&"first_sleep"), "ainda nao dormiu")
+	_check(not Achievements.is_unlocked(&"first_sleep"), "ainda não dormiu")
 	await _main.call("sleep")
 	await _wait_physics(4)
 	_check(Achievements.is_unlocked(&"first_sleep"), "dormir na cama: Bons Sonhos")
 	_check(Achievements.unlocked_count() == Achievements.total(),
 		"todas as %d conquistas podem ser desbloqueadas (%d)" % [Achievements.total(), Achievements.unlocked_count()])
-	_check(_heard.size() == Achievements.total(), "cada conquista avisou uma unica vez (%d avisos)" % _heard.size())
+	_check(_heard.size() == Achievements.total(), "cada conquista avisou uma única vez (%d avisos)" % _heard.size())
 
 
 func _check_panel() -> void:
@@ -250,7 +250,7 @@ func _check_panel() -> void:
 	await _wait_physics(1)
 	var bag = _ui.get_inventory_panel()
 	var tab := bag.find_child("Tab_achievements", true, false) as Button
-	_check(tab != null, "aba de trofeu na mochila")
+	_check(tab != null, "aba de troféu na mochila")
 	if tab != null:
 		tab.pressed.emit()
 	await _wait_physics(1)

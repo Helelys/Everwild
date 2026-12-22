@@ -30,7 +30,7 @@ func _check_catalog() -> void:
 		if region.id == RegionCatalog.MOUNTAIN_ID:
 			data = region
 	_check(data != null and data.scene_path == RegionCatalog.MOUNTAIN_SCENE_PATH and ResourceLoader.exists(data.scene_path),
-		"trilha da montanha no catalogo, com cena")
+		"trilha da montanha no catálogo, com cena")
 
 
 func _check_map() -> void:
@@ -40,14 +40,14 @@ func _check_map() -> void:
 	for x in range(FarmLayout.NORTH_GAP_COLS.x, FarmLayout.NORTH_GAP_COLS.y + 1):
 		for y in CliffArt.TOP_ROWS:
 			gap_open = gap_open and farm_cliffs.get_cell_source_id(Vector2i(x, y)) == -1
-	_check(gap_open, "paredao norte da fazenda aberto nas colunas 30..33")
+	_check(gap_open, "paredão norte da fazenda aberto nas colunas 30..33")
 	_check(farm_cliffs.get_cell_source_id(Vector2i(29, 2)) != -1 and farm_cliffs.get_cell_source_id(Vector2i(34, 2)) != -1,
-		"paredao continua dos dois lados da passagem")
+		"paredão continua dos dois lados da passagem")
 	var exit := farm.get_node_or_null("Entities/ExitToMountain")
 	_check(exit != null and exit.get("target_region") == RegionCatalog.MOUNTAIN_ID and exit.get("target_spawn") == &"from_farm",
-		"fazenda: saida norte leva a' montanha")
+		"fazenda: saída norte leva à montanha")
 	_check(farm.get_node_or_null("Spawns/from_mountain") != null, "fazenda: ponto de chegada de quem desce")
-	_check(_props_on(farm, GrassOverlay_cells(FarmLayout.PATHS)) == 0, "nenhuma arvore ou pedra na trilha da fazenda")
+	_check(_props_on(farm, GrassOverlay_cells(FarmLayout.PATHS)) == 0, "nenhuma árvore ou pedra na trilha da fazenda")
 	farm.free()
 
 	var mountain := (load(RegionCatalog.MOUNTAIN_SCENE_PATH) as PackedScene).instantiate() as RegionBase
@@ -70,11 +70,11 @@ func _check_map() -> void:
 			solid[Vector2i((node as Node2D).position / 16.0)] = true
 	var start := Vector2i(Mountain.FROM_FARM_SPAWN / 16.0)
 	var goal := Vector2i((Mountain.CAVE_POSITION + Vector2(0, 14)) / 16.0)
-	_check(_reach(solid, start, goal, Mountain.SIZE), "da chegada da' para subir ate' a frente da caverna")
-	_check(_props_on(mountain, GrassOverlay_cells(Mountain.PATHS)) == 0, "nenhuma arvore ou pedra na trilha da montanha")
+	_check(_reach(solid, start, goal, Mountain.SIZE), "da chegada dá para subir até a frente da caverna")
+	_check(_props_on(mountain, GrassOverlay_cells(Mountain.PATHS)) == 0, "nenhuma árvore ou pedra na trilha da montanha")
 	var exit_back := mountain.get_node_or_null("Entities/ExitToFarm")
 	_check(exit_back != null and exit_back.get("target_region") == RegionCatalog.FARM_ID \
-		and exit_back.get("target_spawn") == &"from_mountain", "montanha: saida sul volta para a fazenda")
+		and exit_back.get("target_spawn") == &"from_mountain", "montanha: saída sul volta para a fazenda")
 	_check(mountain.get_node_or_null("Entities/CaveEntrance") is CaveEntrance, "boca da caverna no alto")
 	mountain.free()
 
@@ -94,14 +94,14 @@ func _check_in_game() -> void:
 	player.global_position = FarmLayout.MOUNTAIN_GATE + Vector2(0, 30)
 	player.velocity = Vector2.ZERO
 	await _walk(player, Vector2.UP, 60, regions)
-	_check(regions.get_current_region_id() == RegionCatalog.MOUNTAIN_ID, "andar pela passagem norte leva a' montanha")
+	_check(regions.get_current_region_id() == RegionCatalog.MOUNTAIN_ID, "andar pela passagem norte leva à montanha")
 	player = regions.get_player() as Player
-	_check(player.global_position.distance_to(Mountain.FROM_FARM_SPAWN) < 40.0, "chega no pe' da trilha")
+	_check(player.global_position.distance_to(Mountain.FROM_FARM_SPAWN) < 40.0, "chega no pé da trilha")
 	# Na frente da caverna, olhando para cima.
 	var cave := regions.get_current_instance().get_node("Entities/CaveEntrance") as CaveEntrance
 	player.global_position = Mountain.CAVE_POSITION + Vector2(0, 22)
 	await _walk(player, Vector2.UP, 12)
-	_check(player.global_position.y > Mountain.CAVE_POSITION.y - 2.0, "a boca da caverna nao deixa entrar")
+	_check(player.global_position.y > Mountain.CAVE_POSITION.y - 2.0, "a boca da caverna não deixa entrar")
 	_check(cave.can_interact(), "E na frente da caverna")
 	# A caverna em si e' testada em validate_stage28; aqui so' a ligacao.
 	_check(cave.is_connected(&"enter_requested", Callable(main, "_on_cave_enter_requested")),
@@ -109,7 +109,7 @@ func _check_in_game() -> void:
 	# Descendo de volta.
 	player.global_position = Mountain.GATE_POSITION + Vector2(0, -34)
 	await _walk(player, Vector2.DOWN, 60, regions)
-	_check(regions.get_current_region_id() == RegionCatalog.FARM_ID, "descer pela saida sul volta para a fazenda")
+	_check(regions.get_current_region_id() == RegionCatalog.FARM_ID, "descer pela saída sul volta para a fazenda")
 	player = regions.get_player() as Player
 	_check(player.global_position.distance_to(FarmLayout.FROM_MOUNTAIN_SPAWN) < 40.0, "chega na passagem norte da fazenda")
 	main.queue_free()

@@ -66,6 +66,12 @@ const NPCS := {
 		"shirt": Palette.PETAL_WHITE, "shirt_dark": Palette.MUSHROOM_STEM_SHADE,
 		"overall": Palette.CARROT_ORANGE, "overall_dark": Palette.CARROT_DARK, "overall_light": Palette.CARROT_LIGHT,
 		"skin": Palette.DIRT_LIGHT, "skin_dark": Palette.DIRT_BASE},
+	# Pescador da praia (2026-12-22): velho, cabelo e barba brancos, camisa azul
+	# desbotada e macacao de lona.
+	&"anselmo": {"hair": Palette.PETAL_WHITE, "hair_dark": Palette.ROCK_LIGHT, "beard": true,
+		"shirt": Palette.BLUEBELL_DARK, "shirt_dark": Palette.TITLE_WATER_DARK,
+		"overall": Palette.ROCK_WARM_MID, "overall_dark": Palette.SHOP_WOOD_DARK, "overall_light": Palette.ROCK_WARM_LIGHT,
+		"skin": Palette.DIRT_LIGHT, "skin_dark": Palette.DIRT_BASE},
 	&"joca": {"hair": Palette.PETAL_WHITE, "hair_dark": Palette.ROCK_LIGHT,
 		"shirt": Palette.BLUEBELL_MID, "shirt_dark": Palette.BLUEBELL_DARK,
 		"overall": Palette.WOOD_SHADE, "overall_dark": Palette.WOOD_DEEP, "overall_light": Palette.WOOD_MID},

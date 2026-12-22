@@ -17,6 +17,9 @@ extends Node2D
 
 ## Emitido depois que a troca de regiao termina (jogador ja reposicionado).
 signal region_changed(region_id: StringName, spawn_id: StringName)
+## Uma regiao acabou de ser criada (antes da primeira visita): o jogo salvo
+## aplica o retrato dela aqui.
+signal instance_created(region_id: StringName, instance: Node2D)
 
 ## Grupo dos pontos de passagem entre regioes.
 const REGION_EXIT_GROUP: StringName = &"region_exits"
@@ -52,7 +55,7 @@ func _build_catalog() -> void:
 func _start() -> void:
 	_player = get_tree().get_first_node_in_group(PLAYER_GROUP) as Node2D
 	if not change_region(start_region_id, start_spawn_id):
-		push_error("RegionManager: falha ao iniciar na regiao '%s'." % start_region_id)
+		push_error("RegionManager: falha ao iniciar na região '%s'." % start_region_id)
 		return
 	# Qualquer outra instancia pre-existente comeca inativa.
 	for id: StringName in _instances:
@@ -102,7 +105,7 @@ func get_player() -> Node2D:
 func change_region(region_id: StringName, spawn_id: StringName = &"") -> bool:
 	var data: RegionData = get_region_data(region_id)
 	if data == null:
-		push_warning("RegionManager: regiao desconhecida '%s'." % region_id)
+		push_warning("RegionManager: região desconhecida '%s'." % region_id)
 		return false
 	var target := _ensure_instance(data)
 	if target == null:
@@ -139,7 +142,7 @@ func _ensure_instance(data: RegionData) -> Node2D:
 			return null
 		instance = packed.instantiate() as Node2D
 		if instance == null or not (instance is RegionBase):
-			push_error("RegionManager: '%s' nao tem RegionBase na raiz." % data.scene_path)
+			push_error("RegionManager: '%s' não tem RegionBase na raiz." % data.scene_path)
 			if instance != null:
 				instance.free()
 			return null
@@ -150,6 +153,7 @@ func _ensure_instance(data: RegionData) -> Node2D:
 	(instance as RegionBase).region_id = data.id
 	_connect_exits(instance)
 	_instances[data.id] = instance
+	instance_created.emit(data.id, instance)
 	return instance
 
 
@@ -186,7 +190,7 @@ func _activate(region: RegionBase, spawn_id: StringName) -> bool:
 	if _player == null or not is_instance_valid(_player):
 		_player = get_tree().get_first_node_in_group(PLAYER_GROUP) as Node2D
 	if _player == null:
-		push_error("RegionManager: jogador (grupo 'player') nao encontrado.")
+		push_error("RegionManager: jogador (grupo 'player') não encontrado.")
 		return false
 	_set_instance_active(region, true)
 	var entities := region.get_entities()

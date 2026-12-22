@@ -57,14 +57,14 @@ static func _city() -> Array:
 		{"do": "wait", "time": 0.4},
 		{"do": "say", "speaker": "{nome}", "lines": [
 			"Oito anos naquela empresa... e fui {demitido|demitida|demitide} por um e-mail de duas linhas.",
-			"Pelo menos o seguro saiu. Nao e' uma fortuna, mas da' para recomecar.",
-			"Com esse dinheiro comprei um sitio la' no interior, perto de uma vila pequena.",
+			"Pelo menos o seguro saiu. Não é uma fortuna, mas dá para recomeçar.",
+			"Com esse dinheiro comprei um sítio lá no interior, perto de uma vila pequena.",
 			"Vai se chamar {fazenda}. Chega de transito, de chefe e de planilha!",
 		]},
 		{"do": "prop", "id": &"bus", "texture": BUS_TEXTURE, "at": BUS_START},
 		{"do": "face", "dir": Vector2.RIGHT},
 		{"do": "move", "who": &"bus", "to": BUS_STOP, "time": 2.2},
-		{"do": "say", "speaker": "{nome}", "lines": ["E' o meu onibus. La' vamos nos!"]},
+		{"do": "say", "speaker": "{nome}", "lines": ["É o meu ônibus. Lá vamos nos!"]},
 		{"do": "walk", "to": CITY_STOP + Vector2(0, 14), "speed": 40.0},
 		{"do": "hide"},
 		{"do": "wait", "time": 0.6},
@@ -84,15 +84,15 @@ static func _town(hide_residents: Callable) -> Array:
 		{"do": "fade", "alpha": 0.0},
 		{"do": "walk", "to": TOWN_PATH, "speed": 44.0},
 		{"do": "say", "speaker": "{nome}", "lines": [
-			"Entao essa e' a vila. Da' ate' para ouvir passarinho!",
+			"Então essa é a vila. Dá até para ouvir passarinho!",
 		]},
 		{"do": "walk", "who": &"lauro", "to": LAURO_SPOT, "speed": 40.0},
 		{"do": "face", "who": &"lauro", "dir": Vector2.DOWN},
 		{"do": "face", "dir": Vector2.UP},
 		{"do": "say", "speaker": LAURO, "lines": [
-			"Opa! Cara nova por aqui! Voce deve ser {o|a|e} {nome}, que comprou o sitio velho do oeste.",
+			"Opa! Cara nova por aqui! Você deve ser {o|a|e} {nome}, que comprou o sítio velho do oeste.",
 		]},
-		{"do": "say", "speaker": "{nome}", "lines": ["Sou eu! Agora o sitio se chama {fazenda}."]},
+		{"do": "say", "speaker": "{nome}", "lines": ["Sou eu! Agora o sítio se chama {fazenda}."]},
 		{"do": "say", "speaker": LAURO, "lines": [
 			"{fazenda}... gostei! Eu sou o Lauro, da venda. Sementes, ferramentas, o que precisar.",
 		]},
@@ -103,12 +103,12 @@ static func _town(hide_residents: Callable) -> Array:
 			"Seja {bem-vindo|bem-vinda|bem-vinde} a nossa vila! Sou a Professora Iara, do Centro de Pesquisa.",
 			"Por aqui vivem os Lumons, criaturas que guardam a energia da natureza.",
 			"Muitos fazendeiros trabalham ao lado deles. Quando estiver {pronto|pronta|pronte}, me procure.",
-			"Tenho um parceiro esperando por voce.",
+			"Tenho um parceiro esperando por você.",
 		]},
 		{"do": "say", "speaker": "{nome}", "lines": ["Lumons? Um parceiro? ...Acho que vou gostar daqui."]},
 		{"do": "face", "dir": Vector2.UP},
 		{"do": "say", "speaker": LAURO, "lines": [
-			"Agora va' descansar, que a estrada cansa. Amanha cedo a terra te espera!",
+			"Agora vá descansar, que a estrada cansa. Amanhã cedo a terra te espera!",
 		]},
 		{"do": "walk", "to": TOWN_LEAVE, "speed": 48.0},
 		{"do": "fade", "alpha": 1.0},
@@ -122,10 +122,10 @@ static func _farm() -> Array:
 		{"do": "fade", "alpha": 0.0},
 		{"do": "walk", "to": FARM_WALK, "speed": 40.0},
 		{"do": "say", "speaker": "{nome}", "lines": [
-			"Entao essa e' a {fazenda}. Precisa de um bom trato... mas e' minha.",
+			"Então essa é a {fazenda}. Precisa de um bom trato... mas é minha.",
 		]},
 		{"do": "fade", "alpha": 1.0},
-		{"do": "card", "text": "Na manha seguinte...", "time": 2.0},
+		{"do": "card", "text": "Na manhã seguinte...", "time": 2.0},
 	]
 
 
@@ -138,6 +138,6 @@ static func _morning() -> Array:
 		{"do": "say", "speaker": "{nome}", "lines": [
 			"Ahhh... dormi como uma pedra. Nada de despertador, nada de chefe.",
 			"Primeiro dia de verdade como {fazendeiro|fazendeira|fazendeire}. E quem sabe, como {treinador|treinadora|treinadore} de Lumons!",
-			"As ferramentas devem estar no bau. Depois passo no Centro de Pesquisa da Professora Iara.",
+			"As ferramentas devem estar no baú. Depois passo no Centro de Pesquisa da Professora Iara.",
 		]},
 	]

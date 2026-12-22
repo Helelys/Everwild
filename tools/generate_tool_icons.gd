@@ -15,5 +15,5 @@ func _initialize() -> void:
 		PlayerArt._outline(img, Palette.INK_DARK)
 		var path := "res://assets/items/%s.png" % tool
 		img.save_png(ProjectSettings.globalize_path(path))
-		print("Icone: ", path)
+		print("Ícone: ", path)
 	quit()

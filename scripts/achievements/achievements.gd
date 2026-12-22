@@ -18,19 +18,19 @@ const ORDER: Array[StringName] = [
 ## Titulo e descricao de cada conquista.
 const CATALOG := {
 	&"first_lumon": {"title": "Parceiro de Jornada", "description": "Receba seu primeiro Lumon da Professora Iara."},
-	&"first_totem": {"title": "Raizes Firmes", "description": "Finque seu primeiro totem de plantacao."},
-	&"totem_keeper": {"title": "Guardiao da Roca", "description": "Coloque o rubi de um Lumon em um totem."},
+	&"first_totem": {"title": "Raízes Firmes", "description": "Finque seu primeiro totem de plantação."},
+	&"totem_keeper": {"title": "Guardião da Roca", "description": "Coloque o rubi de um Lumon em um totem."},
 	&"first_harvest": {"title": "Primeira Colheita", "description": "Colha sua primeira cenoura."},
 	&"first_sale": {"title": "Primeira Venda", "description": "Venda algo na caixa de venda da fazenda."},
-	&"first_purchase": {"title": "Fregues da Vila", "description": "Compre algo na Venda do Lauro."},
-	&"first_victory": {"title": "Primeira Vitoria", "description": "Venca sua primeira batalha."},
+	&"first_purchase": {"title": "Freguês da Vila", "description": "Compre algo na Venda do Lauro."},
+	&"first_victory": {"title": "Primeira Vitória", "description": "Venca sua primeira batalha."},
 	&"night_victory": {"title": "Cria da Noite", "description": "Venca uma batalha depois das 20:00."},
-	&"first_soul": {"title": "Cacador de Rubis", "description": "Ganhe o rubi de um Lumon selvagem."},
-	&"full_chest": {"title": "Bau Cheio", "description": "Junte 5 rubis de Lumons ao mesmo tempo."},
-	&"level_5": {"title": "Crescendo Juntos", "description": "Leve seu Lumon ao nivel 5."},
-	&"first_flee": {"title": "Fuga Estrategica", "description": "Fuja de uma batalha."},
-	&"first_potion": {"title": "Primeiros Socorros", "description": "Use uma pocao no seu Lumon."},
-	&"hospital_heal": {"title": "Em Boas Maos", "description": "Cure seu Lumon no hospital da vila."},
+	&"first_soul": {"title": "Caçador de Rubis", "description": "Ganhe o rubi de um Lumon selvagem."},
+	&"full_chest": {"title": "Baú Cheio", "description": "Junte 5 rubis de Lumons ao mesmo tempo."},
+	&"level_5": {"title": "Crescendo Juntos", "description": "Leve seu Lumon ao nível 5."},
+	&"first_flee": {"title": "Fuga Estratégica", "description": "Fuja de uma batalha."},
+	&"first_potion": {"title": "Primeiros Socorros", "description": "Use uma poção no seu Lumon."},
+	&"hospital_heal": {"title": "Em Boas Mãos", "description": "Cure seu Lumon no hospital da vila."},
 	&"first_sleep": {"title": "Bons Sonhos", "description": "Durma na sua cama e comece um novo dia."},
 }
 
@@ -84,3 +84,18 @@ static func remove_listener(listener: Callable) -> void:
 ## Partida nova (e testes): zera o que foi desbloqueado.
 static func reset() -> void:
 	_unlocked.clear()
+
+
+## Conquistas desbloqueadas, para o jogo salvo.
+static func to_save() -> Array:
+	var out: Array = []
+	for id: StringName in _unlocked:
+		out.append(String(id))
+	return out
+
+
+## Restaura sem avisar os ouvintes (nao e' conquista nova).
+static func load_save(ids: Array) -> void:
+	_unlocked.clear()
+	for id: Variant in ids:
+		_unlocked[StringName(str(id))] = true

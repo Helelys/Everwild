@@ -34,6 +34,13 @@ static var _cave_best_floor: int = 0
 ## Nivel da casa do jogador (2026-12-21): 0 = cabana; as reformas da
 ## marceneira sobem (HouseUpgrades).
 static var _house_level: int = 0
+## Coqueiros da praia (2026-12-22): palm_id -> dia em que o coco foi colhido.
+static var _coconut_days: Dictionary = {}
+## Etapa da missao do pescador (ThalassorQuest.Stage), 2026-12-22.
+static var _thalassor_stage: int = 0
+## Dia guardado pela missao do Thalassor (o dia do 'me deixa em paz' e, depois,
+## o do primeiro silencio; a carta chega 3 dias depois).
+static var _thalassor_day: int = 0
 
 
 ## Registra o monstro escolhido pelo jogador (chamado pela selecao inicial).
@@ -124,6 +131,9 @@ static func reset_progress() -> void:
 	_cave_floor = 1
 	_cave_best_floor = 0
 	_house_level = 0
+	_coconut_days.clear()
+	_thalassor_stage = 0
+	_thalassor_day = 0
 
 
 # --------------------------------------------------------------- casa
@@ -135,6 +145,17 @@ static func get_house_level() -> int:
 
 static func set_house_level(value: int) -> void:
 	_house_level = maxi(0, value)
+
+
+# --------------------------------------------------------------- coqueiros
+
+## Dia em que o coco deste coqueiro foi colhido (-1 = nunca).
+static func get_coconut_day(palm_id: StringName) -> int:
+	return int(_coconut_days.get(palm_id, -1))
+
+
+static func set_coconut_day(palm_id: StringName, day: int) -> void:
+	_coconut_days[palm_id] = day
 
 
 # --------------------------------------------------------------- caverna
@@ -316,3 +337,72 @@ static func add_monster_xp(amount: int) -> Dictionary:
 	if _monster_level >= 5:
 		Achievements.unlock(&"level_5")
 	return result
+
+
+## Etapa da missao do Thalassor (ThalassorQuest.Stage): 0 = nao comecou.
+static func get_thalassor_stage() -> int:
+	return _thalassor_stage
+
+
+static func set_thalassor_stage(stage: int) -> void:
+	_thalassor_stage = stage
+
+
+## Dia marcado pela missao do Thalassor (0 = nenhum).
+static func get_thalassor_day() -> int:
+	return _thalassor_day
+
+
+static func set_thalassor_day(day: int) -> void:
+	_thalassor_day = day
+
+
+# --------------------------------------------------------------- salvamento
+
+## Estado desta classe para o jogo salvo (ver scripts/save/save_game.gd).
+static func to_save() -> Dictionary:
+	var moves: Array = []
+	for move: StringName in _monster_moves:
+		moves.append(String(move))
+	var coconuts := {}
+	for palm: StringName in _coconut_days:
+		coconuts[String(palm)] = int(_coconut_days[palm])
+	return {
+		"parceiro": String(_selected_monster_id), "escolhido": _selection_confirmed,
+		"almas": Array(_soul_inventory.get_monster_ids()).map(func(id: StringName) -> String: return String(id)),
+		"nivel_jogador": _player_level, "xp_jogador": _player_xp,
+		"vida_parceiro": _monster_hp, "nivel_parceiro": _monster_level, "xp_parceiro": _monster_xp,
+		"ataques": moves, "caverna_andar": _cave_floor, "caverna_recorde": _cave_best_floor,
+		"casa": _house_level, "cocos": coconuts,
+		"thalassor_etapa": _thalassor_stage, "thalassor_dia": _thalassor_day,
+	}
+
+
+## Volta ao estado salvo por to_save(). Chaves ausentes ficam no padrao.
+static func load_save(data: Dictionary) -> void:
+	clear_selection()
+	reset_progress()
+	_soul_inventory.clear()
+	var partner := StringName(str(data.get("parceiro", "")))
+	if bool(data.get("escolhido", false)) and MonsterCatalog.has_monster(partner):
+		_selected_monster_id = partner
+		_selection_confirmed = true
+	for soul: Variant in data.get("almas", []):
+		_soul_inventory.add_soul(StringName(str(soul)))
+	_player_level = int(data.get("nivel_jogador", 1))
+	_player_xp = int(data.get("xp_jogador", 0))
+	_monster_hp = int(data.get("vida_parceiro", -1))
+	_monster_level = int(data.get("nivel_parceiro", 1))
+	_monster_xp = int(data.get("xp_parceiro", 0))
+	_monster_moves.clear()
+	for move: Variant in data.get("ataques", []):
+		_monster_moves.append(StringName(str(move)))
+	_cave_floor = int(data.get("caverna_andar", 1))
+	_cave_best_floor = int(data.get("caverna_recorde", 0))
+	_house_level = int(data.get("casa", 0))
+	var coconuts: Variant = data.get("cocos", {})
+	if coconuts is Dictionary:
+		for palm: Variant in coconuts:
+			_coconut_days[StringName(str(palm))] = int(coconuts[palm])
+	_thalassor_stage = int(data.get("thalassor_etapa", 0))
+	_thalassor_day = int(data.get("thalassor_dia", 0))

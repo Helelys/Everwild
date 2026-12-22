@@ -46,6 +46,11 @@ var fortify_turns: int = 0
 var defending: bool = false
 ## Ultima acao executada (&"", &"attack" ou &"defend"): a IA nao repete Defender.
 var last_action: StringName = &""
+## Chefe (2026-12-22): com a vida nesta fracao ou menos ele se enfurece uma vez
+## (+1 estagio de ataque e de defesa). 0 = nunca (Lumons comuns).
+var enrage_at: float = 0.0
+## True depois que a furia do chefe ja' foi ativada.
+var enraged: bool = false
 
 
 ## Cria a copia de batalha a partir dos dados do catalogo (o recurso original

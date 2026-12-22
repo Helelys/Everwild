@@ -14,4 +14,4 @@
 
 ## Open / deferred
 - Missao inicial (falar com a Iara no Centro de Pesquisa para o Lumon inicial) — **assumed** mantida; o cumprimento da Iara na abertura so' a apresenta.
-- Nomes — **assumed** ate' 16 letras, sem acentos (o texto do jogo nao usa acentos).
+- Nomes — **assumed** até 16 letras; desde 2026-12-22 os acentos ficam no nome (o texto do jogo passou a usar acentos).

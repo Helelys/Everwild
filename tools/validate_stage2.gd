@@ -42,7 +42,7 @@ func _run() -> void:
 	# Etapa 5: a selecao inicial de monstro antecede a fazenda. Este teste
 	# representa uma partida ja iniciada, entao a escolha e' confirmada antes.
 	GameState.confirm_monster_selection(MonsterCatalog.KAEDRON_ID)
-	print("=== Validacao da Etapa 2 (agricultura) ===")
+	print("=== Validação da Etapa 2 (agricultura) ===")
 	var main_scene: PackedScene = load(MAIN_SCENE_PATH)
 	_check(main_scene != null, "cena principal carregada")
 	if main_scene == null:
@@ -111,8 +111,8 @@ func _check_structure() -> void:
 		"FarmingField desenhado antes de Entities (abaixo das props/jogador)")
 
 	_cursor = _field.get_node_or_null("Cursor") as Sprite2D
-	_check(_cursor != null and _cursor.texture != null, "indicador de selecao (Cursor) com textura")
-	_check(_cursor != null and not _cursor.visible, "indicador comeca oculto")
+	_check(_cursor != null and _cursor.texture != null, "indicador de seleção (Cursor) com textura")
+	_check(_cursor != null and not _cursor.visible, "indicador começa oculto")
 
 	for child in _field.get_children():
 		if child is StaticBody2D:
@@ -128,7 +128,7 @@ func _check_structure() -> void:
 			var expected := Vector2(cell.x * TILE_SIZE + TILE_SIZE * 0.5, cell.y * TILE_SIZE + TILE_SIZE * 0.5)
 			if plot == null or plot.global_position != expected:
 				all_cells_ok = false
-	_check(all_cells_ok, "lotes posicionados nas celulas da grade %dx%d a partir de %s" % [FARM_COLUMNS, FARM_ROWS, FARM_ORIGIN])
+	_check(all_cells_ok, "lotes posicionados nas células da grade %dx%d a partir de %s" % [FARM_COLUMNS, FARM_ROWS, FARM_ORIGIN])
 
 	var plot_ok := true
 	for plot in _plots:
@@ -141,17 +141,17 @@ func _check_structure() -> void:
 			plot_ok = false
 		if _plot_has_collision(plot):
 			plot_ok = false
-	_check(plot_ok, "lotes com 3 quadros de solo/cultura, sem colisao (caminhaveis) e visual inicial")
+	_check(plot_ok, "lotes com 3 quadros de solo/cultura, sem colisão (caminháveis) e visual inicial")
 
 	_player = _world.find_child("Player", true, false) as CharacterBody2D
-	_check(_player != null, "Player encontrado no cenario")
+	_check(_player != null, "Player encontrado no cenário")
 func _check_input_map() -> void:
-	_check(InputMap.has_action("interact"), "acao 'interact' registrada no InputMap")
+	_check(InputMap.has_action("interact"), "ação 'interact' registrada no InputMap")
 	var has_key := false
 	for event in InputMap.action_get_events("interact"):
 		if event is InputEventKey and (event as InputEventKey).physical_keycode == KEY_E:
 			has_key = true
-	_check(has_key, "acao 'interact' vinculada a tecla E")
+	_check(has_key, "ação 'interact' vinculada a tecla E")
 	var probe := InputEventKey.new()
 	probe.physical_keycode = KEY_E
 	_check(InputMap.event_is_action(probe, &"interact"), "InputMap reconhece a tecla E como 'interact'")
@@ -182,7 +182,7 @@ func _check_selection() -> void:
 	Input.action_release("move_up")
 	await _wait_physics(4)
 	_check(_field.get_target_plot() == null and not _cursor.visible,
-		"olhando para o lado oposto ao canteiro: selecao some")
+		"olhando para o lado oposto ao canteiro: seleção some")
 
 
 func _check_interact_key_flow() -> void:
@@ -193,7 +193,7 @@ func _check_interact_key_flow() -> void:
 	await _aim(plot, "down")
 	_check(_field.get_target_plot() == plot, "posicionado acima do lote: selecionado")
 	_check(plot.state == Plot.State.UNPREPARED and soil.frame == 0 and not crop.visible,
-		"lote comeca nao cultivado (terra intacta, sem cultura)")
+		"lote começa não cultivado (terra intacta, sem cultura)")
 
 	# E: cultivar.
 	await _press_interact()
@@ -204,11 +204,11 @@ func _check_interact_key_flow() -> void:
 	await _press_interact()
 	_check(plot.state == Plot.State.PLANTED and plot.growth_stage == CropData.Stage.SEED,
 		"E em solo cultivado planta a semente")
-	_check(crop.visible and crop.frame == 0, "cultura plantada visivel (quadro de semente)")
+	_check(crop.visible and crop.frame == 0, "cultura plantada visível (quadro de semente)")
 
 	# E na cultura seca: nao rega mais (2026-12-20: so' o regador rega).
 	await _press_interact()
-	_check(not plot.watered and soil.frame == 1, "E na cultura plantada nao rega (precisa do regador)")
+	_check(not plot.watered and soil.frame == 1, "E na cultura plantada não rega (precisa do regador)")
 
 	# Regador: rega o lote a frente (o que a tecla F faz com o regador na mao).
 	_field.call("water_target")
@@ -217,17 +217,17 @@ func _check_interact_key_flow() -> void:
 	# E com a cultura recem-regada: nada muda.
 	await _press_interact()
 	_check(plot.state == Plot.State.PLANTED and plot.watered and crop.frame == 0,
-		"E com o solo molhado nao repete acao")
+		"E com o solo molhado não repete ação")
 
 	# Crescimento: semente -> em crescimento (so avanca regado).
 	var seed_time: float = CropData.stage_duration(CropData.CARROT, CropData.Stage.SEED)
 	var growing_time: float = CropData.stage_duration(CropData.CARROT, CropData.Stage.GROWING)
 	plot.advance_time(seed_time * 0.5)
-	_check(plot.growth_stage == CropData.Stage.SEED and plot.watered, "meio do estagio: ainda e' semente")
+	_check(plot.growth_stage == CropData.Stage.SEED and plot.watered, "meio do estágio: ainda é semente")
 	plot.advance_time(seed_time * 0.5 + 0.1)
 	_check(plot.growth_stage == CropData.Stage.GROWING and plot.state == Plot.State.PLANTED,
-		"semente cresce para o estagio 'em crescimento'")
-	_check(not plot.watered and soil.frame == 1, "solo seca ao concluir o estagio (precisa regar de novo)")
+		"semente cresce para o estágio 'em crescimento'")
+	_check(not plot.watered and soil.frame == 1, "solo seca ao concluir o estágio (precisa regar de novo)")
 	_check(crop.frame == 1, "cultura usa o quadro de crescimento")
 
 	# Colheita bloqueada antes de amadurecer.
@@ -240,14 +240,14 @@ func _check_interact_key_flow() -> void:
 	_check(plot.watered, "regador rega novamente a cultura seca")
 	plot.advance_time(growing_time + 0.1)
 	_check(plot.state == Plot.State.MATURE and plot.growth_stage == CropData.Stage.MATURE,
-		"cultura amadurece apos o segundo estagio regado")
+		"cultura amadurece após o segundo estágio regado")
 	_check(plot.is_mature() and crop.frame == 2, "visual de cultura madura (cenoura)")
 
 	# E: colher.
 	await _press_interact()
 	_check(plot.state == Plot.State.PREPARED and not plot.watered,
 		"E colhe a cultura madura e deixa o lote preparado")
-	_check(not crop.visible and soil.frame == 1, "apos a colheita: cultura some, terra arada seca")
+	_check(not crop.visible and soil.frame == 1, "após a colheita: cultura some, terra arada seca")
 	_check(plot.growth_stage == CropData.Stage.SEED and plot.growth_elapsed == 0.0,
 		"lote colhido zera o crescimento")
 	var feedback := _field.get_node_or_null("HarvestFeedback") as Sprite2D
@@ -268,19 +268,19 @@ func _check_plot_api() -> void:
 	# Bloqueios em solo nao cultivado.
 	var result: Dictionary = plot.plant(CropData.CARROT)
 	_check(not result["performed"] and plot.state == Plot.State.UNPREPARED,
-		"plantar bloqueado em solo nao cultivado (\"%s\")" % result["message"])
+		"plantar bloqueado em solo não cultivado (\"%s\")" % result["message"])
 	result = plot.water()
 	_check(not result["performed"] and not plot.watered,
-		"regar bloqueado em solo nao cultivado (\"%s\")" % result["message"])
+		"regar bloqueado em solo não cultivado (\"%s\")" % result["message"])
 	result = plot.harvest()
-	_check(not result["performed"], "colher bloqueado em solo nao cultivado")
+	_check(not result["performed"], "colher bloqueado em solo não cultivado")
 
 	# Preparar.
 	result = plot.prepare()
 	_check(result["performed"] and result["action"] == &"prepare" and plot.state == Plot.State.PREPARED,
-		"prepare() cultiva o solo e reporta a acao")
+		"prepare() cultiva o solo e reporta a ação")
 	result = plot.prepare()
-	_check(not result["performed"], "preparar duas vezes e' bloqueado")
+	_check(not result["performed"], "preparar duas vezes é bloqueado")
 
 	# Plantar.
 	result = plot.plant(CropData.CARROT)
@@ -288,34 +288,34 @@ func _check_plot_api() -> void:
 		"plant() planta no solo cultivado")
 	result = plot.plant(&"unknown_crop")
 	_check(not result["performed"] and plot.crop_id == CropData.CARROT,
-		"cultura desconhecida e' rejeitada sem alterar o lote")
+		"cultura desconhecida é rejeitada sem alterar o lote")
 	result = plot.plant(CropData.CARROT)
-	_check(not result["performed"], "plantar em lote ja ocupado e' bloqueado")
+	_check(not result["performed"], "plantar em lote já ocupado é bloqueado")
 	result = plot.harvest()
 	_check(not result["performed"] and plot.state == Plot.State.PLANTED,
-		"colher antes da maturidade e' bloqueado")
+		"colher antes da maturidade é bloqueado")
 
 	# Regar e crescer.
 	result = plot.water()
 	_check(result["performed"] and result["action"] == &"water" and plot.watered,
 		"water() rega o lote plantado")
 	result = plot.water()
-	_check(not result["performed"], "regar duas vezes seguidas e' bloqueado")
+	_check(not result["performed"], "regar duas vezes seguidas é bloqueado")
 	var seed_time: float = CropData.stage_duration(CropData.CARROT, CropData.Stage.SEED)
 	var growing_time: float = CropData.stage_duration(CropData.CARROT, CropData.Stage.GROWING)
 	plot.advance_time(seed_time + 0.1)
 	_check(plot.growth_stage == CropData.Stage.GROWING and not plot.watered,
-		"crescimento consome a agua e avanca de estagio")
+		"crescimento consome a água e avança de estágio")
 	var elapsed_before: float = plot.growth_elapsed
 	plot.advance_time(100.0)
 	_check(plot.growth_stage == CropData.Stage.GROWING and plot.growth_elapsed == elapsed_before,
-		"crescimento para enquanto o solo esta seco")
+		"crescimento para enquanto o solo está seco")
 	plot.water()
 	plot.advance_time(growing_time * 0.5)
 	_check(plot.state == Plot.State.PLANTED and plot.growth_stage == CropData.Stage.GROWING,
-		"meio do segundo estagio: ainda nao madura")
+		"meio do segundo estágio: ainda não madura")
 	plot.advance_time(growing_time * 0.5 + 0.1)
-	_check(plot.state == Plot.State.MATURE, "segundo estagio concluido: cultura madura")
+	_check(plot.state == Plot.State.MATURE, "segundo estágio concluído: cultura madura")
 	result = plot.harvest()
 	_check(result["performed"] and result["action"] == &"harvest", "harvest() colhe a cultura madura")
 	_check(result.get("item") == &"carrot" and result.get("amount") == 1,
@@ -323,7 +323,7 @@ func _check_plot_api() -> void:
 	_check(plot.state == Plot.State.PREPARED
 		and not (plot.get_node("Crop") as Sprite2D).visible
 		and (plot.get_node("Soil") as Sprite2D).frame == 1,
-		"lote volta a ficar preparado (reutilizavel)")
+		"lote volta a ficar preparado (reutilizável)")
 	result = plot.plant(CropData.CARROT)
 	_check(result["performed"] and plot.state == Plot.State.PLANTED,
 		"lote colhido aceita novo plantio")
@@ -337,7 +337,7 @@ func _check_growth_requires_water() -> void:
 	plot.advance_time(60.0)
 	_check(plot.growth_stage == CropData.Stage.SEED and plot.growth_elapsed == 0.0
 		and plot.state == Plot.State.PLANTED,
-		"cultura sem agua nao cresce (60 s simulados)")
+		"cultura sem água não cresce (60 s simulados)")
 
 
 func _check_realtime_growth() -> void:
@@ -349,7 +349,7 @@ func _check_realtime_growth() -> void:
 	plot.set_process(true)
 	await _wait_physics(12)
 	_check(plot.growth_elapsed == 0.0 and plot.watered and plot.growth_stage == CropData.Stage.SEED,
-		"o tempo real nao faz a planta crescer (%.2f)" % plot.growth_elapsed)
+		"o tempo real não faz a planta crescer (%.2f)" % plot.growth_elapsed)
 	plot.set_process(false)
 	plot.advance_day()
 	_check(plot.growth_stage == CropData.Stage.GROWING and not plot.watered,

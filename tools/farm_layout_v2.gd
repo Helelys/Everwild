@@ -380,7 +380,7 @@ static func place_well(entities: Node2D, root: Node2D, taken: Dictionary) -> Vec
 			for dx in range(-1, 2):
 				taken[cell + Vector2i(dx, dy)] = true
 		return cell
-	push_warning("place_well: nenhuma celula livre perto da casa.")
+	push_warning("place_well: nenhuma célula livre perto da casa.")
 	return Vector2i(-1, -1)
 
 

@@ -74,17 +74,17 @@ func interact() -> Dictionary:
 			return plant(crop_id)
 		State.PLANTED:
 			if watered:
-				return _fail("A cultura ja esta crescendo.")
+				return _fail("A cultura já está crescendo.")
 			return water()
 		State.MATURE:
 			return harvest()
-	return _fail("Estado invalido.")
+	return _fail("Estado inválido.")
 
 
 ## Cultiva o solo (UNPREPARED -> PREPARED).
 func prepare() -> Dictionary:
 	if state != State.UNPREPARED:
-		return _fail("O solo ja esta cultivado.")
+		return _fail("O solo já está cultivado.")
 	state = State.PREPARED
 	watered = false
 	_refresh_visuals()
@@ -97,7 +97,7 @@ func plant(new_crop_id: StringName = crop_id) -> Dictionary:
 	if state == State.UNPREPARED:
 		return _fail("Prepare o solo antes de plantar.")
 	if state != State.PREPARED:
-		return _fail("Ja existe uma cultura neste lote.")
+		return _fail("Já existe uma cultura neste lote.")
 	if not CropData.has_crop(new_crop_id):
 		return _fail("Cultura desconhecida: %s." % new_crop_id)
 	crop_id = new_crop_id
@@ -114,9 +114,9 @@ func water() -> Dictionary:
 	if state == State.UNPREPARED:
 		return _fail("Prepare o solo antes de regar.")
 	if state == State.MATURE:
-		return _fail("A cultura ja esta pronta para colher.")
+		return _fail("A cultura já está pronta para colher.")
 	if watered:
-		return _fail("O solo ja esta molhado.")
+		return _fail("O solo já está molhado.")
 	watered = true
 	_refresh_visuals()
 	state_changed.emit(self)
@@ -126,7 +126,7 @@ func water() -> Dictionary:
 ## Colhe a cultura madura (MATURE -> PREPARED) e devolve o item colhido.
 func harvest() -> Dictionary:
 	if state != State.MATURE:
-		return _fail("A cultura ainda nao esta madura.")
+		return _fail("A cultura ainda não está madura.")
 	var amount: int = CropData.harvest_amount(crop_id)
 	var item_name: String = CropData.display_name(crop_id)
 	var item: StringName = CropData.harvest_item(crop_id)

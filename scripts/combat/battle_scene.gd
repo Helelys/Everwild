@@ -189,6 +189,9 @@ var inventory: Inventory
 ## Cenario (BattleField.STYLE_FOREST / STYLE_CAVE): main.gd escolhe a caverna
 ## quando a batalha acontece dentro dela.
 var field_style: StringName = &"forest"
+## Batalha de chefe (2026-12-22, ThalassorQuest.BOSS): {"hp_mult", "stat_mult",
+## "moves", "enrage_at", "title"}. Vazio = batalha comum. Chefe nao deixa fugir.
+var boss: Dictionary = {}
 
 @onready var _enemy_sprite: TextureRect = $EnemyPanel/EnemySprite
 @onready var _enemy_anim: AnimatedSprite2D = $EnemyPanel/EnemyAnim
@@ -279,14 +282,14 @@ func _ready() -> void:
 func start_from_game_state() -> bool:
 	var player_monster: MonsterData = GameState.get_selected_monster()
 	if player_monster == null:
-		_show_unavailable("Nenhum Lumon escolhido. Confirme a selecao inicial antes de batalhar.")
+		_show_unavailable("Nenhum Lumon escolhido. Confirme a seleção inicial antes de batalhar.")
 		return false
 	if GameState.is_monster_fainted():
-		_show_unavailable("%s esta sem forcas. Cure-o no hospital da cidade." % player_monster.display_name)
+		_show_unavailable("%s está sem forças. Cure-o no hospital da cidade." % player_monster.display_name)
 		return false
 	var opponent_monster: MonsterData = MonsterCatalog.get_monster(opponent_id)
 	if opponent_monster == null:
-		_show_unavailable("Adversario '%s' nao existe no catalogo." % opponent_id)
+		_show_unavailable("Adversário '%s' não existe no catálogo." % opponent_id)
 		return false
 	_uses_game_state = true
 	return start_battle(player_monster, opponent_monster, GameState.get_monster_hp(),
@@ -301,6 +304,8 @@ func start_battle(player_monster: MonsterData, opponent_monster: MonsterData, pl
 		player_level: int = 1, player_moves: Array[StringName] = [], enemy_level: int = 1) -> bool:
 	var player_copy: BattleMonster = BattleMonster.from_monster_data(player_monster, player_level, player_moves)
 	var opponent_copy: BattleMonster = BattleMonster.from_monster_data(opponent_monster, enemy_level)
+	if opponent_copy != null and is_boss():
+		_apply_boss(opponent_copy)
 	_xp_result = {}
 	_moves_open = false
 	if player_copy != null and player_hp >= 1:
@@ -308,7 +313,7 @@ func start_battle(player_monster: MonsterData, opponent_monster: MonsterData, pl
 	if not _manager.battle_finished.is_connected(_on_battle_finished):
 		_manager.battle_finished.connect(_on_battle_finished)
 	if not _manager.start(player_copy, opponent_copy):
-		_show_unavailable("Nao foi possivel iniciar a batalha.")
+		_show_unavailable("Não foi possível iniciar a batalha.")
 		return false
 	_error_message = ""
 	_resolving = false
@@ -320,6 +325,30 @@ func start_battle(player_monster: MonsterData, opponent_monster: MonsterData, pl
 		_refresh_ui()
 		_run_enemy_turn.call_deferred()
 	return true
+
+
+func is_boss() -> bool:
+	return not boss.is_empty()
+
+
+## Chefe: vida e atributos multiplicados, os golpes proprios e a furia.
+func _apply_boss(monster: BattleMonster) -> void:
+	var hp_mult := float(boss.get("hp_mult", 1.0))
+	var stat_mult := float(boss.get("stat_mult", 1.0))
+	monster.max_hp = maxi(1, int(round(float(monster.max_hp) * hp_mult)))
+	monster.hp = monster.max_hp
+	monster.attack = maxi(1, int(round(float(monster.attack) * stat_mult)))
+	monster.defense = maxi(1, int(round(float(monster.defense) * stat_mult)))
+	monster.sp_attack = maxi(1, int(round(float(monster.sp_attack) * stat_mult)))
+	monster.sp_defense = maxi(1, int(round(float(monster.sp_defense) * stat_mult)))
+	monster.speed = maxi(1, int(round(float(monster.speed) * stat_mult)))
+	var moves: Array[StringName] = []
+	for move_id in boss.get("moves", []):
+		if MoveCatalog.has_move(move_id):
+			moves.append(StringName(move_id))
+	if not moves.is_empty():
+		monster.moves = moves
+	monster.enrage_at = float(boss.get("enrage_at", 0.0))
 
 
 func get_manager() -> BattleManager:
@@ -397,7 +426,7 @@ func _on_flee_pressed() -> void:
 
 ## Comando "Fugir": tenta sair da batalha. Falhando, o adversario age.
 func flee() -> void:
-	if _resolving or _manager == null or not _manager.is_player_turn():
+	if _resolving or _manager == null or not _manager.is_player_turn() or is_boss():
 		return
 	_resolving = true
 	_moves_open = false
@@ -452,7 +481,7 @@ func _on_battle_finished(outcome: int) -> void:
 	if int(_xp_result.get("xp", 0)) > 0:
 		_manager.add_note("%s ganhou %d de XP." % [player.display_name, int(_xp_result["xp"])])
 	if int(_xp_result.get("levels", 0)) > 0:
-		_manager.add_note("%s subiu para o nivel %d!" % [player.display_name, int(_xp_result["level"])])
+		_manager.add_note("%s subiu para o nível %d!" % [player.display_name, int(_xp_result["level"])])
 	for move_id: StringName in _xp_result.get("learned", []):
 		_manager.add_note("%s aprendeu %s!" % [player.display_name, MoveCatalog.move_name(move_id)])
 	for move_id: StringName in _xp_result.get("benched", []):
@@ -567,6 +596,8 @@ func _refresh_ui() -> void:
 		return
 	_refresh_side(_manager.get_player(), _player_sprite, _player_anim, _player_name, _player_element, _player_hp_bar, _player_hp_label)
 	_refresh_side(_manager.get_opponent(), _enemy_sprite, _enemy_anim, _enemy_name, _enemy_element, _enemy_hp_bar, _enemy_hp_label)
+	if is_boss() and _manager.get_opponent() != null:
+		_enemy_name.text += "  " + String(boss.get("title", ""))
 	_refresh_messages()
 	_refresh_actions()
 
@@ -620,14 +651,14 @@ func _refresh_messages() -> void:
 	elif _manager.is_player_turn():
 		_turn_label.text = "Sua vez: %s" % _manager.get_player().display_name
 	else:
-		_turn_label.text = "Vez do adversario: %s" % _manager.get_opponent().display_name
+		_turn_label.text = "Vez do adversário: %s" % _manager.get_opponent().display_name
 
 
 func _refresh_actions() -> void:
 	var finished: bool = _manager.is_finished()
 	var player_can_act: bool = _manager.is_player_turn() and not _resolving
 	_attack_button.disabled = not player_can_act
-	_flee_button.disabled = not player_can_act
+	_flee_button.disabled = not player_can_act or is_boss()
 	_item_button.text = "Itens (%d)" % get_potion_count()
 	_item_button.disabled = not player_can_act or not _can_use_potion()
 	# No fim da batalha o painel de comandos mostra so' o resultado e o "Voltar".
@@ -652,16 +683,16 @@ func _refresh_actions() -> void:
 	if finished:
 		_result_label.visible = true
 		if _manager.get_outcome() == BattleManager.Outcome.PLAYER_VICTORY:
-			_result_label.text = "Vitoria! %s venceu a batalha." % _manager.get_player().display_name
+			_result_label.text = "Vitória! %s venceu a batalha." % _manager.get_player().display_name
 			if int(_xp_result.get("levels", 0)) > 0:
-				_result_label.text = "Vitoria! %s subiu para o nivel %d!" % [_manager.get_player().display_name,
+				_result_label.text = "Vitória! %s subiu para o nível %d!" % [_manager.get_player().display_name,
 					int(_xp_result["level"])]
 			elif int(_xp_result.get("xp", 0)) > 0:
-				_result_label.text = "Vitoria! %s ganhou %d de XP." % [_manager.get_player().display_name,
+				_result_label.text = "Vitória! %s ganhou %d de XP." % [_manager.get_player().display_name,
 					int(_xp_result["xp"])]
 			_result_label.add_theme_color_override("font_color", Palette.TEXT_GOLD)
 		elif _manager.get_outcome() == BattleManager.Outcome.FLED:
-			_result_label.text = "Voce fugiu da batalha."
+			_result_label.text = "Você fugiu da batalha."
 			_result_label.add_theme_color_override("font_color", Palette.TEXT_LIGHT)
 		else:
 			_result_label.text = "Derrota... %s foi derrotado." % _manager.get_player().display_name
@@ -678,7 +709,7 @@ func _show_unavailable(message: String) -> void:
 	_clear_side(_player_sprite, _player_anim, _player_name, _player_element, _player_hp_bar, _player_hp_label)
 	_message_label.text = message
 	_message_label.add_theme_color_override("font_color", Palette.TEXT_DIM)
-	_turn_label.text = "Batalha nao iniciada"
+	_turn_label.text = "Batalha não iniciada"
 	_attack_button.disabled = true
 	_flee_button.disabled = true
 	_result_label.visible = false

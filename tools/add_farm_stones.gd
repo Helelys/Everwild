@@ -15,7 +15,7 @@ func _initialize() -> void:
 	var taken := {}
 	for child in entities.get_children():
 		if String(child.name).begins_with("Stone_"):
-			print("Ja' tem pedras; nada a fazer.")
+			print("Já tem pedras; nada a fazer.")
 			root.free()
 			quit()
 			return

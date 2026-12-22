@@ -22,7 +22,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	print("=== Validacao da Etapa 11 (energia e som do capim) ===")
+	print("=== Validação da Etapa 11 (energia e som do capim) ===")
 	_check_energy_rules()
 	await _check_main()
 	if _failures == 0:
@@ -49,19 +49,19 @@ func _check_energy_rules() -> void:
 	print("--- Regras da energia ---")
 	var cfg := load(ENERGY_CONFIG) as EnergyConfig
 	_check(cfg != null and cfg.max_energy == 100 and cfg.starting_energy == 100,
-		"energy.tres: maximo 100, comeca cheia")
+		"energy.tres: máximo 100, começa cheia")
 	var energy := PlayerEnergy.new()
 	var seen: Array = []
 	energy.energy_changed.connect(func(current: int, maximum: int) -> void: seen.append([current, maximum]))
 	_check(energy.get_energy() == 100 and energy.get_max() == 100 and is_equal_approx(energy.get_ratio(), 1.0),
 		"energia nova: 100/100")
 	_check(energy.spend(30) and energy.get_energy() == 70 and seen == [[70, 100]], "gastar 30 -> 70 e avisa a HUD")
-	_check(not energy.spend(80) and energy.get_energy() == 70, "sem energia suficiente nao gasta nada")
-	_check(not energy.spend(-5) and energy.get_energy() == 70, "gasto negativo e' recusado")
+	_check(not energy.spend(80) and energy.get_energy() == 70, "sem energia suficiente não gasta nada")
+	_check(not energy.spend(-5) and energy.get_energy() == 70, "gasto negativo é recusado")
 	energy.restore(50)
-	_check(energy.get_energy() == 100, "recuperar nao passa do maximo")
+	_check(energy.get_energy() == 100, "recuperar não passa do máximo")
 	energy.set_energy(-10)
-	_check(energy.get_energy() == 0 and energy.is_exhausted() and energy.can_spend(0), "energia nao fica negativa")
+	_check(energy.get_energy() == 0 and energy.is_exhausted() and energy.can_spend(0), "energia não fica negativa")
 	energy.restore_after_pass_out()
 	_check(energy.get_energy() == 50, "desmaio devolve metade da energia (50)")
 	energy.refill()
@@ -86,13 +86,13 @@ func _check_main() -> void:
 	var hud: Control = ui.get_hud()
 	var energy := _main.call("get_energy") as PlayerEnergy
 	var bar: Control = hud.call("get_energy_bar")
-	_check(energy != null and energy.get_energy() == 100, "partida comeca com a energia cheia")
+	_check(energy != null and energy.get_energy() == 100, "partida começa com a energia cheia")
 	_check(bar != null and bar.visible and String(hud.call("get_displayed_energy")) == "100/100",
 		"barra de energia na HUD: 100/100")
 	_check(bar.size.x > bar.size.y * 5.0 and bar.position.y + bar.size.y < 60, "barra horizontal no topo da tela")
 	for other_name: String in ["WalletPanel", "SoulsPanel", "NoticePlate"]:
 		var other := hud.get_node(other_name) as Control
-		_check(not bar.get_rect().intersects(other.get_rect()), "barra nao cobre %s" % other_name)
+		_check(not bar.get_rect().intersects(other.get_rect()), "barra não cobre %s" % other_name)
 	energy.spend(60)
 	_check(String(hud.call("get_displayed_energy")) == "40/100" and is_equal_approx(float(bar.get("ratio")), 0.4),
 		"gastar 60 atualiza a barra (40/100)")
@@ -113,7 +113,7 @@ func _check_main() -> void:
 	Input.action_release(&"run")
 	Input.action_release(&"move_right")
 	_check(player.global_position.x > start.x + 20.0, "jogador correu pela fazenda")
-	_check(energy.get_energy() == 100, "correr nao gasta energia")
+	_check(energy.get_energy() == 100, "correr não gasta energia")
 
 	# Dormir enche, desmaiar devolve metade.
 	energy.set_energy(15)
@@ -134,7 +134,7 @@ func _check_main() -> void:
 	var grass := regions.get_current_instance().get_node("GrassEncounters") as GrassEncounter
 	grass.encounter_chance = 0.0
 	_check(grass.rustle_sounds.size() == 3 and grass.rustle_sounds.all(func(s): return s is AudioStream),
-		"tres variacoes de farfalhar carregadas")
+		"três variações de farfalhar carregadas")
 	var rustle := grass.get_node_or_null("RustlePlayer") as AudioStreamPlayer
 	_check(rustle != null and rustle.bus == &"SFX", "farfalhar toca no barramento de efeitos (SFX)")
 	player = regions.get_player() as Node2D
@@ -171,7 +171,7 @@ func _check_main() -> void:
 		elapsed += root.get_process_delta_time()
 	Input.action_release(&"move_right")
 	var walking := grass.get_rustle_count()
-	_check(first >= 1, "comecou a andar no capim: farfalhar na hora")
+	_check(first >= 1, "começou a andar no capim: farfalhar na hora")
 	_check(walking >= 2 and walking <= 4, "andando 0.5 s no capim: um farfalhar a cada passo (%d)" % walking)
 	await _physics(20)
 	var stopped := grass.get_rustle_count()
@@ -180,7 +180,7 @@ func _check_main() -> void:
 	player.global_position = Vector2(-500, -500)
 	await _physics(30)
 	_check(grass.get_rustle_count() == stopped, "fora do capim: sem som")
-	_check(energy.get_energy() == 50, "andar no capim nao gasta energia")
+	_check(energy.get_energy() == 50, "andar no capim não gasta energia")
 
 
 func _wait_sleep() -> void:

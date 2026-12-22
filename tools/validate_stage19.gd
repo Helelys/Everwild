@@ -25,7 +25,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	print("=== Validacao da Etapa 19 (barra, ferramentas e regador) ===")
+	print("=== Validação da Etapa 19 (barra, ferramentas e regador) ===")
 	_check_catalog()
 	_check_animations()
 	GameState.clear_selection()
@@ -80,14 +80,14 @@ func _finish() -> void:
 
 
 func _check_catalog() -> void:
-	print("--- Catalogo ---")
+	print("--- Catálogo ---")
 	for id: StringName in TOOL_ITEMS:
-		_check(ItemData.has_item(id) and ItemData.icon(id) != null, "%s no catalogo com icone" % id)
+		_check(ItemData.has_item(id) and ItemData.icon(id) != null, "%s no catálogo com ícone" % id)
 		_check(ItemData.max_stack(id) == 1, "%s ocupa um espaco por unidade" % id)
 	_check(ItemData.tool_of(ItemData.AXE) == ToolSwing.TOOL_AXE and ItemData.tool_of(ItemData.PICKAXE) == ToolSwing.TOOL_PICKAXE
-		and ItemData.tool_of(ItemData.WATERING_CAN) == ToolSwing.TOOL_WATERING_CAN, "cada ferramenta tem sua acao")
+		and ItemData.tool_of(ItemData.WATERING_CAN) == ToolSwing.TOOL_WATERING_CAN, "cada ferramenta tem sua ação")
 	_check(ItemData.tool_of(ItemData.CARROT) == &"" and ItemData.max_stack(ItemData.CARROT) == 99,
-		"itens comuns nao sao ferramentas e empilham ate' 99")
+		"itens comuns não são ferramentas e empilham até 99")
 	var inv := Inventory.new()
 	inv.add_item(ItemData.AXE, 2)
 	_check(inv.get_used_slots() == 2, "dois machados ocupam dois espacos")
@@ -95,49 +95,49 @@ func _check_catalog() -> void:
 
 
 func _check_animations() -> void:
-	print("--- Animacoes ---")
+	print("--- Animações ---")
 	var frames := load(FRAMES_PATH) as SpriteFrames
 	for tool: StringName in SwingArt.TOOLS:
 		for dir in ["down", "left", "right", "up"]:
 			var anim := StringName("%s_%s" % [tool, dir])
 			_check(frames.has_animation(anim) and frames.get_frame_count(anim) == SwingArt.FRAMES,
-				"animacao %s com %d quadros" % [anim, SwingArt.FRAMES])
+				"animação %s com %d quadros" % [anim, SwingArt.FRAMES])
 	# Cada ferramenta tem a sua animacao (os quadros de impacto sao diferentes).
 	var axe := SwingArt.build_frame(&"axe", "left", SwingArt.IMPACT_FRAME)
 	var pick := SwingArt.build_frame(&"pickaxe", "left", SwingArt.IMPACT_FRAME)
 	var can := SwingArt.build_frame(&"watering_can", "left", SwingArt.IMPACT_FRAME)
 	_check(axe.get_data() != pick.get_data() and pick.get_data() != can.get_data() and axe.get_data() != can.get_data(),
-		"machado, picareta e regador tem quadros proprios")
+		"machado, picareta e regador tem quadros próprios")
 	var water := 0
 	for y in can.get_height():
 		for x in can.get_width():
 			if can.get_pixel(x, y).is_equal_approx(Palette_.ELEM_WATER):
 				water += 1
-	_check(water >= 4, "o regador derrama agua no quadro de impacto (%d px)" % water)
+	_check(water >= 4, "o regador derrama água no quadro de impacto (%d px)" % water)
 
 
 const Palette_ := preload("res://scripts/art/palette.gd")
 
 
 func _check_chest() -> void:
-	print("--- Bau da cabana ---")
+	print("--- Baú da cabana ---")
 	var cabin := _regions.get_current_instance()
 	var chest: Chest = null
 	for node in cabin.find_children("*", "Chest", true, false):
 		chest = node as Chest
-	_check(chest != null, "a cabana tem o bau")
+	_check(chest != null, "a cabana tem o baú")
 	if chest == null:
 		return
-	_check(chest.item_id == &"chest_wood" and chest.storage.capacity == 30, "e' o bau de madeira, com 30 espacos")
+	_check(chest.item_id == &"chest_wood" and chest.storage.capacity == 30, "é o baú de madeira, com 30 espacos")
 	for id: StringName in TOOL_ITEMS:
-		_check(chest.storage.get_count(id) == 1, "o bau guarda 1 %s" % ItemData.display_name(id))
+		_check(chest.storage.get_count(id) == 1, "o baú guarda 1 %s" % ItemData.display_name(id))
 	# Pegar as ferramentas (o que o painel do bau faz).
 	for id: StringName in TOOL_ITEMS:
 		chest.storage.remove_item(id, 1)
 		_inventory.add_item(id, 1)
 	_check(_inventory.has_item(ItemData.AXE) and _inventory.has_item(ItemData.PICKAXE)
 		and _inventory.has_item(ItemData.WATERING_CAN) and _inventory.has_item(ItemData.HOE)
-		and _inventory.has_item(ItemData.SICKLE), "as cinco ferramentas vao para a mochila")
+		and _inventory.has_item(ItemData.SICKLE), "as cinco ferramentas vão para a mochila")
 
 
 func _hotbar() -> Hotbar:
@@ -187,7 +187,7 @@ func _check_hotbar() -> void:
 	_check(hotbar.get_selected_index() == 9, "tecla 0 escolhe o 10o espaco")
 	_wheel(MOUSE_BUTTON_WHEEL_DOWN)
 	await _wait_physics(1)
-	_check(hotbar.get_selected_index() == 0, "roda do mouse para baixo da' a volta para o 1o")
+	_check(hotbar.get_selected_index() == 0, "roda do mouse para baixo dá a volta para o 1o")
 	_wheel(MOUSE_BUTTON_WHEEL_UP)
 	await _wait_physics(1)
 	_check(hotbar.get_selected_index() == 9, "roda do mouse para cima volta ao 10o")
@@ -195,7 +195,7 @@ func _check_hotbar() -> void:
 	_select_empty_slot()
 	var result: Dictionary = _main.call("use_tool")
 	_check(not result["performed"] and String(result["message"]).is_empty() and not _player.is_swinging(),
-		"mao vazia: F nao faz nada")
+		"mão vazia: F não faz nada")
 
 
 func _select_empty_slot() -> void:
@@ -261,12 +261,12 @@ func _check_watering() -> void:
 	Input.parse_input_event(ev)
 	Input.flush_buffered_events()
 	await _wait_physics(2)
-	_check(not bool(plot.get("watered")), "E no lote plantado nao rega")
+	_check(not bool(plot.get("watered")), "E no lote plantado não rega")
 	# Machado no lote: nada acontece com o lote.
 	_equip(ItemData.AXE)
 	_main.call("use_tool")
 	await _wait_seconds(CONFIG.swing_duration + 0.05)
-	_check(not bool(plot.get("watered")), "o machado nao rega")
+	_check(not bool(plot.get("watered")), "o machado não rega")
 	# Regador: rega no fim da animacao, gasta 1 regada e energia.
 	_equip(ItemData.WATERING_CAN)
 	_energy.refill()
@@ -274,10 +274,10 @@ func _check_watering() -> void:
 	var energy_before := _energy.get_energy()
 	var result: Dictionary = _main.call("use_tool")
 	_check(result["performed"] and _player.is_swinging() and _player.get_tool_swing().tool == ToolSwing.TOOL_WATERING_CAN,
-		"F com o regador toca a animacao de regar")
-	_check(not bool(plot.get("watered")), "o lote ainda esta' seco antes da agua cair")
+		"F com o regador toca a animação de regar")
+	_check(not bool(plot.get("watered")), "o lote ainda está seco antes da água cair")
 	await _wait_seconds(CONFIG.watering_duration + 0.1)
-	_check(bool(plot.get("watered")), "a agua cai e o lote fica regado")
+	_check(bool(plot.get("watered")), "a água cai e o lote fica regado")
 	_check(_main.call("get_can_water") == water_before - 1, "gastou 1 regada (%d -> %d)" % [water_before, _main.call("get_can_water")])
 	_check(energy_before - _energy.get_energy() == CONFIG.water_energy, "gastou %d de energia" % CONFIG.water_energy)
 	var hotbar := _hotbar()
@@ -310,25 +310,25 @@ func _check_hoe() -> void:
 	await _face_cell(cell)
 	_equip(ItemData.HOE)
 	await _wait_physics(2)
-	_check(_main.call("get_front_cell") == cell and field.call("get_plot_at", cell) == null, "chao livre a frente")
+	_check(_main.call("get_front_cell") == cell and field.call("get_plot_at", cell) == null, "chão livre a frente")
 	var grid: PlacementGrid = _main.call("get_hoe_grid")
 	_check(grid != null and grid.visible and grid.get_marks() == {cell: true}, "a casa a frente aparece em verde")
 	_energy.refill()
 	var before := _energy.get_energy()
 	var result: Dictionary = _main.call("use_tool")
 	_check(result["performed"] and _player.get_tool_swing().tool == ToolSwing.TOOL_HOE, "F com a enxada toca o golpe")
-	_check(field.call("get_plot_at", cell) == null, "o chao so' abre no impacto")
+	_check(field.call("get_plot_at", cell) == null, "o chão só abre no impacto")
 	await _wait_seconds(CONFIG.swing_duration + 0.1)
 	var plot: Node2D = field.call("get_plot_at", cell)
 	_check(plot != null and int(plot.get("state")) == 1, "a enxada deixa o lote arado")
 	_check(before - _energy.get_energy() == CONFIG.hoe_energy, "gastou %d de energia" % CONFIG.hoe_energy)
-	_check(grid.get_marks() == {cell: false}, "lote ja' arado aparece em vermelho")
+	_check(grid.get_marks() == {cell: false}, "lote já arado aparece em vermelho")
 	before = _energy.get_energy()
-	_check(not _main.call("use_tool")["performed"] and _energy.get_energy() == before, "arar de novo nao gasta energia")
+	_check(not _main.call("use_tool")["performed"] and _energy.get_energy() == before, "arar de novo não gasta energia")
 	await _wait_seconds(CONFIG.swing_duration + 0.1)
 	# Pode plantar no lote aberto; com planta a picareta nao desfaz.
 	plot.call("plant", &"carrot")
-	_check(not field.call("can_untill", cell), "a picareta nao desfaz um lote plantado")
+	_check(not field.call("can_untill", cell), "a picareta não desfaz um lote plantado")
 	field.call("remove_plot", cell)
 	field.call("till", cell)
 	_equip(ItemData.PICKAXE)
@@ -336,10 +336,10 @@ func _check_hoe() -> void:
 	_check(not grid.visible, "a marca some ao guardar a enxada")
 	_check(_main.call("use_tool")["performed"], "a picareta desfaz o lote vazio")
 	await _wait_seconds(CONFIG.swing_duration + 0.1)
-	_check(field.call("get_plot_at", cell) == null, "o chao voltou ao normal")
+	_check(field.call("get_plot_at", cell) == null, "o chão voltou ao normal")
 	# Obstaculo: nao ara.
 	var well := _regions.get_current_instance().find_child("Well", true, false) as Node2D
-	_check(not _main.call("can_till", Vector2i(((well.global_position + Vector2(0, -4)) / 16.0).floor())), "nao ara em cima do poco")
+	_check(not _main.call("can_till", Vector2i(((well.global_position + Vector2(0, -4)) / 16.0).floor())), "não ara em cima do poço")
 
 
 func _check_sickle() -> void:
@@ -382,7 +382,7 @@ func _check_upgraded_reach() -> void:
 		while not upgrades.is_maxed(id):
 			if not upgrades.upgrade(id, _inventory, economy)["performed"]:
 				break
-		_check(upgrades.is_maxed(id), "%s no nivel maximo" % ItemData.display_name(id))
+		_check(upgrades.is_maxed(id), "%s no nível máximo" % ItemData.display_name(id))
 	# Procura um trecho livre de 5x4 e fica logo acima dele.
 	var origin := Vector2i(-1, -1)
 	for y in range(8, 36):
@@ -424,23 +424,23 @@ func _check_upgraded_reach() -> void:
 
 
 func _check_well() -> void:
-	print("--- Poco ---")
+	print("--- Poço ---")
 	var farm := _regions.get_current_instance()
 	var well := farm.find_child("Well", true, false) as Node2D
-	_check(well != null, "a fazenda tem um poco")
+	_check(well != null, "a fazenda tem um poço")
 	if well == null:
 		return
 	_player.global_position = well.global_position + Vector2(0, 14)
 	_player.velocity = Vector2.ZERO
 	(_player.get_node("Sprite") as PlayerAnimator).set_facing(Vector2.UP)
 	await _wait_physics(3)
-	_check(_main.call("get_well_target") == well, "o poco esta' a frente do jogador")
+	_check(_main.call("get_well_target") == well, "o poço está a frente do jogador")
 	_equip(ItemData.WATERING_CAN)
 	var result: Dictionary = _main.call("use_tool")
-	_check(result["performed"] and bool(result.get("refilled", false)), "usar o regador no poco enche o regador")
+	_check(result["performed"] and bool(result.get("refilled", false)), "usar o regador no poço enche o regador")
 	_check(_main.call("get_can_water") == CONFIG.watering_can_capacity,
 		"regador cheio (%d regadas)" % CONFIG.watering_can_capacity)
 	var fx := 0
 	for node in farm.find_children("ToolFx_water", "", true, false):
 		fx += 1
-	_check(fx >= 1, "respingo de agua ao encher")
+	_check(fx >= 1, "respingo de água ao encher")

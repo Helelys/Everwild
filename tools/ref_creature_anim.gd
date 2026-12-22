@@ -175,7 +175,7 @@ static func _pose(cfg: Dictionary, pose_name: String) -> Image:
 		var path: String = ProjectSettings.globalize_path(String(cfg["poses"]) + pose_name + ".png")
 		var img := Image.load_from_file(path)
 		if img == null:
-			push_error("Pose nao encontrada: %s (rode o build do pxl)" % path)
+			push_error("Pose não encontrada: %s (rode o build do pxl)" % path)
 			img = Image.create_empty(1, 1, false, Image.FORMAT_RGBA8)
 		img.convert(Image.FORMAT_RGBA8)
 		_poses[pose_name] = img

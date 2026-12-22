@@ -35,11 +35,11 @@ const PLAYER_BODY := Rect2(-6, -7, 12, 8)
 const GHOST_ALPHA := 0.85
 const GHOST_TINT := 0.2
 
-const FULL_NOTICE := "Mochila cheia! Libere um espaco para guardar o movel."
-const HOME_NOTICE := "Os moveis so' podem ser colocados na sua casa."
-const BLOCKED_NOTICE := "O movel nao cabe aqui."
-const SEAT_NOTICE := "Tem alguem sentado nesse movel."
-const ROTATE_NOTICE := "Nao ha' espaco para girar este movel."
+const FULL_NOTICE := "Mochila cheia! Libere um espaco para guardar o móvel."
+const HOME_NOTICE := "Os móveis só podem ser colocados na sua casa."
+const BLOCKED_NOTICE := "O móvel não cabe aqui."
+const SEAT_NOTICE := "Tem alguém sentado nesse móvel."
+const ROTATE_NOTICE := "Não há espaco para girar este móvel."
 
 var _inventory: Inventory
 var _regions: RegionManager
@@ -158,7 +158,7 @@ func take(piece: Furniture) -> Dictionary:
 	_orientation = facing
 	_refresh_ghost()
 	piece_taken.emit(id)
-	return _result("taken", "%s na mochila. Clique para colocar; botao direito gira."
+	return _result("taken", "%s na mochila. Clique para colocar; botão direito gira."
 		% FurnitureCatalog.item(id)["display_name"])
 
 

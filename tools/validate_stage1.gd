@@ -41,7 +41,7 @@ func _run() -> void:
 	# Etapa 5: a selecao inicial de monstro antecede a fazenda. Este teste
 	# representa uma partida ja iniciada, entao a escolha e' confirmada antes.
 	GameState.confirm_monster_selection(MonsterCatalog.KAEDRON_ID)
-	print("=== Validacao da Etapa 1 ===")
+	print("=== Validação da Etapa 1 ===")
 	var main_scene: PackedScene = load(MAIN_SCENE_PATH)
 	_check(main_scene != null, "cena principal carregada")
 	if main_scene == null:
@@ -103,8 +103,8 @@ func _check_world(world: Node) -> void:
 	if ground == null or decor == null or _entities == null:
 		return
 	_check(ground.get_used_rect() == Rect2i(0, 0, 60, 42), "mapa com 60x42 tiles (recorte: %s)" % ground.get_used_rect())
-	_check(ground.get_used_cells().size() == MAP_CELLS, "todos os %d tiles do chao pintados" % MAP_CELLS)
-	_check(decor.get_used_cells().size() > 40, "decoracoes espalhadas pelo mapa (%d)" % decor.get_used_cells().size())
+	_check(ground.get_used_cells().size() == MAP_CELLS, "todos os %d tiles do chão pintados" % MAP_CELLS)
+	_check(decor.get_used_cells().size() > 40, "decorações espalhadas pelo mapa (%d)" % decor.get_used_cells().size())
 	_check(_entities.y_sort_enabled, "Entities com Y-sort ativado")
 
 	var tree_count := 0
@@ -117,7 +117,7 @@ func _check_world(world: Node) -> void:
 				other_props += 1
 	# Fazenda V2 (2026-12-19): a borda e' uma parede de terra (camada Cliffs,
 	# com colisao); as arvores ficam no miolo, para o corte de arvores.
-	_check(tree_count > 60, "arvores espalhadas pelo miolo da fazenda (%d arvores)" % tree_count)
+	_check(tree_count > 60, "árvores espalhadas pelo miolo da fazenda (%d árvores)" % tree_count)
 	var cliffs := world.get_node_or_null("Cliffs") as TileMapLayer
 	var rim := 0
 	var walled := 0
@@ -133,7 +133,7 @@ func _check_world(world: Node) -> void:
 						walled += 1
 	_check(cliffs != null and rim > 0 and walled == rim and cliffs.tile_set != null \
 			and cliffs.tile_set.get_physics_layers_count() > 0,
-		"borda da fazenda fechada por parede de terra com colisao (%d/%d)" % [walled, rim])
+		"borda da fazenda fechada por parede de terra com colisão (%d/%d)" % [walled, rim])
 	_check(other_props > 10, "pedras e arbustos espalhados (%d)" % other_props)
 
 	_player = _entities.get_node_or_null("Player") as CharacterBody2D
@@ -144,11 +144,11 @@ func _check_world(world: Node) -> void:
 	_camera = _player.get_node_or_null("Camera2D") as Camera2D
 	_check(_sprite != null and _camera != null, "Sprite e Camera2D presentes no Player")
 	_check(_player is Player, "script player.gd aplicado ao Player")
-	_check(_player.position.distance_to(Vector2(408, 362)) < 1.0, "posicao inicial do Player (%s)" % _player.position)
+	_check(_player.position.distance_to(Vector2(408, 362)) < 1.0, "posição inicial do Player (%s)" % _player.position)
 	_check(_camera.limit_left == 0 and _camera.limit_top == 0 and _camera.limit_right == 960 and _camera.limit_bottom == 672,
-		"limites da camera = mapa (L:%d T:%d R:%d B:%d)" % [_camera.limit_left, _camera.limit_top, _camera.limit_right, _camera.limit_bottom])
-	_check(_camera.zoom == Vector2(2, 2), "zoom da camera = 2x")
-	_check(_camera.position_smoothing_enabled, "suavizacao da camera ativada")
+		"limites da câmera = mapa (L:%d T:%d R:%d B:%d)" % [_camera.limit_left, _camera.limit_top, _camera.limit_right, _camera.limit_bottom])
+	_check(_camera.zoom == Vector2(2, 2), "zoom da câmera = 2x")
+	_check(_camera.position_smoothing_enabled, "suavização da câmera ativada")
 
 
 func _check_sprite_frames() -> void:
@@ -157,14 +157,14 @@ func _check_sprite_frames() -> void:
 	if frames == null:
 		return
 	var names: PackedStringArray = frames.get_animation_names()
-	_check(names.size() == EXPECTED_ANIMATION_FRAMES.size(), "24 animacoes no SpriteFrames (encontradas: %d)" % names.size())
+	_check(names.size() == EXPECTED_ANIMATION_FRAMES.size(), "24 animações no SpriteFrames (encontradas: %d)" % names.size())
 	for animation: String in EXPECTED_ANIMATION_FRAMES:
 		var expected_count: int = EXPECTED_ANIMATION_FRAMES[animation]
 		var has_animation := frames.has_animation(animation)
 		_check(has_animation and frames.get_frame_count(animation) == expected_count,
-			"animacao %s com %d quadros" % [animation, expected_count])
+			"animação %s com %d quadros" % [animation, expected_count])
 	_check(frames.get_animation_speed(&"walk_down") > frames.get_animation_speed(&"idle_down"),
-		"caminhada mais rapida que idle (walk %.0f fps / idle %.0f fps)" % [frames.get_animation_speed(&"walk_down"), frames.get_animation_speed(&"idle_down")])
+		"caminhada mais rápida que idle (walk %.0f fps / idle %.0f fps)" % [frames.get_animation_speed(&"walk_down"), frames.get_animation_speed(&"idle_down")])
 
 
 func _check_animation_names() -> void:
@@ -179,7 +179,7 @@ func _check_movement_and_facing() -> void:
 	Input.action_press("move_right")
 	await _wait_physics(2)
 	_check(_player.velocity.x > 0.0 and _player.velocity.x < Player.MAX_SPEED,
-		"aceleracao progressiva (velocidade apos 2 quadros: %.1f)" % _player.velocity.x)
+		"aceleração progressiva (velocidade após 2 quadros: %.1f)" % _player.velocity.x)
 	await _wait_physics(16)
 	_check(_sprite.animation == &"walk_right" and _sprite.is_playing(), "direita -> walk_right tocando")
 	_check(absf(_player.velocity.length() - Player.MAX_SPEED) < 0.5, "velocidade limitada a MAX_SPEED (%.2f)" % _player.velocity.length())
@@ -218,7 +218,7 @@ func _check_movement_and_facing() -> void:
 
 func _check_collision() -> void:
 	var rock := _find_prop_near("Rock_", Vector2(ROCK_CELL.x * 16 + 8, ROCK_CELL.y * 16 + 13))
-	_check(rock != null, "pedra de referencia encontrada perto do tile %s" % ROCK_CELL)
+	_check(rock != null, "pedra de referência encontrada perto do tile %s" % ROCK_CELL)
 	if rock == null:
 		return
 	# A pedra fica sobre uma celula livre e a celula abaixo dela e' trilha (sem props).
@@ -227,7 +227,7 @@ func _check_collision() -> void:
 	await _wait_physics(50)
 	var blocked_y := _player.position.y
 	await _wait_physics(40)
-	_check(_player.get_slide_collision_count() > 0, "move_and_slide detectou colisao com a pedra")
+	_check(_player.get_slide_collision_count() > 0, "move_and_slide detectou colisão com a pedra")
 	_check(absf(_player.position.y - blocked_y) < 0.5, "Player permanece bloqueado ao empurrar a pedra")
 	_check(absf(_player.position.y - (rock.global_position.y + 7.0)) < 1.5,
 		"Player encosta na pedra sem atravessar (player y=%.1f, esperado~%.1f)" % [_player.position.y, rock.global_position.y + 7.0])
@@ -236,7 +236,7 @@ func _check_collision() -> void:
 	# Depois de soltar, o Player volta a andar livremente na direcao oposta.
 	Input.action_press("move_down")
 	await _wait_physics(15)
-	_check(_player.position.y > blocked_y + 5.0, "Player se afasta da pedra apos soltar a direcao bloqueada")
+	_check(_player.position.y > blocked_y + 5.0, "Player se afasta da pedra após soltar a direção bloqueada")
 	Input.action_release("move_down")
 	await _wait_physics(10)
 
@@ -247,7 +247,7 @@ func _check_camera() -> void:
 	await _wait_physics(70)
 	var center: Vector2 = _camera.get_screen_center_position()
 	_check(center.distance_to(CAMERA_SAMPLE_POSITION) < 4.0,
-		"camera segue o Player suavemente (centro=%s, player=%s)" % [center, _player.global_position])
+		"câmera segue o Player suavemente (centro=%s, player=%s)" % [center, _player.global_position])
 
 	await _reset_player(CAMERA_CORNER_POSITION)
 	await _wait_physics(70)
@@ -255,7 +255,7 @@ func _check_camera() -> void:
 	var half_extent: Vector2 = root.get_visible_rect().size * 0.5 / _camera.zoom
 	var expected_corner: Vector2 = Vector2(_camera.limit_left, _camera.limit_top) + half_extent
 	_check(center.distance_to(expected_corner) < 4.0,
-		"camera para no limite do mapa no canto superior esquerdo (centro=%s, esperado~%s, viewport=%s)" % [center, expected_corner, root.get_visible_rect().size])
+		"câmera para no limite do mapa no canto superior esquerdo (centro=%s, esperado~%s, viewport=%s)" % [center, expected_corner, root.get_visible_rect().size])
 
 
 func _reset_player(target: Vector2) -> void:

@@ -118,7 +118,7 @@ func buy(item_id: StringName, amount: int = 1) -> Dictionary:
 	var result := {"performed": false, "bought": 0, "cost": 0, "message": ""}
 	var price := ItemData.buy_price(item_id)
 	if not _stock.has(item_id) or price <= 0 or amount <= 0 or _inventory == null or _economy == null:
-		result.message = "Este item nao esta a venda aqui."
+		result.message = "Este item não está a venda aqui."
 	else:
 		var space := _inventory.space_for(item_id)
 		var affordable := _economy.get_coins() / price
@@ -302,7 +302,7 @@ func _build_heal_strip() -> void:
 	_partner_hp.position = Vector2(44, 19)
 	_partner_hp.size = Vector2(130, 12)
 	_heal_strip.add_child(_partner_hp)
-	_heal_button = _button("HealButton", "Curar (gratis)", func() -> void: heal())
+	_heal_button = _button("HealButton", "Curar (grátis)", func() -> void: heal())
 	_heal_button.position = Vector2(_heal_strip.size.x - 96, 10)
 	_heal_button.size = Vector2(96, 16)
 	_heal_strip.add_child(_heal_button)
@@ -385,7 +385,7 @@ func _refresh() -> void:
 			var price := ItemData.buy_price(item_id)
 			var owned := _inventory.get_count(item_id) if _inventory != null else 0
 			(row.get_node("InfoLabel") as Label).text = ("%d moedas  Tem: %d" if _scroll != null
-				else "%d moedas   Voce tem: %d") % [price, owned]
+				else "%d moedas   Você tem: %d") % [price, owned]
 			var can_buy := price > 0 and coins >= price and _inventory != null and _inventory.space_for(item_id) > 0
 			(row.get_node("BuyButton") as Button).disabled = not can_buy
 			var bulk := row.get_node_or_null("BuyBulkButton") as Button

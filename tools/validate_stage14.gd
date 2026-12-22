@@ -24,7 +24,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	print("=== Validacao da Etapa 14 (XP, ataques e elementos) ===")
+	print("=== Validação da Etapa 14 (XP, ataques e elementos) ===")
 	_check_config()
 	_check_stats_and_xp()
 	_check_effectiveness()
@@ -79,59 +79,59 @@ func _check_config() -> void:
 	_check(cfg != null, "progression.tres carrega como ProgressionConfig")
 	if cfg == null:
 		return
-	_check(cfg.max_level == 20 and cfg.max_moves == 4, "nivel maximo 20 e ate 4 ataques")
+	_check(cfg.max_level == 20 and cfg.max_moves == 4, "nível máximo 20 e até 4 ataques")
 	_check(is_equal_approx(cfg.super_effective, 2.0) and is_equal_approx(cfg.not_effective, 0.5),
 		"vantagem 2x e desvantagem 0,5x")
 	_check(cfg.wild_day_levels == Vector2i(1, 6) and cfg.wild_night_levels == Vector2i(3, 8),
-		"selvagens: nivel 1-6 de dia e 3-8 de noite")
+		"selvagens: nível 1-6 de dia e 3-8 de noite")
 	_check(LumonProgression.config() != null and LumonProgression.max_level() == 20,
-		"LumonProgression usa a config padrao")
+		"LumonProgression usa a config padrão")
 
 
 func _check_stats_and_xp() -> void:
 	print("--- Atributos e XP ---")
 	var varkhan := _monster(MonsterCatalog.VARKHAN_ID)
 	_check(LumonProgression.stat_at(20, 1) == 20 and LumonProgression.stat_at(9, 1) == 9,
-		"nivel 1 = atributos base")
+		"nível 1 = atributos base")
 	_check(LumonProgression.stat_at(20, 11) == 40 and LumonProgression.stat_at(20, 20) == 58,
-		"atributo cresce 10% do base por nivel (20 -> 40 no nivel 11, 58 no 20)")
+		"atributo cresce 10% do base por nível (20 -> 40 no nível 11, 58 no 20)")
 	_check(LumonProgression.stat_at(20, 99) == LumonProgression.stat_at(20, 20),
-		"nivel acima do maximo e' limitado a 20")
-	_check(LumonProgression.max_hp_at(varkhan, 1) == varkhan.base_hp, "vida maxima no nivel 1 = base_hp")
+		"nível acima do máximo é limitado a 20")
+	_check(LumonProgression.max_hp_at(varkhan, 1) == varkhan.base_hp, "vida máxima no nível 1 = base_hp")
 	_check(LumonProgression.xp_to_next(1) == 20 and LumonProgression.xp_to_next(5) == 60,
-		"XP para subir: 20 no nivel 1, 60 no nivel 5")
-	_check(LumonProgression.xp_to_next(20) == 0, "no nivel maximo nao ha proximo nivel")
+		"XP para subir: 20 no nível 1, 60 no nível 5")
+	_check(LumonProgression.xp_to_next(20) == 0, "no nível máximo não há próximo nível")
 	_check(LumonProgression.xp_reward(1) == 14 and LumonProgression.xp_reward(6) == 44,
-		"XP da vitoria cresce com o nivel do derrotado (14 no 1, 44 no 6)")
+		"XP da vitória cresce com o nível do derrotado (14 no 1, 44 no 6)")
 	var b := BattleMonster.from_monster_data(varkhan, 5)
 	_check(b.level == 5 and b.max_hp == LumonProgression.stat_at(varkhan.base_hp, 5)
-		and b.attack == LumonProgression.stat_at(varkhan.base_attack, 5), "Lumon de batalha no nivel 5 com atributos do nivel")
+		and b.attack == LumonProgression.stat_at(varkhan.base_attack, 5), "Lumon de batalha no nível 5 com atributos do nível")
 	var b1 := BattleMonster.from_monster_data(varkhan)
 	_check(b1.level == 1 and b1.max_hp == varkhan.base_hp and b1.attack == varkhan.base_attack
 		and b1.defense == varkhan.base_defense and b1.speed == varkhan.base_speed,
-		"sem nivel, a batalha continua com os atributos base")
+		"sem nível, a batalha continua com os atributos base")
 
 
 func _check_effectiveness() -> void:
 	print("--- Vantagem elemental ---")
 	var eff := LumonProgression.effectiveness
 	_check(is_equal_approx(eff.call(E.FIRE, [E.GRASS]), 2.0), "Fogo contra Grama: 2x")
-	_check(is_equal_approx(eff.call(E.GRASS, [E.WATER]), 2.0), "Grama contra Agua: 2x")
-	_check(is_equal_approx(eff.call(E.WATER, [E.FIRE]), 2.0), "Agua contra Fogo: 2x")
+	_check(is_equal_approx(eff.call(E.GRASS, [E.WATER]), 2.0), "Grama contra Água: 2x")
+	_check(is_equal_approx(eff.call(E.WATER, [E.FIRE]), 2.0), "Água contra Fogo: 2x")
 	_check(is_equal_approx(eff.call(E.GRASS, [E.FIRE]), 0.5)
 		and is_equal_approx(eff.call(E.WATER, [E.GRASS]), 0.5)
-		and is_equal_approx(eff.call(E.FIRE, [E.WATER]), 0.5), "no sentido contrario: 0,5x")
+		and is_equal_approx(eff.call(E.FIRE, [E.WATER]), 0.5), "no sentido contrário: 0,5x")
 	_check(is_equal_approx(eff.call(E.FIRE, [E.FIRE]), 1.0), "mesmo elemento: neutro")
 	var normal_ok := true
 	for el: E in [E.FIRE, E.GRASS, E.WATER, E.NORMAL]:
 		normal_ok = normal_ok and is_equal_approx(eff.call(E.NORMAL, [el]), 1.0) \
 			and is_equal_approx(eff.call(el, [E.NORMAL]), 1.0)
-	_check(normal_ok, "Normal: sem vantagem nem desvantagem contra ninguem")
-	_check(is_equal_approx(eff.call(E.FIRE, [E.WATER, E.GRASS]), 1.0), "duplo Agua+Grama contra Fogo: 0,5 x 2 = 1")
+	_check(normal_ok, "Normal: sem vantagem nem desvantagem contra ninguém")
+	_check(is_equal_approx(eff.call(E.FIRE, [E.WATER, E.GRASS]), 1.0), "duplo Água+Grama contra Fogo: 0,5 x 2 = 1")
 	_check(is_equal_approx(eff.call(E.GRASS, [E.WATER, E.FIRE]), 1.0)
 		and is_equal_approx(eff.call(E.WATER, [E.FIRE, E.NORMAL]), 2.0), "duplos multiplicam os dois elementos")
-	_check(LumonProgression.effectiveness_text(2.0) == "E' super eficaz!"
-		and LumonProgression.effectiveness_text(0.5) == "Nao e' muito eficaz..."
+	_check(LumonProgression.effectiveness_text(2.0) == "É super eficaz!"
+		and LumonProgression.effectiveness_text(0.5) == "Não é muito eficaz..."
 		and LumonProgression.effectiveness_text(1.0) == "", "avisos de eficacia")
 
 
@@ -141,11 +141,11 @@ func _check_moves() -> void:
 	# mais nos niveis 3, 5, 8, 10, 15 e 20.
 	var varkhan := _monster(MonsterCatalog.VARKHAN_ID)
 	_check(LumonProgression.moves_at(varkhan, 1) == _names([&"scratch", &"fireball"]),
-		"nivel 1: Arranhao (Normal) e Bola de Fogo (Fogo)")
+		"nível 1: Arranhao (Normal) e Bola de Fogo (Fogo)")
 	_check(LumonProgression.moves_at(varkhan, 3) == _names([&"scratch", &"fireball", &"ember"]),
-		"Varkhan aprende Brasa no nivel 3")
+		"Varkhan aprende Brasa no nível 3")
 	_check(LumonProgression.moves_at(varkhan, 5) == _names([&"scratch", &"fireball", &"ember", &"smoke"]),
-		"Varkhan aprende Fumaca no nivel 5")
+		"Varkhan aprende Fumaça no nível 5")
 	var eight := true
 	for id: StringName in MoveCatalog.LUMON_LEARNSETS:
 		var levels: Array = []
@@ -155,35 +155,35 @@ func _check_moves() -> void:
 			if not ids.has(entry[1]):
 				ids.append(entry[1])
 		eight = eight and levels == [1, 1, 3, 5, 8, 10, 15, 20] and ids.size() == 8
-	_check(eight, "cada Lumon aprende 8 ataques diferentes (niveis 1, 1, 3, 5, 8, 10, 15 e 20)")
+	_check(eight, "cada Lumon aprende 8 ataques diferentes (níveis 1, 1, 3, 5, 8, 10, 15 e 20)")
 	var known := LumonProgression.known_moves_at(varkhan, 20)
 	_check(known.size() == 8 and known.slice(0, 4) == LumonProgression.moves_at(varkhan, 20),
-		"no nivel 20 sabe os 8: os 4 mais fortes na batalha, o resto na reserva")
+		"no nível 20 sabe os 8: os 4 mais fortes na batalha, o resto na reserva")
 	var bench: Array[StringName] = [&"scratch", &"ember", &"smoke", &"flame"]
 	var out := LumonProgression.learn_known(bench, &"inferno")
 	_check(out == &"scratch" and bench.size() == 5 and bench.slice(0, 4).has(&"inferno") and bench[4] == &"scratch",
-		"ficha cheia: o novo forte entra na batalha e o mais fraco vai para a reserva (nada e' esquecido)")
+		"ficha cheia: o novo forte entra na batalha e o mais fraco vai para a reserva (nada é esquecido)")
 	_check(LumonProgression.learn_known(bench, &"tackle") == &"" and bench[5] == &"tackle",
 		"ataque mais fraco que os da batalha vai direto para a reserva")
 	var at15 := LumonProgression.moves_at(varkhan, 15)
 	_check(at15.size() == 4 and at15.has(&"fire_blast") and at15.has(&"flamethrower") and not at15.has(&"scratch"),
-		"nivel 15: 4 ataques, Arranhao (mais fraco) saiu")
+		"nível 15: 4 ataques, Arranhao (mais fraco) saiu")
 	var dual := _monster(MonsterCatalog.MYRTHALIS_ID)
 	_check(dual != null and dual.is_dual_element(), "Myrthalis tem dois elementos")
 	if dual != null:
 		var at5 := LumonProgression.moves_at(dual, 5)
-		_check(at5.has(&"whirlpool") and at5.has(&"leaf_gust"), "duplo tem golpes dos dois elementos (Agua e Grama)")
-		_check(LumonProgression.moves_at(dual, 20).size() == 4, "duplo continua com no maximo 4")
+		_check(at5.has(&"whirlpool") and at5.has(&"leaf_gust"), "duplo tem golpes dos dois elementos (Água e Grama)")
+		_check(LumonProgression.moves_at(dual, 20).size() == 4, "duplo continua com no máximo 4")
 	var moves: Array[StringName] = [&"tackle", &"ember", &"smoke", &"flame"]
 	var dropped := LumonProgression.learn(moves, &"inferno")
 	_check(dropped == &"tackle" and moves.size() == 4 and moves.has(&"inferno"),
-		"ao aprender o 5o, sai o de menor forca")
-	_check(LumonProgression.learn(moves, &"inferno") == &"" and moves.size() == 4, "ataque repetido nao entra de novo")
+		"ao aprender o 5o, sai o de menor força")
+	_check(LumonProgression.learn(moves, &"inferno") == &"" and moves.size() == 4, "ataque repetido não entra de novo")
 	var sum_ok := MoveCatalog.move_summary(&"ember") == "Fogo  Esp. 120" \
 		and MoveCatalog.move_summary(&"claw") == "Normal  Fis. 110" \
 		and MoveCatalog.move_summary(&"mist") == "Água  Cura" \
 		and MoveCatalog.move_summary(&"shell") == "Água  Defesa + (5 turnos)"
-	_check(sum_ok, "resumo do ataque para a interface (fisico/especial e poder)")
+	_check(sum_ok, "resumo do ataque para a interface (físico/especial e poder)")
 	var all_ok := true
 	for el: E in MoveCatalog.LEARNSETS:
 		for entry: Array in MoveCatalog.LEARNSETS[el]:
@@ -191,7 +191,7 @@ func _check_moves() -> void:
 	for id: StringName in MoveCatalog.LUMON_LEARNSETS:
 		for entry: Array in MoveCatalog.LUMON_LEARNSETS[id]:
 			all_ok = all_ok and MoveCatalog.has_move(entry[1])
-	_check(all_ok, "todos os golpes aprendidos existem no catalogo")
+	_check(all_ok, "todos os golpes aprendidos existem no catálogo")
 
 
 func _check_partner() -> void:
@@ -199,34 +199,34 @@ func _check_partner() -> void:
 	GameState.clear_selection()
 	_check(GameState.confirm_monster_selection(MonsterCatalog.VARKHAN_ID), "parceiro Varkhan confirmado")
 	_check(GameState.get_monster_level() == 1 and GameState.get_monster_xp() == 0
-		and GameState.get_monster_moves() == _names([&"scratch", &"fireball"]), "parceiro comeca no nivel 1 com 2 golpes")
+		and GameState.get_monster_moves() == _names([&"scratch", &"fireball"]), "parceiro começa no nível 1 com 2 golpes")
 	var small := GameState.add_monster_xp(10)
-	_check(small["levels"] == 0 and GameState.get_monster_xp() == 10, "10 de XP: ainda nivel 1")
+	_check(small["levels"] == 0 and GameState.get_monster_xp() == 10, "10 de XP: ainda nível 1")
 	GameState.set_monster_hp(5)
 	var hp_before := GameState.get_monster_hp()
 	var max_before := GameState.get_monster_max_hp()
 	var up := GameState.add_monster_xp(10)
 	_check(up["levels"] == 1 and GameState.get_monster_level() == 2 and GameState.get_monster_xp() == 0,
-		"20 de XP: sobe para o nivel 2")
+		"20 de XP: sobe para o nível 2")
 	_check(GameState.get_monster_max_hp() > max_before
 		and GameState.get_monster_hp() == hp_before + GameState.get_monster_max_hp() - max_before,
-		"ao subir, a vida maxima cresce e a vida atual sobe junto")
+		"ao subir, a vida máxima cresce e a vida atual sobe junto")
 	var big := GameState.add_monster_xp(LumonProgression.xp_to_next(2) + LumonProgression.xp_to_next(3)
 		+ LumonProgression.xp_to_next(4))
-	_check(big["levels"] == 3 and GameState.get_monster_level() == 5, "muito XP sobe varios niveis de uma vez")
+	_check(big["levels"] == 3 and GameState.get_monster_level() == 5, "muito XP sobe vários níveis de uma vez")
 	_check((big["learned"] as Array).has(&"smoke") and GameState.get_monster_moves().has(&"smoke"),
-		"no nivel 5 aprendeu Fumaca")
+		"no nível 5 aprendeu Fumaça")
 	GameState.add_monster_xp(100000)
-	_check(GameState.get_monster_level() == 20 and GameState.get_monster_xp() == 0, "XP para no nivel 20")
+	_check(GameState.get_monster_level() == 20 and GameState.get_monster_xp() == 0, "XP para no nível 20")
 	_check(GameState.get_monster_moves().size() == 4 and GameState.get_monster_moves().has(&"fire_blast"),
-		"no nivel 20: 4 ataques, com Explosao de Fogo")
-	_check(GameState.add_monster_xp(50)["xp"] == 0, "no nivel maximo nao ganha mais XP")
+		"no nível 20: 4 ataques, com Explosão de Fogo")
+	_check(GameState.add_monster_xp(50)["xp"] == 0, "no nível máximo não ganha mais XP")
 	GameState.confirm_monster_selection(MonsterCatalog.NERITH_ID)
 	_check(GameState.get_monster_level() == 1 and GameState.get_monster_moves() == _names([&"sting", &"water_jet"]),
-		"trocar de parceiro recomeca no nivel 1")
+		"trocar de parceiro recomeça no nível 1")
 	_check(GameState.add_monster_xp(LumonProgression.xp_to_next(1) + LumonProgression.xp_to_next(2))["learned"] == [&"surge"]
 		and GameState.get_monster_known_moves() == _names([&"sting", &"water_jet", &"surge"]),
-		"ao subir de nivel ganha ataque novo (Nerith: Onda no nivel 3)")
+		"ao subir de nível ganha ataque novo (Nerith: Onda no nível 3)")
 	_check_starter_max()
 	_check_move_order()
 
@@ -238,7 +238,7 @@ func _check_starter_max() -> void:
 	var known := GameState.get_monster_known_moves()
 	_check(GameState.get_monster_level() == LumonProgression.max_level() and known.size() == 8
 		and GameState.get_monster_moves().size() == 4 and known.has(&"mega_impact"),
-		"com a opcao ligada o inicial comeca no nivel 20 com os 8 ataques")
+		"com a opção ligada o inicial começa no nível 20 com os 8 ataques")
 	LumonProgression.config().starter_max_level = false
 
 
@@ -252,16 +252,16 @@ func _check_move_order() -> void:
 		and GameState.get_monster_moves()[0] == reserve and GameState.get_monster_known_moves()[6] == known[0],
 		"trocar um ataque da reserva com um da batalha")
 	_check(not GameState.swap_monster_moves(0, 99) and not GameState.swap_monster_moves(2, 2),
-		"troca com indice invalido nao muda nada")
+		"troca com índice inválido não muda nada")
 	var reversed := GameState.get_monster_known_moves()
 	reversed.reverse()
 	_check(GameState.set_monster_move_order(reversed) and GameState.get_monster_known_moves() == reversed,
 		"a ordem inteira pode ser definida")
 	var wrong := reversed.duplicate()
 	wrong[0] = &"tackle"
-	_check(not GameState.set_monster_move_order(wrong), "ordem com ataque que ele nao sabe e' recusada")
+	_check(not GameState.set_monster_move_order(wrong), "ordem com ataque que ele não sabe é recusada")
 	var xp := GameState.add_monster_xp(500)
-	_check(xp["xp"] == 0 and GameState.get_monster_known_moves() == reversed, "no nivel maximo a ordem fica")
+	_check(xp["xp"] == 0 and GameState.get_monster_known_moves() == reversed, "no nível máximo a ordem fica")
 	LumonProgression.config().starter_max_level = false
 
 
@@ -282,7 +282,7 @@ func _check_combat() -> void:
 		BattleMonster.from_monster_data(_monster(MonsterCatalog.KAEDRON_ID)))
 	var r: Dictionary = basic.player_attack()
 	_check(r["performed"] and r["damage"] == 1 and r["move"] == &"scratch",
-		"Arranhao (fisico) contra a defesa alta do Kaedron: ATK 5 - DEF 11 -> minimo 1")
+		"Arranhao (físico) contra a defesa alta do Kaedron: ATK 5 - DEF 11 -> mínimo 1")
 
 	var m := _pair(MonsterCatalog.VARKHAN_ID, MonsterCatalog.SYLVARN_ID)
 	var player := m.get_player()
@@ -290,45 +290,45 @@ func _check_combat() -> void:
 	var base := BattleManager.base_damage(player.effective_sp_attack(), target.effective_sp_defense())
 	var expected := int(round(base * 1.6 * 2.0))
 	_check(BattleManager.move_damage(player, target, &"flamethrower") == expected,
-		"Lanca-chamas (especial, poder 160) contra Grama: (ATK SP - DEF SP) x 1,6 x 2")
+		"Lança-chamas (especial, poder 160) contra Grama: (ATK SP - DEF SP) x 1,6 x 2")
 	var res: Dictionary = m.player_use_move(&"flamethrower")
 	_check(res["performed"] and res["damage"] == expected and is_equal_approx(res["effectiveness"], 2.0),
-		"usar Lanca-chamas tira %d de vida" % expected)
+		"usar Lança-chamas tira %d de vida" % expected)
 	var msgs: Array = res["messages"]
-	_check(msgs.any(func(t: String) -> bool: return t.contains("usa Lanca-chamas"))
-		and msgs.has("E' super eficaz!"), "mensagem com o nome do ataque e 'E' super eficaz!'")
+	_check(msgs.any(func(t: String) -> bool: return t.contains("usa Lança-chamas"))
+		and msgs.has("É super eficaz!"), "mensagem com o nome do ataque e 'É super eficaz!'")
 
 	var weak := _pair(MonsterCatalog.VARKHAN_ID, MonsterCatalog.NERITH_ID)
 	var wres: Dictionary = weak.player_use_move(&"fireball")
 	_check(wres["performed"] and is_equal_approx(wres["effectiveness"], 0.5)
-		and (wres["messages"] as Array).has("Nao e' muito eficaz..."), "Bola de Fogo contra Agua: 'Nao e' muito eficaz...'")
+		and (wres["messages"] as Array).has("Não é muito eficaz..."), "Bola de Fogo contra Água: 'Não é muito eficaz...'")
 
 	var unknown := _pair(MonsterCatalog.VARKHAN_ID, MonsterCatalog.NERITH_ID, 1)
 	var ures: Dictionary = unknown.player_use_move(&"inferno")
-	_check(not ures["performed"] and ures["reason"] == &"invalid_move", "ataque que o Lumon nao conhece e' recusado")
+	_check(not ures["performed"] and ures["reason"] == &"invalid_move", "ataque que o Lumon não conhece é recusado")
 
 	# Status: Casca Dura (defesa +), Fumaca (ataque -), Nevoa (cura).
 	var guard := _pair(MonsterCatalog.SYLVARN_ID, MonsterCatalog.KAEDRON_ID)
 	guard.get_player().moves.append(&"bark")
 	var gres: Dictionary = guard.player_use_move(&"bark")
 	_check(gres["performed"] and gres["action"] == BattleManager.ACTION_MOVE and guard.get_player().defense_stage == 1
-		and guard.get_player().effective_defense() > guard.get_player().defense, "Casca Dura sobe a defesa (estagio +1)")
+		and guard.get_player().effective_defense() > guard.get_player().defense, "Casca Dura sobe a defesa (estágio +1)")
 	# Nivel 5: com 8 ataques por Lumon (2026-12-21) os de status saem da batalha no 10.
 	var smoke := _pair(MonsterCatalog.VARKHAN_ID, MonsterCatalog.KAEDRON_ID, 5)
 	smoke.player_use_move(&"smoke")
 	_check(smoke.get_opponent().attack_stage == -1
-		and smoke.get_opponent().effective_attack() < smoke.get_opponent().attack, "Fumaca baixa o ataque do adversario")
+		and smoke.get_opponent().effective_attack() < smoke.get_opponent().attack, "Fumaça baixa o ataque do adversário")
 	var heal := _pair(MonsterCatalog.NERITH_ID, MonsterCatalog.KAEDRON_ID, 5)
 	heal.get_player().hp = 5
 	var hres: Dictionary = heal.player_use_move(&"mist")
 	var heal_amount := int(round(heal.get_player().max_hp * 0.3))
 	_check(hres["performed"] and heal.get_player().hp == 5 + heal_amount and hres["healed"] == heal_amount,
-		"Nevoa cura 30% da vida maxima")
+		"Névoa cura 30% da vida máxima")
 	var cap := _pair(MonsterCatalog.SYLVARN_ID, MonsterCatalog.KAEDRON_ID)
 	cap.get_player().defense_stage = 2
 	cap.get_player().moves.append(&"bark")
 	cap.player_use_move(&"bark")
-	_check(cap.get_player().defense_stage == 2, "estagio nao passa de +2")
+	_check(cap.get_player().defense_stage == 2, "estágio não passa de +2")
 
 
 func _check_ai() -> void:
@@ -337,21 +337,21 @@ func _check_ai() -> void:
 	var grass := BattleMonster.from_monster_data(_monster(MonsterCatalog.SYLVARN_ID), 10)
 	self_m.last_action = BattleManager.ACTION_ATTACK
 	_check(BattleAI.choose_move(self_m, grass) == &"flamethrower",
-		"IA escolhe o ataque de mais dano (Lanca-chamas contra Grama)")
+		"IA escolhe o ataque de mais dano (Lança-chamas contra Grama)")
 	var water := BattleMonster.from_monster_data(_monster(MonsterCatalog.NERITH_ID), 10)
 	var best_damage := 0
 	for move_id: StringName in self_m.moves:
 		if MoveCatalog.is_damage(move_id):
 			best_damage = maxi(best_damage, BattleManager.move_damage(self_m, water, move_id))
 	_check(BattleManager.move_damage(self_m, water, BattleAI.choose_move(self_m, water)) == best_damage,
-		"contra Agua, a IA usa o golpe que causa mais dano")
+		"contra Água, a IA usa o golpe que causa mais dano")
 	var crab := BattleMonster.from_monster_data(_monster(MonsterCatalog.NYMBRYALIS_ID), 1)
-	_check(BattleAI.choose_move(crab, grass) == &"shell", "defensor ergue a Carapaca quando ela nao esta ativa")
+	_check(BattleAI.choose_move(crab, grass) == &"shell", "defensor ergue a Carapaça quando ela não está ativa")
 	crab.fortify_turns = 3
 	crab.last_action = BattleManager.ACTION_MOVE
-	_check(BattleAI.choose_move(crab, grass) == &"claw", "com a Carapaca ativa, o defensor ataca")
+	_check(BattleAI.choose_move(crab, grass) == &"claw", "com a Carapaça ativa, o defensor ataca")
 	var fresh := BattleMonster.from_monster_data(_monster(MonsterCatalog.VARKHAN_ID), 5)
-	_check(BattleAI.choose_move(fresh, grass) == &"smoke", "na primeira acao, a IA usa o ataque de status")
+	_check(BattleAI.choose_move(fresh, grass) == &"smoke", "na primeira ação, a IA usa o ataque de status")
 	var healer := BattleMonster.from_monster_data(_monster(MonsterCatalog.NERITH_ID), 5)
 	healer.hp = 3
 	healer.last_action = BattleManager.ACTION_ATTACK
@@ -376,8 +376,8 @@ func _check_wild_levels() -> void:
 		day_ok = day_ok and d >= 1 and d <= 6
 		night_ok = night_ok and n >= 3 and n <= 8
 		day_seen[d] = true
-	_check(day_ok and day_seen.size() == 6, "de dia: niveis 1 a 6")
-	_check(night_ok, "de noite: niveis 3 a 8")
+	_check(day_ok and day_seen.size() == 6, "de dia: níveis 1 a 6")
+	_check(night_ok, "de noite: níveis 3 a 8")
 
 
 func _check_battle_scene() -> void:
@@ -395,10 +395,10 @@ func _check_battle_scene() -> void:
 	if not manager.has_started():
 		battle.call("start_from_game_state")
 	_check(manager.get_player().level == 4 and manager.get_player().moves.size() == 3,
-		"a batalha usa o nivel e os ataques do parceiro (nivel 4, 3 ataques)")
-	_check(manager.get_opponent().level == 4, "o adversario vem no nivel sorteado (4)")
+		"a batalha usa o nível e os ataques do parceiro (nível 4, 3 ataques)")
+	_check(manager.get_opponent().level == 4, "o adversário vem no nível sorteado (4)")
 	var player_level := battle.find_child("LevelLabel", true, false) as Label
-	_check(player_level != null and player_level.text.begins_with("Nv."), "placas mostram o nivel")
+	_check(player_level != null and player_level.text.begins_with("Nv."), "placas mostram o nível")
 	var xp_bar := battle.find_child("XpBar", true, false) as ProgressBar
 	_check(xp_bar != null and xp_bar.visible, "barra de XP na placa do jogador")
 	if not manager.is_player_turn():
@@ -411,7 +411,7 @@ func _check_battle_scene() -> void:
 	var move3 := battle.find_child("MoveButton3", true, false) as Button
 	_check(battle.is_moves_open() and move0.visible and move2.visible and not move3.visible
 		and not attack.visible, "Ataque abre a lista com os 3 golpes que ele sabe")
-	_check(move0.text.contains("Arranhao") and move2.text.contains("Brasa"), "botoes com nome e resumo do ataque")
+	_check(move0.text.contains("Arranhao") and move2.text.contains("Brasa"), "botões com nome e resumo do ataque")
 	var back := battle.find_child("MoveBackButton", true, false) as Button
 	back.pressed.emit()
 	await _wait_frames(2)
@@ -421,9 +421,9 @@ func _check_battle_scene() -> void:
 	var hp_before := manager.get_opponent().hp
 	battle.use_move(1)
 	await _wait_frames(4)
-	_check(manager.get_opponent().hp < hp_before, "escolher Bola de Fogo ataca o adversario")
+	_check(manager.get_opponent().hp < hp_before, "escolher Bola de Fogo ataca o adversário")
 	_check(manager.get_log().any(func(t: String) -> bool: return t.contains("usa Bola de Fogo"))
-		and manager.get_log().has("E' super eficaz!"), "historico mostra o ataque e a vantagem")
+		and manager.get_log().has("É super eficaz!"), "histórico mostra o ataque e a vantagem")
 	# Vence e ganha XP.
 	var xp_before := GameState.get_monster_xp()
 	manager.get_opponent().hp = 1
@@ -436,10 +436,10 @@ func _check_battle_scene() -> void:
 		await _wait_frames(3)
 	var result: Dictionary = battle.get_xp_result()
 	_check(manager.is_finished() and result.get("xp", 0) == LumonProgression.xp_reward(4),
-		"vitoria da XP pelo nivel do derrotado (%d)" % LumonProgression.xp_reward(4))
+		"vitória da XP pelo nível do derrotado (%d)" % LumonProgression.xp_reward(4))
 	_check(GameState.get_monster_xp() == xp_before + LumonProgression.xp_reward(4)
 		or GameState.get_monster_level() > 6, "o XP fica guardado no parceiro")
-	_check(manager.get_log().any(func(t: String) -> bool: return t.contains("de XP")), "historico avisa o XP ganho")
+	_check(manager.get_log().any(func(t: String) -> bool: return t.contains("de XP")), "histórico avisa o XP ganho")
 	battle.queue_free()
 	await _wait_frames(2)
 
@@ -449,7 +449,7 @@ func _check_texts() -> void:
 	var hud := FileAccess.get_file_as_string("res://scenes/ui/hud.tscn")
 	_check(hud.contains("[R] Lumons") and not hud.contains("Monstros"), "dica da HUD diz Lumons")
 	var sel := FileAccess.get_file_as_string("res://scenes/ui/monster_selection.tscn")
-	_check(sel.contains("Escolha seu primeiro Lumon"), "selecao inicial fala em Lumon")
+	_check(sel.contains("Escolha seu primeiro Lumon"), "seleção inicial fala em Lumon")
 	var soul := FileAccess.get_file_as_string("res://scripts/ui/soul_inventory_panel.gd")
 	_check(soul.contains("\"Lumons\""), "aba Lumons (parceiro + capturados): 'Lumons'")
 	var tabs := FileAccess.get_file_as_string("res://scripts/ui/backpack_ui.gd")

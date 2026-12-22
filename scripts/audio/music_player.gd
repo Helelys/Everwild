@@ -20,6 +20,8 @@ const TRACKS := {
 	&"farm": {"path": "res://assets/audio/music/farm.wav", "volume_db": -8.0},
 	&"forest": {"path": "res://assets/audio/music/forest.wav", "volume_db": -6.0},
 	&"battle": {"path": "res://assets/audio/music/battle.wav", "volume_db": -7.0},
+	# Chefe Thalassor (2026-12-22, art_src/audio/boss.cx.js).
+	&"boss": {"path": "res://assets/audio/music/boss.wav", "volume_db": -5.0},
 }
 ## Duracao padrao do crossfade, em segundos.
 const DEFAULT_FADE := 1.2
@@ -72,7 +74,7 @@ func play(track: StringName, fade: float = DEFAULT_FADE) -> void:
 	var data: Dictionary = TRACKS[track]
 	var stream := load(data["path"]) as AudioStream
 	if stream == null:
-		push_warning("Musica '%s' nao encontrada em %s" % [track, data["path"]])
+		push_warning("Música '%s' não encontrada em %s" % [track, data["path"]])
 		return
 	_current = track
 	var old := _active
@@ -134,7 +136,7 @@ func _save_volume() -> void:
 	config.set_value(SETTINGS_SECTION, SETTINGS_KEY, _volume)
 	var err := config.save(SETTINGS_PATH)
 	if err != OK:
-		push_warning("Nao foi possivel salvar %s: %s" % [SETTINGS_PATH, error_string(err)])
+		push_warning("Não foi possível salvar %s: %s" % [SETTINGS_PATH, error_string(err)])
 
 
 func _fade(index: int, target_db: float, duration: float, stop_after: bool) -> void:

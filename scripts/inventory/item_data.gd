@@ -19,6 +19,8 @@ const CARROT_SEEDS: StringName = &"carrot_seeds"
 const FARM_TOTEM: StringName = &"farm_totem"
 ## Pocao: devolve vida ao monstro parceiro (mochila, tela de monstros e batalha).
 const POTION: StringName = &"potion"
+## Coco (2026-12-22): cai dos coqueiros da praia; usar na mochila devolve energia.
+const COCONUT: StringName = &"coconut"
 ## Materiais de construcao (2026-12-20): caem de arvores e pedras quebradas.
 const WOOD: StringName = &"wood"
 const STONE: StringName = &"stone"
@@ -49,14 +51,22 @@ const ITEMS := {
 		"buy_price": 10,
 	},
 	FARM_TOTEM: {
-		"display_name": "Totem de plantacao",
+		"display_name": "Totem de plantação",
 		"icon": "res://assets/farming/farm_totem_icon.png",
 		"sell_price": 0,
 		## "usable": a mochila mostra o botao "Usar" para este item.
 		"usable": true,
 	},
+	COCONUT: {
+		"display_name": "Coco",
+		"icon": "res://art/beach/coconut.png",
+		"sell_price": 8,
+		"usable": true,
+		## "energy": quanto de energia (estamina) o item devolve ao ser usado.
+		"energy": 25,
+	},
 	POTION: {
-		"display_name": "Pocao",
+		"display_name": "Poção",
 		"icon": "res://assets/items/potion.png",
 		"sell_price": 0,
 		"buy_price": 30,
@@ -176,6 +186,11 @@ static func sell_price(item_id: StringName) -> int:
 ## Preco de compra nas lojas da cidade (0 = nao esta a venda).
 static func buy_price(item_id: StringName) -> int:
 	return int(_item(item_id).get("buy_price", 0))
+
+
+## Energia que o item devolve ao jogador quando usado (0 = nenhuma).
+static func energy_amount(item_id: StringName) -> int:
+	return int(_item(item_id).get("energy", 0))
 
 
 ## Vida que o item devolve ao parceiro (0 = nao cura).

@@ -152,7 +152,7 @@ func resolution_choices() -> Array:
 func set_value(key: StringName, value: Variant) -> void:
 	var entry := option(key)
 	if entry.is_empty():
-		push_warning("Opcao desconhecida: %s" % key)
+		push_warning("Opção desconhecida: %s" % key)
 		return
 	value = _sanitize(entry, value)
 	if key == &"music_volume":
@@ -226,7 +226,7 @@ func save_to(path: String) -> void:
 		config.set_value(entry["section"], String(key), _values.get(key, entry["default"]))
 	var err := config.save(path)
 	if err != OK:
-		push_warning("Nao foi possivel salvar %s: %s" % [path, error_string(err)])
+		push_warning("Não foi possível salvar %s: %s" % [path, error_string(err)])
 
 
 # ------------------------------------------------------------ aplicacao

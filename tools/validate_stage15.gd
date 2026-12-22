@@ -28,7 +28,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	print("=== Validacao da Etapa 15 (atributos, golpes e Fugir) ===")
+	print("=== Validação da Etapa 15 (atributos, golpes e Fugir) ===")
 	_check_stats()
 	_check_starting_moves()
 	_check_categories()
@@ -85,7 +85,7 @@ func _all_ids() -> Array[StringName]:
 func _check_stats() -> void:
 	print("--- Atributos ---")
 	var ids := _all_ids()
-	_check(ids.size() == 17, "17 Lumons no catalogo (14 + Rokthar, Veydrak e Draknid da caverna)")
+	_check(ids.size() == 17, "17 Lumons no catálogo (14 + Rokthar, Veydrak e Draknid da caverna)")
 	var budget_ok := true
 	var hp_ok := true
 	for id: StringName in ids:
@@ -104,7 +104,7 @@ func _check_stats() -> void:
 	var b := BattleMonster.from_monster_data(varkhan, 10)
 	_check(b.sp_attack == LumonProgression.stat_at(varkhan.base_sp_attack, 10)
 		and b.sp_defense == LumonProgression.stat_at(varkhan.base_sp_defense, 10),
-		"ATK SP e DEF SP crescem com o nivel na batalha")
+		"ATK SP e DEF SP crescem com o nível na batalha")
 
 
 func _check_starting_moves() -> void:
@@ -125,34 +125,34 @@ func _check_starting_moves() -> void:
 			var own := m.has_element(MoveCatalog.move_element(moves[1]))
 			shape_ok = shape_ok and normal and own and MoveCatalog.is_damage(moves[0]) \
 				and MoveCatalog.is_damage(moves[1])
-	_check(two_ok, "os 14 comecam com 2 golpes")
+	_check(two_ok, "os 14 começam com 2 golpes")
 	_check(shape_ok, "um golpe Normal e um do elemento (defensores: um golpe e uma defesa de 5 turnos)")
 	_check(LumonProgression.moves_at(_monster(&"nymbryalis"), 1) == _names([&"claw", &"shell"]),
-		"Nymbryalis: Garra e Carapaca")
+		"Nymbryalis: Garra e Carapaça")
 	_check(LumonProgression.moves_at(_monster(&"varkhan"), 1) == _names([&"scratch", &"fireball"]),
 		"Varkhan: Arranhao e Bola de Fogo")
 	_check(LumonProgression.moves_at(_monster(&"sylvarn"), 1) == _names([&"tackle", &"leaf_cut"])
-		and not MoveCatalog.is_special(&"leaf_cut"), "Sylvarn: Investida e Corte de Folha (fisico)")
+		and not MoveCatalog.is_special(&"leaf_cut"), "Sylvarn: Investida e Corte de Folha (físico)")
 	var grows := true
 	for id: StringName in _all_ids():
 		grows = grows and LumonProgression.moves_at(_monster(id), 10).size() == 4
-	_check(grows, "no nivel 10 todos tem 4 golpes")
+	_check(grows, "no nível 10 todos tem 4 golpes")
 
 
 func _check_categories() -> void:
-	print("--- Fisico x especial ---")
+	print("--- Físico x especial ---")
 	var a := BattleMonster.from_monster_data(_monster(&"varkhan"), 1)
 	var d := BattleMonster.from_monster_data(_monster(&"ravok"), 1)
 	# Varkhan: ATK 5, ATK SP 10. Ravok: DEF 8, DEF SP 7. Ambos neutros (Fogo x Normal).
-	_check(BattleManager.move_damage(a, d, &"scratch") == 1, "fisico: ATK 5 - DEF 8 -> minimo 1")
+	_check(BattleManager.move_damage(a, d, &"scratch") == 1, "físico: ATK 5 - DEF 8 -> mínimo 1")
 	_check(BattleManager.move_damage(a, d, &"fireball") == int(round(3 * 1.2)),
 		"especial: (ATK SP 10 - DEF SP 7) x 1,2 = 4")
 	var leaf := BattleMonster.from_monster_data(_monster(&"sylvarn"), 1)
 	var water := BattleMonster.from_monster_data(_monster(&"nerith"), 1)
 	# Sylvarn ATK 10 x Nerith DEF 6 = 4; Corte de Folha 120 e Grama > Agua 2x.
 	_check(BattleManager.move_damage(leaf, water, &"leaf_cut") == int(round(4 * 1.2 * 2.0)),
-		"Corte de Folha (fisico) contra Agua: (10 - 6) x 1,2 x 2 = 10")
-	_check(MoveCatalog.move_category(&"shell") == MoveCatalog.Category.STATUS, "Carapaca e' de status")
+		"Corte de Folha (físico) contra Água: (10 - 6) x 1,2 x 2 = 10")
+	_check(MoveCatalog.move_category(&"shell") == MoveCatalog.Category.STATUS, "Carapaça é de status")
 
 
 func _check_fortify() -> void:
@@ -165,7 +165,7 @@ func _check_fortify() -> void:
 	var def_before := crab.effective_defense()
 	var spdef_before := crab.effective_sp_defense()
 	var r: Dictionary = m.player_use_move(&"shell")
-	_check(r["performed"] and crab.fortify_turns == 5, "Carapaca ativa a defesa por 5 turnos")
+	_check(r["performed"] and crab.fortify_turns == 5, "Carapaça ativa a defesa por 5 turnos")
 	_check(crab.effective_defense() == int(round(def_before * 1.5))
 		and crab.effective_sp_defense() == int(round(spdef_before * 1.5)),
 		"DEF e DEF SP x1,5 enquanto dura")
@@ -199,16 +199,16 @@ func _check_flee() -> void:
 	var runner := BattleMonster.from_monster_data(_monster(&"varkhan"), 1)
 	var slowpoke := BattleMonster.from_monster_data(_monster(&"caldrak"), 1)
 	fast.start(runner, slowpoke)
-	_check(is_equal_approx(BattleManager.flee_chance(runner, slowpoke), 1.0), "mais rapido: chance de 100%")
+	_check(is_equal_approx(BattleManager.flee_chance(runner, slowpoke), 1.0), "mais rápido: chance de 100%")
 	var r: Dictionary = fast.player_flee()
 	_check(r["performed"] and r["escaped"] and fast.get_outcome() == BattleManager.Outcome.FLED
-		and fast.is_finished(), "fuga do mais rapido sempre funciona e encerra a batalha")
-	_check(not fast.player_flee()["performed"], "depois de fugir nenhuma acao e' aceita")
+		and fast.is_finished(), "fuga do mais rápido sempre funciona e encerra a batalha")
+	_check(not fast.player_flee()["performed"], "depois de fugir nenhuma ação é aceita")
 	var crab := BattleMonster.from_monster_data(_monster(&"nymbryalis"), 1)
 	var zar := BattleMonster.from_monster_data(_monster(&"zarveth"), 1)
 	_check(is_equal_approx(BattleManager.flee_chance(crab, zar), 0.5), "SPD 5 contra 10: chance de 50%")
 	crab.speed = 1
-	_check(is_equal_approx(BattleManager.flee_chance(crab, zar), 0.25), "chance minima de 25%")
+	_check(is_equal_approx(BattleManager.flee_chance(crab, zar), 0.25), "chance mínima de 25%")
 	crab.speed = 5
 	# Procura uma semente que falha e outra que funciona (sorteio deterministico).
 	var failed := false
@@ -226,8 +226,8 @@ func _check_flee() -> void:
 			escaped = true
 		else:
 			failed = failed or (m.get_current_side() == BattleManager.SIDE_OPPONENT and not m.is_finished()
-				and (res["messages"] as Array).any(func(t: String) -> bool: return t.contains("nao conseguiu")))
-	_check(failed, "fuga que falha passa o turno ao adversario")
+				and (res["messages"] as Array).any(func(t: String) -> bool: return t.contains("não conseguiu")))
+	_check(failed, "fuga que falha passa o turno ao adversário")
 	_check(escaped, "mais lento ainda consegue fugir as vezes")
 
 
@@ -264,18 +264,18 @@ func _check_battle_scene() -> void:
 	var move1 := battle.find_child("MoveButton1", true, false) as Button
 	_check(battle.is_moves_open() and move0.visible and move1.visible and move0.text.contains("Arranhao")
 		and move1.text.contains("Bola de Fogo"), "Ataque mostra os 2 golpes do Varkhan")
-	_check(move1.text.contains("Esp.") and move0.text.contains("Fis."), "golpes mostram se sao fisicos ou especiais")
+	_check(move1.text.contains("Esp.") and move0.text.contains("Fis."), "golpes mostram se são físicos ou especiais")
 	battle.close_moves()
 	await _wait_frames(1)
 	var xp_before := GameState.get_monster_xp()
 	flee.pressed.emit()
 	await _wait_frames(4)
 	_check(manager.is_finished() and manager.get_outcome() == BattleManager.Outcome.FLED,
-		"Fugir (Varkhan e' mais rapido que Caldrak) encerra a batalha")
+		"Fugir (Varkhan é mais rápido que Caldrak) encerra a batalha")
 	var result_label := battle.find_child("ResultLabel", true, false) as Label
 	_check(result_label != null and result_label.visible and result_label.text.contains("fugiu"),
 		"resultado avisa a fuga")
-	_check(GameState.get_monster_xp() == xp_before, "fugir nao da XP")
+	_check(GameState.get_monster_xp() == xp_before, "fugir não da XP")
 	var back := battle.find_child("ReturnButton", true, false) as Button
 	var returned: Array = []
 	battle.return_requested.connect(func(outcome: int) -> void: returned.append(outcome))

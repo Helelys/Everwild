@@ -31,7 +31,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	print("=== Validacao da Etapa 12 (totem de plantacao) ===")
+	print("=== Validação da Etapa 12 (totem de plantação) ===")
 	_check_items()
 	_check_abilities()
 	await _check_game()
@@ -67,26 +67,26 @@ func _finish() -> void:
 func _check_items() -> void:
 	print("--- Itens ---")
 	_check(ItemData.icon(ItemData.CARROT_SEEDS) != null and ItemData.display_name(ItemData.CARROT_SEEDS) == "Sementes de cenoura",
-		"pacote de sementes de cenoura no catalogo, com icone")
+		"pacote de sementes de cenoura no catálogo, com ícone")
 	_check(ItemData.icon(ItemData.FARM_TOTEM) != null and ItemData.is_usable(ItemData.FARM_TOTEM),
-		"totem de plantacao no catalogo, usavel pela mochila")
+		"totem de plantação no catálogo, usável pela mochila")
 	_check(not ItemData.is_usable(ItemData.CARROT) and not ItemData.is_usable(ItemData.CARROT_SEEDS),
-		"cenoura e sementes nao tem 'Usar'")
+		"cenoura e sementes não tem 'Usar'")
 
 
 func _check_abilities() -> void:
 	print("--- Trabalho por elemento ---")
 	var cases := [
-		[MonsterCatalog.VARKHAN_ID, false, false, "Fogo so' planta"],
-		[MonsterCatalog.KAEDRON_ID, false, false, "Normal so' planta"],
-		[MonsterCatalog.NERITH_ID, true, false, "Agua planta e rega"],
-		[MonsterCatalog.SYLVARN_ID, false, true, "Grama planta e colhe (nao rega)"],
-		[MonsterCatalog.MYRTHALIS_ID, true, true, "Agua + Grama faz tudo"],
+		[MonsterCatalog.VARKHAN_ID, false, false, "Fogo só planta"],
+		[MonsterCatalog.KAEDRON_ID, false, false, "Normal só planta"],
+		[MonsterCatalog.NERITH_ID, true, false, "Água planta e rega"],
+		[MonsterCatalog.SYLVARN_ID, false, true, "Grama planta e colhe (não rega)"],
+		[MonsterCatalog.MYRTHALIS_ID, true, true, "Água + Grama faz tudo"],
 	]
 	for c in cases:
 		var a: Dictionary = FarmTotemScript.abilities_for(MonsterCatalog.get_monster(c[0]))
 		_check(a["plant"] and a["water"] == c[1] and a["harvest"] == c[2], c[3])
-	_check(not FarmTotemScript.abilities_for(null)["plant"], "sem rubi ninguem trabalha")
+	_check(not FarmTotemScript.abilities_for(null)["plant"], "sem rubi ninguém trabalha")
 
 
 func _check_game() -> void:
@@ -109,7 +109,7 @@ func _check_game() -> void:
 
 	var farm := _regions.get_instance(RegionCatalog.FARM_ID)
 	var field := farm.get_node("FarmingField")
-	_check(field.get_plot_count() == 0, "a fazenda comeca sem plantacao pronta (%d lotes)" % field.get_plot_count())
+	_check(field.get_plot_count() == 0, "a fazenda começa sem plantação pronta (%d lotes)" % field.get_plot_count())
 
 	# Mesa da cabana.
 	var cabin := _regions.get_instance(RegionCatalog.CABIN_ID)
@@ -124,7 +124,7 @@ func _check_game() -> void:
 	# Fincar fora da fazenda nao pode.
 	var refused: Dictionary = _main.call("place_totem")
 	_check(not refused["performed"] and _inventory.get_count(ItemData.FARM_TOTEM) == 1,
-		"dentro de casa o totem nao e' fincado (%s)" % refused["message"])
+		"dentro de casa o totem não é fincado (%s)" % refused["message"])
 
 	# Botao Usar na mochila.
 	var panel = _ui.get_inventory_panel()
@@ -133,7 +133,7 @@ func _check_game() -> void:
 	_check(panel.get_selected_item() == ItemData.FARM_TOTEM and panel.is_use_available(),
 		"mochila: totem selecionado mostra 'Usar'")
 	panel.select_slot(0)
-	_check(not panel.is_use_available(), "mochila: sementes nao mostram 'Usar'")
+	_check(not panel.is_use_available(), "mochila: sementes não mostram 'Usar'")
 	panel.close()
 
 	# Fincar na fazenda.
@@ -141,7 +141,7 @@ func _check_game() -> void:
 	await _wait_physics(3)
 	await _stand(STAND_CELL, Vector2.DOWN)
 	var center: Vector2i = _main.call("get_totem_target_cell")
-	_check(center == STAND_CELL + Vector2i(0, 2), "o totem vai 2 celulas a frente do jogador")
+	_check(center == STAND_CELL + Vector2i(0, 2), "o totem vai 2 células a frente do jogador")
 	var placed: Dictionary = _main.call("place_totem")
 	_check(placed["performed"], "totem fincado na fazenda (%s)" % placed["message"])
 	var totem := placed.get("totem") as FarmTotem
@@ -154,29 +154,29 @@ func _check_game() -> void:
 		all_prepared = all_prepared and plot.state == Plot.State.PREPARED
 	_check(all_prepared, "campo 3x3: 8 lotes arados em volta do totem")
 	_check(field.get_plot_at(center) == null and totem.global_position == Vector2(center * TILE) + Vector2(8, 8),
-		"o meio do campo e' o totem (sem lote)")
+		"o meio do campo é o totem (sem lote)")
 	_check(totem.is_in_group(FarmTotemScript.GROUP), "totem no grupo farm_totems")
 	var reason: String = _main.call("_totem_area_blocker", farm, field, center + Vector2i(1, 0))
-	_check(not reason.is_empty(), "nao da' para fincar outro campo por cima (%s)" % reason)
+	_check(not reason.is_empty(), "não dá para fincar outro campo por cima (%s)" % reason)
 
 	# Plantar a mao gasta semente.
 	var manual: Node2D = field.get_plot_at(center + Vector2i(0, -1))
 	await _stand(center + Vector2i(0, -2), Vector2.DOWN)
 	await _press_e()
 	_check(manual.state == Plot.State.PLANTED and _inventory.get_count(ItemData.CARROT_SEEDS) == 8,
-		"plantar a mao (E) gasta 1 semente da mochila")
+		"plantar a mão (E) gasta 1 semente da mochila")
 	var spare := _inventory.get_count(ItemData.CARROT_SEEDS)
 	_inventory.remove_item(ItemData.CARROT_SEEDS, spare)
 	var dry: Node2D = field.get_plot_at(center + Vector2i(-1, -1))
 	await _stand(center + Vector2i(-1, -2), Vector2.DOWN)
 	await _press_e()
-	_check(dry.state == Plot.State.PREPARED, "sem sementes, E nao planta")
+	_check(dry.state == Plot.State.PREPARED, "sem sementes, E não planta")
 	_inventory.add_item(ItemData.CARROT_SEEDS, spare)
 
 	# Rubi de Grama (Sylvarn): planta e colhe, nao rega.
 	_souls.add_soul(MonsterCatalog.SYLVARN_ID)
 	await _stand(center + Vector2i(0, -1), Vector2.DOWN)
-	_check(totem.can_interact(), "ao lado do totem, olhando para ele: E disponivel")
+	_check(totem.can_interact(), "ao lado do totem, olhando para ele: E disponível")
 	_ui.open_totem_panel(totem)
 	await _wait_physics(1)
 	var tpanel = _ui.get_totem_panel()
@@ -188,8 +188,8 @@ func _check_game() -> void:
 	_check(stored == 8 and _inventory.get_count(ItemData.CARROT_SEEDS) == 0, "as 8 sementes da mochila foram para o totem")
 	_check(_count(totem, Plot.State.PLANTED) == 8 and totem.get_seed_count() == 1,
 		"Sylvarn plantou os 7 lotes vazios (sobrou 1 semente)")
-	_check(_count_watered(totem) == 0, "Sylvarn (Grama) nao rega")
-	_check(not totem.can_pull() and not tpanel.request_pull(), "totem com rubi e sementes nao pode ser arrancado")
+	_check(_count_watered(totem) == 0, "Sylvarn (Grama) não rega")
+	_check(not totem.can_pull() and not tpanel.request_pull(), "totem com rubi e sementes não pode ser arrancado")
 
 	# O jogador rega; 3 noites e Sylvarn colhe para o totem e replanta.
 	for night in 3:
@@ -209,7 +209,7 @@ func _check_game() -> void:
 	_check(tpanel.remove_soul() and _souls.has_soul(MonsterCatalog.SYLVARN_ID), "retirar o rubi devolve Sylvarn a lista")
 	_souls.add_soul(MonsterCatalog.NERITH_ID)
 	_check(tpanel.insert_soul(MonsterCatalog.NERITH_ID), "rubi de Nerith colocado")
-	_check(_count_watered(totem) == 1, "Nerith (Agua) regou o lote plantado")
+	_check(_count_watered(totem) == 1, "Nerith (Água) regou o lote plantado")
 	_inventory.add_item(ItemData.CARROT_SEEDS, 3)
 	tpanel.store_seeds()
 	_check(_count(totem, Plot.State.PLANTED) == 4 and _count_watered(totem) == 4, "Nerith planta e rega as sementes novas")
@@ -218,7 +218,7 @@ func _check_game() -> void:
 			plot.advance_day()
 		totem.advance_day()
 	_check(_count(totem, Plot.State.MATURE) == 4 and totem.get_harvest_count() == 0,
-		"Nerith regou todas as noites, mas nao colhe")
+		"Nerith regou todas as noites, mas não colhe")
 
 	# Fogo (Varkhan): so' planta.
 	tpanel.remove_soul()
@@ -227,7 +227,7 @@ func _check_game() -> void:
 	_inventory.add_item(ItemData.CARROT_SEEDS, 2)
 	tpanel.store_seeds()
 	_check(_count(totem, Plot.State.PLANTED) == 2 and _count_watered(totem) == 0 and _count(totem, Plot.State.MATURE) == 4,
-		"Varkhan (Fogo) so' planta: nao rega nem colhe")
+		"Varkhan (Fogo) só planta: não rega nem colhe")
 
 	# Agua + Grama (Myrthalis): colhe, replanta e rega.
 	tpanel.remove_soul()
@@ -248,7 +248,7 @@ func _check_game() -> void:
 	_check(tpanel.request_pull(), "Arrancar totem pede a main.gd")
 	await _wait_physics(2)
 	_check(field.get_plot_count() == 0 and not is_instance_valid(totem) or totem.is_queued_for_deletion(),
-		"o campo sumiu: o chao voltou ao normal")
+		"o campo sumiu: o chão voltou ao normal")
 	_check(field.get_plot_count() == 0, "nenhum lote sobrou no canteiro")
 	_check(_inventory.get_count(ItemData.FARM_TOTEM) == 1, "o totem voltou para a mochila")
 	_check(not _ui.is_totem_panel_open(), "o painel do totem fechou")

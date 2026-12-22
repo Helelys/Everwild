@@ -27,13 +27,13 @@ func _run() -> void:
 
 func _check_profile() -> void:
 	PlayerProfile.reset()
-	_check(PlayerProfile.clean_name("  Joao   da Conceicao!!") == "Joao da Conceica", "nome: espacos e simbolos limpos, ate' 16 letras")
-	_check(PlayerProfile.clean_name("Sítio Ação") == "Sitio Acao", "nome: acentos viram letras simples")
-	_check(PlayerProfile.clean_name("@@@").is_empty(), "nome so' de simbolos fica vazio")
+	_check(PlayerProfile.clean_name("  João   da Conceição!!") == "João da Conceiçã", "nome: espacos e símbolos limpos, até 16 letras")
+	_check(PlayerProfile.clean_name("Sítio Ação") == "Sítio Ação", "nome: acentos ficam no nome")
+	_check(PlayerProfile.clean_name("@@@").is_empty(), "nome só de símbolos fica vazio")
 	PlayerProfile.player_name = "Bia"
-	PlayerProfile.farm_name = "Sitio Aurora"
+	PlayerProfile.farm_name = "Sítio Aurora"
 	var line := "{nome} de {fazenda}: {cansado|cansada|cansade}"
-	var expected := ["Bia de Sitio Aurora: cansado", "Bia de Sitio Aurora: cansada", "Bia de Sitio Aurora: cansade"]
+	var expected := ["Bia de Sítio Aurora: cansado", "Bia de Sítio Aurora: cansada", "Bia de Sítio Aurora: cansade"]
 	for p in 3:
 		PlayerProfile.pronoun = p
 		_check(PlayerProfile.fmt(line) == expected[p], "fala com pronome %s" % PlayerProfile.PRONOUN_NAMES[p])
@@ -44,19 +44,19 @@ func _check_profile() -> void:
 	_check(PlayerProfile.save_to(TEMP_PROFILE) == OK, "perfil salvo")
 	PlayerProfile.reset()
 	_check(PlayerProfile.load_from(TEMP_PROFILE), "perfil lido")
-	_check(PlayerProfile.player_name == "Bia" and PlayerProfile.farm_name == "Sitio Aurora" \
+	_check(PlayerProfile.player_name == "Bia" and PlayerProfile.farm_name == "Sítio Aurora" \
 		and PlayerProfile.pronoun == PlayerProfile.PRONOUN_NEUTRAL, "nome, fazenda e pronome voltam do arquivo")
 	_check(PlayerProfile.look.hair == 3 and PlayerProfile.look.body == 1 and int(PlayerProfile.look.colors[&"shirt"]) == 4,
-		"aparencia volta do arquivo")
+		"aparência volta do arquivo")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEMP_PROFILE))
 	PlayerProfile.reset()
 	_check(not PlayerProfile.load_from(TEMP_PROFILE) and PlayerProfile.player_name == PlayerProfile.DEFAULT_NAME,
-		"sem arquivo fica o perfil padrao")
+		"sem arquivo fica o perfil padrão")
 
 
 func _check_look() -> void:
 	var look := PlayerLook.new()
-	_check(look.is_default() and look.make_material() == null, "visual padrao nao troca nada")
+	_check(look.is_default() and look.make_material() == null, "visual padrão não troca nada")
 	var missing := 0
 	for b in PlayerLook.BODY_IDS.size():
 		for h in PlayerLook.HAIR_IDS.size():
@@ -74,9 +74,9 @@ func _check_look() -> void:
 		base = (load("res://scenes/characters/player.tscn").instantiate().get_node("AnimatedSprite2D") as AnimatedSprite2D).sprite_frames
 	var frames := look.build_frames(base)
 	var tex := frames.get_frame_texture(&"walk_down", 0) as AtlasTexture
-	_check(tex != null and tex.atlas.resource_path == PlayerLook.sheet_path(1, 1), "animacao de andar usa a folha do penteado")
+	_check(tex != null and tex.atlas.resource_path == PlayerLook.sheet_path(1, 1), "animação de andar usa a folha do penteado")
 	look.cycle(&"style_hair", 1)
-	_check(look.hair == 2, "trocar penteado avanca")
+	_check(look.hair == 2, "trocar penteado avança")
 	look.cycle(&"pants", -1)
 	_check(int(look.colors[&"pants"]) == PlayerLook.option_count(&"pants") - 1, "cor volta ao fim da lista")
 
@@ -86,21 +86,21 @@ func _check_creator() -> void:
 	root.add_child(creator)
 	await process_frame
 	creator.call("set_names", "", "Recanto")
-	_check(not bool(creator.call("can_start")), "sem nome nao comeca")
+	_check(not bool(creator.call("can_start")), "sem nome não começa")
 	creator.call("set_names", "Ana", "Recanto")
-	_check(bool(creator.call("can_start")), "com nome e fazenda pode comecar")
+	_check(bool(creator.call("can_start")), "com nome e fazenda pode começar")
 	creator.call("set_pronoun", PlayerProfile.PRONOUN_SHE)
 	_check(int(creator.call("get_pronoun")) == PlayerProfile.PRONOUN_SHE, "pronome escolhido")
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 26
 	creator.call("randomize_look", rng)
 	var look := creator.call("get_look") as PlayerLook
-	_check(look != null, "sortear visual devolve uma aparencia")
+	_check(look != null, "sortear visual devolve uma aparência")
 	var body_before := look.body
 	creator.call("cycle", &"style_body", 1)
 	_check((creator.call("get_look") as PlayerLook).body != body_before, "trocar corpo muda o corpo")
 	_check(creator.find_child("StartButton", true, false) != null and creator.find_child("NameEdit", true, false) != null,
-		"botao Comecar e campo de nome existem")
+		"botão Começar e campo de nome existem")
 	creator.queue_free()
 	await process_frame
 
@@ -112,11 +112,11 @@ func _check_city() -> void:
 			data = region
 	_check(ResourceLoader.exists(RegionCatalog.CITY_SCENE_PATH), "cena da cidade grande existe")
 	var city := (load(RegionCatalog.CITY_SCENE_PATH) as PackedScene).instantiate() as RegionBase
-	_check(city != null and city.get_map_rect().size == Vector2(400, 180), "cidade grande tem o tamanho do cenario")
+	_check(city != null and city.get_map_rect().size == Vector2(400, 180), "cidade grande tem o tamanho do cenário")
 	_check(city.get_node_or_null("Spawns/default") != null, "cidade grande tem o ponto de chegada")
 	city.free()
-	_check(ResourceLoader.exists(IntroCutscene.BUS_TEXTURE), "sprite do onibus existe")
-	_check(data != null and data.scene_path == RegionCatalog.CITY_SCENE_PATH, "cidade no catalogo de regioes")
+	_check(ResourceLoader.exists(IntroCutscene.BUS_TEXTURE), "sprite do ônibus existe")
+	_check(data != null and data.scene_path == RegionCatalog.CITY_SCENE_PATH, "cidade no catálogo de regiões")
 
 
 func _check_intro() -> void:
@@ -132,8 +132,8 @@ func _check_intro() -> void:
 	var ui := main.get_node("GameUI")
 	var regions := main.get_node("Regions") as RegionManager
 	var cutscene := main.call("get_cutscene") as CutscenePlayer
-	_check(cutscene != null and cutscene.is_running(), "abertura comeca depois da criacao")
-	_check(not PlayerProfile.intro_pending, "abertura so' toca uma vez")
+	_check(cutscene != null and cutscene.is_running(), "abertura começa depois da criação")
+	_check(not PlayerProfile.intro_pending, "abertura só toca uma vez")
 	_check(bool(ui.call("is_cutscene_mode")) and not (ui.get_node("HUD") as Control).visible, "faixas pretas e HUD escondida")
 	var player := regions.get_player() as Player
 	_check(player != null and player.is_puppet() and not player.is_control_enabled(), "jogador sem controle na cena")
@@ -142,7 +142,7 @@ func _check_intro() -> void:
 	while not bool(ui.call("is_dialog_open")) and waited < 900:
 		await process_frame
 		waited += 1
-	_check(regions.get_current_region_id() == RegionCatalog.CITY_ID, "abertura comeca na cidade grande")
+	_check(regions.get_current_region_id() == RegionCatalog.CITY_ID, "abertura começa na cidade grande")
 	var text: String = (ui.call("get_dialog_box") as Node).get_node("Frame/TextLabel").text
 	(ui.call("get_dialog_box") as Node).call("advance")
 	await process_frame

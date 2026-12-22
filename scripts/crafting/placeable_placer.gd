@@ -26,11 +26,11 @@ const DOOR_CLEARANCE := Vector2(28, 28)
 const GHOST_ALPHA := 0.85
 const GHOST_TINT := 0.2
 
-const PLACE_NOTICE := "Isso so' pode ser colocado na sua casa ou na fazenda."
-const SEED_NOTICE := "A semente so' pode ser plantada na fazenda."
-const BLOCKED_NOTICE := "Nao cabe aqui."
+const PLACE_NOTICE := "Isso só pode ser colocado na sua casa ou na fazenda."
+const SEED_NOTICE := "A semente só pode ser plantada na fazenda."
+const BLOCKED_NOTICE := "Não cabe aqui."
 const FAR_NOTICE := "Muito longe."
-const NOT_EMPTY_NOTICE := "Esvazie o bau antes de recolher."
+const NOT_EMPTY_NOTICE := "Esvazie o baú antes de recolher."
 const FULL_NOTICE := "Mochila cheia! Libere um espaco."
 
 var _inventory: Inventory

@@ -27,6 +27,9 @@ const SERVICE_RESEARCH: StringName = &"research"
 const SERVICE_SMITH: StringName = &"smith"
 ## Marceneira (2026-12-21): abre o painel da reforma da casa.
 const SERVICE_CARPENTER: StringName = &"carpenter"
+## Pescador da praia (2026-12-22): as falas mudam com a missao do Thalassor
+## (ThalassorQuest), escolhidas por main.gd.
+const SERVICE_FISHER: StringName = &"fisher"
 
 ## Nome mostrado na caixa de dialogo.
 @export var npc_name: String = "Morador"

@@ -41,7 +41,7 @@ func _run() -> void:
 		if cabin == null:
 			cabin = regions.get_current_instance()
 	if cabin == null:
-		push_error("cabana nao carregou")
+		push_error("cabana não carregou")
 		quit(1)
 		return
 	var pickup = cabin.find_child("TablePickup", true, false)

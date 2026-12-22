@@ -10,7 +10,7 @@ tools = {
 &"tree_hits": 3
 },
 "coins": 150,
-"effect": "Arvores caem com 3 golpes",
+"effect": "Árvores caem com 3 golpes",
 "materials": {
 &"copper_ore": 5,
 &"wood": 10
@@ -20,7 +20,7 @@ tools = {
 &"tree_hits": 2
 },
 "coins": 400,
-"effect": "Arvores caem com 2 golpes",
+"effect": "Árvores caem com 2 golpes",
 "materials": {
 &"copper_ore": 5,
 &"emerald_ore": 5
@@ -31,7 +31,7 @@ tools = {
 &"medium_rock_hits": 2
 },
 "coins": 150,
-"effect": "Pedras medias quebram com 2 golpes",
+"effect": "Pedras médias quebram com 2 golpes",
 "materials": {
 &"copper_ore": 5,
 &"stone": 10
@@ -42,7 +42,7 @@ tools = {
 &"medium_rock_hits": 1
 },
 "coins": 500,
-"effect": "Quebra ate os rochedos",
+"effect": "Quebra até os rochedos",
 "materials": {
 &"copper_ore": 5,
 &"obsidian_ore": 5

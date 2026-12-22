@@ -143,10 +143,10 @@ func refresh() -> void:
 	_element_label.text = monster.get_element_name()
 	_element_label.add_theme_color_override("font_color",
 		MonsterSelectionScript.ELEMENT_COLORS.get(monster.element, Palette.TEXT_DIM))
-	_level_label.text = "Nivel %d%s" % [level, " (maximo)" if level >= LumonProgression.max_level() else ""]
+	_level_label.text = "Nível %d%s" % [level, " (máximo)" if level >= LumonProgression.max_level() else ""]
 	_hp_label.text = "Vida %d/%d" % [GameState.get_monster_hp(), GameState.get_monster_max_hp()]
 	_xp_label.text = "XP %d/%d" % [GameState.get_monster_xp(), GameState.get_monster_xp_to_next()] \
-		if level < LumonProgression.max_level() else "XP no maximo"
+		if level < LumonProgression.max_level() else "XP no máximo"
 	var texture: Texture2D = MonsterSelectionScript.portrait_for(monster)
 	_portrait.texture = texture
 	var tex_size: Vector2 = texture.get_size() if texture != null else Vector2.ZERO
@@ -168,7 +168,7 @@ func _swap(index_a: int, index_b: int) -> bool:
 func _build() -> void:
 	_frame = BackpackUi.build_frame(self, FRAME_SIZE, DIVIDER_Y, BackpackUi.TAB_MONSTERS,
 		func(tab: StringName) -> void: tab_requested.emit(tab), close)
-	var title := BackpackUi.ink_label("Title", "Ficha tecnica", UiTheme.FONT_SIZE_SECTION)
+	var title := BackpackUi.ink_label("Title", "Ficha técnica", UiTheme.FONT_SIZE_SECTION)
 	title.position = Vector2(14, 9)
 	title.size = Vector2(150, 12)
 	_frame.add_child(title)
@@ -225,7 +225,7 @@ func _build() -> void:
 	_frame.add_child(_rows)
 
 	_hint = BackpackUi.ink_label("FooterHint",
-		"Os %d de cima vao para a batalha. Use as setas ou clique em dois ataques para troca-los." \
+		"Os %d de cima vão para a batalha. Use as setas ou clique em dois ataques para troca-los." \
 		% LumonProgression.config().max_moves, UiTheme.FONT_SIZE_SMALL, Palette.WOOD_MID)
 	_hint.position = Vector2(14, FRAME_SIZE.y - 18)
 	_hint.size = Vector2(FRAME_SIZE.x - 28, 10)

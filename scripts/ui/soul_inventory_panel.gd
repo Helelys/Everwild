@@ -100,7 +100,7 @@ func _refresh_partner() -> void:
 	var monster := GameState.get_selected_monster()
 	_partner_label.text = "Parceiro: %s   %s" % [monster.display_name, PartnerCare.hp_text()] if monster != null else ""
 	var potions := _items.get_count(ItemData.POTION) if _items != null else 0
-	_potion_button.text = "Usar pocao (%d)" % potions
+	_potion_button.text = "Usar poção (%d)" % potions
 	_potion_button.disabled = monster == null or potions <= 0 or GameState.is_monster_hp_full()
 
 
@@ -322,7 +322,7 @@ func _build() -> void:
 	_frame.add_child(_description)
 	_sheet_button = Button.new()
 	_sheet_button.name = "SheetButton"
-	_sheet_button.text = "Ficha tecnica"
+	_sheet_button.text = "Ficha técnica"
 	UiTheme.style_button(_sheet_button, UiTheme.FONT_SIZE_SMALL)
 	_sheet_button.position = Vector2(INFO_X, DIVIDER_Y + 60)
 	_sheet_button.size = Vector2(80, 16)

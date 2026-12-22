@@ -37,7 +37,7 @@ func _physics(frames: int) -> void:
 
 
 func _run() -> void:
-	print("=== Validacao da Etapa 23 (E para entrar, andar para sair) ===")
+	print("=== Validação da Etapa 23 (E para entrar, andar para sair) ===")
 	GameState.confirm_monster_selection(MonsterCatalog.KAEDRON_ID)
 	var main := (load(MAIN_SCENE_PATH) as PackedScene).instantiate()
 	root.add_child(main)
@@ -59,7 +59,7 @@ func _check_door(outside: StringName, inside: StringName, entry: StringName) -> 
 	await _physics(4)
 	# Fora: andar contra a porta nao entra; E entra.
 	await _walk(&"move_up", outside, 40)
-	_check(_regions.get_current_region_id() == outside, "andar ate a porta de %s nao entra sozinho" % inside)
+	_check(_regions.get_current_region_id() == outside, "andar até a porta de %s não entra sozinho" % inside)
 	await _press_e()
 	_check(_regions.get_current_region_id() == inside and _regions.get_current_spawn_id() == entry,
 		"E na porta entra em %s" % inside)
@@ -67,13 +67,13 @@ func _check_door(outside: StringName, inside: StringName, entry: StringName) -> 
 		return
 	# Dentro: parado nada acontece, E nao sai e nao ha' aviso de E na porta.
 	await _physics(40)
-	_check(_regions.get_current_region_id() == inside, "chegar em %s nao devolve para a rua" % inside)
+	_check(_regions.get_current_region_id() == inside, "chegar em %s não devolve para a rua" % inside)
 	var exit := _exit_of(_regions.get_current_instance())
 	_check(exit != null and exit.walk_through and not (exit.get_node("Prompt") as Label).visible,
-		"a porta de dentro de %s nao pede E" % inside)
+		"a porta de dentro de %s não pede E" % inside)
 	await _walk(&"move_up", inside, 6)
 	await _press_e()
-	_check(_regions.get_current_region_id() == inside, "E dentro de %s nao sai" % inside)
+	_check(_regions.get_current_region_id() == inside, "E dentro de %s não sai" % inside)
 	await _walk(&"move_down", inside, 90)
 	_check(_regions.get_current_region_id() == outside and _regions.get_current_spawn_id() == street,
 		"andar para fora sai de %s para a rua" % inside)

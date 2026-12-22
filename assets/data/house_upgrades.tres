@@ -4,6 +4,6 @@
 
 [resource]
 script = ExtResource("1_house")
-level_names = PackedStringArray("Cabana", "Casa", "Casarao")
-descriptions = PackedStringArray("", "Um quarto novo a leste da sala e a fachada nova: varanda, floreiras e telhado vermelho.", "Uma cozinha a oeste da sala e um casarao de dois andares com sacada.")
+level_names = PackedStringArray("Cabana", "Casa", "Casarão")
+descriptions = PackedStringArray("", "Um quarto novo a leste da sala e a fachada nova: varanda, floreiras e telhado vermelho.", "Uma cozinha a oeste da sala e um casarão de dois andares com sacada.")
 costs = PackedInt32Array(0, 0, 5000)

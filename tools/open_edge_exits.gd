@@ -30,7 +30,7 @@ func _initialize() -> void:
 	for exit: Array in EXITS:
 		var node := (scenes[exit[0]] as Node).get_node_or_null(NodePath(exit[1])) as Node2D
 		if node == null:
-			push_error("Saida nao encontrada: %s em %s" % [exit[1], exit[0]])
+			push_error("Saída não encontrada: %s em %s" % [exit[1], exit[0]])
 			_failures += 1
 			continue
 		node.position = exit[2]
@@ -50,7 +50,7 @@ func _initialize() -> void:
 				child.get_parent().remove_child(child)
 				child.free()
 				removed += 1
-	print("Floresta: %d arvores/sombras tiradas da borda oeste." % removed)
+	print("Floresta: %d árvores/sombras tiradas da borda oeste." % removed)
 	for path: String in scenes:
 		var packed := PackedScene.new()
 		var err := packed.pack(scenes[path])

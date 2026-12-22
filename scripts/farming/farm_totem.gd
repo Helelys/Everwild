@@ -108,6 +108,24 @@ func setup(field: Node2D, cell: Vector2i, souls: SoulInventory = null) -> void:
 		_field.call("add_plot", cell + offset)
 
 
+## Estado do totem para o jogo salvo (a posicao vem de center_cell).
+func save_state() -> Dictionary:
+	return {"x": center_cell.x, "y": center_cell.y, "cultura": String(crop_id), "rubi": String(_soul_id),
+		"sementes": _seeds, "colheita": _harvest}
+
+
+## Restaura depois de setup(): o rubi volta direto (ja' saiu da lista ao ser posto).
+func load_state(data: Dictionary) -> void:
+	crop_id = StringName(str(data.get("cultura", String(crop_id))))
+	_soul_id = StringName(str(data.get("rubi", "")))
+	if _soul_id != &"" and MonsterCatalog.get_monster(_soul_id) == null:
+		_soul_id = &""
+	_seeds = int(data.get("sementes", 0))
+	_harvest = int(data.get("colheita", 0))
+	_refresh_gem()
+	changed.emit()
+
+
 ## Lotes do campo (8, na ordem de RING).
 func get_plots() -> Array[Node2D]:
 	var plots: Array[Node2D] = []
@@ -156,15 +174,15 @@ static func describe_abilities(monster: MonsterData) -> String:
 		return "planta e rega"
 	if a["harvest"]:
 		return "planta e colhe"
-	return "so' planta"
+	return "só planta"
 
 
 ## Coloca o rubi da criatura (sai da lista de monstros) e ela ja' trabalha.
 func insert_soul(monster_id: StringName) -> Dictionary:
 	if has_soul():
-		return _fail("O totem ja' tem um rubi.")
+		return _fail("O totem já tem um rubi.")
 	if _souls == null or not _souls.has_soul(monster_id):
-		return _fail("Voce nao tem esse rubi.")
+		return _fail("Você não tem esse rubi.")
 	if MonsterCatalog.get_monster(monster_id) == null:
 		return _fail("Criatura desconhecida.")
 	_souls.remove_soul(monster_id)
@@ -180,9 +198,9 @@ func insert_soul(monster_id: StringName) -> Dictionary:
 ## Devolve o rubi para a lista de monstros.
 func remove_soul() -> Dictionary:
 	if not has_soul():
-		return _fail("O totem esta' sem rubi.")
+		return _fail("O totem está sem rubi.")
 	if _souls == null or _souls.is_full():
-		return _fail("Sua lista de Lumons esta' cheia.")
+		return _fail("Sua lista de Lumons está cheia.")
 	var name := get_monster().display_name
 	_souls.add_soul(_soul_id)
 	_soul_id = &""

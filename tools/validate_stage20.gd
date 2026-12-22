@@ -23,7 +23,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	print("=== Validacao da Etapa 20 (pedras V2 e tremor) ===")
+	print("=== Validação da Etapa 20 (pedras V2 e tremor) ===")
 	_check_art()
 	GameState.clear_selection()
 	GameState.clear_souls()
@@ -77,7 +77,7 @@ func _check_art() -> void:
 		for col in range(1, WorldRock.ROW_COUNTS[row - 1] + 1):
 			if ResourceLoader.exists(WorldRock.TEXTURE_PATH % [row, col]):
 				found += 1
-	_check(found == 32, "as 32 pedras da referencia existem (%d)" % found)
+	_check(found == 32, "as 32 pedras da referência existem (%d)" % found)
 
 
 func _check_map(label: String, min_rows: int) -> void:
@@ -136,14 +136,14 @@ func _check_pebble() -> void:
 	_energy.refill()
 	var before := _inventory.get_count(ItemData.STONE)
 	var rock := await _spawn_rock(1)
-	_check(_main.call("get_gather_target") == rock, "a pedrinha e' o alvo")
+	_check(_main.call("get_gather_target") == rock, "a pedrinha é o alvo")
 	var result: Dictionary = _main.call("use_tool")
 	_check(result["performed"] and bool(result.get("picked_up", false)) and not _player.is_swinging(),
-		"mao vazia: F pega a pedrinha sem golpe")
+		"mão vazia: F pega a pedrinha sem golpe")
 	await _wait(1.6)
-	_check(not is_instance_valid(rock), "a pedrinha some do chao")
+	_check(not is_instance_valid(rock), "a pedrinha some do chão")
 	_check(_inventory.get_count(ItemData.STONE) - before == CONFIG.pebble_stone, "entrou 1 pedra na mochila")
-	_check(_energy.get_energy() == _energy.get_max(), "pegar nao gasta energia")
+	_check(_energy.get_energy() == _energy.get_max(), "pegar não gasta energia")
 
 
 func _check_breakable(row: int, hits: int, stones: int) -> void:
@@ -190,7 +190,7 @@ func _check_boulder(row: int, tool_id: StringName) -> void:
 	_check(not _player.is_swinging() and sprite.position == base and not sprite.is_in_action(),
 		"depois do tremor volta ao normal (%.2f s)" % waited)
 	_check(Gathering.kind_of(rock) == Gathering.KIND_STONE and Gathering.hits_taken(rock) == 0, "o rochedo continua inteiro")
-	_check(_energy.get_energy() == _energy.get_max(), "bater no rochedo nao gasta energia")
+	_check(_energy.get_energy() == _energy.get_max(), "bater no rochedo não gasta energia")
 	rock.free()
 	await _physics(2)
 
@@ -202,7 +202,7 @@ func _check_boulder_hold() -> void:
 	var rock := await _spawn_rock(5)
 	_press(true)
 	await _wait(CONFIG.swing_duration + CONFIG.recoil_duration + 0.3)
-	_check(not _player.is_swinging() and not _main.call("is_tool_held"), "segurar F nao fica batendo sem parar")
+	_check(not _player.is_swinging() and not _main.call("is_tool_held"), "segurar F não fica batendo sem parar")
 	_press(false)
 	rock.free()
 	await _physics(2)
@@ -230,4 +230,4 @@ func _check_forest_pebble() -> void:
 		picked = bool((_main.call("use_tool") as Dictionary).get("picked_up", false))
 		break
 	await _wait(1.6)
-	_check(picked and _inventory.get_count(ItemData.STONE) == before + 1, "na floresta tambem da' para pegar pedrinhas")
+	_check(picked and _inventory.get_count(ItemData.STONE) == before + 1, "na floresta também dá para pegar pedrinhas")

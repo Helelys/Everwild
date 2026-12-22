@@ -27,7 +27,7 @@ func _initialize() -> void:
 func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUTPUT_DIR))
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(PREVIEW_DIR))
-	print("=== Capturas da animacao do Varkhan (batalha) ===")
+	print("=== Capturas da animação do Varkhan (batalha) ===")
 	await _capture_states()
 	_save_zoom_strip()
 	quit(0)
@@ -73,7 +73,7 @@ func _capture_states() -> void:
 	await _wait_seconds(0.6)
 	var anim := _battle.get_node("PlayerPanel/PlayerAnim") as AnimatedSprite2D
 	var last: int = anim.sprite_frames.get_frame_count(anim.animation) - 1
-	print("Animacao final: ", anim.animation, " quadro=", anim.frame, "/", last,
+	print("Animação final: ", anim.animation, " quadro=", anim.frame, "/", last,
 		" tocando=", anim.is_playing(), " visivel=", anim.visible)
 	_battle.queue_free()
 	await _wait_frames(3)

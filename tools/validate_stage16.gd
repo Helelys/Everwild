@@ -18,7 +18,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	print("=== Validacao da Etapa 16 (primeira missao) ===")
+	print("=== Validação da Etapa 16 (primeira missão) ===")
 	_check_catalog()
 	GameState.clear_selection()
 	GameState.clear_souls()
@@ -64,7 +64,7 @@ func _finish() -> void:
 
 ## Saidas de borda (2026-12-20): sem porteiras; encostar na borda troca de mapa.
 func _check_edge_exits() -> void:
-	print("--- Saidas de borda ---")
+	print("--- Saídas de borda ---")
 	for region_id: StringName in [RegionCatalog.FARM_ID, RegionCatalog.TOWN_ID, RegionCatalog.FOREST_ID]:
 		_regions.change_region(region_id, &"default")
 		await _wait_physics(2)
@@ -93,7 +93,7 @@ func _walk(action: StringName, target: StringName) -> void:
 
 
 func _check_catalog() -> void:
-	print("--- Catalogo ---")
+	print("--- Catálogo ---")
 	var names := {}
 	for data in RegionCatalog.build_all():
 		names[data.id] = data.display_name
@@ -105,23 +105,23 @@ func _check_catalog() -> void:
 func _check_new_game() -> void:
 	print("--- Nova partida ---")
 	_check(not GameState.is_selection_confirmed() and GameState.get_selected_monster() == null,
-		"a partida comeca sem Lumon")
-	_check(not _ui.is_monster_selection_open(), "a selecao do inicial nao abre sozinha")
-	_check(_player.is_control_enabled(), "o jogador anda livre desde o inicio")
+		"a partida começa sem Lumon")
+	_check(not _ui.is_monster_selection_open(), "a seleção do inicial não abre sozinha")
+	_check(_player.is_control_enabled(), "o jogador anda livre desde o início")
 	_check(_regions.get_current_region_id() == RegionCatalog.CABIN_ID, "acorda dentro da cabana")
 	var quest := String(_ui.get_hud().call("get_quest_text"))
 	_check(bool(_main.call("is_first_quest_active")) and quest.contains("Iara") and quest.contains("Pesquisa"),
-		"placa de missao: falar com a Professora Iara no Centro de Pesquisa")
-	_check(String(_ui.get_hud().call("get_notice_text")).contains("missao"), "aviso de nova missao")
+		"placa de missão: falar com a Professora Iara no Centro de Pesquisa")
+	_check(String(_ui.get_hud().call("get_notice_text")).contains("missão"), "aviso de nova missão")
 	_check(not bool(_main.call("_can_start_wild_battle", MonsterCatalog.MORVANE_ID)),
-		"sem Lumon o capim alto nao abre batalha")
+		"sem Lumon o capim alto não abre batalha")
 	_check(String(_ui.get_hud().call("get_notice_text")) == String(_main.get("NO_LUMON_NOTICE")),
-		"aviso de que e' perigoso andar no capim sem Lumon")
+		"aviso de que é perigoso andar no capim sem Lumon")
 
 
 func _check_research_center() -> void:
 	print("--- Centro de pesquisa ---")
-	_check(_regions.change_region(RegionCatalog.TOWN_ID, &"from_farm"), "vai ate a cidade")
+	_check(_regions.change_region(RegionCatalog.TOWN_ID, &"from_farm"), "vai até a cidade")
 	await _wait_physics(3)
 	var town := _regions.get_instance(RegionCatalog.TOWN_ID)
 	var lab := town.get_node_or_null("Entities/HouseC")
@@ -132,7 +132,7 @@ func _check_research_center() -> void:
 	_regions.change_region(RegionCatalog.HOUSE_C_ID, &"from_town")
 	await _wait_physics(3)
 	var inside := _regions.get_current_instance()
-	_check(inside.find_child("Npc_Bento", true, false) == null, "o Seu Bento nao mora mais la'")
+	_check(inside.find_child("Npc_Bento", true, false) == null, "o Seu Bento não mora mais lá")
 	var iara := inside.find_child("Npc_Iara", true, false) as Npc
 	_check(iara != null and iara.service == Npc.SERVICE_RESEARCH and iara.npc_name == "Professora Iara",
 		"Professora Iara dentro do centro de pesquisa")
@@ -174,15 +174,15 @@ func _check_talk_and_choose() -> void:
 	selection.confirm_selection()
 	await _wait_physics(4)
 	_check(GameState.get_selected_monster_id() == MonsterCatalog.NERITH_ID, "Nerith escolhida como parceira")
-	_check(not _ui.is_monster_selection_open() and _player.is_control_enabled(), "selecao fecha e o jogador anda")
+	_check(not _ui.is_monster_selection_open() and _player.is_control_enabled(), "seleção fecha e o jogador anda")
 	_check(_main.call("get_talking_npc") == null, "a conversa com a pesquisadora termina")
-	_check(String(_ui.get_hud().call("get_notice_text")).contains("Missao cumprida"), "aviso de missao cumprida")
+	_check(String(_ui.get_hud().call("get_notice_text")).contains("Missão cumprida"), "aviso de missão cumprida")
 	_check(not bool(_main.call("is_first_quest_active"))
-		and String(_ui.get_hud().call("get_quest_text")).is_empty(), "placa de missao some")
+		and String(_ui.get_hud().call("get_quest_text")).is_empty(), "placa de missão some")
 
 
 func _check_after_quest() -> void:
-	print("--- Depois da missao ---")
+	print("--- Depois da missão ---")
 	var iara := _regions.get_current_instance().find_child("Npc_Iara", true, false) as Npc
 	if iara == null:
 		return
@@ -190,7 +190,7 @@ func _check_after_quest() -> void:
 	_check(lines.size() == iara.lines_after.size() and lines[0] == iara.lines_after[0],
 		"na segunda conversa ela usa as falas de depois")
 	_check(not _ui.is_monster_selection_open() and GameState.get_selected_monster_id() == MonsterCatalog.NERITH_ID,
-		"a escolha nao abre de novo")
+		"a escolha não abre de novo")
 	_check(_player.is_control_enabled(), "o jogador fica livre depois da conversa")
 	GameState.set_monster_hp(GameState.get_monster_max_hp())
 	_check(bool(_main.call("_can_start_wild_battle", MonsterCatalog.MORVANE_ID)),

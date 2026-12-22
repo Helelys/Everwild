@@ -12,11 +12,11 @@ const ItemData := preload("res://scripts/inventory/item_data.gd")
 static func use_potion(inventory: Inventory) -> Dictionary:
 	var monster := GameState.get_selected_monster()
 	if monster == null:
-		return {"performed": false, "message": "Voce ainda nao tem um Lumon parceiro."}
+		return {"performed": false, "message": "Você ainda não tem um Lumon parceiro."}
 	if inventory == null or inventory.get_count(ItemData.POTION) <= 0:
-		return {"performed": false, "message": "Voce nao tem pocoes. Compre no hospital da cidade."}
+		return {"performed": false, "message": "Você não tem poções. Compre no hospital da cidade."}
 	if GameState.is_monster_hp_full():
-		return {"performed": false, "message": "%s ja esta com a vida cheia." % monster.display_name}
+		return {"performed": false, "message": "%s já está com a vida cheia." % monster.display_name}
 	inventory.remove_item(ItemData.POTION, 1)
 	Achievements.unlock(&"first_potion")
 	var healed := GameState.heal_monster(ItemData.heal_amount(ItemData.POTION))
@@ -29,11 +29,11 @@ static func use_potion(inventory: Inventory) -> Dictionary:
 static func heal_at_hospital() -> Dictionary:
 	var monster := GameState.get_selected_monster()
 	if monster == null:
-		return {"performed": false, "message": "Voce ainda nao tem um Lumon parceiro."}
+		return {"performed": false, "message": "Você ainda não tem um Lumon parceiro."}
 	if GameState.is_monster_hp_full():
-		return {"performed": false, "message": "%s ja esta em plena forma!" % monster.display_name}
+		return {"performed": false, "message": "%s já está em plena forma!" % monster.display_name}
 	GameState.heal_monster_full()
-	return {"performed": true, "message": "%s esta curado e pronto para outra!" % monster.display_name}
+	return {"performed": true, "message": "%s está curado e pronto para outra!" % monster.display_name}
 
 
 ## "HP 20/35" do parceiro (vazio sem monstro).

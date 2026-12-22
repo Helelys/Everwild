@@ -53,7 +53,7 @@ func _run() -> void:
 	# Etapa 5: a selecao inicial de monstro antecede a fazenda. Este teste
 	# representa uma partida ja iniciada, entao a escolha e' confirmada antes.
 	GameState.confirm_monster_selection(MonsterCatalog.KAEDRON_ID)
-	print("=== Validacao da Etapa 3 (movimentacao, inventario, economia) ===")
+	print("=== Validação da Etapa 3 (movimentação, inventário, economia) ===")
 	var main_scene: PackedScene = load(MAIN_SCENE_PATH)
 	_check(main_scene != null, "cena principal carregada")
 	if main_scene == null:
@@ -77,7 +77,7 @@ func _run() -> void:
 	for plot in _plots:
 		plot.set_process(false)
 
-	print("--- Parte 1: movimentacao e interacao nos canteiros ---")
+	print("--- Parte 1: movimentação e interação nos canteiros ---")
 	_check_input_map()
 	await _check_walk_over_prepared()
 	await _check_walk_over_crops()
@@ -86,11 +86,11 @@ func _run() -> void:
 	await _check_obstacle_blocks_interaction()
 	await _check_props_collision()
 
-	print("--- Parte 2: inventario e economia (unidade) ---")
+	print("--- Parte 2: inventário e economia (unidade) ---")
 	_check_inventory_unit()
 	await _check_economy_unit()
 
-	print("--- Parte 3: integracao (fluxo completo) e interface ---")
+	print("--- Parte 3: integração (fluxo completo) e interface ---")
 	await _check_full_integration_flow()
 	await _check_sell_panel_ui()
 	await _check_inventory_ui()
@@ -140,7 +140,7 @@ func _check_structure() -> void:
 	for plot in _plots:
 		if _plot_has_collision(plot):
 			movable_ok = false
-	_check(movable_ok, "nenhum lote tem corpo de colisao (todos caminhaveis)")
+	_check(movable_ok, "nenhum lote tem corpo de colisão (todos caminháveis)")
 
 	_player = _world.find_child("Player", true, false) as CharacterBody2D
 	_animator = _player.get_node_or_null("Sprite") if _player != null else null
@@ -151,13 +151,13 @@ func _check_structure() -> void:
 	if _sell_box != null:
 		var expected_pos := Vector2(SELL_BOX_CELL.x * TILE_SIZE + 8, SELL_BOX_CELL.y * TILE_SIZE + 8 + 5)
 		_check(_sell_box.global_position.distance_to(expected_pos) < 0.5,
-			"caixa de vendas na celula %s (pos %s)" % [SELL_BOX_CELL, _sell_box.global_position])
+			"caixa de vendas na célula %s (pos %s)" % [SELL_BOX_CELL, _sell_box.global_position])
 		var sprite := _sell_box.get_node_or_null("Sprite") as Sprite2D
-		_check(sprite != null and sprite.texture != null, "caixa de vendas com sprite proprio")
+		_check(sprite != null and sprite.texture != null, "caixa de vendas com sprite próprio")
 		_check(_sell_box.is_in_group("sell_boxes"), "caixa de vendas no grupo sell_boxes")
 		var shape := _sell_box.get_node_or_null("CollisionShape2D") as CollisionShape2D
 		_check(_sell_box.collision_layer == 1 and shape != null and shape.shape != null,
-			"caixa de vendas e' obstaculo solido na camada World")
+			"caixa de vendas é obstáculo sólido na camada World")
 		var prompt := _sell_box.get_node_or_null("Prompt") as Label
 		_check(prompt != null and not prompt.visible, "indicador E oculto com o jogador longe da caixa")
 
@@ -176,16 +176,16 @@ func _check_structure() -> void:
 		_check(_hud.get_displayed_coins() == str(_economy.get_coins()),
 			"HUD inicia mostrando o saldo configurado (%s)" % _hud.get_displayed_coins())
 	if _inventory_panel != null and _sell_panel != null:
-		_check(not _inventory_panel.visible and not _sell_panel.visible, "paineis de UI comecam fechados")
+		_check(not _inventory_panel.visible and not _sell_panel.visible, "painéis de UI começam fechados")
 
 
 func _check_input_map() -> void:
-	_check(InputMap.has_action("toggle_inventory"), "acao 'toggle_inventory' registrada no InputMap")
+	_check(InputMap.has_action("toggle_inventory"), "ação 'toggle_inventory' registrada no InputMap")
 	var has_i := false
 	for event in InputMap.action_get_events("toggle_inventory"):
 		if event is InputEventKey and (event as InputEventKey).physical_keycode == KEY_I:
 			has_i = true
-	_check(has_i, "acao 'toggle_inventory' vinculada a tecla I")
+	_check(has_i, "ação 'toggle_inventory' vinculada a tecla I")
 	var probe := InputEventKey.new()
 	probe.physical_keycode = KEY_I
 	_check(InputMap.event_is_action(probe, &"toggle_inventory"),
@@ -262,7 +262,7 @@ func _check_walk_over_prepared() -> void:
 	_check(_player.position.y > last_row_y + 8.0,
 		"jogador caminha sobre os terrenos preparados e atravessa a grade 3x3 (y %.1f -> %.1f)"
 		% [start_y, _player.position.y])
-	_check(collisions == 0, "nenhuma colisao ao caminhar sobre os lotes preparados")
+	_check(collisions == 0, "nenhuma colisão ao caminhar sobre os lotes preparados")
 
 
 func _check_walk_over_crops() -> void:
@@ -275,7 +275,7 @@ func _check_walk_over_crops() -> void:
 			var crop := plot.get_node("Crop") as Sprite2D
 			if plot.state != Plot.State.PLANTED or not crop.visible:
 				crops_ok = false
-	_check(crops_ok, "9 lotes da grade plantados (cenouras visiveis)")
+	_check(crops_ok, "9 lotes da grade plantados (cenouras visíveis)")
 	# Celula (32,26): corredor a oeste da grade.
 	await _place_actor_cell(GRID_ORIGIN + Vector2i(-1, 1), Vector2.RIGHT)
 	var start_x: float = _player.position.x
@@ -288,8 +288,8 @@ func _check_walk_over_crops() -> void:
 	await _wait_physics(8)
 	var last_col_x: float = (GRID_ORIGIN.x + GRID_COLUMNS - 1) * TILE_SIZE + TILE_SIZE * 0.5
 	_check(_player.position.x > last_col_x + 6.0,
-		"jogador atravessa a plantacao 3x3 (x %.1f -> %.1f)" % [start_x, _player.position.x])
-	_check(collisions == 0, "plantacoes nao funcionam como obstaculos (nenhuma colisao)")
+		"jogador atravessa a plantação 3x3 (x %.1f -> %.1f)" % [start_x, _player.position.x])
+	_check(collisions == 0, "plantações não funcionam como obstáculos (nenhuma colisão)")
 
 
 func _check_grid_3x3_selection() -> void:
@@ -303,7 +303,7 @@ func _check_grid_3x3_selection() -> void:
 			await _place_actor_cell(cell + Vector2i.UP, Vector2.DOWN)
 			if _field.get_target_plot() != plot:
 				all_selected = false
-				print("  selecao falhou em ", cell)
+				print("  seleção falhou em ", cell)
 			if not (_cursor.visible and _cursor.global_position == plot.global_position):
 				all_cursor = false
 	_check(all_selected, "todos os 9 lotes da grade 3x3 podem ser selecionados")
@@ -317,7 +317,7 @@ func _check_grid_3x3_selection() -> void:
 		"lote central selecionado olhando para cima a partir do lote abaixo")
 	await _place_actor_cell(center_cell, Vector2.DOWN)
 	_check(_field.get_target_plot() == below_center,
-		"de pe no lote central, olhando para baixo: seleciona o lote a frente")
+		"de pé no lote central, olhando para baixo: seleciona o lote a frente")
 	await _place_actor_cell(center_cell + Vector2i.DOWN, Vector2.DOWN)
 	_check(_field.get_target_plot() == below_center,
 		"sem lote a frente: o lote sob os pes vira alvo (borda da grade)")
@@ -342,14 +342,14 @@ func _check_grid_3x3_watering() -> void:
 	var center_soil := center_plot.get_node("Soil") as Sprite2D
 	var center_crop := center_plot.get_node("Crop") as Sprite2D
 	_check(center_plot.watered and center_soil.frame == 2 and center_crop.visible,
-		"lote central utilizado normalmente (regado, solo molhado, cultura visivel)")
+		"lote central utilizado normalmente (regado, solo molhado, cultura visível)")
 
 
 func _check_obstacle_blocks_interaction() -> void:
 	var plot_a := _field.get_plot_at(Vector2i(33, 25)) as Node2D
 	var plot_b := _field.get_plot_at(Vector2i(33, 26)) as Node2D
 	await _place_actor_cell(Vector2i(33, 25), Vector2.DOWN)
-	_check(_field.get_target_plot() == plot_b, "sem obstaculo: lote a frente selecionado")
+	_check(_field.get_target_plot() == plot_b, "sem obstáculo: lote a frente selecionado")
 	# Obstaculo solido temporario exatamente entre o jogador e o lote.
 	var obstacle := StaticBody2D.new()
 	obstacle.name = "TestObstacle"
@@ -364,24 +364,24 @@ func _check_obstacle_blocks_interaction() -> void:
 	_world.add_child(obstacle)
 	await _wait_physics(3)
 	_check(_field.get_target_plot() == null and not _cursor.visible,
-		"obstaculo solido bloqueia a interacao atraves dele")
+		"obstáculo sólido bloqueia a interação através dele")
 	obstacle.queue_free()
 	await _wait_physics(3)
 	_check(_field.get_target_plot() == plot_b,
-		"removido o obstaculo: o lote a frente volta a ser selecionado")
+		"removido o obstáculo: o lote a frente volta a ser selecionado")
 
 
 func _check_props_collision() -> void:
 	# Pedra (mesma referencia da Etapa 1).
 	var rock := _find_prop_near("Rock_", Vector2(ROCK_CELL.x * TILE_SIZE + 8, ROCK_CELL.y * TILE_SIZE + 13), 6.0)
-	_check(rock != null, "pedra de referencia encontrada perto de %s" % ROCK_CELL)
+	_check(rock != null, "pedra de referência encontrada perto de %s" % ROCK_CELL)
 	if rock != null:
 		await _place_player(rock.global_position + Vector2(0, 26), Vector2.UP)
 		Input.action_press("move_up")
 		await _wait_physics(50)
 		var blocked_y: float = _player.position.y
 		await _wait_physics(30)
-		_check(_player.get_slide_collision_count() > 0, "pedra continua bloqueando (colisao detectada)")
+		_check(_player.get_slide_collision_count() > 0, "pedra continua bloqueando (colisão detectada)")
 		_check(absf(_player.position.y - blocked_y) < 0.5
 			and absf(_player.position.y - (rock.global_position.y + 7.0)) < 1.5,
 			"jogador para na pedra sem atravessar (y=%.1f)" % _player.position.y)
@@ -390,17 +390,17 @@ func _check_props_collision() -> void:
 
 	# Arvore: tronco logo acima da trilha principal (celula 36,20), vindo de baixo.
 	var tree := _find_prop_near("Tree_", Vector2(TREE_CELL.x * TILE_SIZE + 8, TREE_CELL.y * TILE_SIZE + 12), 8.0)
-	_check(tree != null, "arvore de referencia encontrada perto de %s" % TREE_CELL)
+	_check(tree != null, "árvore de referência encontrada perto de %s" % TREE_CELL)
 	if tree != null:
 		await _place_player(tree.global_position + Vector2(0, 28), Vector2.UP)
 		Input.action_press("move_up")
 		await _wait_physics(50)
 		var tree_blocked_y: float = _player.position.y
 		await _wait_physics(30)
-		_check(_player.get_slide_collision_count() > 0, "arvore continua bloqueando (colisao detectada)")
+		_check(_player.get_slide_collision_count() > 0, "árvore continua bloqueando (colisão detectada)")
 		_check(absf(_player.position.y - tree_blocked_y) < 0.5
 			and absf(_player.position.y - (tree.global_position.y + 8.0)) < 1.5,
-			"jogador para no tronco sem atravessar (y=%.1f, arvore y=%.1f)"
+			"jogador para no tronco sem atravessar (y=%.1f, árvore y=%.1f)"
 			% [_player.position.y, tree.global_position.y])
 		Input.action_release("move_up")
 		await _wait_physics(10)
@@ -411,7 +411,7 @@ func _check_inventory_unit() -> void:
 	root.add_child(inv)
 	var events := {"count": 0}
 	inv.changed.connect(func() -> void: events["count"] += 1)
-	_check(inv.get_count(ItemData.CARROT) == 0 and inv.get_items().is_empty(), "inventario comeca vazio")
+	_check(inv.get_count(ItemData.CARROT) == 0 and inv.get_items().is_empty(), "inventário começa vazio")
 	_check(inv.add_item(ItemData.CARROT, 3) == 3 and inv.get_count(ItemData.CARROT) == 3,
 		"adicionar cenouras (3)")
 	_check(events["count"] == 1, "sinal changed emitido ao adicionar")
@@ -427,11 +427,11 @@ func _check_inventory_unit() -> void:
 	_check(inv.add_item(ItemData.CARROT, 0) == 0 and inv.get_count(ItemData.CARROT) == 1,
 		"impede adicionar quantidade zero")
 	_check(inv.add_item(&"ruby", 2) == 0 and not inv.has_item(&"ruby"),
-		"item fora do catalogo e' rejeitado")
+		"item fora do catálogo é rejeitado")
 	_check(inv.can_remove(ItemData.CARROT, 1) and not inv.can_remove(ItemData.CARROT, 2),
 		"can_remove confere o estoque")
 	inv.clear()
-	_check(inv.get_total_items() == 0 and inv.get_items().is_empty(), "clear esvazia o inventario")
+	_check(inv.get_total_items() == 0 and inv.get_items().is_empty(), "clear esvazia o inventário")
 	root.remove_child(inv)
 	inv.queue_free()
 
@@ -439,13 +439,13 @@ func _check_inventory_unit() -> void:
 func _check_economy_unit() -> void:
 	# Carteira isolada.
 	var wallet: RefCounted = WalletScript.new(30)
-	_check(wallet.get_coins() == 30, "carteira inicia com saldo configuravel (30)")
-	_check(WalletScript.new(-50).get_coins() == 0, "saldo inicial negativo e' tratado como zero")
+	_check(wallet.get_coins() == 30, "carteira inicia com saldo configurável (30)")
+	_check(WalletScript.new(-50).get_coins() == 0, "saldo inicial negativo é tratado como zero")
 	_check(wallet.add_coins(15) and wallet.get_coins() == 45, "carteira adiciona moedas")
 	_check(wallet.remove_coins(20) and wallet.get_coins() == 25, "carteira remove moedas")
 	_check(not wallet.remove_coins(26) and wallet.get_coins() == 25, "carteira impede saldo negativo")
 	_check(not wallet.remove_coins(-5) and not wallet.add_coins(0) and not wallet.add_coins(-1),
-		"carteira rejeita valores invalidos")
+		"carteira rejeita valores inválidos")
 	_check(wallet.can_afford(25) and not wallet.can_afford(26), "can_afford confere o saldo")
 
 	# Economia isolada com inventario proprio.
@@ -464,11 +464,11 @@ func _check_economy_unit() -> void:
 		"adicionar moedas atualiza saldo e notifica (sinal coins_changed)")
 	_check(eco.remove_coins(20) and eco.get_coins() == 30, "remover moedas atualiza o saldo")
 	_check(not eco.remove_coins(31) and eco.get_coins() == 30, "economia impede saldo negativo")
-	_check(not eco.remove_coins(-1) and eco.get_coins() == 30, "remocao negativa rejeitada")
+	_check(not eco.remove_coins(-1) and eco.get_coins() == 30, "remoção negativa rejeitada")
 
 	eco.bind_inventory(inv)
 	_check(ItemData.sell_price(ItemData.CARROT) == 20 and eco.price_of(ItemData.CARROT) == 20,
-		"preco unitario da cenoura configuravel = 20 moedas")
+		"preço unitário da cenoura configurável = 20 moedas")
 	inv.add_item(ItemData.CARROT, 5)
 	var result: Dictionary = eco.sell(ItemData.CARROT, 1)
 	_check(result["performed"] and result["total"] == 20
@@ -477,25 +477,25 @@ func _check_economy_unit() -> void:
 	result = eco.sell(ItemData.CARROT, 3)
 	_check(result["performed"] and result["total"] == 60
 		and inv.get_count(ItemData.CARROT) == 1 and eco.get_coins() == 110,
-		"vender varias cenouras (3): -3 estoque e +60 moedas")
+		"vender várias cenouras (3): -3 estoque e +60 moedas")
 	var coins_before: int = eco.get_coins()
 	result = eco.sell(ItemData.CARROT, 2)
 	_check(not result["performed"] and inv.get_count(ItemData.CARROT) == 1
 		and eco.get_coins() == coins_before,
-		"venda sem estoque suficiente e' bloqueada sem alterar nada")
+		"venda sem estoque suficiente é bloqueada sem alterar nada")
 	result = eco.sell(ItemData.CARROT, 0)
 	_check(not result["performed"] and result["message"] != "", "quantidade zero rejeitada")
 	result = eco.sell(ItemData.CARROT, -2)
 	_check(not result["performed"], "quantidade negativa rejeitada")
 	result = eco.sell(&"ruby", 1)
 	_check(not result["performed"] and eco.price_of(&"ruby") == 0,
-		"item sem preco nao pode ser vendido")
+		"item sem preço não pode ser vendido")
 	result = eco.sell(ItemData.CARROT, 1)
 	_check(result["performed"] and inv.get_count(ItemData.CARROT) == 0 and eco.get_coins() == 130,
 		"vender todas as cenouras restantes")
 	result = eco.sell(ItemData.CARROT, 1)
 	_check(not result["performed"] and eco.get_coins() == 130,
-		"vender sem estoque e' bloqueado (saldo intacto)")
+		"vender sem estoque é bloqueado (saldo intacto)")
 	root.remove_child(inv)
 	inv.queue_free()
 	root.remove_child(eco)
@@ -507,8 +507,8 @@ func _check_full_integration_flow() -> void:
 	var plot := _field.get_plot_at(FLOW_CELL) as StaticBody2D
 	# De pe no lote ao norte (36,25) olhando para o lote do fluxo (36,26).
 	await _place_actor_cell(FLOW_CELL + Vector2i.UP, Vector2.DOWN)
-	_check(_field.get_target_plot() == plot, "lote do fluxo selecionado (de pe na grade olhando para baixo)")
-	_check(plot.state == Plot.State.UNPREPARED, "lote do fluxo comeca intacto")
+	_check(_field.get_target_plot() == plot, "lote do fluxo selecionado (de pé na grade olhando para baixo)")
+	_check(plot.state == Plot.State.UNPREPARED, "lote do fluxo começa intacto")
 	await _press_interact()
 	_check(plot.state == Plot.State.PREPARED, "fluxo 1/9: E prepara o terreno")
 	await _press_interact()
@@ -520,7 +520,7 @@ func _check_full_integration_flow() -> void:
 	var growing_time: float = CropData.stage_duration(CropData.CARROT, CropData.Stage.GROWING)
 	plot.advance_time(seed_time + 0.1)
 	_check(plot.growth_stage == CropData.Stage.GROWING and not plot.watered,
-		"fluxo 4/9: crescimento avanca e consome a agua")
+		"fluxo 4/9: crescimento avança e consome a água")
 	_field.call("water_target")
 	_check(plot.watered, "fluxo 4b/9: o regador rega novamente")
 	plot.advance_time(growing_time + 0.1)
@@ -530,38 +530,38 @@ func _check_full_integration_flow() -> void:
 	_check(plot.state == Plot.State.PREPARED, "fluxo 5/9: E colhe a cenoura")
 	await _wait_physics(1)
 	_check(_inventory.get_count(ItemData.CARROT) == before_count + 1,
-		"fluxo 6/9: cenoura entrou no inventario (+1)")
+		"fluxo 6/9: cenoura entrou no inventário (+1)")
 	_check(_field.get_node_or_null("HarvestFeedback") != null, "feedback visual da colheita criado")
 
 	# Ir ate a caixa de vendas e interagir com E.
 	await _place_near_sell_box()
 	_check(_sell_box.is_player_in_range(), "jogador ao lado da caixa de vendas")
 	var prompt := _sell_box.get_node_or_null("Prompt") as Label
-	_check(prompt != null and prompt.visible, "indicador E visivel perto da caixa")
+	_check(prompt != null and prompt.visible, "indicador E visível perto da caixa")
 	await _press_interact()
 	_check(_ui.is_sell_panel_open(), "fluxo 7/9: E na caixa abre a interface de venda")
 	_check(_sell_panel.get_row_count() == 1 and _sell_panel.get_quantity(ItemData.CARROT) >= 1,
 		"interface lista a cenoura")
 	var price_label := _sell_panel.get_node_or_null("Frame/ProductsList/Row_carrot/Info/PriceLabel") as Label
 	_check(price_label != null and price_label.text == "20 moedas cada",
-		"valor unitario exibido no painel (20 moedas cada)")
+		"valor unitário exibido no painel (20 moedas cada)")
 	var owned_label := _sell_panel.get_node_or_null("Frame/ProductsList/Row_carrot/OwnedLabel") as Label
 	_check(owned_label != null and owned_label.text == "x%d" % (before_count + 1),
-		"quantidade disponivel exibida no painel")
+		"quantidade disponível exibida no painel")
 	var icon := _sell_panel.get_node_or_null("Frame/ProductsList/Row_carrot/Icon") as TextureRect
-	_check(icon != null and icon.texture != null, "icone do produto exibido no painel")
+	_check(icon != null and icon.texture != null, "ícone do produto exibido no painel")
 	_sell_panel.set_quantity(ItemData.CARROT, 1)
 	var coins_before: int = _economy.get_coins()
 	var sale: Dictionary = _sell_panel.confirm_sell(ItemData.CARROT)
 	_check(sale["performed"] and sale["total"] == 20, "fluxo 8/9: venda confirmada (+20 moedas)")
-	_check(_inventory.get_count(ItemData.CARROT) == before_count, "fluxo 9/9: inventario atualizado (-1)")
+	_check(_inventory.get_count(ItemData.CARROT) == before_count, "fluxo 9/9: inventário atualizado (-1)")
 	_check(_economy.get_coins() == coins_before + 20, "fluxo 10/10: saldo aumentou exatamente 20 moedas")
 	var message := _sell_panel.get_node_or_null("Frame/MessageLabel") as Label
 	_check(message != null and message.text.contains("+20"), "mensagem de venda exibida no painel")
 	_check(_hud.get_displayed_coins() == str(coins_before + 20), "HUD mostra o saldo atualizado")
 	# E com a venda aberta e' consumido pela UI (nao interage com o mundo).
 	await _press_interact()
-	_check(_ui.is_sell_panel_open(), "E com a venda aberta nao fecha nem reabre o painel")
+	_check(_ui.is_sell_panel_open(), "E com a venda aberta não fecha nem reabre o painel")
 	await _press_key(KEY_ESCAPE)
 	_check(not _ui.is_sell_panel_open(), "Esc fecha a interface de venda")
 
@@ -573,41 +573,41 @@ func _check_sell_panel_ui() -> void:
 	await _press_interact()
 	_check(_ui.is_sell_panel_open(), "painel de venda reabre com E")
 	_check(_sell_panel.get_row_count() == 1 and _sell_panel.get_quantity(ItemData.CARROT) == 1,
-		"quantidade selecionada comeca em 1")
+		"quantidade selecionada começa em 1")
 	var name_label := _sell_panel.get_node_or_null("Frame/ProductsList/Row_carrot/Info/NameLabel") as Label
 	_check(name_label != null and name_label.text == "Cenoura", "nome do produto exibido no painel")
 	var qty_label := _sell_panel.get_node_or_null("Frame/ProductsList/Row_carrot/QuantityLabel") as Label
 	var minus_button := _sell_panel.get_node_or_null("Frame/ProductsList/Row_carrot/MinusButton") as Button
 	var plus_button := _sell_panel.get_node_or_null("Frame/ProductsList/Row_carrot/PlusButton") as Button
 	_check(qty_label != null and qty_label.text == "1", "seletor exibe quantidade 1")
-	_check(minus_button != null and minus_button.disabled, "botao - desabilitado na quantidade minima")
-	_check(plus_button != null and not plus_button.disabled, "botao + habilitado com estoque")
+	_check(minus_button != null and minus_button.disabled, "botão - desabilitado na quantidade mínima")
+	_check(plus_button != null and not plus_button.disabled, "botão + habilitado com estoque")
 	plus_button.pressed.emit()
 	plus_button.pressed.emit()
 	_check(_sell_panel.get_quantity(ItemData.CARROT) == 3 and qty_label.text == "3",
-		"botao + aumenta a quantidade (3)")
-	_check(plus_button.disabled, "botao + desabilitado ao atingir o estoque")
+		"botão + aumenta a quantidade (3)")
+	_check(plus_button.disabled, "botão + desabilitado ao atingir o estoque")
 	minus_button.pressed.emit()
 	_check(_sell_panel.get_quantity(ItemData.CARROT) == 2 and qty_label.text == "2",
-		"botao - diminui a quantidade (2)")
+		"botão - diminui a quantidade (2)")
 	_check(_sell_panel.set_quantity(ItemData.CARROT, 99) == 3,
-		"quantidade limitada ao estoque disponivel")
+		"quantidade limitada ao estoque disponível")
 	_check(_sell_panel.set_quantity(ItemData.CARROT, 0) == 1
 		and _sell_panel.set_quantity(ItemData.CARROT, -5) == 1,
-		"quantidade minima = 1")
+		"quantidade mínima = 1")
 	_sell_panel.set_quantity(ItemData.CARROT, 2)
 	var coins_before: int = _economy.get_coins()
 	var sell_button := _sell_panel.get_node_or_null("Frame/ProductsList/Row_carrot/SellButton") as Button
-	_check(sell_button != null, "botao Vender presente")
+	_check(sell_button != null, "botão Vender presente")
 	sell_button.pressed.emit()
 	_check(_inventory.get_count(ItemData.CARROT) == 1 and _economy.get_coins() == coins_before + 40,
-		"botao Vender vende a quantidade escolhida (2 -> +40 moedas)")
+		"botão Vender vende a quantidade escolhida (2 -> +40 moedas)")
 	_check(_sell_panel.get_quantity(ItemData.CARROT) == 1,
-		"quantidade reiniciada para 1 apos a venda")
+		"quantidade reiniciada para 1 após a venda")
 	_inventory.add_item(ItemData.CARROT, 2)
 	var coins_before_all: int = _economy.get_coins()
 	var sell_all_button := _sell_panel.get_node_or_null("Frame/ProductsList/Row_carrot/SellAllButton") as Button
-	_check(sell_all_button != null, "botao Vender tudo presente")
+	_check(sell_all_button != null, "botão Vender tudo presente")
 	sell_all_button.pressed.emit()
 	_check(_inventory.get_count(ItemData.CARROT) == 0
 		and _economy.get_coins() == coins_before_all + 60,
@@ -617,7 +617,7 @@ func _check_sell_panel_ui() -> void:
 	_check(empty_label != null and empty_label.text.contains("Nenhum produto"),
 		"lista vazia mostra aviso")
 	_check(_hud.get_displayed_coins() == str(_economy.get_coins()),
-		"HUD acompanha o saldo apos as vendas")
+		"HUD acompanha o saldo após as vendas")
 	await _press_key(KEY_ESCAPE)
 	_check(not _ui.is_sell_panel_open(), "Esc fecha o painel de venda")
 	# De costas para a caixa (olhando para o canteiro) ela nao reage nem mostra E.
@@ -625,36 +625,36 @@ func _check_sell_panel_ui() -> void:
 	await _wait_physics(2)
 	var prompt_after := _sell_box.get_node_or_null("Prompt") as Label
 	_check(not _sell_box.can_interact(),
-		"olhando para o canteiro (de costas para a caixa): caixa nao reage")
+		"olhando para o canteiro (de costas para a caixa): caixa não reage")
 	_check(prompt_after != null and not prompt_after.visible,
-		"indicador E some quando o jogador nao esta olhando para a caixa")
+		"indicador E some quando o jogador não está olhando para a caixa")
 
 
 func _check_inventory_ui() -> void:
 	# A fixture deu sementes para o plantio a mao; esta parte confere a mochila vazia.
 	_inventory.remove_item(ItemData.CARROT_SEEDS, _inventory.get_count(ItemData.CARROT_SEEDS))
 	_check(not _ui.is_inventory_open() and not _inventory_panel.visible,
-		"painel de inventario comeca fechado")
+		"painel de inventário começa fechado")
 	await _press_key(KEY_I)
-	_check(_ui.is_inventory_open() and _inventory_panel.visible, "tecla I abre o inventario")
+	_check(_ui.is_inventory_open() and _inventory_panel.visible, "tecla I abre o inventário")
 	_check(_inventory_panel.get_slot_count() == 0 and _inventory.get_total_items() == 0,
-		"inventario vazio: nenhum espaco exibido")
+		"inventário vazio: nenhum espaco exibido")
 	var empty_label := _inventory_panel.get_node_or_null("Frame/EmptyLabel") as Label
-	_check(empty_label != null and empty_label.visible, "aviso 'Nenhum item' visivel com inventario vazio")
+	_check(empty_label != null and empty_label.visible, "aviso 'Nenhum item' visível com inventário vazio")
 	_inventory.add_item(ItemData.CARROT, 4)
 	await _wait_physics(1)
 	_check(_inventory_panel.get_slot_count() == 1, "adicionar item cria espaco na interface")
 	_check(_inventory_panel.get_displayed_count(ItemData.CARROT) == 4,
 		"quantidade exibida na interface = 4")
 	var icon := _inventory_panel.get_node_or_null("Frame/ItemsGrid/Slot_1/Icon") as TextureRect
-	_check(icon != null and icon.texture != null, "icone da cenoura exibido no espaco")
-	_check(not empty_label.visible, "aviso some quando ha itens")
+	_check(icon != null and icon.texture != null, "ícone da cenoura exibido no espaco")
+	_check(not empty_label.visible, "aviso some quando há itens")
 	_inventory.remove_item(ItemData.CARROT, 1)
 	await _wait_physics(1)
 	_check(_inventory_panel.get_displayed_count(ItemData.CARROT) == 3,
-		"interface atualiza apos remocao (3)")
+		"interface atualiza após remoção (3)")
 	_check(_hud.get_displayed_coins() == str(_economy.get_coins()),
-		"remocao de item nao altera o saldo exibido no HUD")
+		"remoção de item não altera o saldo exibido no HUD")
 
 	# Movimento continua funcionando com o inventario aberto (nao trava o jogo).
 	await _place_actor_cell(GRID_ORIGIN + Vector2i(1, -1), Vector2.DOWN)
@@ -664,13 +664,13 @@ func _check_inventory_ui() -> void:
 	Input.action_release("move_down")
 	await _wait_physics(6)
 	_check(_player.position.y > start_y + 5.0,
-		"jogador continua se movendo com o inventario aberto (y %.1f -> %.1f)"
+		"jogador continua se movendo com o inventário aberto (y %.1f -> %.1f)"
 		% [start_y, _player.position.y])
 	await _press_key(KEY_I)
-	_check(not _ui.is_inventory_open(), "tecla I fecha o inventario")
+	_check(not _ui.is_inventory_open(), "tecla I fecha o inventário")
 	await _press_key(KEY_I)
 	await _press_key(KEY_ESCAPE)
-	_check(not _ui.is_inventory_open(), "Esc tambem fecha o inventario")
+	_check(not _ui.is_inventory_open(), "Esc também fecha o inventário")
 
 	_inventory.remove_item(ItemData.CARROT, 3)
 	await _wait_physics(1)
@@ -683,7 +683,7 @@ func _check_sell_box_solid() -> void:
 	await _place_player(_sell_box.global_position + Vector2(-20, 0), Vector2.RIGHT)
 	Input.action_press("move_right")
 	await _wait_physics(30)
-	_check(_player.get_slide_collision_count() > 0, "caixa de vendas bloqueia o jogador (colisao detectada)")
+	_check(_player.get_slide_collision_count() > 0, "caixa de vendas bloqueia o jogador (colisão detectada)")
 	_check(_player.position.x > _sell_box.global_position.x - 12.0
 		and _player.position.x < _sell_box.global_position.x - 4.0,
 		"jogador para na frente da caixa sem atravessar (x=%.1f, caixa x=%.1f)"

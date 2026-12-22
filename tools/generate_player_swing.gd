@@ -29,5 +29,5 @@ func _initialize() -> void:
 		var frames := load(FRAMES_PATH) as SpriteFrames
 		SwingArt.add_animations(frames, load(SwingArt.SHEET_PATH) as Texture2D)
 		var err := ResourceSaver.save(frames, FRAMES_PATH)
-		print("Animacoes de golpe no player_frames.tres: ", error_string(err))
+		print("Animações de golpe no player_frames.tres: ", error_string(err))
 	quit()

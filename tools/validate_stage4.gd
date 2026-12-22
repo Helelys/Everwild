@@ -30,10 +30,12 @@ const FOREST_ENTRY_CELL := Vector2i(6, 35)
 const FOREST_ENTRY_RECT := Rect2i(2, 33, 8, 4)
 ## Borda oeste aberta na altura da saida para a fazenda (2026-12-20).
 const FOREST_EDGE_EXIT := Rect2i(0, 33, 2, 4)
+## Borda leste aberta na trilha para a praia (2026-12-22, tools/generate_beach.gd).
+const FOREST_BEACH_EXIT := Rect2i(74, 34, 16, 8)
 # Clareiras principais: centro e raio (em tiles) garantidamente livre de props.
 const FOREST_CLEARINGS := [
 	{"center": Vector2i(34, 30), "free_radius": 6.0, "label": "clareira grande"},
-	{"center": Vector2i(58, 15), "free_radius": 4.0, "label": "clareira media (norte)"},
+	{"center": Vector2i(58, 15), "free_radius": 4.0, "label": "clareira média (norte)"},
 	{"center": Vector2i(64, 52), "free_radius": 2.5, "label": "clareira pequena (sudeste)"},
 	{"center": Vector2i(20, 48), "free_radius": 1.5, "label": "clareira escondida (sudoeste)"},
 	{"center": Vector2i(6, 35), "free_radius": 2.0, "label": "clareira de entrada"},
@@ -66,7 +68,7 @@ func _run() -> void:
 	# Etapa 5: a selecao inicial de monstro antecede a fazenda. Este teste
 	# representa uma partida ja iniciada, entao a escolha e' confirmada antes.
 	GameState.confirm_monster_selection(MonsterCatalog.KAEDRON_ID)
-	print("=== Validacao da Etapa 4 (floresta e exploracao) ===")
+	print("=== Validação da Etapa 4 (floresta e exploração) ===")
 	var main_scene: PackedScene = load(MAIN_SCENE_PATH)
 	_check(main_scene != null, "cena principal carregada")
 	if main_scene == null:
@@ -99,11 +101,11 @@ func _run() -> void:
 		_finish()
 		return
 
-	print("--- Parte 1: catalogo de regioes e carregamento da fazenda ---")
+	print("--- Parte 1: catálogo de regiões e carregamento da fazenda ---")
 	_check_registry()
 	_check_farm()
 
-	print("--- Parte 2: estado inicial e transicao fazenda -> floresta ---")
+	print("--- Parte 2: estado inicial e transição fazenda -> floresta ---")
 	_prepare_persistent_state()
 	await _check_farm_exit_gate()
 	await _check_transition_to_forest()
@@ -111,7 +113,7 @@ func _run() -> void:
 		_finish()
 		return
 
-	print("--- Parte 3: floresta (mapa, visual, colisoes, camera, limites) ---")
+	print("--- Parte 3: floresta (mapa, visual, colisões, câmera, limites) ---")
 	_check_forest_structure()
 	_check_forest_visuals()
 	_check_forest_clearing_areas()
@@ -120,7 +122,7 @@ func _run() -> void:
 	await _check_forest_collisions()
 	_check_forest_connectivity()
 
-	print("--- Parte 4: retorno para a fazenda e persistencia ---")
+	print("--- Parte 4: retorno para a fazenda e persistência ---")
 	await _check_transition_back_to_farm()
 	_check_persistence_after_roundtrip()
 	await _check_farming_after_return()
@@ -172,10 +174,10 @@ func _place_player(target: Vector2, facing: Vector2) -> void:
 func _check_edge_exit(exit: Node, label: String) -> void:
 	var sprite := exit.get_node_or_null("Sprite") as Sprite2D
 	var solid := exit.get_node_or_null("CollisionShape2D") as CollisionShape2D
-	_check(bool(exit.get("walk_through")), "saida da %s troca de mapa ao encostar" % label)
-	_check(sprite == null or not sprite.visible, "saida da %s sem porteira desenhada" % label)
-	_check(solid == null or solid.disabled, "saida da %s nao bloqueia o caminho" % label)
-	_check(exit.get_node_or_null("EdgeTrigger") is Area2D, "saida da %s com faixa de gatilho" % label)
+	_check(bool(exit.get("walk_through")), "saída da %s troca de mapa ao encostar" % label)
+	_check(sprite == null or not sprite.visible, "saída da %s sem porteira desenhada" % label)
+	_check(solid == null or solid.disabled, "saída da %s não bloqueia o caminho" % label)
+	_check(exit.get_node_or_null("EdgeTrigger") is Area2D, "saída da %s com faixa de gatilho" % label)
 
 
 ## Poe o jogador perto da saida e anda na direcao dela ate trocar de regiao.
@@ -218,41 +220,41 @@ func _check_registry() -> void:
 	# 2 -> 3 em 2026-12-19: o interior da cabana da fazenda virou regiao.
 	# 12 desde 2026-12-21: + a cidade grande da abertura (so' de cutscene);
 	# 13 no mesmo dia: + a trilha da montanha.
-	_check(regions.size() == 15, "catalogo com 15 regioes: fazenda, floresta, cabana, vila, cidade grande, montanha, caverna e 8 interiores (encontradas: %d)" % regions.size())
+	_check(regions.size() == 17, "catálogo com 17 regiões: fazenda, floresta, cabana, vila, cidade grande, montanha, caverna, praia, gruta das marés e 8 interiores (encontradas: %d)" % regions.size())
 	var farm_data: RegionData = _regions.get_region_data(&"farm")
 	var forest_data: RegionData = _regions.get_region_data(&"forest")
 	_check(farm_data != null and farm_data.display_name == "Fazenda"
 		and farm_data.scene_path == "res://scenes/world/demo_world.tscn",
-		"regiao 'farm' no catalogo (nome/cena)")
+		"região 'farm' no catálogo (nome/cena)")
 	_check(forest_data != null and forest_data.display_name == "Floresta"
 		and forest_data.scene_path == "res://scenes/world/regions/forest.tscn",
-		"regiao 'forest' no catalogo (nome/cena)")
+		"região 'forest' no catálogo (nome/cena)")
 	_check(_regions.get_current_region_id() == &"farm",
-		"jogo inicia na regiao 'farm' (atual: %s)" % _regions.get_current_region_id())
+		"jogo inicia na região 'farm' (atual: %s)" % _regions.get_current_region_id())
 	_check(_regions.get_current_spawn_id() == &"default", "jogo inicia no spawn 'default' da fazenda")
-	_check(_regions.get_current_instance() == _farm, "fazenda pre-carregada e' adotada pelo manager")
+	_check(_regions.get_current_instance() == _farm, "fazenda pre-carregada é adotada pelo manager")
 	_check(_regions.get_player() == _player, "RegionManager conhece o jogador")
-	_check(_regions.get_instance(&"forest") == null, "floresta ainda nao carregada no inicio (carregamento sob demanda)")
+	_check(_regions.get_instance(&"forest") == null, "floresta ainda não carregada no início (carregamento sob demanda)")
 
 
 func _check_farm() -> void:
 	_check(_farm.region_id == &"farm", "region_id da fazenda preenchido")
-	_check(_farm.scene_file_path == "res://scenes/world/demo_world.tscn", "fazenda e' a cena demo_world.tscn")
+	_check(_farm.scene_file_path == "res://scenes/world/demo_world.tscn", "fazenda é a cena demo_world.tscn")
 	var ground := _farm.get_node_or_null("Ground") as TileMapLayer
 	var entities := _farm.get_node_or_null("Entities") as Node2D
 	_check(ground != null and entities != null, "Ground e Entities presentes na fazenda")
 	if ground != null:
 		_check(ground.get_used_rect() == Rect2i(0, 0, FARM_SIZE.x, FARM_SIZE.y),
 			"mapa da fazenda com 60x42 tiles (recorte: %s)" % ground.get_used_rect())
-	_check(_farm.get_map_rect() == FARM_MAP_RECT, "area do mapa da fazenda = 960x672 px (%s)" % _farm.get_map_rect())
+	_check(_farm.get_map_rect() == FARM_MAP_RECT, "área do mapa da fazenda = 960x672 px (%s)" % _farm.get_map_rect())
 	if entities != null:
 		_check(entities.y_sort_enabled, "Entities da fazenda com Y-sort ativado")
 		_check(_player.get_parent() == entities, "jogador em Entities da fazenda (Y-sort)")
 	_check(_player.position.distance_to(FARM_DEFAULT_SPAWN) < 1.0,
 		"jogador no ponto inicial da fazenda (%s)" % _player.position)
-	_check(_camera.is_current() and _camera.zoom == Vector2(2, 2), "camera ativa com zoom 2x na fazenda")
+	_check(_camera.is_current() and _camera.zoom == Vector2(2, 2), "câmera ativa com zoom 2x na fazenda")
 	_check(_camera.limit_left == 0 and _camera.limit_top == 0 and _camera.limit_right == 960 and _camera.limit_bottom == 672,
-		"limites da camera da fazenda = mapa (L:%d T:%d R:%d B:%d)" % [_camera.limit_left, _camera.limit_top, _camera.limit_right, _camera.limit_bottom])
+		"limites da câmera da fazenda = mapa (L:%d T:%d R:%d B:%d)" % [_camera.limit_left, _camera.limit_top, _camera.limit_right, _camera.limit_bottom])
 	_farm_field = _farm.get_node_or_null("FarmingField")
 	TestFarmFixture.seed_legacy_grid(_farm_field)
 	_check(_farm_field != null, "FarmingField presente na fazenda")
@@ -273,17 +275,17 @@ func _check_farm() -> void:
 	_check(_farm.get_spawn_position(&"inexistente").distance_to(FARM_DEFAULT_SPAWN) < 0.5, "spawn desconhecido cai no default da fazenda")
 	# Saida para a floresta.
 	_farm_gate = _farm.get_node_or_null("Entities/ExitToForest")
-	_check(_farm_gate != null, "porteira de saida (ExitToForest) presente em Entities da fazenda")
+	_check(_farm_gate != null, "porteira de saída (ExitToForest) presente em Entities da fazenda")
 	if _farm_gate != null:
 		_check(_farm_gate.is_in_group("region_exits"), "porteira da fazenda no grupo region_exits")
 		_check(_farm_gate.target_region == &"forest" and _farm_gate.target_spawn == &"from_farm",
 			"porteira da fazenda aponta para forest/from_farm")
 		# Saida de borda desde 2026-12-20: sem porteira, troca ao encostar.
 		_check((_farm_gate as Node2D).position.distance_to(Vector2(512, 664)) < 0.5,
-			"saida da fazenda na borda sul (%s)" % (_farm_gate as Node2D).position)
+			"saída da fazenda na borda sul (%s)" % (_farm_gate as Node2D).position)
 		_check_edge_exit(_farm_gate, "fazenda")
 		_check((_farm_gate.call("get_trigger_rect") as Rect2).end.y >= FARM_SIZE.y * TILE_SIZE,
-			"faixa da saida encosta na borda de baixo do mapa")
+			"faixa da saída encosta na borda de baixo do mapa")
 	# Fechamento da borda da fazenda: parede de terra (camada Cliffs) desde a
 	# fazenda V2 (2026-12-19), no lugar da antiga muralha de arvores.
 	var cliffs := _farm.get_node_or_null("Cliffs") as TileMapLayer
@@ -312,7 +314,7 @@ func _prepare_persistent_state() -> void:
 	if _farm_field != null:
 		_persist_plot = _farm_field.get_plot_at(FARM_PLOT_CELL)
 		_persist_plot2 = _farm_field.get_plot_at(FARM_PLOT2_CELL)
-		_check(_persist_plot != null and _persist_plot2 != null, "lotes de referencia (34,25) e (35,25) encontrados")
+		_check(_persist_plot != null and _persist_plot2 != null, "lotes de referência (34,25) e (35,25) encontrados")
 	if _persist_plot != null:
 		# Lote 1: cenoura madura (aguardando colheita) - crescimento manual.
 		_persist_plot.set_process(false)
@@ -322,7 +324,7 @@ func _prepare_persistent_state() -> void:
 		_persist_plot.advance_time(CropData.stage_duration(CropData.CARROT, CropData.Stage.SEED) + 0.1)
 		_persist_plot.water()
 		_persist_plot.advance_time(CropData.stage_duration(CropData.CARROT, CropData.Stage.GROWING) + 0.1)
-		_check(_persist_plot.state == Plot.State.MATURE, "lote de referencia 1 esta maduro antes da viagem")
+		_check(_persist_plot.state == Plot.State.MATURE, "lote de referência 1 está maduro antes da viagem")
 	if _persist_plot2 != null:
 		# Lote 2: plantado e regado (em crescimento) - processo pausado no teste.
 		_persist_plot2.set_process(false)
@@ -330,23 +332,23 @@ func _prepare_persistent_state() -> void:
 		_persist_plot2.plant(CropData.CARROT)
 		_persist_plot2.water()
 		_check(_persist_plot2.state == Plot.State.PLANTED and _persist_plot2.watered,
-			"lote de referencia 2 esta plantado e regado antes da viagem")
+			"lote de referência 2 está plantado e regado antes da viagem")
 	_inventory.add_item(ItemData.CARROT, 3)
 	_economy.remove_coins(_economy.get_coins())  # independe do saldo inicial
 	_economy.add_coins(40)
-	_check(_inventory.get_count(ItemData.CARROT) == 3, "estado de teste: inventario com 3 cenouras")
+	_check(_inventory.get_count(ItemData.CARROT) == 3, "estado de teste: inventário com 3 cenouras")
 	_check(_economy.get_coins() == 40, "estado de teste: economia com 40 moedas")
 
 
 func _check_farm_exit_gate() -> void:
 	if _farm_gate == null:
-		_check(false, "porteira da fazenda disponivel para o teste")
+		_check(false, "porteira da fazenda disponível para o teste")
 		return
 	var prompt := _farm_gate.get_node_or_null("Prompt") as Label
 	# Perto da borda, parado e apertando E: nada acontece (so' andar troca).
 	await _place_player(_farm_gate.global_position + Vector2(0, -36), Vector2.DOWN)
 	_check(not _farm_gate.can_interact() and prompt != null and not prompt.visible,
-		"saida de borda sem tecla E e sem indicador")
+		"saída de borda sem tecla E e sem indicador")
 	await _press_interact()
 	await _wait_physics(3)
 	_check(_regions.get_current_region_id() == &"farm", "parado perto da borda o jogador continua na fazenda")
@@ -358,37 +360,37 @@ func _check_transition_to_forest() -> void:
 	await _walk_into(_farm_gate, Vector2(0, -36), "move_down", &"forest")
 	_forest = _regions.get_current_instance() as RegionBase
 	_check(_regions.get_current_region_id() == &"forest",
-		"andar ate a borda sul leva a floresta (regiao atual: %s)" % _regions.get_current_region_id())
+		"andar até a borda sul leva a floresta (região atual: %s)" % _regions.get_current_region_id())
 	_check(_regions.get_current_spawn_id() == &"from_farm", "ponto de entrada usado: from_farm")
 	_check(_forest != null and _forest == _regions.get_instance(&"forest"), "floresta instanciada pelo manager")
 	if _forest == null:
 		return
-	_check(_forest.scene_file_path == "res://scenes/world/regions/forest.tscn", "floresta e' a cena independente forest.tscn")
+	_check(_forest.scene_file_path == "res://scenes/world/regions/forest.tscn", "floresta é a cena independente forest.tscn")
 	_check(_forest.region_id == &"forest", "region_id da floresta preenchido")
-	_check(_forest != _farm, "floresta e' um no separado da fazenda")
+	_check(_forest != _farm, "floresta é um no separado da fazenda")
 	var entities := _forest.get_node_or_null("Entities") as Node2D
 	_check(entities != null and _player.get_parent() == entities, "jogador reparentado para Entities da floresta (Y-sort)")
 	_check(_player.global_position.distance_to(FOREST_FROM_FARM_SPAWN) < 0.5,
 		"jogador posicionado no spawn from_farm da floresta (%s)" % _player.global_position)
 	_check(_player.velocity.length() < 0.01, "velocidade do jogador zerada na chegada")
 	_check(_animator.get_facing() == "right", "jogador olhando para dentro da floresta na chegada")
-	_check(_camera.is_current(), "camera continua ativa apos a troca de regiao")
+	_check(_camera.is_current(), "câmera continua ativa após a troca de região")
 	_check(_camera.limit_left == 0 and _camera.limit_top == 0 and _camera.limit_right == 1440 and _camera.limit_bottom == 1120,
-		"limites da camera = mapa da floresta (L:%d T:%d R:%d B:%d)" % [_camera.limit_left, _camera.limit_top, _camera.limit_right, _camera.limit_bottom])
-	_check(_camera.zoom == Vector2(2, 2), "zoom da camera preservado (2x)")
+		"limites da câmera = mapa da floresta (L:%d T:%d R:%d B:%d)" % [_camera.limit_left, _camera.limit_top, _camera.limit_right, _camera.limit_bottom])
+	_check(_camera.zoom == Vector2(2, 2), "zoom da câmera preservado (2x)")
 	await _wait_physics(30)
 	var center := _camera.get_screen_center_position()
 	var expected := _expected_camera_center(_player.global_position, _camera)
 	_check(center.distance_to(expected) < 4.0,
-		"camera enquadrada na chegada a floresta (centro=%s, esperado~%s)" % [center, expected])
-	_check(_farm.visible == false, "fazenda oculta durante a exploracao")
+		"câmera enquadrada na chegada a floresta (centro=%s, esperado~%s)" % [center, expected])
+	_check(_farm.visible == false, "fazenda oculta durante a exploração")
 	_check(_farm.process_mode == Node.PROCESS_MODE_DISABLED, "processamento da fazenda pausado (estado preservado)")
 	var farm_tree := _farm.get_node_or_null("Entities/Tree_001") as CollisionObject2D
-	_check(farm_tree != null and farm_tree.collision_layer == 0, "colisoes da fazenda desativadas na floresta")
-	_check(_inventory.get_count(ItemData.CARROT) == 3, "inventario preservado na entrada da floresta (3 cenouras)")
+	_check(farm_tree != null and farm_tree.collision_layer == 0, "colisões da fazenda desativadas na floresta")
+	_check(_inventory.get_count(ItemData.CARROT) == 3, "inventário preservado na entrada da floresta (3 cenouras)")
 	_check(_economy.get_coins() == 40, "dinheiro preservado na entrada da floresta (40 moedas)")
 	_check(_persist_plot != null and _persist_plot.state == Plot.State.MATURE,
-		"plantacao preservada na entrada da floresta (lote maduro)")
+		"plantação preservada na entrada da floresta (lote maduro)")
 
 
 func _expected_camera_center(target: Vector2, camera: Camera2D) -> Vector2:
@@ -443,17 +445,17 @@ func _check_forest_structure() -> void:
 	_check(ground.get_used_rect() == Rect2i(0, 0, FOREST_SIZE.x, FOREST_SIZE.y),
 		"mapa da floresta com 90x70 tiles (recorte: %s)" % ground.get_used_rect())
 	_check(ground.get_used_cells().size() == FOREST_SIZE.x * FOREST_SIZE.y,
-		"todos os %d tiles do chao da floresta pintados" % (FOREST_SIZE.x * FOREST_SIZE.y))
+		"todos os %d tiles do chão da floresta pintados" % (FOREST_SIZE.x * FOREST_SIZE.y))
 	_check(_forest.get_map_rect() == FOREST_MAP_RECT,
-		"area do mapa da floresta = 1440x1120 px (%s)" % _forest.get_map_rect())
+		"área do mapa da floresta = 1440x1120 px (%s)" % _forest.get_map_rect())
 	_check(entities.y_sort_enabled, "Entities da floresta com Y-sort ativado")
 	_check(entities.get_index() > ground.get_index() and entities.get_index() > decor.get_index()
 		and entities.get_index() > shadows.get_index(),
-		"Entities desenhada acima de chao, decoracoes e sombras")
+		"Entities desenhada acima de chão, decorações e sombras")
 	var tree_big := entities.get_node_or_null("TreeBig_001") as StaticBody2D
 	_check(tree_big != null and tree_big.collision_layer == 1
 		and tree_big.get_node_or_null("CollisionShape2D") != null,
-		"arvore grande (TreeBig) e' obstaculo solido na camada World")
+		"árvore grande (TreeBig) é obstáculo sólido na camada World")
 	_check(_forest.has_spawn(&"default") and _forest.has_spawn(&"from_farm"), "spawns default e from_farm na floresta")
 	_check(_forest.get_spawn_position(&"from_farm").distance_to(FOREST_FROM_FARM_SPAWN) < 0.5,
 		"spawn from_farm da floresta em %s" % FOREST_FROM_FARM_SPAWN)
@@ -464,18 +466,18 @@ func _check_forest_structure() -> void:
 		_check(_forest_gate.target_region == &"farm" and _forest_gate.target_spawn == &"from_forest",
 			"porteira da floresta aponta para farm/from_forest")
 		_check((_forest_gate as Node2D).position.distance_to(Vector2(8, 560)) < 0.5,
-			"saida da floresta na borda oeste (%s)" % (_forest_gate as Node2D).position)
-		_check(_forest_gate.is_in_group("region_exits"), "saida da floresta no grupo region_exits")
+			"saída da floresta na borda oeste (%s)" % (_forest_gate as Node2D).position)
+		_check(_forest_gate.is_in_group("region_exits"), "saída da floresta no grupo region_exits")
 		_check_edge_exit(_forest_gate, "floresta")
 		_check((_forest_gate.call("get_trigger_rect") as Rect2).position.x <= 0.0,
-			"faixa da saida encosta na borda esquerda do mapa")
+			"faixa da saída encosta na borda esquerda do mapa")
 
 
 func _check_forest_visuals() -> void:
 	var counts := _count_props(_forest.get_node("Entities"))
-	_check(counts["TreeBig"] > 300, "arvores frondosas da floresta (%d TreeBig)" % counts["TreeBig"])
+	_check(counts["TreeBig"] > 300, "árvores frondosas da floresta (%d TreeBig)" % counts["TreeBig"])
 	_check(counts["Pine"] > 100, "pinheiros (%d Pine)" % counts["Pine"])
-	_check(counts["Tree"] > 50, "arvores menores misturadas (%d Tree)" % counts["Tree"])
+	_check(counts["Tree"] > 50, "árvores menores misturadas (%d Tree)" % counts["Tree"])
 	_check(counts["Bush"] + counts["BushForest"] > 40,
 		"arbustos variados (%d comuns + %d da floresta)" % [counts["Bush"], counts["BushForest"]])
 	_check(counts["Rock"] + counts["RockMossy"] > 15,
@@ -491,7 +493,7 @@ func _check_forest_visuals() -> void:
 		var coords: Vector2i = ground.get_cell_atlas_coords(cell)
 		if coords.y == 0 and coords.x >= 8 and coords.x < 12:
 			dirt += 1
-	_check(dirt == FOREST_SIZE.x * FOREST_SIZE.y, "chao da floresta todo de terra lisa do atlas proprio (%d tiles)" % dirt)
+	_check(dirt == FOREST_SIZE.x * FOREST_SIZE.y, "chão da floresta todo de terra lisa do atlas próprio (%d tiles)" % dirt)
 	var overlay := _forest.get_node_or_null("GrassOverlay") as Sprite2D
 	_check(overlay != null and overlay.texture != null
 		and Vector2i(overlay.texture.get_size()) == FOREST_SIZE * 16 and overlay.get_index() == ground.get_index() + 1,
@@ -501,14 +503,14 @@ func _check_forest_visuals() -> void:
 		var moss: int = (overlay.get_meta(&"moss_cells", PackedVector2Array()) as PackedVector2Array).size()
 		var litter: int = (overlay.get_meta(&"litter_cells", PackedVector2Array()) as PackedVector2Array).size()
 		var path_cells: int = FOREST_SIZE.x * FOREST_SIZE.y - grass - moss - litter
-		_check(path_cells > 250, "caminhos de terra sinuosos (%d celulas sem grama)" % path_cells)
-		_check(grass > 2500, "grama da floresta predominante (%d celulas)" % grass)
-		_check(moss > 100, "manchas de musgo no chao (%d celulas)" % moss)
-		_check(litter > 100, "manchas de folhagem seca no chao (%d celulas)" % litter)
+		_check(path_cells > 250, "caminhos de terra sinuosos (%d células sem grama)" % path_cells)
+		_check(grass > 2500, "grama da floresta predominante (%d células)" % grass)
+		_check(moss > 100, "manchas de musgo no chão (%d células)" % moss)
+		_check(litter > 100, "manchas de folhagem seca no chão (%d células)" % litter)
 	var decor := _forest.get_node("Decor") as TileMapLayer
-	_check(decor.get_used_cells().size() > 150, "decoracoes da floresta espalhadas (%d)" % decor.get_used_cells().size())
+	_check(decor.get_used_cells().size() > 150, "decorações da floresta espalhadas (%d)" % decor.get_used_cells().size())
 	var shadows := _forest.get_node("Shadows") as Node2D
-	_check(shadows.get_child_count() > 200, "sombras de copa projetadas no chao (%d)" % shadows.get_child_count())
+	_check(shadows.get_child_count() > 200, "sombras de copa projetadas no chão (%d)" % shadows.get_child_count())
 
 
 func _check_forest_clearing_areas() -> void:
@@ -525,11 +527,11 @@ func _check_forest_clearing_areas() -> void:
 		for solid in solid_positions:
 			if solid.distance_to(center_px) <= free_radius * TILE_SIZE:
 				blocking += 1
-		_check(blocking == 0, "%s aberta para circulacao (sem obstaculos em raio de %.1f tiles)"
+		_check(blocking == 0, "%s aberta para circulação (sem obstáculos em raio de %.1f tiles)"
 			% [clearing["label"], free_radius])
 	# Tres clareiras de tamanhos diferentes (raios distintos: 6, 4 e 2.5+).
 	var radii := [6.0, 4.0, 2.5]
-	_check(radii[0] > radii[1] and radii[1] > radii[2], "clareiras com pelo menos tres tamanhos diferentes")
+	_check(radii[0] > radii[1] and radii[1] > radii[2], "clareiras com pelo menos três tamanhos diferentes")
 
 
 func _check_forest_borders() -> void:
@@ -539,13 +541,14 @@ func _check_forest_borders() -> void:
 	for y in FOREST_SIZE.y:
 		for x in FOREST_SIZE.x:
 			var ring := mini(mini(x, FOREST_SIZE.x - 1 - x), mini(y, FOREST_SIZE.y - 1 - y))
-			if ring >= 2 or FOREST_ENTRY_RECT.has_point(Vector2i(x, y)) or FOREST_EDGE_EXIT.has_point(Vector2i(x, y)):
+			if ring >= 2 or FOREST_ENTRY_RECT.has_point(Vector2i(x, y)) or FOREST_EDGE_EXIT.has_point(Vector2i(x, y)) \
+					or FOREST_BEACH_EXIT.has_point(Vector2i(x, y)):
 				continue
 			total += 1
 			if not occupied.has(Vector2i(x, y)):
 				missing += 1
 	_check(total > 500 and missing == 0,
-		"borda da floresta selada por arvores (%d celulas, %d vazias)" % [total, missing])
+		"borda da floresta selada por árvores (%d células, %d vazias)" % [total, missing])
 	var corridor_blocked := 0
 	for x in range(3, 10):
 		for y in [34, 35]:
@@ -557,7 +560,7 @@ func _check_forest_borders() -> void:
 		for y in range(33, 37):
 			if occupied.has(Vector2i(x, y)):
 				edge_blocked += 1
-	_check(edge_blocked == 0, "borda oeste aberta na altura da saida para a fazenda")
+	_check(edge_blocked == 0, "borda oeste aberta na altura da saída para a fazenda")
 
 
 func _check_forest_camera() -> void:
@@ -566,23 +569,23 @@ func _check_forest_camera() -> void:
 	await _wait_physics(70)
 	var center := _camera.get_screen_center_position()
 	_check(center.distance_to(_player.global_position) < 4.0,
-		"camera segue o jogador na floresta (centro=%s, jogador=%s)" % [center, _player.global_position])
+		"câmera segue o jogador na floresta (centro=%s, jogador=%s)" % [center, _player.global_position])
 	# Camera para no limite oeste do mapa (spawn fica perto da borda).
 	await _place_player(FOREST_FROM_FARM_SPAWN, Vector2.RIGHT)
 	await _wait_physics(70)
 	center = _camera.get_screen_center_position()
 	var expected := _expected_camera_center(FOREST_FROM_FARM_SPAWN, _camera)
 	_check(center.distance_to(expected) < 4.0,
-		"camera respeita o limite oeste da floresta (centro=%s, esperado~%s)" % [center, expected])
+		"câmera respeita o limite oeste da floresta (centro=%s, esperado~%s)" % [center, expected])
 
 
 func _check_forest_collisions() -> void:
 	var tree := _find_isolated_prop(["TreeBig_", "Pine_", "Tree_"])
-	_check(tree != null, "arvore isolada encontrada para o teste de colisao")
+	_check(tree != null, "árvore isolada encontrada para o teste de colisão")
 	if tree != null:
-		await _check_blocked_by_prop(tree, "arvore da floresta")
+		await _check_blocked_by_prop(tree, "árvore da floresta")
 	var rock := _find_isolated_prop(["RockMossy_", "Rock_"])
-	_check(rock != null, "pedra isolada encontrada para o teste de colisao")
+	_check(rock != null, "pedra isolada encontrada para o teste de colisão")
 	if rock != null:
 		await _check_blocked_by_prop(rock, "pedra da floresta")
 
@@ -629,36 +632,36 @@ func _check_blocked_by_prop(prop: Node2D, label: String) -> void:
 	await _wait_physics(45)
 	var blocked_y := _player.global_position.y
 	await _wait_physics(30)
-	_check(blocked_y < approach.y - 3.0, "jogador caminhou ate encostar em %s" % label)
-	_check(_player.get_slide_collision_count() > 0, "movimento detectou colisao com %s" % label)
+	_check(blocked_y < approach.y - 3.0, "jogador caminhou até encostar em %s" % label)
+	_check(_player.get_slide_collision_count() > 0, "movimento detectou colisão com %s" % label)
 	_check(absf(_player.global_position.y - blocked_y) < 0.5, "jogador permanece bloqueado ao empurrar %s" % label)
 	_check(_player.global_position.y > prop.global_position.y - 1.0,
-		"jogador nao atravessa %s (player y=%.1f, obstaculo y=%.1f)" % [label, _player.global_position.y, prop.global_position.y])
+		"jogador não atravessa %s (player y=%.1f, obstáculo y=%.1f)" % [label, _player.global_position.y, prop.global_position.y])
 	Input.action_release("move_up")
 	await _wait_physics(15)
 
 
 func _check_forest_connectivity() -> void:
 	var reachable := _reachable_cells()
-	_check(reachable.has(FOREST_ENTRY_CELL), "celula de entrada da floresta e' alcancavel")
+	_check(reachable.has(FOREST_ENTRY_CELL), "célula de entrada da floresta é alcançável")
 	var targets := [Vector2i(34, 30), Vector2i(58, 15), Vector2i(64, 52), Vector2i(20, 48)]
-	var labels := ["clareira grande", "clareira media", "clareira pequena", "clareira escondida"]
+	var labels := ["clareira grande", "clareira média", "clareira pequena", "clareira escondida"]
 	for i in targets.size():
-		_check(reachable.has(targets[i]), "%s alcancavel a pe a partir da entrada (%s)" % [labels[i], targets[i]])
-	_check(reachable.has(Vector2i(4, 35)), "corredor em frente a porteira alcancavel a pe")
-	_check(reachable.size() > 800, "areas abertas exploraveis conectadas (%d celulas alcancaveis)" % reachable.size())
+		_check(reachable.has(targets[i]), "%s alcançável a pé a partir da entrada (%s)" % [labels[i], targets[i]])
+	_check(reachable.has(Vector2i(4, 35)), "corredor em frente a porteira alcançável a pé")
+	_check(reachable.size() > 800, "áreas abertas exploráveis conectadas (%d células alcançáveis)" % reachable.size())
 	var rim_reached := 0
 	for cell: Vector2i in reachable:
-		if FOREST_EDGE_EXIT.has_point(cell):
-			continue  # saida de borda para a fazenda (2026-12-20)
+		if FOREST_EDGE_EXIT.has_point(cell) or FOREST_BEACH_EXIT.has_point(cell):
+			continue  # saidas de borda: fazenda (2026-12-20) e praia (2026-12-22)
 		if cell.x == 0 or cell.y == 0 or cell.x == FOREST_SIZE.x - 1 or cell.y == FOREST_SIZE.y - 1:
 			rim_reached += 1
-	_check(rim_reached == 0, "muro da floresta impede alcancar a borda do mapa fora da saida (%d celulas da borda alcancadas)" % rim_reached)
+	_check(rim_reached == 0, "muro da floresta impede alcançar a borda do mapa fora da saída (%d células da borda alcançadas)" % rim_reached)
 	var exit_reached := 0
 	for cell: Vector2i in reachable:
 		if FOREST_EDGE_EXIT.has_point(cell) and cell.x == 0:
 			exit_reached += 1
-	_check(exit_reached > 0, "a saida da borda oeste e' alcancavel a pe")
+	_check(exit_reached > 0, "a saída da borda oeste é alcançável a pé")
 	# Trilha = celula sem grama, musgo nem folhas (metas do GrassOverlay).
 	var covered := {}
 	var overlay := _forest.get_node("GrassOverlay")
@@ -669,7 +672,7 @@ func _check_forest_connectivity() -> void:
 	for cell: Vector2i in reachable:
 		if not covered.has(cell):
 			dirt_reachable += 1
-	_check(dirt_reachable > 150, "caminhos de terra sao alcancaveis a pe (%d celulas de terra)" % dirt_reachable)
+	_check(dirt_reachable > 150, "caminhos de terra são alcançáveis a pé (%d células de terra)" % dirt_reachable)
 
 
 func _reachable_cells() -> Dictionary:
@@ -704,55 +707,55 @@ func _reachable_cells() -> Dictionary:
 
 func _check_transition_back_to_farm() -> void:
 	if _forest_gate == null:
-		_check(false, "porteira da floresta disponivel para o retorno")
+		_check(false, "porteira da floresta disponível para o retorno")
 		return
 	# Andar para a esquerda a partir da chegada: encosta na borda e volta.
 	await _walk_into(_forest_gate, FOREST_FROM_FARM_SPAWN - (_forest_gate as Node2D).global_position,
 		"move_left", &"farm")
 	_check(_regions.get_current_region_id() == &"farm",
-		"andar ate a borda oeste da floresta volta a fazenda (regiao atual: %s)" % _regions.get_current_region_id())
+		"andar até a borda oeste da floresta volta a fazenda (região atual: %s)" % _regions.get_current_region_id())
 	_check(_regions.get_current_spawn_id() == &"from_forest", "ponto de entrada usado no retorno: from_forest")
 	var farm_entities := _farm.get_node("Entities") as Node2D
 	_check(_player.get_parent() == farm_entities, "jogador reparentado de volta para Entities da fazenda (Y-sort)")
 	_check(_player.global_position.distance_to(FARM_FROM_FOREST_SPAWN) < 0.5,
-		"jogador posicionado proximo a saida da fazenda (%s)" % _player.global_position)
+		"jogador posicionado próximo a saída da fazenda (%s)" % _player.global_position)
 	_check(_animator.get_facing() == "up", "jogador olhando para dentro da fazenda no retorno")
-	_check(_farm.visible and _farm.process_mode == Node.PROCESS_MODE_INHERIT, "fazenda reativada (visivel e processando)")
+	_check(_farm.visible and _farm.process_mode == Node.PROCESS_MODE_INHERIT, "fazenda reativada (visível e processando)")
 	_check(not _forest.visible and _forest.process_mode == Node.PROCESS_MODE_DISABLED,
-		"floresta desativada e preservada em memoria")
+		"floresta desativada e preservada em memória")
 	var farm_tree := _farm.get_node_or_null("Entities/Tree_001") as CollisionObject2D
-	_check(farm_tree != null and farm_tree.collision_layer == 1, "colisoes da fazenda restauradas")
+	_check(farm_tree != null and farm_tree.collision_layer == 1, "colisões da fazenda restauradas")
 	var forest_tree := _forest.get_node_or_null("Entities/TreeBig_001") as CollisionObject2D
-	_check(forest_tree != null and forest_tree.collision_layer == 0, "colisoes da floresta desativadas no retorno")
+	_check(forest_tree != null and forest_tree.collision_layer == 0, "colisões da floresta desativadas no retorno")
 	_check(_camera.limit_left == 0 and _camera.limit_top == 0 and _camera.limit_right == 960 and _camera.limit_bottom == 672,
-		"limites da camera restaurados para a fazenda (L:%d T:%d R:%d B:%d)" % [_camera.limit_left, _camera.limit_top, _camera.limit_right, _camera.limit_bottom])
-	_check(_camera.is_current() and _camera.zoom == Vector2(2, 2), "camera ativa com zoom 2x de volta na fazenda")
+		"limites da câmera restaurados para a fazenda (L:%d T:%d R:%d B:%d)" % [_camera.limit_left, _camera.limit_top, _camera.limit_right, _camera.limit_bottom])
+	_check(_camera.is_current() and _camera.zoom == Vector2(2, 2), "câmera ativa com zoom 2x de volta na fazenda")
 	await _wait_physics(40)
 	var center := _camera.get_screen_center_position()
 	var expected := _expected_camera_center(_player.global_position, _camera)
 	_check(center.distance_to(expected) < 4.0,
-		"camera enquadrada na fazenda apos o retorno (centro=%s, esperado~%s)" % [center, expected])
+		"câmera enquadrada na fazenda após o retorno (centro=%s, esperado~%s)" % [center, expected])
 	# Limites do mapa da fazenda: camera para na borda leste.
 	await _place_player(_farm_gate.global_position + Vector2(0, -22), Vector2.DOWN)
 	await _wait_physics(50)
 	center = _camera.get_screen_center_position()
 	expected = _expected_camera_center(_player.global_position, _camera)
 	_check(center.distance_to(expected) < 4.0 and center.x <= 800.5,
-		"camera da fazenda respeita o limite leste (centro=%s)" % center)
+		"câmera da fazenda respeita o limite leste (centro=%s)" % center)
 
 
 func _check_persistence_after_roundtrip() -> void:
-	_check(_inventory.get_count(ItemData.CARROT) == 3, "inventario preservado apos ida e volta (3 cenouras)")
-	_check(_economy.get_coins() == 40, "dinheiro preservado apos ida e volta (40 moedas)")
+	_check(_inventory.get_count(ItemData.CARROT) == 3, "inventário preservado após ida e volta (3 cenouras)")
+	_check(_economy.get_coins() == 40, "dinheiro preservado após ida e volta (40 moedas)")
 	var hud := _ui.get_node_or_null("HUD") as Control
 	_check(hud != null and hud.get_displayed_coins() == "40", "HUD mostra o saldo preservado (40 moedas)")
 	_check(_persist_plot != null and is_instance_valid(_persist_plot), "lote maduro continua sendo a mesma instancia")
 	if _persist_plot != null:
-		_check(_persist_plot.state == Plot.State.MATURE, "plantacao madura preservada (estado MATURE)")
+		_check(_persist_plot.state == Plot.State.MATURE, "plantação madura preservada (estado MATURE)")
 		var crop := _persist_plot.get_node_or_null("Crop") as Sprite2D
 		_check(crop != null and crop.visible
 			and crop.frame == CropData.stage_frame(CropData.CARROT, CropData.Stage.MATURE),
-			"visual da plantacao madura preservado")
+			"visual da plantação madura preservado")
 	if _persist_plot2 != null:
 		_check(_persist_plot2.state == Plot.State.PLANTED and _persist_plot2.watered,
 			"segundo lote preservado (plantado e regado)")
@@ -766,24 +769,24 @@ func _check_farming_after_return() -> void:
 	var carrots_before: int = _inventory.get_count(ItemData.CARROT)
 	await _place_player(_persist_plot.global_position + Vector2(14, 0), Vector2.LEFT)
 	await _wait_physics(3)
-	_check(_farm_field.get_target_plot() == _persist_plot, "canteiro volta a selecionar o lote apos o retorno")
+	_check(_farm_field.get_target_plot() == _persist_plot, "canteiro volta a selecionar o lote após o retorno")
 	await _press_interact()
 	await _wait_physics(3)
-	_check(_persist_plot.state == Plot.State.PREPARED, "colheita funciona apos voltar da floresta (lote preparado)")
+	_check(_persist_plot.state == Plot.State.PREPARED, "colheita funciona após voltar da floresta (lote preparado)")
 	_check(_inventory.get_count(ItemData.CARROT) == carrots_before + 1,
-		"colheita apos o retorno entrega o item ao inventario (+1 cenoura)")
+		"colheita após o retorno entrega o item ao inventário (+1 cenoura)")
 
 
 func _check_sellbox_after_return() -> void:
 	var sell_box := _farm.get_node_or_null("Entities/SellBox")
 	if sell_box == null:
-		_check(false, "caixa de vendas disponivel apos o retorno")
+		_check(false, "caixa de vendas disponível após o retorno")
 		return
 	await _place_player((sell_box as Node2D).global_position + Vector2(-14, 2), Vector2.RIGHT)
 	await _wait_physics(3)
 	await _press_interact()
 	await _wait_physics(2)
-	_check(_ui.is_sell_panel_open(), "caixa de vendas ainda abre o painel de venda apos o retorno")
+	_check(_ui.is_sell_panel_open(), "caixa de vendas ainda abre o painel de venda após o retorno")
 	# Fecha o painel com Esc para nao interferir nos proximos testes.
 	var cancel := InputEventKey.new()
 	cancel.keycode = KEY_ESCAPE
@@ -803,7 +806,7 @@ func _check_sellbox_after_return() -> void:
 	# processamento, e o evento ficava no buffer (falhas intermitentes).
 	Input.flush_buffered_events()
 	await _wait_physics(2)
-	_check(not _ui.is_sell_panel_open(), "painel de venda fecha com Esc apos o retorno")
+	_check(not _ui.is_sell_panel_open(), "painel de venda fecha com Esc após o retorno")
 
 
 func _check_second_roundtrip() -> void:
@@ -814,7 +817,7 @@ func _check_second_roundtrip() -> void:
 	await _walk_into(_farm_gate, Vector2(0, -36), "move_down", &"forest")
 	_check(_regions.get_current_region_id() == &"forest", "segunda entrada na floresta funciona")
 	_check(_regions.get_current_instance() == _forest_before_second_trip,
-		"cena da floresta reaproveitada (sem recarregar a regiao)")
+		"cena da floresta reaproveitada (sem recarregar a região)")
 	_check(_player.global_position.distance_to(FOREST_FROM_FARM_SPAWN) < 0.5,
 		"jogador reposicionado no spawn da floresta na segunda entrada")
 	_check(_player.get_parent() == _forest.get_node("Entities"),
@@ -826,7 +829,7 @@ func _check_second_roundtrip() -> void:
 		and _player.global_position.distance_to(FARM_FROM_FOREST_SPAWN) < 0.5,
 		"segundo retorno para a fazenda funciona")
 	_check(_persist_plot != null and _persist_plot.state == Plot.State.PREPARED,
-		"estado da fazenda preservado entre visitas (lote preparado apos colheita)")
+		"estado da fazenda preservado entre visitas (lote preparado após colheita)")
 
 
 func _check_encounters() -> void:
@@ -837,12 +840,12 @@ func _check_encounters() -> void:
 	var farm_enc: EncounterConfig = farm_data.encounters
 	var forest_enc: EncounterConfig = forest_data.encounters
 	_check(farm_enc != null and forest_enc != null,
-		"cada regiao possui configuracao de encontros (arquitetura preparada)")
+		"cada região possui configuração de encontros (arquitetura preparada)")
 	if farm_enc == null or forest_enc == null:
 		return
-	_check(farm_enc != forest_enc, "configuracoes de encontros independentes entre fazenda e floresta")
+	_check(farm_enc != forest_enc, "configurações de encontros independentes entre fazenda e floresta")
 	_check(farm_enc.region_id == &"farm" and forest_enc.region_id == &"forest",
-		"configuracao de encontros vinculada ao id da regiao")
+		"configuração de encontros vinculada ao id da região")
 	# Etapa 5: a fazenda continua sem criaturas; a floresta ganhou listas de
 	# dia e noite (somente dados: o capim alto da Etapa 7 usa essas listas).
 	_check(farm_enc.is_empty() and farm_enc.entry_count() == 0,
@@ -865,7 +868,7 @@ func _check_encounters() -> void:
 			var monster_id: StringName = entry.get("monster_id", &"")
 			if not MonsterCatalog.has_monster(monster_id) or int(entry.get("weight", 0)) <= 0:
 				all_valid = false
-	_check(all_valid, "ids das listas existem no catalogo e pesos sao positivos")
+	_check(all_valid, "ids das listas existem no catálogo e pesos são positivos")
 	_check(forest_enc.total_weight(false) == 100 and forest_enc.total_weight(true) == 100,
 		"pesos de dia/noite somam 100 na floresta")
 	var copy_entries: Array[Dictionary] = forest_enc.get_entries(false)
@@ -873,7 +876,7 @@ func _check_encounters() -> void:
 	_check(forest_enc.get_monster_ids(false).size() == 3,
 		"get_entries devolve copia (lista original preservada)")
 	_check(_count_encounter_nodes(_farm) == 0 and _count_encounter_nodes(_forest) == 0,
-		"nenhum encontro/combate instanciado nas regioes (somente dados nesta etapa)")
+		"nenhum encontro/combate instanciado nas regiões (somente dados nesta etapa)")
 	var world_sprites := _count_monster_world_sprites(_farm) + _count_monster_world_sprites(_forest)
 	_check(world_sprites == 0, "sprites de monstros ausentes do mundo (sem spawns nesta etapa)")
 
@@ -911,10 +914,10 @@ func _count_monster_world_sprites(region: Node2D) -> int:
 
 func _check_manager_api() -> void:
 	var before := _regions.get_current_region_id()
-	_check(_regions.change_region(&"nao_existe") == false, "troca para regiao inexistente e' recusada")
-	_check(_regions.get_current_region_id() == before, "regiao atual mantida apos pedido invalido")
+	_check(_regions.change_region(&"nao_existe") == false, "troca para região inexistente é recusada")
+	_check(_regions.get_current_region_id() == before, "região atual mantida após pedido inválido")
 	_check(_regions.change_region(&"forest", &"spawn_invalido") == true, "troca direta pelo RegionManager funciona")
-	_check(_regions.get_current_spawn_id() == &"default", "spawn desconhecido cai no ponto 'default' da regiao")
+	_check(_regions.get_current_spawn_id() == &"default", "spawn desconhecido cai no ponto 'default' da região")
 	_check(_player.global_position.distance_to(FOREST_FROM_FARM_SPAWN) < 0.5,
 		"jogador posicionado no spawn default da floresta")
 	_check(_regions.change_region(&"farm", &"default") == true, "retorno para a fazenda pelo RegionManager")
@@ -923,9 +926,9 @@ func _check_manager_api() -> void:
 		"jogador reposicionado no ponto inicial da fazenda (%s)" % _player.global_position)
 	_check(_player.get_parent() == _farm.get_node("Entities"), "jogador de volta ao Y-sort da fazenda")
 	_check(_camera.limit_right == 960 and _camera.limit_bottom == 672,
-		"limites da camera da fazenda aplicados novamente")
+		"limites da câmera da fazenda aplicados novamente")
 	await _wait_physics(30)
 	var center := _camera.get_screen_center_position()
 	var expected := _expected_camera_center(_player.global_position, _camera)
 	_check(center.distance_to(expected) < 4.0,
-		"camera enquadrada no ponto inicial da fazenda (centro=%s, esperado~%s)" % [center, expected])
+		"câmera enquadrada no ponto inicial da fazenda (centro=%s, esperado~%s)" % [center, expected])

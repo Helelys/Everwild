@@ -53,10 +53,10 @@ func _refresh_hub() -> void:
 	var player_text: String = "Monstro do jogador: nenhum"
 	if player_monster != null:
 		player_text = "Monstro do jogador: %s (%s)" % [player_monster.display_name, player_monster.get_element_name()]
-	var opponent_text: String = "Adversario: indefinido"
+	var opponent_text: String = "Adversário: indefinido"
 	if opponent_monster != null:
-		opponent_text = "Adversario: %s (%s)" % [opponent_monster.display_name, opponent_monster.get_element_name()]
-	_info_label.text = "%s\n%s\nA batalha le o monstro do jogador em GameState." % [player_text, opponent_text]
+		opponent_text = "Adversário: %s (%s)" % [opponent_monster.display_name, opponent_monster.get_element_name()]
+	_info_label.text = "%s\n%s\nA batalha lê o monstro do jogador em GameState." % [player_text, opponent_text]
 
 
 func _on_start_pressed() -> void:
@@ -65,7 +65,7 @@ func _on_start_pressed() -> void:
 	_ensure_test_selection()
 	var packed: PackedScene = load(BATTLE_SCENE_PATH) as PackedScene
 	if packed == null:
-		push_error("BattleTest: cena de batalha nao encontrada.")
+		push_error("BattleTest: cena de batalha não encontrada.")
 		return
 	_battle = packed.instantiate() as Control
 	if _battle == null:

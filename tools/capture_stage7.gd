@@ -34,7 +34,7 @@ func _run() -> void:
 	GameState.clear_selection()
 	GameState.clear_souls()
 	GameState.reset_progress()
-	print("=== Capturas da Etapa 7 (catalogo, capim alto, almas e recompensas) ===")
+	print("=== Capturas da Etapa 7 (catálogo, capim alto, almas e recompensas) ===")
 	await _capture_catalog()
 	await _capture_forest()
 	await _capture_main_flow()
@@ -48,7 +48,7 @@ func _finish() -> void:
 	GameState.clear_souls()
 	GameState.reset_progress()
 	GameState.clear_selection()
-	print("Capturas da Etapa 7 concluidas em ", OUTPUT_DIR)
+	print("Capturas da Etapa 7 concluídas em ", OUTPUT_DIR)
 	quit(0)
 
 
@@ -96,7 +96,7 @@ func _capture_catalog() -> void:
 	bg.color = Color("14201a")
 	bg.size = Vector2(640, 360)
 	board.add_child(bg)
-	board.add_child(_make_label("Catalogo da Etapa 7 - 14 criaturas (5 com dois elementos)",
+	board.add_child(_make_label("Catálogo da Etapa 7 - 14 criaturas (5 com dois elementos)",
 		12, Color("e8f5d0"), Vector2(12, 8)))
 	var grid := GridContainer.new()
 	grid.columns = 7
@@ -109,11 +109,11 @@ func _capture_catalog() -> void:
 			dual_count += 1
 		grid.add_child(_make_monster_card(monster))
 	board.add_child(grid)
-	board.add_child(_make_label("Rubi com alma: chance base no nivel 1 (+5% por nivel, maximo 95%)",
+	board.add_child(_make_label("Rubi com alma: chance base no nível 1 (+5% por nível, máximo 95%)",
 		9, Color("9fc2a6"), Vector2(12, 340)))
 	root.add_child(board)
 	await _wait_frames(3)
-	print("Catalogo: %d criaturas | %d com dois elementos" % [
+	print("Catálogo: %d criaturas | %d com dois elementos" % [
 		MonsterCatalog.get_all().size(), dual_count])
 	await _capture("stage7_01_catalog_14_creatures.png")
 	board.queue_free()
@@ -162,7 +162,7 @@ func _capture_forest() -> void:
 	forest.add_child(camera)
 	camera.make_current()
 	await _wait_frames(4)
-	print("Floresta: camera no capim alto em ", _patch_center())
+	print("Floresta: câmera no capim alto em ", _patch_center())
 	await _capture("stage7_02_forest_high_grass.png")
 	forest.queue_free()
 	await _wait_frames(3)
@@ -211,7 +211,7 @@ func _capture_wild_battle() -> void:
 	var battle: Control = await _wait_for_wild_battle(400)
 	Input.action_release("move_right")
 	if battle == null:
-		push_error("Capim alto nao abriu a batalha selvagem")
+		push_error("Capim alto não abriu a batalha selvagem")
 		return
 	battle.set_action_delay(0.45)
 	var manager: BattleManager = battle.get_manager()
@@ -249,7 +249,7 @@ func _capture_wild_battle() -> void:
 	await _capture("stage7_06_wild_battle_victory.png")
 	return_button.pressed.emit()
 	await _wait_frames(4)
-	print("Depois da vitoria: HUD=", _hud.get_displayed_souls(), " | aviso=",
+	print("Depois da vitória: HUD=", _hud.get_displayed_souls(), " | aviso=",
 		_hud.get_notice_text(), " | XP=", GameState.get_player_xp())
 	await _capture("stage7_07_hud_soul_reward.png")
 	_ui.open_soul_panel()
@@ -260,7 +260,7 @@ func _capture_wild_battle() -> void:
 	for id: StringName in DEMO_SOUL_IDS:
 		GameState.get_soul_inventory().add_soul(id)
 	await _wait_frames(3)
-	print("Bau cheio de exemplo: HUD=", _hud.get_displayed_souls(), " | espacos=",
+	print("Baú cheio de exemplo: HUD=", _hud.get_displayed_souls(), " | espacos=",
 		_panel.get_slot_names())
 	await _capture("stage7_09_soul_panel_full.png")
 	_ui.close_soul_panel()

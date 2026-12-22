@@ -27,8 +27,8 @@ func _run() -> void:
 	_player = _regions.get_player() as Player
 	_ui = _main.get_node("GameUI")
 	_selection = _ui.get_monster_selection()
-	print("Selecao aberta: ", _selection.is_open(), " | jogador livre: ", _player.is_control_enabled(),
-		" | opcoes: ", _selection.get_option_ids())
+	print("Seleção aberta: ", _selection.is_open(), " | jogador livre: ", _player.is_control_enabled(),
+		" | opções: ", _selection.get_option_ids())
 
 	# 1) Tela de selecao recem-aberta (Varkhan destacado).
 	await _capture("stage5_01_selection_initial.png")
@@ -48,8 +48,8 @@ func _run() -> void:
 	# 4) Confirma e volta para o mundo, com o jogador liberado.
 	_selection.confirm_selection()
 	await _wait_frames(30)
-	print("Apos confirmar: escolhido=", GameState.get_selected_monster_id(),
-		" | selecao aberta: ", _selection.is_open(),
+	print("Após confirmar: escolhido=", GameState.get_selected_monster_id(),
+		" | seleção aberta: ", _selection.is_open(),
 		" | jogador livre: ", _player.is_control_enabled(),
 		" | regiao=", _regions.get_current_region_id())
 	await _capture("stage5_04_after_confirm_farm.png")
@@ -59,7 +59,7 @@ func _run() -> void:
 	await _wait_frames(45)
 	print("Floresta: regiao=", _regions.get_current_region_id(),
 		" | escolhido=", GameState.get_selected_monster_id(),
-		" | selecao aberta: ", _selection.is_open())
+		" | seleção aberta: ", _selection.is_open())
 	await _capture("stage5_05_forest_after_confirm.png")
 	quit(0)
 

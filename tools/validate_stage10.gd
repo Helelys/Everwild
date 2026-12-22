@@ -29,7 +29,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	print("=== Validacao da Etapa 10 (mochila e monstros) ===")
+	print("=== Validação da Etapa 10 (mochila e monstros) ===")
 	_check_inventory_slots()
 	await _check_inventory_panel()
 	await _check_soul_panel()
@@ -52,7 +52,7 @@ func _check(condition: bool, description: String) -> void:
 func _check_inventory_slots() -> void:
 	var bag := Inventory.new()
 	_check(bag.capacity == 30 and Inventory.MAX_STACK == 99 and bag.get_used_slots() == 0,
-		"mochila nova: 30 espacos vazios, pilha maxima 99")
+		"mochila nova: 30 espacos vazios, pilha máxima 99")
 	_check(bag.add_item(ItemData.CARROT, OVERFLOW_AMOUNT) == OVERFLOW_AMOUNT,
 		"adiciona %d cenouras de uma vez" % OVERFLOW_AMOUNT)
 	var first = bag.get_slot(0)
@@ -62,25 +62,25 @@ func _check_inventory_slots() -> void:
 		"pilha enche em 99 e o resto vai para o espaco seguinte")
 	_check(bag.get_count(ItemData.CARROT) == OVERFLOW_AMOUNT and bag.get_items().size() == 1
 		and int(bag.get_items()[0]["count"]) == OVERFLOW_AMOUNT,
-		"total por item soma as pilhas (venda e bau usam o total)")
+		"total por item soma as pilhas (venda e baú usam o total)")
 	_check(bag.add_item(ItemData.CARROT, 5) == 5 and int(bag.get_slot(1)["count"]) == OVERFLOW_AMOUNT - 99 + 5
 		and bag.get_used_slots() == 2,
 		"novos itens completam a pilha incompleta antes de abrir espaco")
 	_check(bag.remove_item(ItemData.CARROT, 30) and int(bag.get_slot(0)["count"]) == 95
 		and bag.get_slot(1) == null and bag.get_used_slots() == 1,
-		"remocao tira das ultimas pilhas e libera o espaco vazio")
+		"remoção tira das últimas pilhas e libera o espaco vazio")
 	_check(not bag.remove_item(ItemData.CARROT, 1000) and bag.get_count(ItemData.CARROT) == 95,
-		"remover mais do que existe nao altera nada")
+		"remover mais do que existe não altera nada")
 	bag.clear()
 	_check(bag.get_used_slots() == 0 and bag.get_total_items() == 0, "clear esvazia todos os espacos")
 	var full_amount: int = 30 * 99
 	_check(bag.add_item(ItemData.CARROT, full_amount + 10) == full_amount and bag.is_full()
 		and bag.space_for(ItemData.CARROT) == 0,
-		"mochila cheia: entram so' 30 x 99 itens e sobra espaco 0")
+		"mochila cheia: entram só 30 x 99 itens e sobra espaco 0")
 	_check(bag.add_item(ItemData.CARROT, 1) == 0, "mochila cheia recusa mais itens (devolve 0)")
 	bag.remove_item(ItemData.CARROT, 50)
 	_check(bag.space_for(ItemData.CARROT) == 50, "space_for conta o que cabe nas pilhas incompletas")
-	_check(bag.add_item(&"pedra_inexistente", 1) == 0, "item fora do catalogo nao entra")
+	_check(bag.add_item(&"pedra_inexistente", 1) == 0, "item fora do catálogo não entra")
 	bag.free()
 
 
@@ -111,7 +111,7 @@ func _check_inventory_panel() -> void:
 	bag.remove_item(ItemData.CARROT, OVERFLOW_AMOUNT - 1)
 	await process_frame
 	_check(count_1.text.is_empty() and int(panel.call("get_displayed_count", ItemData.CARROT)) == 1,
-		"pilha de 1 nao mostra numero (como no Stardew)")
+		"pilha de 1 não mostra número (como no Stardew)")
 	panel.call("set_summary", 4, 250, "2/5")
 	_check((panel.get_node("Frame/DayLabel") as Label).text == "Dia 4"
 		and (panel.get_node("Frame/CoinsLabel") as Label).text == "250 moedas"
@@ -119,13 +119,13 @@ func _check_inventory_panel() -> void:
 		"resumo mostra dia, moedas e monstros capturados")
 	_check(panel.get_node_or_null("Frame/Tab_bag") != null and panel.get_node_or_null("Frame/Tab_monsters") != null
 		and panel.get_node_or_null("Frame/CloseButton") != null,
-		"abas Mochila e Monstros e botao de fechar presentes")
+		"abas Mochila e Monstros e botão de fechar presentes")
 	var asked: Array[StringName] = []
 	panel.connect(&"tab_requested", func(tab: StringName) -> void: asked.append(tab))
 	(panel.get_node("Frame/Tab_monsters") as Button).pressed.emit()
 	_check(asked == [&"monsters"], "aba Monstros pede a troca de tela")
 	(panel.get_node("Frame/CloseButton") as Button).pressed.emit()
-	_check(not panel.call("is_open"), "botao X fecha a mochila")
+	_check(not panel.call("is_open"), "botão X fecha a mochila")
 	panel.queue_free()
 	bag.queue_free()
 	await process_frame

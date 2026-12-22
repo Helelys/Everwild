@@ -125,7 +125,7 @@ func store_seeds() -> int:
 		return 0
 	var amount := _inventory.get_count(ItemData.CARROT_SEEDS)
 	if amount <= 0:
-		_message.text = "Nao ha' sementes na mochila."
+		_message.text = "Não há sementes na mochila."
 		return 0
 	_inventory.remove_item(ItemData.CARROT_SEEDS, amount)
 	_totem.add_seeds(amount)
@@ -153,7 +153,7 @@ func take_harvest() -> int:
 		return 0
 	var amount := _totem.take_harvest()
 	if amount <= 0:
-		_message.text = "Ainda nao ha' colheita."
+		_message.text = "Ainda não há colheita."
 		return 0
 	var added := _inventory.add_item(_totem.get_harvest_item(), amount)
 	_totem.restore_harvest(amount - added)
@@ -197,7 +197,7 @@ func _build() -> void:
 	close_button.focus_mode = Control.FOCUS_NONE
 	close_button.pressed.connect(close)
 	_frame.add_child(close_button)
-	var title := BackpackUi.ink_label("Title", "Totem de plantacao", UiTheme.FONT_SIZE_TITLE)
+	var title := BackpackUi.ink_label("Title", "Totem de plantação", UiTheme.FONT_SIZE_TITLE)
 	title.position = Vector2(12, 8)
 	title.size = Vector2(200, 12)
 	_frame.add_child(title)

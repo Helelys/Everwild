@@ -22,11 +22,11 @@ const CELLS := {KIND_CHEST: Vector2i(1, 1), KIND_WORKBENCH: Vector2i(2, 1), KIND
 const FRAMES := {KIND_CHEST: 2, KIND_WORKBENCH: 1, KIND_SAPLING: 3}
 
 const NAMES := {
-	&"chest_wood": "Bau de madeira", &"chest_stone": "Bau de pedra", &"chest_copper": "Bau de cobre",
-	&"chest_emerald": "Bau de esmeralda", &"chest_obsidian": "Bau de obsidiana",
+	&"chest_wood": "Baú de madeira", &"chest_stone": "Baú de pedra", &"chest_copper": "Baú de cobre",
+	&"chest_emerald": "Baú de esmeralda", &"chest_obsidian": "Baú de obsidiana",
 	&"workbench_wood": "Bancada de trabalho", &"workbench_stone": "Bancada de pedra",
 	&"workbench_copper": "Bancada de cobre", &"workbench_emerald": "Bancada de esmeralda",
-	&"workbench_obsidian": "Bancada de obsidiana", TREE_SEED: "Semente de arvore",
+	&"workbench_obsidian": "Bancada de obsidiana", TREE_SEED: "Semente de árvore",
 }
 
 

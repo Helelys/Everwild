@@ -23,7 +23,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	print("=== Validacao da Etapa 18 (cortar arvores e quebrar pedras) ===")
+	print("=== Validação da Etapa 18 (cortar árvores e quebrar pedras) ===")
 	_check_static()
 	GameState.clear_selection()
 	GameState.clear_souls()
@@ -79,10 +79,10 @@ func _finish() -> void:
 func _check_static() -> void:
 	print("--- Regras ---")
 	_check(CONFIG.tree_hits == 4 and CONFIG.small_rock_hits == 1 and CONFIG.medium_rock_hits == 3 and CONFIG.energy_per_hit == 2,
-		"arvore 4 golpes, pedra pequena 1, media 3, 2 de energia por golpe (gathering.tres)")
+		"árvore 4 golpes, pedra pequena 1, média 3, 2 de energia por golpe (gathering.tres)")
 	_check(CONFIG.wood_min == 3 and CONFIG.wood_max == 5 and CONFIG.small_rock_stone == 1 and CONFIG.medium_rock_stone == 3,
-		"madeira 3-5, pedra 1 (pequena) ou 3 (media)")
-	_check(InputMap.has_action(&"use_tool"), "acao use_tool no Input Map")
+		"madeira 3-5, pedra 1 (pequena) ou 3 (média)")
+	_check(InputMap.has_action(&"use_tool"), "ação use_tool no Input Map")
 	var has_f := false
 	for ev in InputMap.action_get_events(&"use_tool"):
 		if ev is InputEventKey and (ev as InputEventKey).physical_keycode == KEY_F:
@@ -90,18 +90,18 @@ func _check_static() -> void:
 	_check(has_f, "use_tool na tecla F")
 	_check(ItemData.has_item(ItemData.WOOD) and ItemData.has_item(ItemData.STONE)
 		and ResourceLoader.exists(ItemData.icon_path(ItemData.WOOD))
-		and ResourceLoader.exists(ItemData.icon_path(ItemData.STONE)), "itens Madeira e Pedra com icones")
+		and ResourceLoader.exists(ItemData.icon_path(ItemData.STONE)), "itens Madeira e Pedra com ícones")
 	var tree := (load("res://scenes/world/props/tree.tscn") as PackedScene).instantiate()
 	var rock := (load("res://scenes/world/props/rock.tscn") as PackedScene).instantiate()
 	var bush := (load("res://scenes/world/props/bush.tscn") as PackedScene).instantiate()
 	_check(Gathering.kind_of(tree) == Gathering.KIND_WOOD and Gathering.kind_of(rock) == Gathering.KIND_STONE
-		and Gathering.kind_of(bush) == &"", "arvore da madeira, pedra da pedra, arbusto nada")
+		and Gathering.kind_of(bush) == &"", "árvore da madeira, pedra da pedra, arbusto nada")
 	(rock as WorldRock).row = 3
 	var broken: Array[bool] = []
 	for i in 3:
 		broken.append(bool(Gathering.hit(rock, CONFIG)["broken"]))
 	_check(broken == [false, false, true] and Gathering.kind_of(rock) == &"",
-		"pedra media quebra no terceiro golpe e deixa de ser alvo")
+		"pedra média quebra no terceiro golpe e deixa de ser alvo")
 	for n in [tree, rock, bush]:
 		n.free()
 
@@ -113,7 +113,7 @@ func _check_farm_stones() -> void:
 	for child in farm.get_node(RegionBase.ENTITIES_NODE).get_children():
 		if String(child.name).begins_with("Stone_") and Gathering.kind_of(child) == Gathering.KIND_STONE:
 			stones += 1
-	_check(stones >= 20, "pedras quebraveis espalhadas na fazenda (%d)" % stones)
+	_check(stones >= 20, "pedras quebráveis espalhadas na fazenda (%d)" % stones)
 
 
 ## Coloca o jogador logo abaixo de `target`, olhando para cima.
@@ -159,7 +159,7 @@ func _break(target: Node2D, item_id: StringName) -> Dictionary:
 	_equip(ItemData.AXE if item_id == ItemData.WOOD else ItemData.PICKAXE)
 	await _stand_below(target)
 	var found: Node2D = _main.call("get_gather_target")
-	_check(found == target, "o alvo a frente do jogador e' %s" % target.name)
+	_check(found == target, "o alvo a frente do jogador é %s" % target.name)
 	var swings := 0
 	var energy_before := _energy.get_energy()
 	var drops_before := get_nodes_in_group(ItemDrop.GROUP).size()
@@ -179,10 +179,10 @@ func _break(target: Node2D, item_id: StringName) -> Dictionary:
 
 
 func _check_tree() -> void:
-	print("--- Arvore ---")
+	print("--- Árvore ---")
 	var tree := _find(Gathering.KIND_WOOD, "Tree_")
 	if tree == null:
-		_check(false, "arvore na fazenda")
+		_check(false, "árvore na fazenda")
 		return
 	# Ferramenta errada: aviso e nada gasto.
 	await _stand_below(tree)
@@ -190,20 +190,20 @@ func _check_tree() -> void:
 	var energy_before := _energy.get_energy()
 	var wrong: Dictionary = _main.call("use_tool")
 	_check(not wrong["performed"] and String(wrong["message"]).contains("machado") and not _player.is_swinging(),
-		"picareta na arvore: aviso \"%s\" e nenhum golpe" % wrong["message"])
-	_check(_energy.get_energy() == energy_before and Gathering.hits_taken(tree) == 0, "ferramenta errada nao gasta energia")
+		"picareta na árvore: aviso \"%s\" e nenhum golpe" % wrong["message"])
+	_check(_energy.get_energy() == energy_before and Gathering.hits_taken(tree) == 0, "ferramenta errada não gasta energia")
 	var r: Dictionary = await _break(tree, ItemData.WOOD)
-	_check(r["swings"] == CONFIG.tree_hits, "arvore derrubada em %d golpes" % r["swings"])
+	_check(r["swings"] == CONFIG.tree_hits, "árvore derrubada em %d golpes" % r["swings"])
 	_check(r["tool_ok"], "golpe com o machadinho")
 	_check(r["energy_used"] == CONFIG.tree_hits * CONFIG.energy_per_hit, "gastou %d de energia" % r["energy_used"])
 	# Alem da madeira, cada arvore deixa a semente para replantar.
 	var wood: int = int(r["drops"]) - CONFIG.seeds_per_tree
-	_check(wood >= CONFIG.wood_min and wood <= CONFIG.wood_max, "caiu %d madeira no chao" % wood)
+	_check(wood >= CONFIG.wood_min and wood <= CONFIG.wood_max, "caiu %d madeira no chão" % wood)
 	await _wait_seconds(0.4)
-	_check(not is_instance_valid(tree), "a arvore some (nao renasce)")
+	_check(not is_instance_valid(tree), "a árvore some (não renasce)")
 	await _wait_seconds(1.6)
 	var got := _inventory.get_count(ItemData.WOOD) - int(r["count_before"])
-	_check(_inventory.get_count(&"tree_seed") == CONFIG.seeds_per_tree, "a arvore deixou 1 semente")
+	_check(_inventory.get_count(&"tree_seed") == CONFIG.seeds_per_tree, "a árvore deixou 1 semente")
 	_check(got == wood, "a madeira foi atraida para a mochila (%d)" % got)
 
 
@@ -222,7 +222,7 @@ func _check_stone() -> void:
 	_check(r["swings"] == CONFIG.medium_rock_hits, "pedra quebrada em %d golpes" % r["swings"])
 	_check(r["tool_ok"], "golpe com a picareta")
 	_check(r["energy_used"] == CONFIG.medium_rock_hits * CONFIG.energy_per_hit, "gastou %d de energia" % r["energy_used"])
-	_check(r["drops"] == CONFIG.medium_rock_stone, "caiu %d pedra no chao" % r["drops"])
+	_check(r["drops"] == CONFIG.medium_rock_stone, "caiu %d pedra no chão" % r["drops"])
 	await _wait_seconds(2.0)
 	var got := _inventory.get_count(ItemData.STONE) - int(r["count_before"])
 	_check(got == r["drops"], "a pedra foi atraida para a mochila (%d)" % got)
@@ -234,18 +234,18 @@ func _check_hold() -> void:
 	_energy.refill()
 	var tree := _find(Gathering.KIND_WOOD, "Tree_")
 	if tree == null:
-		_check(false, "outra arvore na fazenda")
+		_check(false, "outra árvore na fazenda")
 		return
 	_equip(ItemData.AXE)
 	await _stand_below(tree)
-	_check(_main.call("get_gather_target") == tree, "o alvo e' %s" % tree.name)
+	_check(_main.call("get_gather_target") == tree, "o alvo é %s" % tree.name)
 	var energy_before := _energy.get_energy()
 	_press_tool(true)
 	var waited := 0.0
 	while is_instance_valid(tree) and Gathering.kind_of(tree) != &"" and waited < 4.0:
 		await _wait_seconds(0.1)
 		waited += 0.1
-	_check(Gathering.kind_of(tree) == &"", "segurando F a arvore cai sozinha (%.1f s)" % waited)
+	_check(Gathering.kind_of(tree) == &"", "segurando F a árvore cai sozinha (%.1f s)" % waited)
 	_check(waited <= CONFIG.swing_duration * CONFIG.tree_hits + 0.6,
 		"golpes emendados, sem pausa entre eles (%.1f s para %d golpes)" % [waited, CONFIG.tree_hits])
 	_check(energy_before - _energy.get_energy() >= CONFIG.tree_hits * CONFIG.energy_per_hit,
@@ -255,7 +255,7 @@ func _check_hold() -> void:
 	var after_release := _energy.get_energy()
 	await _wait_seconds(CONFIG.swing_duration * 2.0)
 	_check(not _main.call("is_tool_held") and not _player.is_swinging(), "soltando F os golpes param")
-	_check(_energy.get_energy() == after_release, "parado, nao gasta mais energia")
+	_check(_energy.get_energy() == after_release, "parado, não gasta mais energia")
 	# Sem energia, segurar F para de tentar (aviso uma vez so').
 	var stone := _find(Gathering.KIND_STONE, "Stone_", 3)
 	if stone != null:
@@ -265,7 +265,7 @@ func _check_hold() -> void:
 		_press_tool(true)
 		await _wait_seconds(CONFIG.swing_duration * 3.0)
 		_check(_energy.get_energy() == 1 and not _main.call("is_tool_held"),
-			"segurando F sem energia: golpeia o que da' e para")
+			"segurando F sem energia: golpeia o que dá e para")
 		_press_tool(false)
 	_energy.refill()
 	await _wait_seconds(2.0)
@@ -290,18 +290,18 @@ func _check_tired() -> void:
 	_energy.set_energy(1)
 	var hits_before := Gathering.hits_taken(stone)
 	var result: Dictionary = _main.call("use_tool")
-	_check(not result["performed"] and String(result["message"]).contains("cansado"), "sem energia nao golpeia")
+	_check(not result["performed"] and String(result["message"]).contains("cansado"), "sem energia não golpeia")
 	await _wait_seconds(CONFIG.swing_duration + 0.05)
-	_check(Gathering.hits_taken(stone) == hits_before and _energy.get_energy() == 1, "a pedra nao leva golpe e a energia nao muda")
+	_check(Gathering.hits_taken(stone) == hits_before and _energy.get_energy() == 1, "a pedra não leva golpe e a energia não muda")
 	_energy.refill()
 	# Clareira do ponto inicial (21..29 x 17..24): nada para golpear.
 	_player.global_position = Vector2(25 * 16 + 8, 19 * 16 + 8)
 	await _wait_physics(3)
-	_check(_main.call("get_gather_target") == null, "na clareira nao ha' alvo")
+	_check(_main.call("get_gather_target") == null, "na clareira não há alvo")
 	var before := _energy.get_energy()
 	_main.call("use_tool")
 	await _wait_seconds(CONFIG.swing_duration + 0.05)
-	_check(_energy.get_energy() == before, "golpe no ar nao gasta energia")
+	_check(_energy.get_energy() == before, "golpe no ar não gasta energia")
 
 
 func _check_outside_farm() -> void:
@@ -316,4 +316,4 @@ func _check_outside_farm() -> void:
 			break
 	if tree != null:
 		await _stand_below(tree)
-	_check(_main.call("get_gather_target") == null, "na floresta as arvores nao podem ser cortadas")
+	_check(_main.call("get_gather_target") == null, "na floresta as árvores não podem ser cortadas")

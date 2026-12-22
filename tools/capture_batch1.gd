@@ -55,7 +55,7 @@ func _run() -> void:
 		await _capture_player_states(entry)
 		await _capture_enemy_side(entry)
 	_save_panels()
-	print("Capturas do Lote 1 concluidas.")
+	print("Capturas do Lote 1 concluídas.")
 	quit(0)
 
 
@@ -138,7 +138,7 @@ func _capture_enemy_side(entry: Dictionary) -> void:
 	var enemy_defeat: Image = await _capture("%s_enemy_defeat.png" % id, ENEMY_PANEL)
 	await _wait_seconds(0.5)
 	var last: int = anim.sprite_frames.get_frame_count(anim.animation) - 1
-	print("%s (adversario): final=%s quadro=%d/%d tocando=%s visivel=%s" % [
+	print("%s (adversário): final=%s quadro=%d/%d tocando=%s visivel=%s" % [
 		label, anim.animation, anim.frame, last, anim.is_playing(), anim.visible])
 	_enemy_shots[id] = [enemy_idle, enemy_defeat]
 	battle.queue_free()
@@ -271,6 +271,6 @@ func _save(image: Image, file_name: String) -> void:
 	if err != OK:
 		push_error("Falha ao salvar %s (erro %d)" % [file_name, err])
 	else:
-		print("Paineis: ", file_name, " (", image.get_width(), "x", image.get_height(), ")")
+		print("Painéis: ", file_name, " (", image.get_width(), "x", image.get_height(), ")")
 
 

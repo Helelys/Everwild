@@ -32,7 +32,7 @@ func _physics(frames: int) -> void:
 
 
 func _run() -> void:
-	print("=== Validacao da Etapa 22 (ferreiro e venda) ===")
+	print("=== Validação da Etapa 22 (ferreiro e venda) ===")
 	_check_rules()
 	GameState.confirm_monster_selection(MonsterCatalog.KAEDRON_ID)
 	var main := (load(MAIN_SCENE_PATH) as PackedScene).instantiate()
@@ -52,7 +52,7 @@ func _check_rules() -> void:
 	print("--- Regras ---")
 	for ore in OreCatalog.ALL:
 		var id := StringName("%s_ore" % ore)
-		_check(ItemData.has_item(id) and ItemData.icon(id) != null, "minerio %s e' um item, com icone" % id)
+		_check(ItemData.has_item(id) and ItemData.icon(id) != null, "minério %s é um item, com ícone" % id)
 	var upgrades := ToolUpgrades.new(UPGRADES)
 	_check(upgrades.tools() == ([ItemData.AXE, ItemData.PICKAXE, ItemData.WATERING_CAN, ItemData.HOE,
 		ItemData.SICKLE] as Array[StringName]),
@@ -69,7 +69,7 @@ func _check_rules() -> void:
 			for property: StringName in step["changes"]:
 				valid = valid and property in GATHERING
 	_check(valid, "todos os materiais e efeitos do arquivo existem")
-	_check(ores_needed, "toda melhoria pede minerio")
+	_check(ores_needed, "toda melhoria pede minério")
 
 	var inventory := Inventory.new()
 	var economy := Economy.new()
@@ -82,18 +82,18 @@ func _check_rules() -> void:
 	inventory.add_item(ItemData.WOOD, 10)
 	var refused := upgrades.upgrade(ItemData.AXE, inventory, economy)
 	_check(not refused["performed"] and economy.get_coins() == 1000 and inventory.get_count(ItemData.WOOD) == 10,
-		"sem minerio: recusa e nao gasta nada (%s)" % refused["message"])
+		"sem minério: recusa e não gasta nada (%s)" % refused["message"])
 	inventory.add_item(ItemData.COPPER_ORE, 5)
 	economy.remove_coins(900)
 	_check(not upgrades.upgrade(ItemData.AXE, inventory, economy)["performed"]
-		and inventory.get_count(ItemData.COPPER_ORE) == 5, "sem moedas: recusa e nao gasta os materiais")
+		and inventory.get_count(ItemData.COPPER_ORE) == 5, "sem moedas: recusa e não gasta os materiais")
 	economy.add_coins(900)
 	var done := upgrades.upgrade(ItemData.AXE, inventory, economy)
 	_check(done["performed"] and economy.get_coins() == 850 and inventory.get_count(ItemData.COPPER_ORE) == 0
 		and inventory.get_count(ItemData.WOOD) == 0 and inventory.get_count(ItemData.AXE) == 1,
 		"melhoria cobra moedas e materiais e devolve o machado")
 	_check(upgrades.gathering(GATHERING).tree_hits == 3 and GATHERING.tree_hits == 4,
-		"machado nivel 2: 3 golpes por arvore; o arquivo original nao muda")
+		"machado nível 2: 3 golpes por árvore; o arquivo original não muda")
 
 	for material in MATERIALS:
 		inventory.add_item(material, 60)
@@ -108,10 +108,10 @@ func _check_rules() -> void:
 				break
 	var best := upgrades.gathering(GATHERING)
 	_check(best.tree_hits == 2 and best.medium_rock_hits == 1 and best.watering_can_capacity == 50 and best.boulders_breakable,
-		"tudo no maximo: arvore 2 golpes, pedra media 1, regador 50, rochedos quebram")
+		"tudo no máximo: árvore 2 golpes, pedra média 1, regador 50, rochedos quebram")
 	_check(best.hoe_length == 3 and best.sickle_side_plots == 2 and best.sickle_rows == 2 and GATHERING.hoe_length == 1,
 		"enxada ara 3 em linha e foice colhe 2 fileiras de 5")
-	_check(not upgrades.upgrade(ItemData.AXE, inventory, economy)["performed"], "nivel maximo nao sobe mais")
+	_check(not upgrades.upgrade(ItemData.AXE, inventory, economy)["performed"], "nível máximo não sobe mais")
 
 	for row: int in [4, 5]:
 		var rock := (load("res://scenes/world/props/rock.tscn") as PackedScene).instantiate() as WorldRock
@@ -126,7 +126,7 @@ func _check_rules() -> void:
 			hits += 1
 		_check(broken and hits == Gathering.hits_needed(rock, best)
 			and Gathering.roll_drop_count(rock, best, RandomNumberGenerator.new()) > GATHERING.medium_rock_stone,
-			"com a picareta no maximo, a linha %d quebra em %d golpes" % [row, hits])
+			"com a picareta no máximo, a linha %d quebra em %d golpes" % [row, hits])
 		rock.free()
 	inventory.queue_free()
 	economy.queue_free()
@@ -141,31 +141,31 @@ func _check_rooms(regions: RegionManager) -> void:
 	var shop := regions.get_current_instance()
 	var lauro := shop.find_child("Npc_Lauro", true, false) as Npc
 	var reach := _reachable(shop, player)
-	_check(_near(reach, lauro.global_position + Vector2(0, 36), 10.0), "da entrada chega-se ao balcao do Lauro")
+	_check(_near(reach, lauro.global_position + Vector2(0, 36), 10.0), "da entrada chega-se ao balcão do Lauro")
 	_check(_near(reach, Vector2(300, 120), 6.0), "pela passagem entra-se na casa do Lauro")
-	_check(_near(reach, Vector2(384, 120), 6.0), "da' para andar pela casa, ate a cama")
+	_check(_near(reach, Vector2(384, 120), 6.0), "dá para andar pela casa, até a cama")
 	_check(_near(reach, Vector2(144, 162), 6.0), "e voltar para a porta da rua")
 	var outside := false
 	for point: Vector2 in reach:
 		outside = outside or not Rect2(16, 56, 416, 136).has_point(point)
-	_check(not outside, "ninguem atravessa as paredes da venda")
+	_check(not outside, "ninguém atravessa as paredes da venda")
 	for prop_name: String in ["ShopCounter", "HomeBed", "HomeStove", "HomeTable"]:
 		_check(shop.find_child(prop_name, true, false) != null, "%s na sala" % prop_name)
 	_check(get_nodes_in_group(&"beds").filter(func(n: Node) -> bool: return shop.is_ancestor_of(n)).is_empty(),
-		"a cama do Lauro nao serve para o jogador dormir")
+		"a cama do Lauro não serve para o jogador dormir")
 
 	regions.change_region(&"smithy", &"from_town")
 	await _physics(4)
 	var smithy := regions.get_current_instance()
 	var bras := smithy.find_child("Npc_Bras", true, false) as Npc
 	reach = _reachable(smithy, player)
-	_check(bras != null and _near(reach, bras.global_position + Vector2(0, 36), 10.0), "da entrada chega-se ao balcao do ferreiro")
+	_check(bras != null and _near(reach, bras.global_position + Vector2(0, 36), 10.0), "da entrada chega-se ao balcão do ferreiro")
 	outside = false
 	for point: Vector2 in reach:
 		outside = outside or not Rect2(48, 56, 224, 136).has_point(point)
-	_check(not outside, "ninguem atravessa as paredes da ferraria")
+	_check(not outside, "ninguém atravessa as paredes da ferraria")
 	var forge := smithy.find_child("Forge", true, false)
-	_check(forge != null and (forge.get_node("Sprite") as AnimatedSprite2D).is_playing(), "o fogo da forja esta aceso")
+	_check(forge != null and (forge.get_node("Sprite") as AnimatedSprite2D).is_playing(), "o fogo da forja está aceso")
 
 
 ## Hospital e Centro de Pesquisa novos: mesma planta, tudo alcancavel.
@@ -184,19 +184,19 @@ func _check_civic(regions: RegionManager) -> void:
 		var room := regions.get_current_instance()
 		var npc := room.find_child(rooms[id][0], true, false) as Npc
 		var reach := _reachable(room, player)
-		_check(npc != null and _near(reach, npc.global_position + Vector2(0, 36), 10.0), "%s: chega-se ao balcao" % id)
+		_check(npc != null and _near(reach, npc.global_position + Vector2(0, 36), 10.0), "%s: chega-se ao balcão" % id)
 		for prop_name: String in rooms[id][1]:
 			_check(room.find_child(prop_name, true, false) != null, "%s: %s na sala" % [id, prop_name])
 		for spot: Vector2 in rooms[id][2]:
-			_check(_near(reach, spot, 8.0), "%s: da' para andar ate %s" % [id, spot])
+			_check(_near(reach, spot, 8.0), "%s: dá para andar até %s" % [id, spot])
 		var outside := false
 		for point: Vector2 in reach:
 			outside = outside or not Rect2(16, 56, 320, 136).has_point(point)
-		_check(not outside, "%s: ninguem atravessa as paredes" % id)
+		_check(not outside, "%s: ninguém atravessa as paredes" % id)
 		player.global_position = npc.global_position + Vector2(0, 36)
 		player.get_node("Sprite").call("set_facing", Vector2.UP)
 		await _physics(4)
-		_check(npc.can_talk(), "%s: do balcao da' para conversar" % id)
+		_check(npc.can_talk(), "%s: do balcão dá para conversar" % id)
 
 
 func _reachable(region: Node2D, player: Player) -> Dictionary:
@@ -239,7 +239,7 @@ func _check_smith(main: Node, regions: RegionManager) -> void:
 	player.global_position = bras.global_position + Vector2(0, 36)
 	player.get_node("Sprite").call("set_facing", Vector2.UP)
 	await _physics(4)
-	_check(bras.can_talk() and bras.service == Npc.SERVICE_SMITH, "do balcao da' para falar com o ferreiro")
+	_check(bras.can_talk() and bras.service == Npc.SERVICE_SMITH, "do balcão dá para falar com o ferreiro")
 	bras.talk()
 	await _physics(2)
 	var box: Control = ui.call("get_dialog_box")
@@ -251,9 +251,9 @@ func _check_smith(main: Node, regions: RegionManager) -> void:
 	var panel: Control = ui.call("get_smith_panel")
 	_check(panel.call("is_open") and ui.call("is_panel_open"), "depois da conversa abre o painel de melhorias")
 	var button := panel.find_child("Row_watering_can", true, false).get_node("UpgradeButton") as Button
-	_check(button.disabled, "sem minerio o botao fica apagado")
+	_check(button.disabled, "sem minério o botão fica apagado")
 	var frame := panel.get_node("Frame") as Control
-	_check(frame.get_global_rect().encloses(button.get_global_rect()), "os botoes cabem na moldura do painel")
+	_check(frame.get_global_rect().encloses(button.get_global_rect()), "os botões cabem na moldura do painel")
 	var last := (panel.find_child("Row_sickle", true, false).get_node("UpgradeButton") as Button).get_global_rect()
 	var hotbar := main.call("get_hotbar") as Control
 	_check(frame.get_global_rect().encloses(last) and not frame.get_global_rect().intersects(hotbar.get_global_rect()),
@@ -262,13 +262,13 @@ func _check_smith(main: Node, regions: RegionManager) -> void:
 	inventory.add_item(ItemData.COPPER_ORE, 4)
 	economy.add_coins(500)
 	await _physics(1)
-	_check(not button.disabled, "com tudo na mochila o botao acende")
+	_check(not button.disabled, "com tudo na mochila o botão acende")
 	main.call("set_can_water", 3)
 	button.pressed.emit()
 	await _physics(1)
 	_check(int(main.call("get_can_water")) == 35 and is_equal_approx(float(main.call("get_can_water_ratio")), 1.0),
 		"o regador melhorado leva 35 regadas e volta cheio")
-	_check(button.disabled and String(panel.call("get_message_text")).contains("subiu de nivel"), "o painel avisa e pede o proximo nivel")
+	_check(button.disabled and String(panel.call("get_message_text")).contains("subiu de nível"), "o painel avisa e pede o próximo nível")
 	panel.call("close")
 	await _physics(2)
 	_check(not bras.is_talking() and player.is_control_enabled() and not ui.call("is_panel_open"),

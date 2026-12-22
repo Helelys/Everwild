@@ -156,7 +156,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	print("=== Validacao da Etapa V1 ===")
+	print("=== Validação da Etapa V1 ===")
 	_check_palette()
 	_check_theme()
 	_check_typography()
@@ -202,7 +202,7 @@ func _check_palette() -> void:
 			if not tokens.has(token_name):
 				missing.append(token_name)
 		var ok: bool = missing.is_empty() and group.size() == declared.size()
-		_check(ok, "categoria '%s': %d tokens obrigatorios presentes" % [category_name, declared.size()])
+		_check(ok, "categoria '%s': %d tokens obrigatórios presentes" % [category_name, declared.size()])
 		if not missing.is_empty():
 			print("    faltando: ", ", ".join(PackedStringArray(missing)))
 	_check(tokens.size() == expected_names.size(),
@@ -222,10 +222,10 @@ func _check_palette() -> void:
 			invalid.append(token_name)
 		elif Palette.hex_of(color).length() != 8:
 			invalid.append(token_name)
-	_check(invalid.is_empty(), "todos os %d tokens sao Color validas (alpha 1, exceto %s)" % [
+	_check(invalid.is_empty(), "todos os %d tokens são Color válidas (alpha 1, exceto %s)" % [
 		tokens.size(), ", ".join(PackedStringArray(OPAQUE_EXCEPTIONS))])
 	if not invalid.is_empty():
-		print("    invalidos: ", ", ".join(PackedStringArray(invalid)))
+		print("    inválidos: ", ", ".join(PackedStringArray(invalid)))
 
 	var bad_aliases: Array[String] = []
 	for alias_name: String in Palette.ALIASES:
@@ -235,34 +235,34 @@ func _check_palette() -> void:
 		elif Palette.hex_of(tokens[alias_name]) != Palette.hex_of(tokens[target]):
 			bad_aliases.append(alias_name)
 	_check(Palette.ALIASES.size() == EXPECTED_ALIAS_COUNT and bad_aliases.is_empty(),
-		"%d aliases apontam para canonicas com o mesmo valor" % Palette.ALIASES.size())
+		"%d aliases apontam para canônicas com o mesmo valor" % Palette.ALIASES.size())
 	if not bad_aliases.is_empty():
-		print("    aliases invalidos: ", ", ".join(PackedStringArray(bad_aliases)))
+		print("    aliases inválidos: ", ", ".join(PackedStringArray(bad_aliases)))
 
 	var groups: Dictionary = Palette.duplicates_by_value()
 	_check(groups.size() == EXPECTED_DUPLICATE_GROUPS,
-		"%d grupos de valor repetido (1 canonica + aliases documentados)" % groups.size())
+		"%d grupos de valor repetido (1 canônica + aliases documentados)" % groups.size())
 	_check(Palette.undocumented_duplicates().is_empty(),
 		"nenhuma duplicata de valor fora de ALIASES")
 	_check(tokens.size() == EXPECTED_TOKEN_COUNT,
-		"%d tokens no total (canonicos + aliases)" % EXPECTED_TOKEN_COUNT)
+		"%d tokens no total (canônicos + aliases)" % EXPECTED_TOKEN_COUNT)
 	_check(tokens.size() - Palette.ALIASES.size() == EXPECTED_CANONICAL_COUNT,
-		"%d cores canonicas distintas" % EXPECTED_CANONICAL_COUNT)
+		"%d cores canônicas distintas" % EXPECTED_CANONICAL_COUNT)
 
 	# Valores preservados da arte atual (V1 nao repinta).
 	_check(Palette.GRASS_BASE == Color("57964a"), "GRASS_BASE preserva 57964a")
 	_check(Palette.INK_DARK == Color("2b1f1a"), "INK_DARK preserva 2b1f1a")
 	_check(Palette.C_OUTLINE == Palette.UI_FRAME_DARK and Palette.C_OUTLINE == Palette.INK_DARK,
-		"C_OUTLINE/UI_FRAME_DARK sao aliases de INK_DARK")
+		"C_OUTLINE/UI_FRAME_DARK são aliases de INK_DARK")
 	_check(Palette.TEXT_GOLD == Palette.GOLD_BRIGHT and Palette.CURSOR_BRIGHT == Palette.GOLD_BRIGHT,
-		"TEXT_GOLD/CURSOR_BRIGHT sao aliases de GOLD_BRIGHT")
+		"TEXT_GOLD/CURSOR_BRIGHT são aliases de GOLD_BRIGHT")
 	_check(Palette.BUTTON_NORMAL == Palette.WOOD_MID and Palette.BUTTON_HOVER == Palette.WOOD_LIGHT \
 			and Palette.BUTTON_PRESSED == Palette.WOOD_SHADE,
 		"BUTTON_* saem da rampa de madeira")
 	_check(Palette.C_STRAW_LIGHT == Palette.GOLD_LIGHT and Palette.C_STRAW == Palette.GOLD \
 			and Palette.C_STRAW_DARK == Palette.GOLD_SHADE,
-		"C_STRAW* sao aliases da rampa de ouro")
-	_check(Palette.C_BOOT == Palette.BARK_BROWN, "C_BOOT e' alias de BARK_BROWN")
+		"C_STRAW* são aliases da rampa de ouro")
+	_check(Palette.C_BOOT == Palette.BARK_BROWN, "C_BOOT é alias de BARK_BROWN")
 	_check(Palette.STEM_GREEN == Color("3f7a35") and Palette.RUBY_BODY == Color("c8324a") \
 			and Palette.SHADOW_CANOPY == Color("244a2c"),
 		"tokens promovidos de 5.8 preservam o hex original")
@@ -270,7 +270,7 @@ func _check_palette() -> void:
 			and Palette.ELEM_WATER == Color("7cc8ff") and Palette.ELEM_NORMAL == Color("d9cbb0"),
 		"TEXT_DISABLED e ELEM_* existem com o valor esperado")
 	_check(Palette.CURSOR_GLOW == Color(1.0, 0.95, 0.6, 0.10),
-		"CURSOR_GLOW preserva o preenchimento translucido do cursor")
+		"CURSOR_GLOW preserva o preenchimento translúcido do cursor")
 	_check(Palette.SHADOW_CANOPY_TINT == Color(0.04, 0.10, 0.06, 1.0),
 		"SHADOW_CANOPY_TINT preserva a tinta da sombra de copa")
 
@@ -305,15 +305,15 @@ func _check_theme() -> void:
 		"hover/pressed usam BUTTON_HOVER/BUTTON_PRESSED")
 	_check(disabled != null and disabled.bg_color == Palette.BUTTON_DISABLED,
 		"disabled usa BUTTON_DISABLED")
-	_check(theme.get_stylebox("focus", "Button") is StyleBoxEmpty, "foco invisivel (StyleBoxEmpty)")
+	_check(theme.get_stylebox("focus", "Button") is StyleBoxEmpty, "foco invisível (StyleBoxEmpty)")
 
 	# Texto padrao sobre painel escuro.
 	_check(theme.get_font_size("font_size", "Label") == 8 \
 			and theme.get_color("font_color", "Label") == Palette.TEXT_LIGHT,
-		"Label padrao: 8 px TEXT_LIGHT")
+		"Label padrão: 8 px TEXT_LIGHT")
 	_check(theme.get_constant("outline_size", "Label") == UiTheme.OUTLINE_ON_PANEL \
 			and theme.get_color("font_outline_color", "Label") == Palette.TEXT_OUTLINE,
-		"Label padrao sem contorno (cor = TEXT_OUTLINE)")
+		"Label padrão sem contorno (cor = TEXT_OUTLINE)")
 
 	# Painel 9-patch (UI-01).
 	var panel_box := theme.get_stylebox("panel", "PanelContainer") as StyleBoxTexture
@@ -339,14 +339,14 @@ func _check_theme() -> void:
 	var box: StyleBoxFlat = UiTheme.make_button_box(Palette.BUTTON_NORMAL)
 	_check(box.corner_radius_top_left == UiTheme.BUTTON_RADIUS_FLAT and box.border_width_bottom == 1 \
 			and box.content_margin_left == 2.0 and box.content_margin_top == 1.0,
-		"make_button_box padrao: canto reto, borda 1 px, margens 2/1")
+		"make_button_box padrão: canto reto, borda 1 px, margens 2/1")
 	var rounded: StyleBoxFlat = UiTheme.make_button_box(Palette.BUTTON_NORMAL, UiTheme.BUTTON_RADIUS_ROUNDED)
 	_check(rounded.corner_radius_top_left == 2 and rounded.corner_radius_bottom_right == 2,
 		"make_button_box arredondado: canto 2 px (legado das telas atuais)")
 
 	var button := Button.new()
 	UiTheme.style_button(button, 9, UiTheme.BUTTON_RADIUS_ROUNDED)
-	_check(button.focus_mode == Control.FOCUS_NONE, "style_button: foco invisivel")
+	_check(button.focus_mode == Control.FOCUS_NONE, "style_button: foco invisível")
 	_check(button.get_theme_font_size("font_size") == 9, "style_button: tamanho 9 aplicado")
 	_check(button.get_theme_color("font_color") == Palette.TEXT_LIGHT \
 			and button.get_theme_color("font_hover_color") == Palette.TEXT_GOLD \
@@ -399,7 +399,7 @@ func _check_typography() -> void:
 	_check(UiTheme.FONT_SIZE_TITLE > UiTheme.FONT_SIZE_SECTION \
 			and UiTheme.FONT_SIZE_SECTION > UiTheme.FONT_SIZE_BODY \
 			and UiTheme.FONT_SIZE_BODY > UiTheme.FONT_SIZE_SMALL,
-		"hierarquia de tamanhos decrescente (titulo > secao > corpo > pequeno)")
+		"hierarquia de tamanhos decrescente (título > seção > corpo > pequeno)")
 	_check(UiTheme.OUTLINE_ON_PANEL == 0 and UiTheme.OUTLINE_OVER_WORLD == 1 \
 			and UiTheme.OUTLINE_LEGACY == 2,
 		"contornos: 0 sobre painel, 1 sobre o mundo, 2 legado")
@@ -441,7 +441,7 @@ func _check_generator_integration() -> void:
 			"gerador consome scripts/art/palette.gd via preload")
 		_check(not constants.has("GRASS_BASE") and not constants.has("C_OUTLINE") \
 				and not constants.has("UI_FRAME"),
-			"gerador nao redeclara tokens de cor")
+			"gerador não redeclara tokens de cor")
 		var monster_art: Array = constants.get("MONSTER_ART", [])
 		_check(monster_art.size() == 14, "MONSTER_ART mantem as 14 criaturas")
 		var art_ok: bool = monster_art.size() == 14
@@ -453,7 +453,7 @@ func _check_generator_integration() -> void:
 	var analysis: Dictionary = AuditCore.analyze_generator()
 	_check((analysis["inline"] as Array).is_empty(), "gerador sem literais Color(...) inline")
 	_check((analysis["const_literals"] as Array).is_empty(),
-		"gerador sem constantes de cor proprias (fora de MONSTER_ART)")
+		"gerador sem constantes de cor próprias (fora de MONSTER_ART)")
 	_check((analysis["monster_literals"] as Array).size() == 126,
 		"MONSTER_ART com 126 literais de cor (14 x 9)")
 	# A folha do protagonista saiu do gerador para tools/player_art.gd (2 fills).
@@ -463,7 +463,7 @@ func _check_generator_integration() -> void:
 	var palette_scan: Dictionary = AuditCore.analyze_palette_file()
 	_check((palette_scan["inline"] as Array).is_empty(), "palette.gd sem literais fora de const")
 	_check((palette_scan["definitions"] as Array).size() == EXPECTED_CANONICAL_COUNT,
-		"palette.gd declara as %d cores canonicas" % EXPECTED_CANONICAL_COUNT)
+		"palette.gd declara as %d cores canônicas" % EXPECTED_CANONICAL_COUNT)
 
 
 func _check_ui_scripts() -> void:
@@ -487,7 +487,7 @@ func _check_ui_scripts() -> void:
 
 
 func _check_theme_applied() -> void:
-	print("--- Parte 6: tema aplicado em tempo de execucao (game_ui.tscn) ---")
+	print("--- Parte 6: tema aplicado em tempo de execução (game_ui.tscn) ---")
 	var packed := load(GAME_UI_SCENE) as PackedScene
 	_check(packed != null, "game_ui.tscn carrega")
 	if packed == null:
@@ -502,7 +502,7 @@ func _check_theme_applied() -> void:
 	var hud_panel := ui.get_node_or_null("HUD") as Control
 	_check(hud_panel != null and hud_panel.theme != null \
 			and hud_panel.theme.default_font_size == UiTheme.FONT_SIZE_BODY,
-		"tema aplicado tem corpo padrao %d px" % UiTheme.FONT_SIZE_BODY)
+		"tema aplicado tem corpo padrão %d px" % UiTheme.FONT_SIZE_BODY)
 	ui.queue_free()
 	await _wait_frames(2)
 
@@ -515,33 +515,33 @@ func _check_palette_audit() -> void:
 	for c: Dictionary in data["criteria"]:
 		by_id[String(c["id"])] = c
 	_check(by_id.has("a") and bool(by_id["a"]["ok"]),
-		"criterio (a): 0 literais inline no gerador")
+		"critério (a): 0 literais inline no gerador")
 	_check(by_id.has("c") and bool(by_id["c"]["ok"]),
-		"criterio (c): 0 literais Color(...) em scripts .gd")
+		"critério (c): 0 literais Color(...) em scripts .gd")
 	_check(by_id.has("d") and bool(by_id["d"]["ok"]),
-		"criterio (d): toda cor de PNG coberta por token ou MONSTER_ART")
+		"critério (d): toda cor de PNG coberta por token ou MONSTER_ART")
 	_check(by_id.has("e") and bool(by_id["e"]["ok"]),
-		"criterio (e): duplicatas apenas como aliases documentados")
+		"critério (e): duplicatas apenas como aliases documentados")
 	_check(by_id.has("f") and bool(by_id["f"]["ok"]) \
 			and (data["legacy58"]["mapped"] as Dictionary).size() == 48,
-		"criterio (f): 48 hexes de ART_GUIDELINES 5.8 promovidos a token")
+		"critério (f): 48 hexes de ART_GUIDELINES 5.8 promovidos a token")
 	_check(by_id.has("g") and bool(by_id["g"]["ok"]),
-		"criterio (g): palette.gd so declara constantes")
+		"critério (g): palette.gd só declara constantes")
 	_check(by_id.has("h") and bool(by_id["h"]["ok"]),
-		"criterio (h): literais de cena tem token equivalente")
+		"critério (h): literais de cena tem token equivalente")
 	var pngs: Dictionary = data["pngs"]
-	_check((pngs["uncovered"] as Array).is_empty(), "0 cores de PNG sem classificacao")
+	_check((pngs["uncovered"] as Array).is_empty(), "0 cores de PNG sem classificação")
 	_check((pngs["files"] as Dictionary).size() == EXPECTED_PNG_COUNT,
 		"%d PNGs analisados em assets/** (encontrados: %d)" % [EXPECTED_PNG_COUNT, (pngs["files"] as Dictionary).size()])
 	_check(by_id.has("b") and bool(by_id["b"]["ok"]) and bool(by_id["b"].get("warning", false)) \
 			and int(pngs["unique_total"]) == EXPECTED_BASELINE_COLORS,
-		"criterio (b): baseline de %d cores sem regressao (alerta: alvo 128 — D-16)" % EXPECTED_BASELINE_COLORS)
+		"critério (b): baseline de %d cores sem regressão (alerta: alvo 128 — D-16)" % EXPECTED_BASELINE_COLORS)
 	_check(int(pngs["other_png_total"]) == EXPECTED_OTHER_PNG_COLORS and int(pngs["monster_png_total"]) == EXPECTED_MONSTER_PNG_COLORS,
 		"corte de cores: %d em ambiente/personagem/UI + %d nas criaturas (encontradas: %d + %d)" % [EXPECTED_OTHER_PNG_COLORS, EXPECTED_MONSTER_PNG_COLORS, int(pngs["other_png_total"]), int(pngs["monster_png_total"])])
 	var summary := AuditCore.format_report(data, false)
 	var detail := AuditCore.format_report(data, true)
 	_check(summary.contains("FAIL=0") and detail.length() > summary.length(),
-		"relatorio resumido e detalhado gerados")
+		"relatório resumido e detalhado gerados")
 	_check(summary.contains("Modo: resumido") and detail.contains("Modo: detalhado"),
-		"modos de saida distinguidos no relatorio")
+		"modos de saída distinguidos no relatório")
 	_check(AuditCore.exit_code(data) == 0, "exit_code = 0 com FAIL=0")

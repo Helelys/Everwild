@@ -392,8 +392,8 @@ static func analyze() -> Dictionary:
 		"informative": false,
 		"ok": unique_count <= KNOWN_BASELINE_COLORS,
 		"warning": unique_count > MAX_UNIQUE_COLORS,
-		"label": "orcamento de cores: sem regressao sobre o baseline V1 (alvo PAL-01 <= %d)" % MAX_UNIQUE_COLORS,
-		"detail": "%d cores unicas em %d PNGs (baseline V1: %d; alvo PAL-01: %d; faltam %d)" % [
+		"label": "orçamento de cores: sem regressão sobre o baseline V1 (alvo PAL-01 <= %d)" % MAX_UNIQUE_COLORS,
+		"detail": "%d cores únicas em %d PNGs (baseline V1: %d; alvo PAL-01: %d; faltam %d)" % [
 			unique_count, (pngs["files"] as Dictionary).size(), KNOWN_BASELINE_COLORS,
 			MAX_UNIQUE_COLORS, maxi(0, unique_count - MAX_UNIQUE_COLORS)],
 	})
@@ -409,14 +409,14 @@ static func analyze() -> Dictionary:
 		"informative": false,
 		"ok": uncovered.is_empty(),
 		"label": "toda cor de PNG coberta por token ou MONSTER_ART",
-		"detail": "%d por tokens, %d por MONSTER_ART, %d sem classificacao" % [covered_by_tokens, covered_by_monster, uncovered.size()],
+		"detail": "%d por tokens, %d por MONSTER_ART, %d sem classificação" % [covered_by_tokens, covered_by_monster, uncovered.size()],
 	})
 	criteria.append({
 		"id": "e",
 		"informative": false,
 		"ok": undocumented.is_empty(),
 		"label": "duplicatas de valor apenas como aliases documentados",
-		"detail": "%d grupos repetidos, %d nao documentados" % [duplicates.size(), undocumented.size()],
+		"detail": "%d grupos repetidos, %d não documentados" % [duplicates.size(), undocumented.size()],
 	})
 	criteria.append({
 		"id": "f",
@@ -430,13 +430,13 @@ static func analyze() -> Dictionary:
 		"informative": false,
 		"ok": (palette_scan["inline"] as Array).is_empty(),
 		"label": "palette.gd declara cores apenas em constantes",
-		"detail": "%d declaracoes const, %d literais inline" % [(palette_scan["definitions"] as Array).size(), (palette_scan["inline"] as Array).size()],
+		"detail": "%d declarações const, %d literais inline" % [(palette_scan["definitions"] as Array).size(), (palette_scan["inline"] as Array).size()],
 	})
 	criteria.append({
 		"id": "h",
 		"informative": true,
 		"ok": scene_without_token.is_empty(),
-		"label": "literais de cena (.tscn) tem token equivalente (informativo na V1; zero e' exigido na V4)",
+		"label": "literais de cena (.tscn) tem token equivalente (informativo na V1; zero é exigido na V4)",
 		"detail": "%d literais em %d cenas, %d sem token" % [scene_literals.size(), scene_files.size(), scene_without_token.size()],
 	})
 
@@ -494,7 +494,7 @@ static func exit_code(data: Dictionary) -> int:
 static func format_report(data: Dictionary, detail: bool = true) -> String:
 	var out: Array[String] = []
 	out.append("=== Auditoria de paleta — FarmRPG (Etapa V1) ===")
-	out.append("Ferramenta: tools/audit_palette.gd (somente leitura: nenhum arquivo e' alterado)")
+	out.append("Ferramenta: tools/audit_palette.gd (somente leitura: nenhum arquivo é alterado)")
 	out.append("Godot: %s | gerado em %s" % [data["godot"], data["timestamp"]])
 	out.append("Modo: %s" % ("detalhado" if detail else "resumido"))
 	out.append("")
@@ -502,15 +502,15 @@ static func format_report(data: Dictionary, detail: bool = true) -> String:
 	# --- 1. Tokens ---
 	var tokens: Dictionary = data["tokens"]
 	out.append("--- 1. Tokens centralizados (scripts/art/palette.gd) ---")
-	out.append("Tokens: %d (%d canonicos + %d aliases) em %d categorias" % [
+	out.append("Tokens: %d (%d canônicos + %d aliases) em %d categorias" % [
 		int(tokens["total"]), int(tokens["canonical"]), int(tokens["aliases"]), Palette.CATEGORY_ORDER.size()])
 	if detail:
 		for category_name: String in Palette.CATEGORY_ORDER:
-			out.append("  %-24s %3d (%d canonicos)" % [
+			out.append("  %-24s %3d (%d canônicos)" % [
 				category_name, int(tokens["by_category"].get(category_name, 0)),
 				int(tokens["canonical_by_category"].get(category_name, 0))])
 	var groups: Dictionary = data["duplicates"]["groups"]
-	out.append("Grupos de valor repetido (1 canonica + aliases documentados): %d" % groups.size())
+	out.append("Grupos de valor repetido (1 canônica + aliases documentados): %d" % groups.size())
 	if detail:
 		for key: String in groups:
 			var canonical := ""
@@ -522,13 +522,13 @@ static func format_report(data: Dictionary, detail: bool = true) -> String:
 					canonical = name
 			out.append("  #%s -> %s + %s" % [key.substr(0, 6), canonical, ", ".join(PackedStringArray(alias_list))])
 	var undocumented: Array = data["duplicates"]["undocumented"]
-	out.append("Duplicatas nao documentadas: %d%s" % [
+	out.append("Duplicatas não documentadas: %d%s" % [
 		undocumented.size(), (" -> " + ", ".join(PackedStringArray(undocumented))) if not undocumented.is_empty() else ""])
 	out.append("")
 
 	# --- 2. Excecoes 5.8 ---
 	var legacy: Dictionary = data["legacy58"]
-	out.append("--- 2. Excecoes historicas (ART_GUIDELINES 5.8) ---")
+	out.append("--- 2. Exceções históricas (ART_GUIDELINES 5.8) ---")
 	out.append("Hexes legados: %d | com token: %d | ausentes: %d" % [
 		int(legacy["total"]), (legacy["mapped"] as Dictionary).size(), (legacy["missing"] as Array).size()])
 	if detail:
@@ -539,7 +539,7 @@ static func format_report(data: Dictionary, detail: bool = true) -> String:
 	out.append("")
 
 	# --- 3. Literais por area ---
-	out.append("--- 3. Literais de cor por area ---")
+	out.append("--- 3. Literais de cor por área ---")
 	var generator: Dictionary = data["generator"]
 	var monster_range: Vector2i = generator["monster_range"]
 	out.append("Gerador (tools/generate_pixel_art.gd): %d inline | %d em const | %d em MONSTER_ART (linhas %d-%d — rampas das criaturas, V2) | %d transparentes" % [
@@ -549,7 +549,7 @@ static func format_report(data: Dictionary, detail: bool = true) -> String:
 		for lit: Dictionary in generator["inline"]:
 			out.append("  INLINE linha %d: %s" % [int(lit["line"]), lit["text"]])
 	var palette_file: Dictionary = data["palette_file"]
-	out.append("Modulo de tokens (scripts/art/palette.gd): %d declaracoes const | %d literais inline" % [
+	out.append("Módulo de tokens (scripts/art/palette.gd): %d declarações const | %d literais inline" % [
 		(palette_file["definitions"] as Array).size(), (palette_file["inline"] as Array).size()])
 	var scripts: Dictionary = data["scripts"]
 	out.append("Scripts (res://scripts/**, exceto palette.gd): %d literais Color(...) | ui_theme.gd: %d" % [
@@ -563,17 +563,17 @@ static func format_report(data: Dictionary, detail: bool = true) -> String:
 	if detail:
 		for path: String in scenes["files"]:
 			out.append("  %-48s %2d literais" % [String(path).replace("res://", ""), int(scenes["files"][path])])
-	out.append("Ferramentas de desenvolvimento (tools/*.gd fora do gerador): %d literais (fora do orcamento de arte)" % int(data["tools_other_literals"]))
+	out.append("Ferramentas de desenvolvimento (tools/*.gd fora do gerador): %d literais (fora do orçamento de arte)" % int(data["tools_other_literals"]))
 	out.append("project.godot: %d literal (clear color do engine)" % (data["project_literals"] as Array).size())
 	out.append("")
 
 	# --- 4. Paleta dos PNGs ---
 	var pngs: Dictionary = data["pngs"]
 	out.append("--- 4. Paleta dos PNGs (assets/**) ---")
-	out.append("Arquivos: %d | cores unicas: %d | orcamento: %d (%s)" % [
+	out.append("Arquivos: %d | cores únicas: %d | orçamento: %d (%s)" % [
 		(pngs["files"] as Dictionary).size(), int(pngs["unique_total"]), int(pngs["budget"]),
 		"OK" if int(pngs["unique_total"]) <= int(pngs["budget"]) else "EXCEDIDO"])
-	out.append("Cobertura: %d por tokens | %d por MONSTER_ART | %d sem classificacao" % [
+	out.append("Cobertura: %d por tokens | %d por MONSTER_ART | %d sem classificação" % [
 		int(pngs["covered_by_tokens"]), int(pngs["covered_by_monster"]), (pngs["uncovered"] as Array).size()])
 	out.append("Corte: %d cores em ambiente/personagem/UI + %d cores nas 14 criaturas (MONSTER_ART)" % [
 		int(pngs["other_png_total"]), int(pngs["monster_png_total"])])
@@ -588,7 +588,7 @@ static func format_report(data: Dictionary, detail: bool = true) -> String:
 	out.append("")
 
 	# --- 5. Criterios ---
-	out.append("--- 5. Criterios V1 ---")
+	out.append("--- 5. Critérios V1 ---")
 	for c: Dictionary in data["criteria"]:
 		var status := "  OK  "
 		if bool(c["ok"]):

@@ -61,12 +61,12 @@ func can_sell(item_id: StringName, quantity: int) -> bool:
 ## credita as moedas. Devolve {performed, action, item, quantity, total, message}.
 func sell(item_id: StringName, quantity: int = 1) -> Dictionary:
 	if _inventory == null:
-		return _fail("Inventario indisponivel.")
+		return _fail("Inventário indisponível.")
 	var price: int = price_of(item_id)
 	if price <= 0:
-		return _fail("%s nao pode ser vendido." % ItemData.display_name(item_id))
+		return _fail("%s não pode ser vendido." % ItemData.display_name(item_id))
 	if quantity <= 0:
-		return _fail("Quantidade invalida.")
+		return _fail("Quantidade inválida.")
 	if not _inventory.can_remove(item_id, quantity):
 		return _fail("Estoque insuficiente de %s." % ItemData.display_name(item_id))
 	if not _inventory.remove_item(item_id, quantity):

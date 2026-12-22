@@ -26,7 +26,7 @@ func _initialize() -> void:
 	var pending := false
 	for id: StringName in ids:
 		if not RefArt.CREATURES.has(id):
-			push_error("Criatura sem arte de referencia: %s" % id)
+			push_error("Criatura sem arte de referência: %s" % id)
 			continue
 		for side in SIDES:
 			_save_png(RefArt.sheet(id, side), RefArt.sheet_path(id, side))

@@ -88,7 +88,7 @@ func sell_all(item_id: StringName) -> Dictionary:
 ## Solicita a venda ao sistema economico e atualiza a mensagem do painel.
 func sell_quantity(item_id: StringName, quantity: int) -> Dictionary:
 	if _economy == null:
-		return {"performed": false, "message": "Sistema economico indisponivel."}
+		return {"performed": false, "message": "Sistema economico indisponível."}
 	var result: Dictionary = _economy.sell(item_id, quantity)
 	_message.text = String(result.get("message", ""))
 	_message.add_theme_color_override("font_color", Palette.TEXT_GOLD if result.get("performed", false) else Palette.TEXT_DIM)

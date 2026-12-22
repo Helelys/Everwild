@@ -129,9 +129,9 @@ func _refresh() -> void:
 		return
 	_coins.text = "%d moedas" % (_economy.get_coins() if _economy != null else 0)
 	var level := HouseUpgrades.level()
-	_level.text = "Sua casa: %s (nivel %d de %d)" % [HouseUpgrades.level_name(level), level + 1, HouseUpgrades.max_level() + 1]
+	_level.text = "Sua casa: %s (nível %d de %d)" % [HouseUpgrades.level_name(level), level + 1, HouseUpgrades.max_level() + 1]
 	if HouseUpgrades.is_maxed():
-		_next.text = "Sua casa ja' esta' no maior tamanho!"
+		_next.text = "Sua casa já está no maior tamanho!"
 		_description.text = ""
 		_cost.text = ""
 		_button.disabled = true
@@ -139,7 +139,7 @@ func _refresh() -> void:
 	_next.text = "Reforma: %s" % HouseUpgrades.level_name(level + 1)
 	_description.text = HouseUpgrades.next_description()
 	var cost := HouseUpgrades.next_cost()
-	_cost.text = "Custo: gratis (fica pronta na hora)" if cost == 0 else "Custo: %d moedas" % cost
+	_cost.text = "Custo: grátis (fica pronta na hora)" if cost == 0 else "Custo: %d moedas" % cost
 	var reason := HouseUpgrades.blocker(_economy)
 	_cost.add_theme_color_override("font_color", Palette.HUD_INK if reason.is_empty() else Palette.BERRY)
 	_button.disabled = not reason.is_empty()

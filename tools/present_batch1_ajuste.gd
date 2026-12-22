@@ -48,7 +48,7 @@ func _initialize() -> void:
 	_save_lineup()
 	_save_lineup_with_varkhan()
 	_save_battle_scale()
-	print("Apresentacao do ajuste do Lote 1 gerada em ", OUT_DIR)
+	print("Apresentação do ajuste do Lote 1 gerada em ", OUT_DIR)
 	quit(0)
 
 
@@ -69,7 +69,7 @@ func _save_states(art: GDScript) -> void:
 func _save_old_vs_new(art: GDScript) -> void:
 	var old_sheet: Image = Image.load_from_file(ProjectSettings.globalize_path(OLD_SYLVARN_SHEET))
 	if old_sheet == null or old_sheet.is_empty():
-		push_error("Folha de referencia do Sylvarn nao encontrada: %s" % OLD_SYLVARN_SHEET)
+		push_error("Folha de referência do Sylvarn não encontrada: %s" % OLD_SYLVARN_SHEET)
 		return
 	var rows: Array = []
 	for i in STATE_ORDER.size():
@@ -196,4 +196,4 @@ func _save(image: Image, file_name: String) -> void:
 	if err != OK:
 		push_error("Falha ao salvar %s (erro %d)" % [file_name, err])
 	else:
-		print("Apresentacao: ", file_name, " (", image.get_width(), "x", image.get_height(), ")")
+		print("Apresentação: ", file_name, " (", image.get_width(), "x", image.get_height(), ")")

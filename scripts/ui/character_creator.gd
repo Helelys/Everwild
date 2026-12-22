@@ -35,7 +35,7 @@ const FADE_TIME := 0.25
 ## Seletores "< valor >": [id do grupo em PlayerLook.cycle, rotulo].
 const PICKERS: Array = [
 	[&"style_body", "Corpo"], [&"style_hair", "Cabelo"], [&"hair", "Cor do cabelo"],
-	[&"skin", "Pele"], [&"shirt", "Camiseta"], [&"pants", "Calca"],
+	[&"skin", "Pele"], [&"shirt", "Camiseta"], [&"pants", "Calça"],
 ]
 
 var _look: PlayerLook
@@ -186,7 +186,7 @@ func _build() -> void:
 	random.pressed.connect(func() -> void: randomize_look())
 	var back := _button("BackButton", "Voltar", Vector2(FIELD_X, bottom), Vector2(110, 22))
 	back.pressed.connect(_on_back)
-	_start_button = _button("StartButton", "Comecar", Vector2(FIELD_X + FIELD_WIDTH - 110, bottom), Vector2(110, 22))
+	_start_button = _button("StartButton", "Começar", Vector2(FIELD_X + FIELD_WIDTH - 110, bottom), Vector2(110, 22))
 	_start_button.pressed.connect(func() -> void: start_game())
 	_name_edit.text_submitted.connect(func(_t: String) -> void: _farm_edit.grab_focus())
 	_farm_edit.text_submitted.connect(func(_t: String) -> void: start_game())
@@ -293,7 +293,7 @@ func _build_picker(group: StringName, text: String, y: float) -> void:
 func _refresh() -> void:
 	for group: StringName in _picker_values:
 		(_picker_values[group] as Label).text = _value_text(group)
-	(_picker_labels[&"pants"] as Label).text = "Saia" if _look.body == 1 else "Calca"
+	(_picker_labels[&"pants"] as Label).text = "Saia" if _look.body == 1 else "Calça"
 	for i in _pronoun_buttons.size():
 		var chosen := i == _pronoun
 		_pronoun_buttons[i].add_theme_stylebox_override("normal",
@@ -304,7 +304,7 @@ func _refresh() -> void:
 	_preview.material = _look.make_material()
 	var ready := can_start()
 	_start_button.disabled = not ready
-	_hint.text = "" if ready else "Escreva o seu nome e o da fazenda para comecar."
+	_hint.text = "" if ready else "Escreva o seu nome e o da fazenda para começar."
 
 
 func _value_text(group: StringName) -> String:

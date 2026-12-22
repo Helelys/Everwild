@@ -68,15 +68,15 @@ func _capture_victory_battle() -> void:
 	# 2) Apos o primeiro turno automatico do adversario: vez do jogador.
 	await _wait_until_idle()
 	await _wait_frames(3)
-	print("Apos turno do adversario: HP jogador=", _manager.get_player().hp,
-		" | botoes habilitados=", not attack_button.disabled and not defend_button.disabled)
+	print("Após turno do adversário: HP jogador=", _manager.get_player().hp,
+		" | botões habilitados=", not attack_button.disabled and not defend_button.disabled)
 	await _capture("stage6_02_player_turn.png")
 
 	# 3) Rodada completa de ataque (jogador ataca, adversario responde).
 	attack_button.pressed.emit()
 	await _wait_until_idle()
 	await _wait_frames(3)
-	print("Apos atacar: HP jogador=", _manager.get_player().hp, "/", _manager.get_player().max_hp,
+	print("Após atacar: HP jogador=", _manager.get_player().hp, "/", _manager.get_player().max_hp,
 		" | HP adversario=", _manager.get_opponent().hp, "/", _manager.get_opponent().max_hp,
 		" | turnos=", _manager.get_turn_count())
 	await _capture("stage6_03_after_attack_round.png")
@@ -85,13 +85,13 @@ func _capture_victory_battle() -> void:
 	defend_button.pressed.emit()
 	await _wait_frames(2)
 	print("Defendendo: efeito ativo=", _manager.get_player().defending,
-		" | botoes desabilitados=", attack_button.disabled and defend_button.disabled)
+		" | botões desabilitados=", attack_button.disabled and defend_button.disabled)
 	await _capture("stage6_04_player_defending.png")
 
 	# 5) Apos o ataque do adversario contra a defesa (dano reduzido em 50%).
 	await _wait_until_idle()
 	await _wait_frames(3)
-	print("Apos defender: HP jogador=", _manager.get_player().hp, "/", _manager.get_player().max_hp,
+	print("Após defender: HP jogador=", _manager.get_player().hp, "/", _manager.get_player().max_hp,
 		" | defesa consumida=", not _manager.get_player().defending)
 	await _capture("stage6_05_after_defend_round.png")
 

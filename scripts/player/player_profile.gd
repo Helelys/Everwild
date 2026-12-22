@@ -40,8 +40,8 @@ static func reset() -> void:
 	intro_pending = false
 
 
-## Limpa um nome digitado: tira acentos e simbolos, espacos repetidos e corta
-## em NAME_MAX letras. Vazio continua vazio (a tela de criacao bloqueia).
+## Limpa um nome digitado: mantem letras (com acento), numeros, espaco, ' e -;
+## tira simbolos e espacos repetidos e corta em NAME_MAX letras. Vazio continua vazio (a tela de criacao bloqueia).
 static func clean_name(text: String) -> String:
 	var out := ""
 	for ch in text:
@@ -54,7 +54,7 @@ static func clean_name(text: String) -> String:
 		var ok := (code >= 65 and code <= 90) or (code >= 97 and code <= 122) or (code >= 48 and code <= 57) \
 				or plain == " " or plain == "'" or plain == "-"
 		if ok and not (plain == " " and (out.is_empty() or out.ends_with(" "))):
-			out += plain
+			out += ch
 	return out.strip_edges().left(NAME_MAX)
 
 
@@ -101,3 +101,23 @@ static func load_from(path: String = DEFAULT_PATH) -> bool:
 	if data is Dictionary:
 		look.from_dict(data)
 	return true
+
+
+## Perfil para o jogo salvo (o mesmo conteudo de profile.cfg).
+static func to_save() -> Dictionary:
+	return {"nome": player_name, "fazenda": farm_name, "pronome": pronoun, "aparencia": look.to_dict()}
+
+
+static func load_save(data: Dictionary) -> void:
+	player_name = clean_name(str(data.get("nome", DEFAULT_NAME)))
+	if player_name.is_empty():
+		player_name = DEFAULT_NAME
+	farm_name = clean_name(str(data.get("fazenda", DEFAULT_FARM)))
+	if farm_name.is_empty():
+		farm_name = DEFAULT_FARM
+	pronoun = clampi(int(data.get("pronome", PRONOUN_HE)), 0, 2)
+	look = PlayerLook.new()
+	var appearance: Variant = data.get("aparencia", {})
+	if appearance is Dictionary:
+		look.from_dict(appearance)
+	intro_pending = false

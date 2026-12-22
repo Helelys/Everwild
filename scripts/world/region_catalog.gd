@@ -28,6 +28,11 @@ const CITY_ID: StringName = &"city"
 ## Trilha da montanha ao norte da fazenda (2026-12-21), ate' a boca da caverna.
 const MOUNTAIN_ID: StringName = &"mountain"
 const CAVE_ID: StringName = &"cave"
+## Praia (2026-12-22): ao sul da vila e a leste da floresta.
+const BEACH_ID: StringName = &"beach"
+## Gruta das Mares (2026-12-22): caverna da ilha, onde o pedestal chama o
+## Thalassor (o unico lugar onde ele aparece). Chega-se pelo barco do pescador.
+const TIDAL_GROTTO_ID: StringName = &"tidal_grotto"
 
 const FARM_SCENE_PATH := "res://scenes/world/demo_world.tscn"
 const FOREST_SCENE_PATH := "res://scenes/world/regions/forest.tscn"
@@ -36,13 +41,15 @@ const TOWN_SCENE_PATH := "res://scenes/world/regions/town.tscn"
 const CITY_SCENE_PATH := "res://scenes/world/regions/city.tscn"
 const MOUNTAIN_SCENE_PATH := "res://scenes/world/regions/mountain.tscn"
 const CAVE_SCENE_PATH := "res://scenes/world/regions/cave.tscn"
+const BEACH_SCENE_PATH := "res://scenes/world/regions/beach.tscn"
+const TIDAL_GROTTO_SCENE_PATH := "res://scenes/world/regions/tidal_grotto.tscn"
 
 ## Interiores da cidade (cenas geradas por tools/generate_town.gd): id -> nome.
 const TOWN_INTERIORS := {
 	SHOP_ID: "Venda do Lauro",
 	SMITHY_ID: "Ferraria do Mestre Bras",
 	HOSPITAL_ID: "Hospital da Vila",
-	FURNITURE_SHOP_ID: "Moveis da Lena",
+	FURNITURE_SHOP_ID: "Móveis da Lena",
 	HOUSE_A_ID: "Casa da Dona Rosa",
 	HOUSE_B_ID: "Casa do Tito",
 	HOUSE_C_ID: "Centro de Pesquisa",
@@ -52,7 +59,7 @@ const TOWN_INTERIORS := {
 
 ## Monta o catalogo completo (uma RegionData nova a cada chamada).
 static func build_all() -> Array[RegionData]:
-	var regions: Array[RegionData] = [_build_farm(), _build_forest(), _build_cabin(), _build_town(), _build_city(), _build_mountain(), _build_cave()]
+	var regions: Array[RegionData] = [_build_farm(), _build_forest(), _build_cabin(), _build_town(), _build_city(), _build_mountain(), _build_cave(), _build_beach(), _build_tidal_grotto()]
 	for id: StringName in TOWN_INTERIORS:
 		regions.append(_build_interior(id))
 	return regions
@@ -95,6 +102,25 @@ static func _build_cave() -> RegionData:
 	data.display_name = "Caverna"
 	data.scene_path = CAVE_SCENE_PATH
 	data.encounters = _encounters(CAVE_ID)
+	return data
+
+
+## Praia (tools/generate_beach.gd): coqueiros, mar ao sul e Lumons de Agua.
+static func _build_beach() -> RegionData:
+	var data := RegionData.new()
+	data.id = BEACH_ID
+	data.display_name = "Praia"
+	data.scene_path = BEACH_SCENE_PATH
+	data.encounters = _beach_encounters()
+	return data
+
+
+static func _build_tidal_grotto() -> RegionData:
+	var data := RegionData.new()
+	data.id = TIDAL_GROTTO_ID
+	data.display_name = "Gruta das Marés"
+	data.scene_path = TIDAL_GROTTO_SCENE_PATH
+	data.encounters = _encounters(TIDAL_GROTTO_ID)
 	return data
 
 
@@ -155,6 +181,29 @@ static func _forest_encounters() -> EncounterConfig:
 	var nighttime: Array[Dictionary] = [
 		EncounterConfig.make_entry(MonsterCatalog.MORVANE_ID, 55),
 		EncounterConfig.make_entry(MonsterCatalog.RAVOK_ID, 45),
+	]
+	config.daytime_entries = daytime
+	config.nighttime_entries = nighttime
+	return config
+
+
+## Elementos das pocas da praia (2026-12-22): os Lumons de Agua (o Myrthalis,
+## de Agua + Grama, tambem: tem Agua).
+const BEACH_ELEMENT: int = MonsterData.Element.WATER
+
+
+## Encontros da praia: Lumons de Agua, de dia e de noite (pesos somam 100).
+## O Thalassor nao aparece aqui (2026-12-22): so' como chefe da Gruta das Mares.
+static func _beach_encounters() -> EncounterConfig:
+	var config := EncounterConfig.new()
+	config.region_id = BEACH_ID
+	var daytime: Array[Dictionary] = [
+		EncounterConfig.make_entry(MonsterCatalog.MYRTHALIS_ID, 60),
+		EncounterConfig.make_entry(MonsterCatalog.NYMBRYALIS_ID, 40),
+	]
+	var nighttime: Array[Dictionary] = [
+		EncounterConfig.make_entry(MonsterCatalog.NYMBRYALIS_ID, 65),
+		EncounterConfig.make_entry(MonsterCatalog.MYRTHALIS_ID, 35),
 	]
 	config.daytime_entries = daytime
 	config.nighttime_entries = nighttime

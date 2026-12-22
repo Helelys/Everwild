@@ -43,7 +43,7 @@ func _generate_one(label: String, art: GDScript, pending: Array[String]) -> void
 		pending.append(label)
 		return
 	_save_resource(_build_frames(art, texture), String(art.FRAMES_PATH))
-	print("Arte do %s gerada (folha %dx%d, %d animacoes)." % [label,
+	print("Arte do %s gerada (folha %dx%d, %d animações)." % [label,
 		image.get_width(), image.get_height(), (art.ANIMATIONS as Array).size()])
 
 
@@ -121,7 +121,7 @@ func _report_bounds(label: String, art: GDScript) -> void:
 						min_y = mini(min_y, y)
 						max_x = maxi(max_x, x)
 						max_y = maxi(max_y, y)
-	print("  %s: conteudo x %d..%d, y %d..%d no quadro %dx%d" % [label, min_x, max_x, min_y, max_y,
+	print("  %s: conteúdo x %d..%d, y %d..%d no quadro %dx%d" % [label, min_x, max_x, min_y, max_y,
 		frame_size, frame_size])
 
 

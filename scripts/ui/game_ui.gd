@@ -27,6 +27,7 @@ const DialogBoxScript := preload("res://scripts/ui/dialog_box.gd")
 const SmithPanelScript := preload("res://scripts/ui/smith_panel.gd")
 const HousePanelScript := preload("res://scripts/ui/house_upgrade_panel.gd")
 const ElevatorPanelScript := preload("res://scripts/ui/elevator_panel.gd")
+const ConfirmPanelScript := preload("res://scripts/ui/confirm_panel.gd")
 const ShopPanelScript := preload("res://scripts/ui/shop_panel.gd")
 const AchievementsPanelScript := preload("res://scripts/ui/achievements_panel.gd")
 const CraftPanelScript := preload("res://scripts/ui/craft_panel.gd")
@@ -60,6 +61,8 @@ var _smith_panel: Control
 ## Reforma da casa (marceneira Dalva, 2026-12-21).
 var _house_panel: Control
 var _elevator_panel: Control
+## Pergunta de sim ou nao (alerta de missao).
+var _confirm_panel: Control
 ## Aba de conquistas da mochila (por codigo).
 var _achievements_panel: Control
 ## Abas de craft (tambem usada pela bancada) e do menu (por codigo).
@@ -101,6 +104,9 @@ func _ready() -> void:
 	_elevator_panel = ElevatorPanelScript.new()
 	_elevator_panel.name = "ElevatorPanel"
 	add_child(_elevator_panel)
+	_confirm_panel = ConfirmPanelScript.new()
+	_confirm_panel.name = "ConfirmPanel"
+	add_child(_confirm_panel)
 	_achievements_panel = AchievementsPanelScript.new()
 	_achievements_panel.name = "AchievementsPanel"
 	add_child(_achievements_panel)
@@ -339,6 +345,20 @@ func get_elevator_panel() -> Control:
 	return _elevator_panel
 
 
+## Pergunta de sim ou nao; a resposta sai no sinal answered(yes) do painel.
+func open_confirm(title: String, text: String, yes_text: String = "Sim", no_text: String = "Não",
+		cancel_is_no: bool = true) -> void:
+	_confirm_panel.open(title, text, yes_text, no_text, cancel_is_no)
+
+
+func get_confirm_panel() -> Control:
+	return _confirm_panel
+
+
+func is_confirm_open() -> bool:
+	return _confirm_panel != null and _confirm_panel.is_open()
+
+
 func is_elevator_panel_open() -> bool:
 	return _elevator_panel != null and _elevator_panel.is_open()
 
@@ -412,7 +432,7 @@ func get_monster_selection() -> Control:
 func is_panel_open() -> bool:
 	return is_inventory_open() or is_sell_panel_open() or is_soul_panel_open() or is_chest_panel_open() \
 		or is_totem_panel_open() or is_dialog_open() or is_shop_panel_open() or _smith_panel.is_open() or _house_panel.is_open() or is_achievements_panel_open() \
-		or is_craft_panel_open() or is_system_panel_open() or is_elevator_panel_open()
+		or is_craft_panel_open() or is_system_panel_open() or is_elevator_panel_open() or is_confirm_open()
 
 
 func toggle_inventory() -> void:
@@ -550,6 +570,8 @@ func close_panels() -> void:
 		_house_panel.close()
 	if _elevator_panel != null:
 		_elevator_panel.close()
+	if _confirm_panel != null:
+		_confirm_panel.close()
 
 
 ## Exibe a recompensa de uma batalha: mensagem no painel de almas e aviso
@@ -593,6 +615,14 @@ func _input(event: InputEvent) -> void:
 			_dialog_box.advance()
 			get_viewport().set_input_as_handled()
 		elif event.is_action_pressed(TOGGLE_INVENTORY_ACTION) or event.is_action_pressed(TOGGLE_SOULS_ACTION):
+			get_viewport().set_input_as_handled()
+		return
+	if _confirm_panel.is_open():
+		if event.is_action_pressed(CANCEL_ACTION):
+			_confirm_panel.close()
+			get_viewport().set_input_as_handled()
+		elif event.is_action_pressed(TOGGLE_INVENTORY_ACTION) or event.is_action_pressed(TOGGLE_SOULS_ACTION) \
+				or event.is_action_pressed(INTERACT_ACTION):
 			get_viewport().set_input_as_handled()
 		return
 	if _elevator_panel.is_open():

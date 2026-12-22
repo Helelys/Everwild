@@ -133,7 +133,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if _inventory != null and int(_target_plot.get("state")) == Plot.State.PREPARED:
 		if not _inventory.has_item(ItemData.CARROT_SEEDS):
-			message.emit("Voce precisa de sementes para plantar.")
+			message.emit("Você precisa de sementes para plantar.")
 			get_viewport().set_input_as_handled()
 			return
 		_inventory.remove_item(ItemData.CARROT_SEEDS, 1)
@@ -295,3 +295,34 @@ func _faces_plot(facing: Vector2, delta: Vector2) -> bool:
 func _cell_of(node: Node2D) -> Vector2i:
 	var position: Vector2 = node.global_position
 	return Vector2i(floori(position.x / TILE_SIZE), floori(position.y / TILE_SIZE))
+
+
+## Lotes do canteiro para o jogo salvo: celula, estado, rega e crescimento.
+func save_plots() -> Array:
+	var out: Array = []
+	for cell: Vector2i in _plots:
+		var plot: Node2D = _plots[cell]
+		if not is_instance_valid(plot) or plot.is_queued_for_deletion():
+			continue
+		out.append({"x": cell.x, "y": cell.y, "estado": int(plot.get("state")), "regado": bool(plot.get("watered")),
+			"estagio": int(plot.get("growth_stage")), "tempo": float(plot.get("growth_elapsed")),
+			"cultura": String(plot.get("crop_id"))})
+	return out
+
+
+## Troca os lotes do canteiro pelos do jogo salvo.
+func load_plots(saved: Array) -> void:
+	for cell: Vector2i in _plots.keys():
+		remove_plot(cell)
+	for entry: Variant in saved:
+		if not entry is Dictionary:
+			continue
+		var data := entry as Dictionary
+		var plot := add_plot(Vector2i(int(data.get("x", 0)), int(data.get("y", 0))), false)
+		plot.set("crop_id", StringName(str(data.get("cultura", "carrot"))))
+		plot.set("state", int(data.get("estado", 0)))
+		plot.set("watered", bool(data.get("regado", false)))
+		plot.set("growth_stage", int(data.get("estagio", 0)))
+		plot.set("growth_elapsed", float(data.get("tempo", 0.0)))
+		plot.call("_refresh_visuals")
+	_update_selection()
