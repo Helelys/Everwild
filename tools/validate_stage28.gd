@@ -73,6 +73,42 @@ func _check_rules() -> void:
 		rising = rising and lum.call(CaveRules.tint_for(f + 1, c)) > lum.call(CaveRules.tint_for(f, c))
 	_check(rising and lum.call(CaveRules.tint_for(1, c)) < 0.2, "andar 1 bem escuro; clareia a cada andar ate' o topo")
 	_check(CaveRules.is_top(50, c) and not CaveRules.is_top(49, c), "andar 50 e' o topo")
+	_check(CaveRules.veydrak_level(1, c) == c.veydrak_level_bottom and CaveRules.veydrak_level(50, c) == c.veydrak_level_top,
+		"Veydrak do nivel %d (andar 1) ao %d (andar 50)" % [c.veydrak_level_bottom, c.veydrak_level_top])
+	_check(CaveRules.draknid_level(c.draknid_from, c) == c.draknid_level_bottom and CaveRules.draknid_level(50, c) == c.draknid_level_top
+		and not CaveRules.has_draknid(c.draknid_from - 1, c) and CaveRules.has_draknid(50, c),
+		"Draknid do nivel %d (andar %d) ao %d (topo)" % [c.draknid_level_bottom, c.draknid_from, c.draknid_level_top])
+	var dk: MonsterData = MonsterCatalog.get_monster(MonsterCatalog.DRAKNID_ID)
+	_check(dk != null and dk.element == MonsterData.Element.STONE and MonsterCatalog.DRAKNID_ID in MonsterCatalog.CAVE_IDS
+		and not (MonsterCatalog.DRAKNID_ID in MonsterCatalog.wild_ids()) and MoveCatalog.move_element(&"rock_fangs") == MonsterData.Element.STONE,
+		"Draknid cadastrado: Pedra, so' na caverna, com Presas de Rocha")
+	var vey: MonsterData = MonsterCatalog.get_monster(MonsterCatalog.VEYDRAK_ID)
+	_check(vey != null and vey.element == MonsterData.Element.STONE and vey.base_speed >= 10 and vey.base_attack >= 12
+		and MonsterCatalog.VEYDRAK_ID in MonsterCatalog.CAVE_IDS and not (MonsterCatalog.VEYDRAK_ID in MonsterCatalog.wild_ids()),
+		"Veydrak cadastrado: Pedra, atacante rapido, so' na caverna")
+	_check(MoveCatalog.move_element(&"pick_strike") == MonsterData.Element.STONE
+		and MoveCatalog.move_element(&"crystal_fury") == MonsterData.Element.STONE, "golpes do Veydrak: picareta e cristais")
+	_check(CaveRules.rokthar_level(1, c) == c.rokthar_level_bottom and CaveRules.rokthar_level(20, c) == c.rokthar_level_top \
+		and CaveRules.rokthar_level(10, c) > CaveRules.rokthar_level(5, c), "Rokthar mais forte nos andares de cima")
+	# Elemento Pedra.
+	var stone := MonsterData.Element.STONE
+	var fire := MonsterData.Element.FIRE
+	var water := MonsterData.Element.WATER
+	var grass := MonsterData.Element.GRASS
+	_check(LumonProgression.effectiveness(stone, [fire]) > 1.0 and LumonProgression.effectiveness(fire, [stone]) < 1.0,
+		"Pedra forte contra Fogo (e Fogo fraco contra Pedra)")
+	_check(LumonProgression.effectiveness(water, [stone]) > 1.0 and LumonProgression.effectiveness(grass, [stone]) > 1.0 \
+		and LumonProgression.effectiveness(stone, [water]) < 1.0 and LumonProgression.effectiveness(stone, [grass]) < 1.0,
+		"Pedra fraca contra Agua e Grama")
+	_check(LumonProgression.effectiveness(fire, [grass]) > 1.0 and LumonProgression.effectiveness(water, [fire]) > 1.0 \
+		and LumonProgression.effectiveness(grass, [water]) > 1.0, "vantagens antigas continuam iguais")
+	var rok: MonsterData = MonsterCatalog.get_monster(MonsterCatalog.ROKTHAR_ID)
+	_check(rok != null and rok.element == stone and rok.get_element_name() == "Pedra" and rok.display_name == "Rokthar",
+		"Rokthar cadastrado, elemento Pedra")
+	_check(not (MonsterCatalog.ROKTHAR_ID in MonsterCatalog.wild_ids()) and MonsterCatalog.ROKTHAR_ID in MonsterCatalog.CAVE_IDS,
+		"Rokthar so' na caverna (fora do capim alto)")
+	_check(MoveCatalog.move_element(&"rock_throw") == stone and MoveCatalog.move_element(&"avalanche") == stone,
+		"golpes de Pedra: Pedrada, Desmoronamento, Avalanche e Couraca de Pedra")
 
 
 func _check_layouts() -> void:
@@ -85,6 +121,11 @@ func _check_layouts() -> void:
 	var big_ore_seen := false
 	var stones_only_ok := true
 	var different := true
+	var rokthar_ok := true
+	var veydrak_ok := true
+	var veydraks := 0
+	var veydrak_high := false
+	var draknid_ok := true
 	var count := 0
 	for f in range(1, CONFIG.floors + 1):
 		var a := CaveLayout.generate(f, 1000 + f, CONFIG)
@@ -116,6 +157,37 @@ func _check_layouts() -> void:
 				if f <= 5 and ore != &"":
 					stones_only_ok = false
 			key_ok = key_ok and keys == 1
+			var sleepers := 0
+			var here := 0
+			var spiders := 0
+			for rock: Dictionary in layout["rocks"]:
+				var who := StringName(rock["sleeper"])
+				var disguise_ok := int(rock["row"]) in [2, 3] and StringName(rock["ore"]) == &"" and not bool(rock["key"])
+				if who == MonsterCatalog.ROKTHAR_ID:
+					sleepers += 1
+					rokthar_ok = rokthar_ok and disguise_ok \
+						and absi(int(rock["level"]) - CaveRules.rokthar_level(f, CONFIG)) <= CONFIG.rokthar_level_spread
+				elif who == MonsterCatalog.VEYDRAK_ID:
+					here += 1
+					veydraks += 1
+					veydrak_high = veydrak_high or f > CONFIG.rokthar_until
+					veydrak_ok = veydrak_ok and disguise_ok \
+						and absi(int(rock["level"]) - CaveRules.veydrak_level(f, CONFIG)) <= CONFIG.rokthar_level_spread
+				elif who == MonsterCatalog.DRAKNID_ID:
+					spiders += 1
+					draknid_ok = draknid_ok and disguise_ok \
+						and absi(int(rock["level"]) - CaveRules.draknid_level(f, CONFIG)) <= CONFIG.rokthar_level_spread
+				else:
+					rokthar_ok = rokthar_ok and who == &""
+			veydrak_ok = veydrak_ok and here <= 1
+			if f >= CONFIG.draknid_from:
+				draknid_ok = draknid_ok and spiders >= CONFIG.draknid_min and spiders <= CONFIG.draknid_max
+			else:
+				draknid_ok = draknid_ok and spiders == 0
+			if f <= CONFIG.rokthar_until:
+				rokthar_ok = rokthar_ok and sleepers >= CONFIG.rokthar_min and sleepers <= CONFIG.rokthar_max
+			else:
+				rokthar_ok = rokthar_ok and sleepers == 0
 			var spawn_cell := CaveLayout.cell_of(layout["spawn"])
 			var seen := _flood(layout, spawn_cell, hard)
 			var exit_cell := CaveLayout.cell_of(layout["exit"] + Vector2(0, 4))
@@ -144,6 +216,10 @@ func _check_layouts() -> void:
 	_check(key_ok, "uma chave por andar, numa pedra pequena ou media")
 	_check(ore_ok and stones_only_ok, "minerios so' nos andares e tamanhos da regra")
 	_check(big_ore_seen, "cobre grande/gigante aparece nos andares 10-15")
+	_check(rokthar_ok, "andares 1-20: 1 ou 2 Rokthars disfarcados de pedra comum; acima do 20 nenhum")
+	_check(draknid_ok, "Draknid so' nos andares altos (%d a %d): 1 ou 2 por andar" % [CONFIG.draknid_from, CONFIG.floors])
+	_check(veydrak_ok and veydraks >= 3 and veydraks <= 30 and veydrak_high,
+		"Veydrak raro: no maximo 1 por andar, em qualquer andar (%d em %d andares)" % [veydraks, count])
 	_check(walls_ok, "pecas de parede dentro do mapa")
 	_check(ms / count < 250, "gerar um andar leva %d ms em media" % (ms / count))
 
@@ -258,6 +334,45 @@ func _check_in_game() -> void:
 	cave.get_up_stairs().interact()
 	await _physics(2)
 	_check(cave.get_floor() == 50 and messages.back() == CaveFloor.TOP_TEXT, "andar 50: a escada do topo ainda esta' fechada")
+	# Rokthar dormindo: a picaretada acorda e a batalha comeca.
+	main.enter_cave(3)
+	await _until(func() -> bool: return not main.is_cave_moving(), 4.0)
+	var sleepers: Array[WorldRock] = cave.get_sleeper_rocks(MonsterCatalog.ROKTHAR_ID)
+	_check(not sleepers.is_empty(), "andar 3 tem Rokthar disfarcado (%d)" % sleepers.size())
+	if not sleepers.is_empty():
+		var sleeper := sleepers[0]
+		var level := int(sleeper.get_meta(CaveFloor.SLEEPER_META)["level"])
+		var normal := sleeper.get_node("Sprite") as Sprite2D
+		_check(normal.texture.resource_path.contains("rock"), "por fora e' uma pedra comum")
+		main._on_tool_impact(sleeper)
+		await _physics(3)
+		_check(main.has_active_battle(), "a picaretada acorda o Rokthar e abre a batalha")
+		var active: Node = main.get("_battle")
+		_check(active != null and StringName(active.get("opponent_id")) == MonsterCatalog.ROKTHAR_ID \
+			and int(active.get("opponent_level")) == level, "adversario Rokthar, nivel do andar (%d)" % level)
+		_check(not is_instance_valid(sleeper) or sleeper.is_queued_for_deletion(), "a pedra se levanta (some do chao)")
+		var field: Node = active.get_node_or_null("Field") if active != null else null
+		_check(field != null and StringName(field.get("style")) == &"cave" \
+			and not (field.call("cave_room")["walls"] as Array).is_empty(), "batalha na caverna usa o cenario da caverna")
+		main._on_wild_battle_return_requested(BattleManager.Outcome.FLED)
+		await _physics(2)
+		_check(not main.has_active_battle() and regions.get_current_region_id() == RegionCatalog.CAVE_ID and cave.get_floor() == 3,
+			"depois da batalha continua no mesmo andar")
+	# Veydrak dormindo (marcado a mao numa pedra comum: no jogo ele e' sorteado).
+	var stone_rock: WorldRock = null
+	for child in cave.get_entities().get_children():
+		if child is WorldRock and (child as WorldRock).row in [2, 3] and (child as WorldRock).ore == &"" \
+				and not child.has_meta(CaveFloor.KEY_META) and not child.has_meta(CaveFloor.SLEEPER_META):
+			stone_rock = child
+	if stone_rock != null:
+		stone_rock.set_meta(CaveFloor.SLEEPER_META, {"id": MonsterCatalog.VEYDRAK_ID, "level": 15})
+		main._on_tool_impact(stone_rock)
+		await _physics(3)
+		var vbattle: Node = main.get("_battle")
+		_check(vbattle != null and StringName(vbattle.get("opponent_id")) == MonsterCatalog.VEYDRAK_ID
+			and int(vbattle.get("opponent_level")) == 15, "pedra com Veydrak acorda um Veydrak nivel 15")
+		main._on_wild_battle_return_requested(BattleManager.Outcome.FLED)
+		await _physics(2)
 	main.queue_free()
 	await process_frame
 

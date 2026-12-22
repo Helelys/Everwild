@@ -2,7 +2,7 @@ extends SceneTree
 ## Validacao da Etapa 15 (2026-12-20): seis atributos, golpes fisicos e
 ## especiais, golpes proprios de cada Lumon, defesa de 5 turnos, Fugir e o
 ## menu Ataque / Itens / Fugir.
-## Confere: os 14 Lumons com HP + 5 atributos que somam 35; golpes fisicos usam
+## Confere: os 17 Lumons com HP + 5 atributos que somam 35; golpes fisicos usam
 ## ATK x DEF e especiais ATK SP x DEF SP; cada Lumon comeca com 2 golpes (um
 ## Normal e um do elemento, ou um golpe e uma defesa nos defensores); a defesa
 ## de 5 turnos (Carapaca) dura 5 turnos do proprio Lumon; Fugir (mais rapido
@@ -73,7 +73,7 @@ func _all_ids() -> Array[StringName]:
 	var ids: Array[StringName] = []
 	for id: StringName in MonsterCatalog.STARTER_IDS:
 		ids.append(id)
-	for id: StringName in MonsterCatalog.WILD_IDS:
+	for id: StringName in MonsterCatalog.WILD_IDS + MonsterCatalog.CAVE_IDS:
 		if not ids.has(id):
 			ids.append(id)
 	return ids
@@ -82,7 +82,7 @@ func _all_ids() -> Array[StringName]:
 func _check_stats() -> void:
 	print("--- Atributos ---")
 	var ids := _all_ids()
-	_check(ids.size() == 14, "14 Lumons no catalogo")
+	_check(ids.size() == 17, "17 Lumons no catalogo (14 + Rokthar, Veydrak e Draknid da caverna)")
 	var budget_ok := true
 	var hp_ok := true
 	for id: StringName in ids:

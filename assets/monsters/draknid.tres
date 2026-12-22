@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/monsters/monster_data.gd" id="1_mdata"]
+[ext_resource type="Texture2D" path="res://art/draknid/draknid_portrait.png" id="2_dkpor"]
+
+[resource]
+script = ExtResource("1_mdata")
+id = &"draknid"
+display_name = "Draknid"
+element = 4
+secondary_element = 0
+description = "Aranha de pedra coberta de musgo, de olhos amarelos acesos. So' vive nos andares mais altos da caverna, encolhida entre as rochas a' espera de presas."
+sprite = ExtResource("2_dkpor")
+base_hp = 22
+base_attack = 11
+base_sp_attack = 4
+base_defense = 8
+base_sp_defense = 5
+base_speed = 7
+soul_chance = 40

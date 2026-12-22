@@ -1,6 +1,10 @@
 extends Control
-## Cenario da batalha (somente visual): clareira de floresta vista de cima, na
-## tela inteira. Copas escuras nos cantos (uma arvore grande no alto a esquerda),
+## Cenario da batalha (somente visual), na tela inteira, em dois estilos
+## (`style`): STYLE_FOREST, a clareira de floresta, e STYLE_CAVE (2026-12-21),
+## uma sala de caverna com o chao, as paredes e as pedras dos andares (o
+## paredao vem do mesmo gerador de CaveLayout, numa sala fixa).
+##
+## Floresta: clareira vista de cima. Copas escuras nos cantos (uma arvore grande no alto a esquerda),
 ## gramado com manchas de luz no meio, moitas, tufos e florzinhas; as duas
 ## criaturas ficam frente a frente no centro, cada uma com sua sombra.
 ##
@@ -41,6 +45,34 @@ const BUSHES: Array = [
 	[Vector2(120, 168), 13.0], [Vector2(560, 150), 15.0], [Vector2(320, 300), 12.0],
 	[Vector2(470, 262), 10.0], [Vector2(178, 300), 9.0], [Vector2(520, 70), 11.0],
 ]
+## Estilos do cenario.
+const STYLE_FOREST: StringName = &"forest"
+const STYLE_CAVE: StringName = &"cave"
+## Caverna: chao (4 variantes 16x16 no comeco de tiles.png), sala oval em
+## celulas de 16 px e pedras fixas longe das criaturas: [linha, coluna, pe'].
+const CAVE_TILES_PATH := "res://assets/environment/cave/tiles.png"
+const CAVE_FLOOR_VARIANTS := 4
+const CAVE_ROOM_CENTER := Vector2(20.0, 12.5)
+const CAVE_ROOM_RADIUS := Vector2(18.6, 9.2)
+const CAVE_ROCKS: Array = [
+	[3, 2, Vector2(118, 150)], [2, 3, Vector2(540, 214)], [1, 4, Vector2(176, 268)],
+	[2, 1, Vector2(470, 102)], [1, 3, Vector2(300, 292)], [3, 4, Vector2(586, 140)],
+	[1, 1, Vector2(92, 222)],
+]
+
+## Estilo do cenario (STYLE_FOREST ou STYLE_CAVE).
+var style: StringName = STYLE_FOREST:
+	set(value):
+		style = value
+		if style == STYLE_CAVE:
+			_load_cave_textures()
+		queue_redraw()
+
+var _cave_room: Dictionary = {}
+## Texturas da caverna, carregadas antes do desenho (carregar dentro do
+## _draw deixava as imagens brancas no primeiro quadro).
+var _textures: Dictionary = {}
+
 const TUFT_COUNT := 70
 const FLOWER_COUNT := 26
 const SCATTER_SEED := 4127
@@ -52,6 +84,9 @@ func _ready() -> void:
 
 
 func _draw() -> void:
+	if style == STYLE_CAVE:
+		_draw_cave()
+		return
 	_r(0, 0, size.x, FIELD_HEIGHT, Palette.FOREST_GRASS_DARK)
 	for patch: Array in LIGHT_PATCHES:
 		_ellipse(patch[0], patch[1], Palette.FOREST_GRASS_BASE)
@@ -65,6 +100,79 @@ func _draw() -> void:
 		_canopy(canopy[0], canopy[1])
 	for spot: Vector2 in [ENEMY_SPOT, PLAYER_SPOT]:
 		_ellipse(spot + Vector2(0, FEET_OFFSET), SHADOW_RADIUS, Palette.FOREST_MOSS_DARK)
+
+
+## Sala da caverna: rocha macica em volta, chao de pedrisco, pedras e o
+## paredao (pecas ordenadas pelo pe', como no y-sort do andar).
+func _draw_cave() -> void:
+	_r(0, 0, size.x, FIELD_HEIGHT, Palette.CLIFF_OUTLINE)
+	var room := cave_room()
+	var room_size: Vector2i = room["size"]
+	_load_cave_textures()
+	var tiles: Texture2D = _textures[CAVE_TILES_PATH]
+	var T := CaveLayout.T
+	for y in room_size.y:
+		for x in room_size.x:
+			if not CaveLayout.is_open(room, Vector2i(x, y)):
+				continue
+			var variant := absi(x * 7 + y * 13 + (x * y) % 5) % CAVE_FLOOR_VARIANTS
+			draw_texture_rect_region(tiles, Rect2(x * T, y * T, T, T), Rect2(variant * T, 0, T, T))
+	for spot: Vector2 in [ENEMY_SPOT, PLAYER_SPOT]:
+		_ellipse(spot + Vector2(0, FEET_OFFSET), SHADOW_RADIUS, Palette.CLIFF_OUTLINE)
+	var pieces: Array = []
+	for rock: Array in CAVE_ROCKS:
+		pieces.append({"tex": WorldRock.TEXTURE_PATH % [rock[0], rock[1]], "foot": rock[2], "center": true})
+	for wall: Dictionary in room["walls"]:
+		pieces.append({"tex": CaveLayout.wall_texture(wall["piece"]), "foot": wall["pos"], "region": wall["region"],
+			"flip": wall["flip"]})
+	pieces.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["foot"].y < b["foot"].y)
+	for piece: Dictionary in pieces:
+		var tex: Texture2D = _textures[piece["tex"]]
+		var foot: Vector2 = piece["foot"]
+		if piece.has("center"):
+			draw_texture(tex, (foot - Vector2(tex.get_width() * 0.5, tex.get_height())).round())
+			continue
+		var region: Rect2i = piece["region"]
+		var w := float(region.size.x)
+		var h := float(region.size.y)
+		var rect := Rect2(foot.x + w, foot.y - h, -w, h) if bool(piece["flip"]) else Rect2(foot.x, foot.y - h, w, h)
+		draw_texture_rect_region(tex, rect, Rect2(region))
+
+
+func _load_cave_textures() -> void:
+	if not _textures.is_empty():
+		return
+	var paths: Array[String] = [CAVE_TILES_PATH]
+	for rock: Array in CAVE_ROCKS:
+		paths.append(WorldRock.TEXTURE_PATH % [rock[0], rock[1]])
+	for wall: Dictionary in cave_room()["walls"]:
+		paths.append(CaveLayout.wall_texture(wall["piece"]))
+	for path in paths:
+		if not _textures.has(path):
+			_textures[path] = load(path)
+
+
+## Sala fixa da caverna (oval em celulas de 16 px) com o paredao do gerador
+## dos andares. Calculada uma vez.
+func cave_room() -> Dictionary:
+	if not _cave_room.is_empty():
+		return _cave_room
+	var T := CaveLayout.T
+	var room_size := Vector2i(ceili(size.x / T) if size.x > 0 else 40, ceili(FIELD_HEIGHT / float(T)) + 1)
+	var open := PackedByteArray()
+	open.resize(room_size.x * room_size.y)
+	for y in room_size.y:
+		for x in room_size.x:
+			var d := (Vector2(x, y) + Vector2(0.5, 0.5) - CAVE_ROOM_CENTER) / CAVE_ROOM_RADIUS
+			# Borda irregular (fixa): a sala nao sai um oval perfeito.
+			var wobble := 0.08 * sin(float(x) * 1.7) + 0.06 * cos(float(y) * 2.3)
+			if d.length() <= 1.0 + wobble:
+				open[y * room_size.x + x] = 1
+	var rng := RandomNumberGenerator.new()
+	rng.seed = SCATTER_SEED
+	var no_exit := {"cell": Vector2i(-99, -99), "span": Vector2.ZERO}
+	_cave_room = {"size": room_size, "open": open, "walls": CaveLayout._walls(open, room_size, no_exit, rng)}
+	return _cave_room
 
 
 ## Tufos de grama e florzinhas espalhados (semente fixa: sempre o mesmo campo).

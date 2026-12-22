@@ -12,10 +12,13 @@ extends RefCounted
 const DEFAULT_CONFIG_PATH := "res://assets/data/progression.tres"
 
 ## Quem cada elemento vence.
+## Atacante -> elementos contra os quais ele e' super eficaz (o contrario e'
+## pouco eficaz). Pedra (2026-12-21): forte contra Fogo, fraca contra Agua e Grama.
 const BEATS := {
-	MonsterData.Element.FIRE: MonsterData.Element.GRASS,
-	MonsterData.Element.GRASS: MonsterData.Element.WATER,
-	MonsterData.Element.WATER: MonsterData.Element.FIRE,
+	MonsterData.Element.FIRE: [MonsterData.Element.GRASS],
+	MonsterData.Element.GRASS: [MonsterData.Element.WATER, MonsterData.Element.STONE],
+	MonsterData.Element.WATER: [MonsterData.Element.FIRE, MonsterData.Element.STONE],
+	MonsterData.Element.STONE: [MonsterData.Element.FIRE],
 }
 
 static var _config: ProgressionConfig
@@ -75,9 +78,9 @@ static func xp_reward(enemy_level: int) -> int:
 static func effectiveness(attack_element: MonsterData.Element, target_elements: Array) -> float:
 	var total := 1.0
 	for target: MonsterData.Element in target_elements:
-		if BEATS.get(attack_element, -1) == target:
+		if target in BEATS.get(attack_element, []):
 			total *= config().super_effective
-		elif BEATS.get(target, -1) == attack_element:
+		elif attack_element in BEATS.get(target, []):
 			total *= config().not_effective
 	return total
 

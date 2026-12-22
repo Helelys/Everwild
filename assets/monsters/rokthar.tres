@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/monsters/monster_data.gd" id="1_mdata"]
+[ext_resource type="Texture2D" path="res://art/rokthar/rokthar_portrait.png" id="2_rkpor"]
+
+[resource]
+script = ExtResource("1_mdata")
+id = &"rokthar"
+display_name = "Rokthar"
+element = 4
+secondary_element = 0
+description = "Golem de pedra coberto de musgo. Dorme encolhido nas cavernas, igual a um monte de rochas, ate' alguem bater nele."
+sprite = ExtResource("2_rkpor")
+base_hp = 24
+base_attack = 10
+base_sp_attack = 3
+base_defense = 11
+base_sp_defense = 7
+base_speed = 4
+soul_chance = 50

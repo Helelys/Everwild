@@ -13,7 +13,9 @@ extends RefCounted
 ##   "walls"    Array          pecas de parede: {"piece", "pos" (pe' esquerdo,
 ##                             px), "region" (Rect2i da imagem), "flip"};
 ##   "rocks"    Array          pedras: {"pos" (pe', px), "row", "col", "ore",
-##                             "variant", "key", "cells"};
+##                             "variant", "key", "sleeper" (id do Lumon dormindo
+##                             disfarcado de pedra; &"" = pedra de verdade),
+##                             "level" (nivel dele), "cells"};
 ##   "blocked"  Dictionary     celulas ocupadas por escadas (sem pedras).
 ##
 ## Passos: (1) uma caminhada aleatoria abre o caminho numa grade grossa (2x2
@@ -403,6 +405,49 @@ static func _rocks(layout: Dictionary, spawn_cell: Vector2i, exit_cell: Vector2i
 			candidates.append(rocks.size() - 1)
 	if not candidates.is_empty():
 		rocks[candidates[rng.randi_range(0, candidates.size() - 1)]]["key"] = true
+	# Lumons dormindo: pedras comuns pequenas/medias que nao sao a da chave.
+	# Rokthar nos andares de baixo (1 ou 2), Draknid nos altos (1 ou 2) e
+	# Veydrak, raro, em qualquer andar.
+	var sleepers: Array[int] = []
+	for i in rocks.size():
+		if int(rocks[i]["row"]) in [2, 3] and StringName(rocks[i]["ore"]) == &"" and not bool(rocks[i]["key"]):
+			sleepers.append(i)
+	var spread := config.rokthar_level_spread
+	if CaveRules.has_rokthar(floor_number, config):
+		var want := rng.randi_range(config.rokthar_min, config.rokthar_max)
+		guard = 0
+		while sleepers.size() < want and guard < 20:
+			guard += 1
+			var extra := _place({"ore": &"", "variant": 0, "row": 3, "col": rng.randi_range(1, WorldRock.ROW_COUNTS[2])},
+				free, taken, hard, open, size, spawn_cell, exit_cell, rng)
+			if not extra.is_empty():
+				rocks.append(extra)
+				sleepers.append(rocks.size() - 1)
+		var base := CaveRules.rokthar_level(floor_number, config)
+		for n in mini(want, sleepers.size()):
+			var pick: int = sleepers.pop_at(rng.randi_range(0, sleepers.size() - 1))
+			rocks[pick]["sleeper"] = MonsterCatalog.ROKTHAR_ID
+			rocks[pick]["level"] = maxi(1, base + rng.randi_range(-spread, spread))
+	if CaveRules.has_draknid(floor_number, config):
+		var want := rng.randi_range(config.draknid_min, config.draknid_max)
+		guard = 0
+		while sleepers.size() < want + 1 and guard < 20:
+			guard += 1
+			var extra := _place({"ore": &"", "variant": 0, "row": 3, "col": rng.randi_range(1, WorldRock.ROW_COUNTS[2])},
+				free, taken, hard, open, size, spawn_cell, exit_cell, rng)
+			if not extra.is_empty():
+				rocks.append(extra)
+				sleepers.append(rocks.size() - 1)
+		var base := CaveRules.draknid_level(floor_number, config)
+		for n in mini(want, sleepers.size()):
+			var pick: int = sleepers.pop_at(rng.randi_range(0, sleepers.size() - 1))
+			rocks[pick]["sleeper"] = MonsterCatalog.DRAKNID_ID
+			rocks[pick]["level"] = clampi(base + rng.randi_range(-spread, spread), 1, LumonProgression.max_level())
+	if rng.randf() < config.veydrak_chance and not sleepers.is_empty():
+		var pick: int = sleepers.pop_at(rng.randi_range(0, sleepers.size() - 1))
+		rocks[pick]["sleeper"] = MonsterCatalog.VEYDRAK_ID
+		rocks[pick]["level"] = clampi(CaveRules.veydrak_level(floor_number, config) + rng.randi_range(-spread, spread),
+			1, LumonProgression.max_level())
 	return rocks
 
 
@@ -464,6 +509,8 @@ static func _place(spec: Dictionary, free: Array[Vector2i], taken: Dictionary, h
 		rock["pos"] = foot
 		rock["cells"] = cells
 		rock["key"] = false
+		rock["sleeper"] = &""
+		rock["level"] = 0
 		return rock
 	return {}
 

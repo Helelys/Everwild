@@ -19,7 +19,8 @@ const LegacyCombatFixture := preload("res://tools/legacy_combat_fixture.gd")
 const MAIN_SCENE_PATH := "res://scenes/main.tscn"
 const FOREST_SCENE_PATH := "res://scenes/world/regions/forest.tscn"
 
-const EXPECTED_MONSTER_COUNT := 14
+## 17 desde 2026-12-21 (Rokthar, Veydrak e Draknid, da caverna, fora do capim).
+const EXPECTED_MONSTER_COUNT := 17
 const EXPECTED_STARTER_COUNT := 4
 const EXPECTED_WILD_COUNT := 10
 const EXPECTED_DUAL_COUNT := 2
@@ -231,7 +232,7 @@ func _check_catalog() -> void:
 	var all: Array[MonsterData] = MonsterCatalog.get_all()
 	_check(ids.size() == EXPECTED_MONSTER_COUNT and all.size() == EXPECTED_MONSTER_COUNT
 		and MonsterCatalog.wild_monsters().size() == EXPECTED_WILD_COUNT,
-		"catalogo carrega os 14 monstros (4 iniciais + 10 selvagens)")
+		"catalogo carrega os 17 monstros (4 iniciais + 10 selvagens + 3 da caverna)")
 	_check(starter_ids.size() == EXPECTED_STARTER_COUNT and wild_ids.size() == EXPECTED_WILD_COUNT
 		and starter_ids == [MonsterCatalog.VARKHAN_ID, MonsterCatalog.NERITH_ID,
 			MonsterCatalog.SYLVARN_ID, MonsterCatalog.KAEDRON_ID],
@@ -244,10 +245,13 @@ func _check_catalog() -> void:
 		combined.append(id)
 	for id: StringName in wild_ids:
 		combined.append(id)
+	for id: StringName in MonsterCatalog.CAVE_IDS:
+		overlap_ok = overlap_ok and not combined.has(id)
+		combined.append(id)
 	combined.sort()
 	var sorted_ids: Array[StringName] = ids.duplicate()
 	sorted_ids.sort()
-	_check(overlap_ok and combined == sorted_ids, "iniciais e selvagens sao disjuntos e cobrem o catalogo")
+	_check(overlap_ok and combined == sorted_ids, "iniciais, selvagens e caverna sao disjuntos e cobrem o catalogo")
 	var loaded_ok := true
 	var names: Array[String] = []
 	var chance_ok := true
@@ -274,7 +278,7 @@ func _check_catalog() -> void:
 		and _description_is(MonsterCatalog.DRAEVEN_ID, DRAEVEN_DESCRIPTION)
 	_check(loaded_ok and names.size() == EXPECTED_MONSTER_COUNT
 		and unique_names.size() == EXPECTED_MONSTER_COUNT and descriptions_ok,
-		"14 criaturas com nome unico, sprite, descricao e id consistente no catalogo"
+		"17 criaturas com nome unico, sprite, descricao e id consistente no catalogo"
 		+ " (Ravok, Myrthalis e Draeven descrevem a arte do Lote 4)")
 	_check(chance_ok, "chance de alma positiva e limitada a 95% em todas as criaturas")
 	_check(stats_ok and _stats_match(MonsterCatalog.DRAEVEN_ID, 28, 10, 5, 7)
@@ -303,7 +307,7 @@ func _check_catalog() -> void:
 			labels_ok = false
 	_check(dual_ok and _count_dual() == EXPECTED_DUAL_COUNT
 		and all.size() - _count_dual() == EXPECTED_MONSTER_COUNT - EXPECTED_DUAL_COUNT,
-		"2 criaturas duais (Myrthalis, Draeven) e 12 de elemento unico")
+		"2 criaturas duais (Myrthalis, Draeven) e 15 de elemento unico")
 	_check(labels_ok and _element_name(MonsterCatalog.DRAEVEN_ID) == "Fogo / Normal"
 		and _element_name(MonsterCatalog.MYRTHALIS_ID) == "Água / Grama"
 		and _element_name(MonsterCatalog.RAVOK_ID) == "Normal"
@@ -1215,7 +1219,7 @@ func _check_catalog_untouched() -> void:
 	_check(all_ok, "catalogo da Etapa 7 intacto depois do fluxo (elementos, almas e atributos)")
 	_check(MonsterCatalog.get_all().size() == _catalog_snapshot.size()
 		and MonsterCatalog.get_all().size() == EXPECTED_MONSTER_COUNT,
-		"catalogo continua com as 14 criaturas cadastradas")
+		"catalogo continua com as 17 criaturas cadastradas")
 	if _panel != null and _hud != null:
 		var bag: SoulInventory = GameState.get_soul_inventory()
 		_check(bag.count() == 1 and _panel.get_soul_count() == 1

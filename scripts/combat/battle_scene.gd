@@ -63,6 +63,9 @@ const ANIM_SETS := {
 	MonsterCatalog.THALASSOR_ID: "res://art/thalassor/thalassor_frames.tres",
 	MonsterCatalog.NYMBRYALIS_ID: "res://art/nymbryalis/nymbryalis_frames.tres",
 	MonsterCatalog.ZARVETH_ID: "res://art/zarveth/zarveth_frames.tres",
+	MonsterCatalog.ROKTHAR_ID: "res://art/rokthar/rokthar_frames.tres",
+	MonsterCatalog.VEYDRAK_ID: "res://art/veydrak/veydrak_frames.tres",
+	MonsterCatalog.DRAKNID_ID: "res://art/draknid/draknid_frames.tres",
 	MonsterCatalog.CALDRAK_ID: "res://art/caldrak/caldrak_frames.tres",
 	MonsterCatalog.VERDARYN_ID: "res://art/verdaryn/verdaryn_frames.tres",
 	MonsterCatalog.ELARION_ID: "res://art/elarion/elarion_frames.tres",
@@ -122,6 +125,12 @@ const ANIM_LAYOUT := {
 	MonsterCatalog.NYMBRYALIS_ID: {"scale": 1.0, "position": Vector2(120.0, 6.0)},
 	# Zarveth (arte de referencia, 2026-12-20): quadro 128x128 como Caldrak.
 	MonsterCatalog.ZARVETH_ID: {"scale": 1.0, "position": Vector2(120.0, 6.0)},
+	# Rokthar (arte de referencia, 2026-12-21): quadro 128x128 como Zarveth.
+	MonsterCatalog.ROKTHAR_ID: {"scale": 1.0, "position": Vector2(120.0, 6.0)},
+	# Veydrak (arte de referencia, 2026-12-21): quadro 128x128 como Rokthar.
+	MonsterCatalog.VEYDRAK_ID: {"scale": 1.0, "position": Vector2(120.0, 6.0)},
+	# Draknid (arte de referencia, 2026-12-21): quadro 128x128 como Rokthar.
+	MonsterCatalog.DRAKNID_ID: {"scale": 1.0, "position": Vector2(120.0, 6.0)},
 	# Caldrak (arte de referencia, 2026-12-20): quadro 128x128 como Nerith.
 	MonsterCatalog.CALDRAK_ID: {"scale": 1.0, "position": Vector2(120.0, 6.0)},
 	# Morvane (arte de referencia, 2026-12-20): quadro 128x128 como Caldrak.
@@ -165,6 +174,7 @@ const ELEMENT_COLORS := {
 	MonsterData.Element.GRASS: Palette.ELEM_GRASS,
 	MonsterData.Element.WATER: Palette.ELEM_WATER,
 	MonsterData.Element.NORMAL: Palette.ELEM_NORMAL,
+	MonsterData.Element.STONE: Palette.ROCK_LIGHT,
 }
 
 ## Monstro adversario (id do catalogo). Controlado nos testes e pelos encontros da floresta.
@@ -176,6 +186,9 @@ const ELEMENT_COLORS := {
 ## Mochila do jogador (main.gd passa antes de abrir): o comando "Itens" gasta
 ## pocoes dela. Sem mochila (testes da batalha), "Itens" fica desativado.
 var inventory: Inventory
+## Cenario (BattleField.STYLE_FOREST / STYLE_CAVE): main.gd escolhe a caverna
+## quando a batalha acontece dentro dela.
+var field_style: StringName = &"forest"
 
 @onready var _enemy_sprite: TextureRect = $EnemyPanel/EnemySprite
 @onready var _enemy_anim: AnimatedSprite2D = $EnemyPanel/EnemyAnim
@@ -224,6 +237,7 @@ var _xp_result: Dictionary = {}
 
 func _ready() -> void:
 	theme = UiTheme.shared()
+	$Field.set("style", field_style)
 	UiTheme.style_button(_attack_button, 9, UiTheme.BUTTON_RADIUS_ROUNDED)
 	UiTheme.style_button(_flee_button, 9, UiTheme.BUTTON_RADIUS_ROUNDED)
 	UiTheme.style_button(_return_button, 9, UiTheme.BUTTON_RADIUS_ROUNDED)

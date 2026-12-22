@@ -36,6 +36,7 @@ const GATHERING_CONFIG := preload("res://assets/data/gathering.tres")
 const CAVE_CONFIG := preload("res://assets/data/cave.tres")
 ## Caverna (2026-12-21): regiao dos andares e ponto de volta na montanha.
 const CAVE_REGION: StringName = &"cave"
+const BattleField := preload("res://scripts/combat/battle_field.gd")
 const MOUNTAIN_REGION: StringName = &"mountain"
 const FROM_CAVE_SPAWN: StringName = &"from_cave"
 const CAVE_LIGHT_NODE := "CaveLight"
@@ -609,6 +610,8 @@ func _on_boulder_impact(player: Player, target: Node2D) -> void:
 
 func _on_tool_impact(target: Node2D) -> void:
 	if target == null or not is_instance_valid(target):
+		return
+	if target.has_meta(CaveFloor.SLEEPER_META) and _wake_sleeper(target):
 		return
 	var result := Gathering.hit(target, _gathering)
 	var fx_kind := ToolFx.KIND_WOOD if StringName(result.get("kind", &"")) == Gathering.KIND_WOOD else ToolFx.KIND_STONE
@@ -1302,7 +1305,24 @@ func _current_encounter_node() -> Node:
 
 
 ## Encontro sorteado pelo capim alto: abre a batalha contra o selvagem.
-func _on_wild_encounter_requested(monster_id: StringName) -> void:
+## Picaretada numa pedra com um Lumon dormindo (Rokthar, Veydrak): a pedra se
+## levanta e a batalha comeca (sem parceiro em condicoes, segue so' uma pedra).
+func _wake_sleeper(target: Node2D) -> bool:
+	var sleeper: Dictionary = target.get_meta(CaveFloor.SLEEPER_META)
+	var monster_id := StringName(sleeper.get("id", &""))
+	if not _can_start_wild_battle(monster_id):
+		return false
+	var level := int(sleeper.get("level", 0))
+	target.remove_meta(CaveFloor.SLEEPER_META)
+	ToolFx.spawn(target.get_parent(), target.global_position + Vector2(0, -6), ToolFx.KIND_STONE)
+	target.queue_free()
+	_on_wild_encounter_requested(monster_id, level)
+	return has_active_battle()
+
+
+## `level` > 0 fixa o nivel do adversario (Rokthar da caverna); 0 sorteia
+## como no capim alto.
+func _on_wild_encounter_requested(monster_id: StringName, level: int = 0) -> void:
 	if has_active_battle() or not _can_start_wild_battle(monster_id):
 		_cancel_current_encounter()
 		return
@@ -1325,8 +1345,11 @@ func _on_wild_encounter_requested(monster_id: StringName) -> void:
 	_battle = battle
 	battle.name = WILD_BATTLE_NODE_NAME
 	battle.set("opponent_id", monster_id)
-	battle.set("opponent_level", LumonProgression.roll_wild_level(_wild_rng, _clock.is_night()))
+	battle.set("opponent_level", LumonProgression.clamp_level(level) if level > 0
+		else LumonProgression.roll_wild_level(_wild_rng, _clock.is_night()))
 	battle.set("action_delay", BATTLE_ACTION_DELAY)
+	if _regions.get_current_region_id() == CAVE_REGION:
+		battle.set("field_style", BattleField.STYLE_CAVE)
 	battle.set("inventory", _inventory)
 	battle.connect(&"return_requested", _on_wild_battle_return_requested)
 	_set_player_control(false)

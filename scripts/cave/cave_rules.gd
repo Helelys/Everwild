@@ -67,6 +67,36 @@ static func elevator_stops(best_floor: int, config: CaveConfig) -> Array[int]:
 	return stops
 
 
+## Quantos Rokthars disfarcados o andar pode ter (0 acima de rokthar_until).
+static func has_rokthar(floor_number: int, config: CaveConfig) -> bool:
+	return clamp_floor(floor_number, config) <= config.rokthar_until
+
+
+## Nivel central do Rokthar no andar (sobe do andar 1 ate' rokthar_until).
+static func rokthar_level(floor_number: int, config: CaveConfig) -> int:
+	var span := maxi(1, config.rokthar_until - 1)
+	var t := clampf(float(clamp_floor(floor_number, config) - 1) / span, 0.0, 1.0)
+	return roundi(lerpf(config.rokthar_level_bottom, config.rokthar_level_top, t))
+
+
+## True nos andares altos, onde o Draknid vive.
+static func has_draknid(floor_number: int, config: CaveConfig) -> bool:
+	return clamp_floor(floor_number, config) >= config.draknid_from
+
+
+## Nivel central do Draknid no andar (sobe de draknid_from ate' o topo).
+static func draknid_level(floor_number: int, config: CaveConfig) -> int:
+	var span := maxi(1, config.floors - config.draknid_from)
+	var t := clampf(float(clamp_floor(floor_number, config) - config.draknid_from) / span, 0.0, 1.0)
+	return roundi(lerpf(config.draknid_level_bottom, config.draknid_level_top, t))
+
+
+## Nivel central do Veydrak no andar (sobe do andar 1 ate' o topo).
+static func veydrak_level(floor_number: int, config: CaveConfig) -> int:
+	var t := clampf(float(clamp_floor(floor_number, config) - 1) / maxi(1, config.floors - 1), 0.0, 1.0)
+	return roundi(lerpf(config.veydrak_level_bottom, config.veydrak_level_top, t))
+
+
 ## Luz do mundo no andar: bem escuro na base, clareando ate' o topo.
 static func tint_for(floor_number: int, config: CaveConfig) -> Color:
 	var t := 0.0 if config.floors <= 1 else float(clamp_floor(floor_number, config) - 1) / float(config.floors - 1)

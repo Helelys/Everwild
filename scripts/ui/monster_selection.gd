@@ -33,6 +33,7 @@ const ELEMENT_COLORS := {
 	MonsterData.Element.GRASS: Palette.ELEM_GRASS,
 	MonsterData.Element.WATER: Palette.ELEM_WATER,
 	MonsterData.Element.NORMAL: Palette.ELEM_NORMAL,
+	MonsterData.Element.STONE: Palette.ROCK_LIGHT,
 }
 
 @onready var _options_panel: HBoxContainer = $Frame/OptionsPanel

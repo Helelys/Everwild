@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/monsters/monster_data.gd" id="1_mdata"]
+[ext_resource type="Texture2D" path="res://art/veydrak/veydrak_portrait.png" id="2_vypor"]
+
+[resource]
+script = ExtResource("1_mdata")
+id = &"veydrak"
+display_name = "Veydrak"
+element = 4
+secondary_element = 0
+description = "Golem de rocha escura coberto de cristais azuis e roxos. Raro e veloz, carrega uma picareta de cristal e se esconde entre as pedras de qualquer andar da caverna."
+sprite = ExtResource("2_vypor")
+base_hp = 20
+base_attack = 12
+base_sp_attack = 4
+base_defense = 5
+base_sp_defense = 4
+base_speed = 10
+soul_chance = 30

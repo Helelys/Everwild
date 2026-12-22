@@ -54,6 +54,12 @@ const CREATURES := {
 		"frame": 128, "feet": 120, "attack_dx": -6},
 	&"zarveth": {"poses": "res://art_src/pxl/out_zarveth/sprites/", "prefix": "zv_",
 		"frame": 128, "feet": 120, "attack_dx": -6},
+	&"rokthar": {"poses": "res://art_src/pxl/out_rokthar/sprites/", "prefix": "rk_",
+		"frame": 128, "feet": 120, "attack_dx": -4},
+	&"veydrak": {"poses": "res://art_src/pxl/out_veydrak/sprites/", "prefix": "vy_",
+		"frame": 128, "feet": 120, "attack_dx": -4},
+	&"draknid": {"poses": "res://art_src/pxl/out_draknid/sprites/", "prefix": "dk_",
+		"frame": 128, "feet": 120, "attack_dx": -4},
 }
 
 

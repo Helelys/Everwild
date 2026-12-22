@@ -77,6 +77,16 @@ const MOVES := {
 	&"leaf_storm": {"name": "Tempestade de Folhas", "element": MonsterData.Element.GRASS, "kind": Kind.DAMAGE, "category": Category.SPECIAL, "power": 200, "rank": 200},
 	&"bark": {"name": "Casca Dura", "element": MonsterData.Element.GRASS, "kind": Kind.GUARD, "category": Category.STATUS, "power": 0, "rank": 115},
 	&"photosynthesis": {"name": "Fotossintese", "element": MonsterData.Element.GRASS, "kind": Kind.HEAL, "category": Category.STATUS, "power": 0, "rank": 115},
+	# Pedra (2026-12-21)
+	&"rock_throw": {"name": "Pedrada", "element": MonsterData.Element.STONE, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 120, "rank": 120},
+	&"rockslide": {"name": "Desmoronamento", "element": MonsterData.Element.STONE, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 160, "rank": 160},
+	&"avalanche": {"name": "Avalanche", "element": MonsterData.Element.STONE, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 200, "rank": 200},
+	&"pick_strike": {"name": "Golpe de Picareta", "element": MonsterData.Element.STONE, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 120, "rank": 120},
+	&"crystal_slash": {"name": "Corte Cristalino", "element": MonsterData.Element.STONE, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 160, "rank": 160},
+	&"crystal_fury": {"name": "Furia de Cristal", "element": MonsterData.Element.STONE, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 200, "rank": 200},
+	&"rock_fangs": {"name": "Presas de Rocha", "element": MonsterData.Element.STONE, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 120, "rank": 120},
+	&"stone_web": {"name": "Teia de Pedra", "element": MonsterData.Element.STONE, "kind": Kind.WEAKEN, "category": Category.STATUS, "power": 0, "rank": 115},
+	&"stone_skin": {"name": "Couraca de Pedra", "element": MonsterData.Element.STONE, "kind": Kind.FORTIFY, "category": Category.STATUS, "power": 0, "rank": 999},
 }
 
 ## Lumon -> [[nivel, ataque], ...] (em ordem de nivel).
@@ -95,6 +105,9 @@ const LUMON_LEARNSETS := {
 	&"myrthalis": [[1, &"tackle"], [1, &"whirlpool"], [5, &"leaf_gust"], [10, &"wave"], [15, &"tidal"]],
 	&"morvane": [[1, &"claw"], [1, &"night_pounce"], [5, &"roar"], [10, &"slam"], [15, &"fury_strike"]],
 	&"ravok": [[1, &"bamboo_strike"], [1, &"roll"], [5, &"roar"], [10, &"slam"], [15, &"fury_strike"]],
+	&"rokthar": [[1, &"tackle"], [1, &"rock_throw"], [5, &"stone_skin"], [10, &"rockslide"], [15, &"avalanche"]],
+	&"draknid": [[1, &"bite"], [1, &"rock_fangs"], [5, &"stone_web"], [10, &"rockslide"], [15, &"avalanche"]],
+	&"veydrak": [[1, &"quick_strike"], [1, &"pick_strike"], [5, &"roar"], [10, &"crystal_slash"], [15, &"crystal_fury"]],
 }
 
 ## Elemento -> [[nivel, ataque], ...]: lista antiga, para Lumons fora de
@@ -104,6 +117,7 @@ const LEARNSETS := {
 	MonsterData.Element.FIRE: [[3, &"ember"], [6, &"smoke"], [10, &"flame"], [15, &"inferno"]],
 	MonsterData.Element.WATER: [[3, &"water_jet"], [6, &"mist"], [10, &"wave"], [15, &"tidal"]],
 	MonsterData.Element.GRASS: [[3, &"razor_leaf"], [6, &"bark"], [10, &"vine_whip"], [15, &"leaf_storm"]],
+	MonsterData.Element.STONE: [[3, &"rock_throw"], [6, &"stone_skin"], [10, &"rockslide"], [15, &"avalanche"]],
 }
 
 

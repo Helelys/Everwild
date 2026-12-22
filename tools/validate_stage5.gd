@@ -1,7 +1,7 @@
 extends SceneTree
 ## Validacao automatizada da Etapa 5 (sem interface grafica).
 ##
-## Cobre: catalogo central de monstros (14 criaturas, 4 iniciais, ids unicos,
+## Cobre: catalogo central de monstros (17 criaturas, 4 iniciais, ids unicos,
 ## recursos e sprites carregados, atributos positivos), GameState (confirmacao,
 ## persistencia em memoria, limpeza), tela de selecao inicial (4 cartoes com
 ## sprite/nome/elemento/descricao/atributos, destaque, clique, hover e
@@ -164,7 +164,7 @@ func _on_ui_monster_selected(monster_id: StringName) -> void:
 func _check_catalog() -> void:
 	var ids: Array[StringName] = MonsterCatalog.monster_ids()
 	var starter_ids: Array[StringName] = MonsterCatalog.starter_ids()
-	_check(ids.size() == 14, "catalogo com 14 monstros cadastrados")
+	_check(ids.size() == 17, "catalogo com 17 monstros cadastrados (Rokthar, Veydrak e Draknid da caverna inclusos)")
 	_check(starter_ids.size() == 4, "selecao inicial oferece 4 monstros")
 	var unique := {}
 	for id in ids:
@@ -196,7 +196,7 @@ func _check_catalog() -> void:
 		if monster.base_hp <= 0 or monster.base_attack <= 0 or monster.base_defense <= 0 or monster.base_speed <= 0:
 			all_ok = false
 	_check(all_ok, "monstros com id valido, nome unico, descricao, sprite e atributos positivos")
-	_check(MonsterCatalog.get_all().size() == 14, "get_all devolve os 14 monstros")
+	_check(MonsterCatalog.get_all().size() == 17, "get_all devolve os 17 monstros")
 
 	var varkhan := MonsterCatalog.get_monster(MonsterCatalog.VARKHAN_ID)
 	var sylvarn := MonsterCatalog.get_monster(MonsterCatalog.SYLVARN_ID)

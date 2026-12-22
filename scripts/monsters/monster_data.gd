@@ -13,13 +13,15 @@ extends Resource
 ## `has_secondary_element` for true (ex.: Agua + Grama). Recursos antigos, com
 ## apenas `element`, continuam validos.
 
-enum Element { FIRE, GRASS, WATER, NORMAL }
+## STONE (Pedra, 2026-12-21) entrou no fim para os .tres antigos continuarem
+## com os mesmos numeros.
+enum Element { FIRE, GRASS, WATER, NORMAL, STONE }
 
 ## Identificador unico do monstro (usado em encontros, selecao e estado).
 @export var id: StringName = &""
 ## Nome exibido ao jogador.
 @export var display_name: String = ""
-## Elemento principal da criatura (fogo, grama, agua ou normal).
+## Elemento principal da criatura (fogo, grama, agua, normal ou pedra).
 @export var element: Element = Element.NORMAL
 ## True quando a criatura possui um segundo elemento.
 @export var has_secondary_element: bool = false
@@ -87,4 +89,6 @@ static func element_name(value: Element) -> String:
 			return "Água"
 		Element.NORMAL:
 			return "Normal"
+		Element.STONE:
+			return "Pedra"
 	return "Normal"

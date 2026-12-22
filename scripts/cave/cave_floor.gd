@@ -21,6 +21,9 @@ const GROUP: StringName = &"cave_floors"
 const CONFIG := preload("res://assets/data/cave.tres")
 const ROCK_SCENE := preload("res://scenes/world/props/rock.tscn")
 const KEY_META: StringName = &"cave_key"
+## Lumon dormindo numa pedra: {"id", "level"} (main.gd acorda ele na primeira
+## picaretada).
+const SLEEPER_META: StringName = &"cave_sleeper"
 const ARRIVE_SPAWN: StringName = &"default"
 const PLAYER_GROUP: StringName = &"player"
 const SOLID_TILE := Vector2i(4, 0)
@@ -99,6 +102,20 @@ func has_key() -> bool:
 
 
 ## Pedra que guarda a chave (ou null se ja' foi quebrada).
+## Pedras com um Lumon dormindo (ainda nao acordado); `id` vazio = todos.
+func get_sleeper_rocks(id: StringName = &"") -> Array[WorldRock]:
+	var out: Array[WorldRock] = []
+	for child in get_entities().get_children():
+		if child is WorldRock and child.has_meta(SLEEPER_META) and not child.is_queued_for_deletion():
+			if id == &"" or StringName(child.get_meta(SLEEPER_META)["id"]) == id:
+				out.append(child)
+	return out
+
+
+func get_rokthar_rocks() -> Array[WorldRock]:
+	return get_sleeper_rocks(MonsterCatalog.ROKTHAR_ID)
+
+
 func get_key_rock() -> WorldRock:
 	for child in get_entities().get_children():
 		if child is WorldRock and child.has_meta(KEY_META) and not child.is_queued_for_deletion():
@@ -187,4 +204,6 @@ func _rock(spec: Dictionary, index: int) -> WorldRock:
 	rock.position = spec["pos"]
 	if bool(spec.get("key", false)):
 		rock.set_meta(KEY_META, true)
+	if StringName(spec.get("sleeper", &"")) != &"":
+		rock.set_meta(SLEEPER_META, {"id": StringName(spec["sleeper"]), "level": int(spec["level"])})
 	return rock
