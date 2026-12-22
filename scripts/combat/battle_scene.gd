@@ -234,8 +234,15 @@ var _moves_open: bool = false
 var _enemy_level_label: Label
 var _player_level_label: Label
 var _xp_bar: ProgressBar
-## Resultado do XP da vitoria (GameState.add_monster_xp).
+## Resultado do XP da vitoria (do Lumon em campo no fim).
 var _xp_result: Dictionary = {}
+## Equipe (2026-12-22): copia de batalha -> Lumon da equipe (LumonInstance).
+var _team_map: Dictionary = {}
+## Comando "Trocar" e a lista da equipe no painel de comandos.
+var _switch_button: Button
+var _switch_buttons: Array[Button] = []
+var _switch_back_button: Button
+var _switch_open: bool = false
 
 
 func _ready() -> void:
@@ -252,6 +259,29 @@ func _ready() -> void:
 	$ActionPanel.move_child(_item_button, _attack_button.get_index() + 1)
 	UiTheme.style_button(_item_button, 9, UiTheme.BUTTON_RADIUS_ROUNDED)
 	_item_button.pressed.connect(_on_item_pressed)
+	_switch_button = Button.new()
+	_switch_button.name = "SwitchButton"
+	_switch_button.text = "Trocar"
+	_switch_button.focus_mode = Control.FOCUS_NONE
+	$ActionPanel.add_child(_switch_button)
+	$ActionPanel.move_child(_switch_button, _item_button.get_index() + 1)
+	UiTheme.style_button(_switch_button, 9, UiTheme.BUTTON_RADIUS_ROUNDED)
+	_switch_button.pressed.connect(open_switch)
+	for i in GameState.TEAM_SIZE - 1:
+		var member_button := Button.new()
+		member_button.name = "TeamButton%d" % i
+		member_button.focus_mode = Control.FOCUS_NONE
+		member_button.visible = false
+		$ActionPanel.add_child(member_button)
+		member_button.pressed.connect(switch_to.bind(i))
+		_switch_buttons.append(member_button)
+	_switch_back_button = Button.new()
+	_switch_back_button.name = "SwitchBackButton"
+	_switch_back_button.text = "Voltar"
+	_switch_back_button.focus_mode = Control.FOCUS_NONE
+	_switch_back_button.visible = false
+	$ActionPanel.add_child(_switch_back_button)
+	_switch_back_button.pressed.connect(close_switch)
 	for i in LumonProgression.config().max_moves:
 		var move_button := Button.new()
 		move_button.name = "MoveButton%d" % i
@@ -284,16 +314,36 @@ func start_from_game_state() -> bool:
 	if player_monster == null:
 		_show_unavailable("Nenhum Lumon escolhido. Confirme a seleção inicial antes de batalhar.")
 		return false
-	if GameState.is_monster_fainted():
-		_show_unavailable("%s está sem forças. Cure-o no hospital da cidade." % player_monster.display_name)
+	if GameState.is_team_fainted():
+		_show_unavailable("Sua equipe está sem forças. Cure-a no hospital da cidade.")
 		return false
 	var opponent_monster: MonsterData = MonsterCatalog.get_monster(opponent_id)
 	if opponent_monster == null:
 		_show_unavailable("Adversário '%s' não existe no catálogo." % opponent_id)
 		return false
 	_uses_game_state = true
-	return start_battle(player_monster, opponent_monster, GameState.get_monster_hp(),
-		GameState.get_monster_level(), GameState.get_monster_moves(), opponent_level)
+	# Entra o primeiro da equipe que pode lutar; os outros ficam no banco.
+	var team := GameState.get_team()
+	var first := GameState.first_able_index()
+	var active: BattleMonster = null
+	var bench: Array[BattleMonster] = []
+	_team_map.clear()
+	for i in team.size():
+		var member := team[i]
+		var copy := BattleMonster.from_monster_data(member.get_monster(), member.level, member.battle_moves())
+		if copy == null:
+			continue
+		copy.hp = member.get_hp()
+		_team_map[copy] = member
+		if i == first:
+			active = copy
+		else:
+			bench.append(copy)
+	var opponent_copy: BattleMonster = BattleMonster.from_monster_data(opponent_monster, opponent_level)
+	if opponent_copy != null and is_boss():
+		_apply_boss(opponent_copy)
+	GameState.mark_seen(opponent_id)
+	return _begin(active, opponent_copy, bench)
 
 
 ## Inicia a batalha com dois monstros do catalogo (usado pelos testes e,
@@ -306,13 +356,19 @@ func start_battle(player_monster: MonsterData, opponent_monster: MonsterData, pl
 	var opponent_copy: BattleMonster = BattleMonster.from_monster_data(opponent_monster, enemy_level)
 	if opponent_copy != null and is_boss():
 		_apply_boss(opponent_copy)
-	_xp_result = {}
-	_moves_open = false
 	if player_copy != null and player_hp >= 1:
 		player_copy.hp = mini(player_hp, player_copy.max_hp)
+	_team_map.clear()
+	return _begin(player_copy, opponent_copy, [])
+
+
+func _begin(player_copy: BattleMonster, opponent_copy: BattleMonster, bench: Array[BattleMonster]) -> bool:
+	_xp_result = {}
+	_moves_open = false
+	_switch_open = false
 	if not _manager.battle_finished.is_connected(_on_battle_finished):
 		_manager.battle_finished.connect(_on_battle_finished)
-	if not _manager.start(player_copy, opponent_copy):
+	if not _manager.start(player_copy, opponent_copy, bench):
 		_show_unavailable("Não foi possível iniciar a batalha.")
 		return false
 	_error_message = ""
@@ -434,6 +490,44 @@ func flee() -> void:
 	await _after_player_result(_manager.player_flee())
 
 
+## Abre a lista da equipe no painel de comandos (no turno do jogador).
+func open_switch() -> void:
+	if _resolving or not _manager.is_player_turn() or not _has_switch_target():
+		return
+	_switch_open = true
+	_moves_open = false
+	_refresh_ui()
+
+
+func close_switch() -> void:
+	_switch_open = false
+	_refresh_ui()
+
+
+## True com a lista da equipe aberta (por escolha ou depois de um desmaio).
+func is_switch_open() -> bool:
+	return (_switch_open or _manager.is_awaiting_switch()) and not _manager.is_finished()
+
+
+## Troca pelo Lumon do banco na posicao `index` (botao ou testes). Por
+## escolha, o adversario age depois; apos um desmaio o jogador segue.
+func switch_to(index: int) -> void:
+	if _resolving or not _manager.can_switch_to(index):
+		return
+	_switch_open = false
+	_resolving = true
+	var result := _manager.player_switch(index)
+	_play_anim(_player_anim, _manager.get_player(), ANIM_ENTRANCE)
+	await _after_player_result(result)
+
+
+func _has_switch_target() -> bool:
+	for member in _manager.get_bench():
+		if not member.is_defeated():
+			return true
+	return false
+
+
 func _on_item_pressed() -> void:
 	use_potion()
 
@@ -474,17 +568,40 @@ func _on_battle_finished(outcome: int) -> void:
 	if not _uses_game_state or _manager.get_player() == null:
 		return
 	var player: BattleMonster = _manager.get_player()
-	GameState.set_monster_hp(player.hp)
+	# A vida de cada um volta para a equipe (0 para quem desmaiou).
+	for copy: BattleMonster in _team_map:
+		(_team_map[copy] as LumonInstance).set_hp(copy.hp)
+	if _team_map.is_empty():
+		GameState.set_monster_hp(player.hp)
 	if outcome != BattleManager.Outcome.PLAYER_VICTORY:
 		return
-	_xp_result = GameState.add_monster_xp(LumonProgression.xp_reward(_manager.get_opponent().level))
-	if int(_xp_result.get("xp", 0)) > 0:
-		_manager.add_note("%s ganhou %d de XP." % [player.display_name, int(_xp_result["xp"])])
-	if int(_xp_result.get("levels", 0)) > 0:
-		_manager.add_note("%s subiu para o nível %d!" % [player.display_name, int(_xp_result["level"])])
-	for move_id: StringName in _xp_result.get("learned", []):
-		_manager.add_note("%s aprendeu %s!" % [player.display_name, MoveCatalog.move_name(move_id)])
-	for move_id: StringName in _xp_result.get("benched", []):
+	# Quem entrou em campo e ainda esta' de pe' divide a XP.
+	var total := LumonProgression.xp_reward(_manager.get_opponent().level)
+	var receivers: Array[BattleMonster] = []
+	for copy in _manager.get_participants():
+		if not copy.is_defeated():
+			receivers.append(copy)
+	if receivers.is_empty():
+		receivers.append(player)
+	var share := ceili(float(total) / float(receivers.size()))
+	for copy in receivers:
+		var member: LumonInstance = _team_map.get(copy, GameState.get_lead())
+		if member == null:
+			continue
+		var result := GameState.add_member_xp(member, share)
+		if copy == player:
+			_xp_result = result
+		_note_xp(copy.display_name, result)
+
+
+func _note_xp(who: String, result: Dictionary) -> void:
+	if int(result.get("xp", 0)) > 0:
+		_manager.add_note("%s ganhou %d de XP." % [who, int(result["xp"])])
+	if int(result.get("levels", 0)) > 0:
+		_manager.add_note("%s subiu para o nível %d!" % [who, int(result["level"])])
+	for move_id: StringName in result.get("learned", []):
+		_manager.add_note("%s aprendeu %s!" % [who, MoveCatalog.move_name(move_id)])
+	for move_id: StringName in result.get("benched", []):
 		_manager.add_note("%s foi para a reserva (troque na ficha do Lumon)." % MoveCatalog.move_name(move_id))
 
 
@@ -628,14 +745,16 @@ func _refresh_side(monster: BattleMonster, sprite: TextureRect, anim: AnimatedSp
 	var level_label: Label = _player_level_label if bar == _player_hp_bar else _enemy_level_label
 	if level_label != null:
 		var shown_level: int = monster.level
-		if bar == _player_hp_bar and _uses_game_state:
-			shown_level = GameState.get_monster_level()
+		var member: LumonInstance = _team_map.get(monster, null)
+		if bar == _player_hp_bar and member != null:
+			shown_level = member.level
 		level_label.text = "Nv. %d" % shown_level
 	if bar == _player_hp_bar and _xp_bar != null:
-		var level := GameState.get_monster_level() if _uses_game_state else monster.level
+		var member: LumonInstance = _team_map.get(monster, null)
+		var level := member.level if member != null else monster.level
 		var needed := LumonProgression.xp_to_next(level)
-		_xp_bar.visible = _uses_game_state
-		_xp_bar.value = float(GameState.get_monster_xp()) / float(needed) if needed > 0 else 1.0
+		_xp_bar.visible = member != null
+		_xp_bar.value = float(member.xp) / float(needed) if member != null and needed > 0 else 1.0
 
 
 func _refresh_messages() -> void:
@@ -648,6 +767,8 @@ func _refresh_messages() -> void:
 	_message_label.add_theme_color_override("font_color", Palette.TEXT_LIGHT)
 	if _manager.is_finished():
 		_turn_label.text = "Batalha encerrada"
+	elif _manager.is_awaiting_switch():
+		_turn_label.text = "Escolha o próximo Lumon"
 	elif _manager.is_player_turn():
 		_turn_label.text = "Sua vez: %s" % _manager.get_player().display_name
 	else:
@@ -661,11 +782,26 @@ func _refresh_actions() -> void:
 	_flee_button.disabled = not player_can_act or is_boss()
 	_item_button.text = "Itens (%d)" % get_potion_count()
 	_item_button.disabled = not player_can_act or not _can_use_potion()
+	_switch_button.disabled = not player_can_act or not _has_switch_target()
 	# No fim da batalha o painel de comandos mostra so' o resultado e o "Voltar".
-	var moves_open: bool = _moves_open and not finished
-	_attack_button.visible = not finished and not moves_open
-	_flee_button.visible = not finished and not moves_open
-	_item_button.visible = not finished and not moves_open
+	var forced: bool = _manager.is_awaiting_switch()
+	var switch_open: bool = (_switch_open or forced) and not finished
+	var moves_open: bool = _moves_open and not finished and not switch_open
+	var commands: bool = not finished and not moves_open and not switch_open
+	_attack_button.visible = commands
+	_flee_button.visible = commands
+	_item_button.visible = commands
+	_switch_button.visible = commands
+	var bench := _manager.get_bench()
+	for index in _switch_buttons.size():
+		var button := _switch_buttons[index]
+		var has_member: bool = index < bench.size()
+		button.visible = switch_open and has_member
+		if has_member:
+			var member: BattleMonster = bench[index]
+			button.text = "%s Nv.%d\nHP %d/%d" % [member.display_name, member.level, member.hp, member.max_hp]
+			button.disabled = _resolving or not _manager.can_switch_to(index)
+	_switch_back_button.visible = switch_open and not forced
 	var player: BattleMonster = _manager.get_player()
 	for index in _move_buttons.size():
 		var button := _move_buttons[index]
@@ -695,7 +831,8 @@ func _refresh_actions() -> void:
 			_result_label.text = "Você fugiu da batalha."
 			_result_label.add_theme_color_override("font_color", Palette.TEXT_LIGHT)
 		else:
-			_result_label.text = "Derrota... %s foi derrotado." % _manager.get_player().display_name
+			_result_label.text = "Derrota... sua equipe foi derrotada." if _team_map.size() > 1 \
+				else "Derrota... %s foi derrotado." % _manager.get_player().display_name
 			_result_label.add_theme_color_override("font_color", Palette.TEXT_DANGER)
 	else:
 		_result_label.visible = false
@@ -792,10 +929,16 @@ func _apply_layout() -> void:
 	action_panel.add_child(command)
 	action_panel.move_child(command, 0)
 	var i := 0
+	var full_w: float = ACTION_PANEL_RECT.size.x - 52
 	for button: Button in [_attack_button, _item_button, _flee_button]:
-		_place(button, Rect2(22, 8 + i * COMMAND_ROW, ACTION_PANEL_RECT.size.x - 52, COMMAND_ROW - 4))
+		_place(button, Rect2(22, 8 + i * COMMAND_ROW, full_w, COMMAND_ROW - 4))
 		_style_command(button)
 		i += 1
+	# Itens e Trocar dividem a linha do meio.
+	var half_w: float = floor((full_w - 4.0) * 0.5)
+	_place(_item_button, Rect2(22, 8 + COMMAND_ROW, half_w, COMMAND_ROW - 4))
+	_place(_switch_button, Rect2(26 + half_w, 8 + COMMAND_ROW, half_w, COMMAND_ROW - 4))
+	_style_command(_switch_button)
 	_place(_result_label, Rect2(20, 7, ACTION_PANEL_RECT.size.x - 44, 26))
 	_result_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_result_label.add_theme_font_size_override("font_size", UiTheme.FONT_SIZE_BODY)
@@ -808,6 +951,14 @@ func _apply_layout() -> void:
 		_place(button, Rect2(14 + (index % 2) * (col_w + 6.0), 6 + (index / 2) * 27, col_w, 25))
 		_style_move(button)
 	_place(_move_back_button, Rect2(14, 62, ACTION_PANEL_RECT.size.x - 36, 20))
+	# Lista da equipe: grade 2x3 (ate' 5 Lumons) e "Voltar" no ultimo lugar.
+	for index in _switch_buttons.size():
+		var button := _switch_buttons[index]
+		_place(button, Rect2(14 + (index % 2) * (col_w + 6.0), 4 + (index / 2) * 27, col_w, 25))
+		_style_move(button)
+	_place(_switch_back_button, Rect2(14 + col_w + 6.0, 4 + 2 * 27, col_w, 25))
+	_style_command(_switch_back_button)
+	_switch_back_button.add_theme_font_size_override("font_size", UiTheme.FONT_SIZE_BODY)
 	_style_command(_move_back_button)
 	_move_back_button.add_theme_font_size_override("font_size", UiTheme.FONT_SIZE_BODY)
 	# Nivel de cada lado (na linha da vida) e a barra de XP do jogador.

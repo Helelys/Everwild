@@ -1479,7 +1479,11 @@ func _on_dialog_finished() -> void:
 		if not GameState.is_selection_confirmed():
 			_ui.open_monster_selection()
 			return
-		_on_service_closed()
+		# Depois do inicial, a Iara desperta os rubis de alma (2026-12-22).
+		var awaken: Control = _ui.get_awaken_panel()
+		if not awaken.is_connected(&"closed", _on_service_closed):
+			awaken.connect(&"closed", _on_service_closed)
+		_ui.open_awaken_panel(npc.npc_name)
 		return
 	if npc != null and is_instance_valid(npc) and npc.service == Npc.SERVICE_SMITH:
 		var smith: Control = _ui.get_smith_panel()
@@ -1780,7 +1784,7 @@ func _can_start_wild_battle(monster_id: StringName) -> bool:
 		return false
 	if _ui.is_monster_selection_open() or _ui.is_panel_open():
 		return false
-	if GameState.is_monster_fainted():
+	if GameState.is_team_fainted():
 		_notify_fainted()
 		return false
 	return true
@@ -1793,7 +1797,10 @@ func _notify_fainted() -> void:
 	if now - _last_fainted_notice < FAINTED_NOTICE_COOLDOWN:
 		return
 	_last_fainted_notice = now
-	_ui.show_notice("%s está sem forças! Cure-o no hospital da cidade." % GameState.get_selected_monster().display_name)
+	if GameState.get_team_size() > 1:
+		_ui.show_notice("Sua equipe está sem forças! Cure-a no hospital da cidade.")
+	else:
+		_ui.show_notice("%s está sem forças! Cure-o no hospital da cidade." % GameState.get_selected_monster().display_name)
 
 
 ## Aviso (com o mesmo intervalo do de "sem forcas") de que, sem Lumon, o
@@ -1845,8 +1852,9 @@ func _on_wild_battle_return_requested(outcome: int) -> void:
 		Achievements.unlock(&"first_flee")
 	elif outcome == BattleManager.Outcome.PLAYER_DEFEAT and GameState.get_selected_monster() != null:
 		_last_fainted_notice = Time.get_ticks_msec() / 1000.0
-		_ui.show_notice("%s desmaiou! Leve-o ao hospital da cidade." % GameState.get_selected_monster().display_name
-			+ (" " + ThalassorQuest.BOSS_RETRY if was_boss else ""), 5.0 if was_boss else 3.5)
+		var lost := "Sua equipe desmaiou! Leve-a ao hospital da cidade." if GameState.get_team_size() > 1 \
+			else "%s desmaiou! Leve-o ao hospital da cidade." % GameState.get_selected_monster().display_name
+		_ui.show_notice(lost + (" " + ThalassorQuest.BOSS_RETRY if was_boss else ""), 5.0 if was_boss else 3.5)
 	var node := _current_encounter_node()
 	if node != null and node.has_method("notify_battle_finished"):
 		node.call("notify_battle_finished")

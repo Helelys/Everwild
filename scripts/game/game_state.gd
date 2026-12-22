@@ -14,19 +14,22 @@ extends RefCounted
 const XP_PER_LEVEL: int = 30
 ## Nivel maximo do jogador (o bonus de chance para de crescer aqui).
 const MAX_PLAYER_LEVEL: int = 6
+## Tamanho maximo da equipe de batalha (decisao do usuario, 2026-12-22).
+const TEAM_SIZE: int = 6
 
 static var _selected_monster_id: StringName = &""
 static var _selection_confirmed: bool = false
 static var _soul_inventory: SoulInventory = SoulInventory.new()
 static var _player_level: int = 1
 static var _player_xp: int = 0
-## Vida atual do monstro parceiro (-1 = cheia). A vida continua de uma batalha
-## para a outra; com 0 ele nao luta ate ser curado (hospital ou pocao).
-static var _monster_hp: int = -1
-## Nivel, XP (dentro do nivel) e ataques do Lumon parceiro (LumonProgression).
-static var _monster_level: int = 1
-static var _monster_xp: int = 0
-static var _monster_moves: Array[StringName] = []
+## Equipe (2026-12-22): ate' TEAM_SIZE Lumons; o 1o e' o parceiro. A vida
+## continua de uma batalha para a outra; com 0 o Lumon nao luta ate ser curado.
+static var _team: Array[LumonInstance] = []
+## Despertados que nao cabem na equipe.
+static var _reserve: Array[LumonInstance] = []
+## Lumonario: especies vistas em batalha e despertadas (id -> true).
+static var _seen: Dictionary = {}
+static var _awakened: Dictionary = {}
 ## Caverna (2026-12-21): andar onde o jogador entra/esta' e o mais alto ja'
 ## visitado (define as paradas do elevador).
 static var _cave_floor: int = 1
@@ -61,9 +64,11 @@ static func is_selection_confirmed() -> bool:
 	return _selection_confirmed
 
 
-## Id do monstro escolhido (&"" se a selecao ainda nao foi confirmada).
+## Id do parceiro: o 1o da equipe (&"" se a selecao ainda nao foi confirmada).
 static func get_selected_monster_id() -> StringName:
-	return _selected_monster_id if _selection_confirmed else &""
+	if not _selection_confirmed:
+		return &""
+	return _team[0].species_id if not _team.is_empty() else _selected_monster_id
 
 
 ## Dados completos do monstro escolhido (null se nada foi confirmado).
@@ -188,49 +193,181 @@ static func set_volcano_visited(value: bool) -> void:
 	_volcano_visited = value
 
 
+# ------------------------------------------------------------ equipe (2026-12-22)
+
+## Equipe de batalha (ate' TEAM_SIZE). O 1o e' o "parceiro": as funcoes
+## get_monster_* / heal_monster / add_monster_xp valem para ele.
+static func get_team() -> Array[LumonInstance]:
+	return _team.duplicate()
+
+
+## Lumons despertados que nao cabem na equipe (o santuario, na fase 2).
+static func get_reserve() -> Array[LumonInstance]:
+	return _reserve.duplicate()
+
+
+static func get_team_size() -> int:
+	return _team.size()
+
+
+static func get_team_member(index: int) -> LumonInstance:
+	return _team[index] if index >= 0 and index < _team.size() else null
+
+
+static func get_reserve_member(index: int) -> LumonInstance:
+	return _reserve[index] if index >= 0 and index < _reserve.size() else null
+
+
+## O parceiro (1o da equipe); null sem Lumon.
+static func get_lead() -> LumonInstance:
+	return _team[0] if not _team.is_empty() else null
+
+
+## True se ninguem da equipe pode lutar (ou nao ha equipe).
+static func is_team_fainted() -> bool:
+	for member in _team:
+		if not member.is_fainted():
+			return false
+	return true
+
+
+## Primeiro da equipe que ainda pode lutar (-1 = nenhum).
+static func first_able_index() -> int:
+	for i in _team.size():
+		if not _team[i].is_fainted():
+			return i
+	return -1
+
+
+## Troca dois Lumons de lugar na equipe (o 1o vira o parceiro).
+static func swap_team(index_a: int, index_b: int) -> bool:
+	if index_a == index_b or index_a < 0 or index_b < 0 or index_a >= _team.size() or index_b >= _team.size():
+		return false
+	var held := _team[index_a]
+	_team[index_a] = _team[index_b]
+	_team[index_b] = held
+	return true
+
+
+## Manda um Lumon da equipe para a reserva (a equipe nunca fica vazia).
+static func move_to_reserve(index: int) -> bool:
+	if _team.size() <= 1 or index < 0 or index >= _team.size():
+		return false
+	_reserve.append(_team[index])
+	_team.remove_at(index)
+	return true
+
+
+## Traz um Lumon da reserva para o fim da equipe (precisa de vaga).
+static func move_to_team(reserve_index: int) -> bool:
+	if _team.size() >= TEAM_SIZE or reserve_index < 0 or reserve_index >= _reserve.size():
+		return false
+	_team.append(_reserve[reserve_index])
+	_reserve.remove_at(reserve_index)
+	return true
+
+
+## Poe um Lumon novo na equipe, ou na reserva com a equipe cheia. Devolve
+## true se entrou na equipe.
+static func add_lumon(inst: LumonInstance) -> bool:
+	mark_awakened(inst.species_id)
+	if _team.size() < TEAM_SIZE:
+		_team.append(inst)
+		return true
+	_reserve.append(inst)
+	return false
+
+
+## A Iara desperta o rubi do espaco `soul_index`: o rubi e' gasto e o Lumon
+## entra no nivel 1. Devolve {performed, message, lumon, in_team}.
+static func awaken_soul(soul_index: int) -> Dictionary:
+	var souls := _soul_inventory.get_souls()
+	if soul_index < 0 or soul_index >= souls.size():
+		return {"performed": false, "message": "Escolha um rubi."}
+	var soul: SoulData = souls[soul_index]
+	if not MonsterCatalog.has_monster(soul.monster_id) or not _soul_inventory.remove_soul(soul.monster_id):
+		return {"performed": false, "message": "Esse rubi não pode ser despertado."}
+	var inst := LumonInstance.create(soul.monster_id, 1)
+	var in_team := add_lumon(inst)
+	var where := "entrou na sua equipe" if in_team else "foi para a reserva (equipe cheia)"
+	return {"performed": true, "lumon": inst, "in_team": in_team,
+		"message": "%s despertou e %s!" % [inst.get_display_name(), where]}
+
+
+# ------------------------------------------------------------ Lumonario
+
+## Marca a especie como vista (enfrentada numa batalha).
+static func mark_seen(id: StringName) -> void:
+	if MonsterCatalog.has_monster(id):
+		_seen[id] = true
+
+
+static func mark_awakened(id: StringName) -> void:
+	if MonsterCatalog.has_monster(id):
+		_seen[id] = true
+		_awakened[id] = true
+
+
+static func is_seen(id: StringName) -> bool:
+	return _seen.has(id)
+
+
+static func is_awakened(id: StringName) -> bool:
+	return _awakened.has(id)
+
+
+static func awakened_count() -> int:
+	return _awakened.size()
+
+
+static func seen_count() -> int:
+	return _seen.size()
+
+
 # ------------------------------------------------------------ vida do parceiro
 
-## Vida maxima do monstro parceiro (0 sem monstro escolhido).
+## Vida maxima do parceiro (0 sem Lumon).
 static func get_monster_max_hp() -> int:
-	var monster := get_selected_monster()
-	return LumonProgression.max_hp_at(monster, _monster_level) if monster != null else 0
+	var lead := get_lead()
+	return lead.get_max_hp() if lead != null else 0
 
 
-## Vida atual do monstro parceiro (cheia ate a primeira batalha).
+## Vida atual do parceiro (cheia ate a primeira batalha).
 static func get_monster_hp() -> int:
-	var maximum := get_monster_max_hp()
-	if _monster_hp < 0:
-		return maximum
-	return clampi(_monster_hp, 0, maximum)
+	var lead := get_lead()
+	return lead.get_hp() if lead != null else 0
 
 
-## Grava a vida do parceiro (fim da batalha). Fica entre 0 e o maximo.
+## Grava a vida do parceiro. Fica entre 0 e o maximo.
 static func set_monster_hp(hp: int) -> void:
-	_monster_hp = clampi(hp, 0, get_monster_max_hp())
+	var lead := get_lead()
+	if lead != null:
+		lead.set_hp(hp)
 
 
-## True quando o parceiro esta sem vida e nao pode lutar.
+## True quando o parceiro esta sem vida.
 static func is_monster_fainted() -> bool:
-	return get_selected_monster() != null and get_monster_hp() <= 0
+	var lead := get_lead()
+	return lead != null and lead.is_fainted()
 
 
-## True quando o parceiro esta com a vida cheia.
 static func is_monster_hp_full() -> bool:
-	return get_monster_hp() >= get_monster_max_hp()
+	var lead := get_lead()
+	return lead == null or lead.is_hp_full()
 
 
 ## Cura o parceiro em `amount` pontos. Devolve quanto curou de fato.
 static func heal_monster(amount: int) -> int:
-	if get_selected_monster() == null or amount <= 0:
-		return 0
-	var before := get_monster_hp()
-	set_monster_hp(before + amount)
-	return get_monster_hp() - before
+	var lead := get_lead()
+	return lead.heal(amount) if lead != null else 0
 
 
-## Cura completa (hospital). Devolve quanto curou.
+## Cura completa (hospital): a equipe toda e a reserva. Devolve quanto curou.
 static func heal_monster_full() -> int:
-	return heal_monster(get_monster_max_hp())
+	var healed := 0
+	for member in _team + _reserve:
+		healed += member.heal(member.get_max_hp())
+	return healed
 
 
 # ------------------------------------------------------------ nivel do parceiro
@@ -238,115 +375,76 @@ static func heal_monster_full() -> int:
 ## Parceiro novo: nivel 1 (ou o maximo, com ProgressionConfig.starter_max_level
 ## ligado) e os ataques desse nivel.
 static func _reset_partner() -> void:
-	_monster_hp = -1
-	_monster_level = LumonProgression.max_level() if LumonProgression.config().starter_max_level else 1
-	_monster_xp = 0
-	_monster_moves.clear()
-	if get_selected_monster() != null:
-		_monster_moves = LumonProgression.known_moves_at(get_selected_monster(), _monster_level)
+	_team.clear()
+	_reserve.clear()
+	_seen.clear()
+	_awakened.clear()
+	if not _selection_confirmed or not MonsterCatalog.has_monster(_selected_monster_id):
+		return
+	var level := LumonProgression.max_level() if LumonProgression.config().starter_max_level else 1
+	add_lumon(LumonInstance.create(_selected_monster_id, level))
 
 
-## Nivel do Lumon parceiro (1..20).
+## Nivel do parceiro (1..20).
 static func get_monster_level() -> int:
-	return _monster_level
+	var lead := get_lead()
+	return lead.level if lead != null else 1
 
 
 ## XP dentro do nivel atual.
 static func get_monster_xp() -> int:
-	return _monster_xp
+	var lead := get_lead()
+	return lead.xp if lead != null else 0
 
 
 ## XP que falta juntar para o proximo nivel (0 no maximo).
 static func get_monster_xp_to_next() -> int:
-	return LumonProgression.xp_to_next(_monster_level)
+	return LumonProgression.xp_to_next(get_monster_level())
 
 
-## Ataques que o parceiro leva para a batalha: os max_moves primeiros da ficha
-## (copia).
+## Ataques que o parceiro leva para a batalha (copia).
 static func get_monster_moves() -> Array[StringName]:
-	return get_monster_known_moves().slice(0, LumonProgression.config().max_moves)
+	var lead := get_lead()
+	return lead.battle_moves() if lead != null else ([] as Array[StringName])
 
 
-## Todos os ataques que o parceiro sabe, na ordem da ficha: os max_moves
-## primeiros vao para a batalha, o resto fica na reserva (copia).
+## Todos os ataques que o parceiro sabe, na ordem da ficha (copia).
 static func get_monster_known_moves() -> Array[StringName]:
-	if _monster_moves.is_empty() and get_selected_monster() != null:
-		_monster_moves = LumonProgression.known_moves_at(get_selected_monster(), _monster_level)
-	return _monster_moves.duplicate()
+	var lead := get_lead()
+	return lead.known_moves() if lead != null else ([] as Array[StringName])
 
 
-## Troca de lugar dois ataques da ficha (indices em get_monster_known_moves).
-## E' assim que um ataque da reserva entra na batalha. False se algum indice
-## for invalido ou forem iguais.
+## Troca de lugar dois ataques da ficha do parceiro.
 static func swap_monster_moves(index_a: int, index_b: int) -> bool:
-	var known := get_monster_known_moves()
-	if index_a == index_b or index_a < 0 or index_b < 0 or index_a >= known.size() or index_b >= known.size():
-		return false
-	var held := known[index_a]
-	known[index_a] = known[index_b]
-	known[index_b] = held
-	_monster_moves = known
-	return true
+	var lead := get_lead()
+	return lead != null and lead.swap_moves(index_a, index_b)
 
 
-## Poe os ataques da ficha nesta ordem. Precisa ter exatamente os mesmos
-## ataques; senao nada muda e devolve false.
+## Poe os ataques da ficha do parceiro nesta ordem.
 static func set_monster_move_order(order: Array[StringName]) -> bool:
-	var known := get_monster_known_moves()
-	if order.size() != known.size():
-		return false
-	for move_id: StringName in order:
-		if not known.has(move_id) or order.count(move_id) != 1:
-			return false
-	_monster_moves = order.duplicate()
-	return true
+	var lead := get_lead()
+	return lead != null and lead.set_move_order(order)
 
 
-## Coloca o parceiro num nivel (testes/depuracao): atributos e ataques do nivel,
-## vida cheia.
+## Coloca o parceiro num nivel (testes/depuracao).
 static func set_monster_level(level: int) -> void:
-	_monster_level = LumonProgression.clamp_level(level)
-	_monster_xp = 0
-	_monster_hp = -1
-	_monster_moves.clear()
-	if get_selected_monster() != null:
-		_monster_moves = LumonProgression.known_moves_at(get_selected_monster(), _monster_level)
+	var lead := get_lead()
+	if lead != null:
+		lead.set_level(level)
 
 
-## Soma XP ao parceiro e sobe de nivel quantas vezes couber. A cada nivel a
-## vida maxima cresce e a vida atual sobe junto; ataques novos entram na ficha
-## (LumonProgression.learn_known: nada e' esquecido; se a batalha estiver
-## cheia, o mais fraco vai para a reserva). Devolve {xp, levels, level,
-## learned, benched} com os ataques aprendidos e os que sairam da batalha.
+## Soma XP ao parceiro (LumonInstance.add_xp).
 static func add_monster_xp(amount: int) -> Dictionary:
-	var result := {"xp": 0, "levels": 0, "level": _monster_level,
-		"learned": [] as Array[StringName], "benched": [] as Array[StringName]}
-	var monster := get_selected_monster()
-	if monster == null or amount <= 0 or _monster_level >= LumonProgression.max_level():
-		return result
-	result["xp"] = amount
-	_monster_xp += amount
-	var moves := get_monster_known_moves()
-	while _monster_level < LumonProgression.max_level() and _monster_xp >= get_monster_xp_to_next():
-		_monster_xp -= get_monster_xp_to_next()
-		var old_max := get_monster_max_hp()
-		var old_hp := get_monster_hp()
-		_monster_level += 1
-		result["levels"] = int(result["levels"]) + 1
-		if _monster_hp >= 0:
-			_monster_hp = clampi(old_hp + get_monster_max_hp() - old_max, 0, get_monster_max_hp())
-		for move_id: StringName in LumonProgression.moves_learned_between(monster, _monster_level - 1, _monster_level):
-			if moves.has(move_id):
-				continue
-			var benched := LumonProgression.learn_known(moves, move_id)
-			(result["learned"] as Array).append(move_id)
-			if benched != &"":
-				(result["benched"] as Array).append(benched)
-	if _monster_level >= LumonProgression.max_level():
-		_monster_xp = 0
-	_monster_moves = moves
-	result["level"] = _monster_level
-	if _monster_level >= 5:
+	var lead := get_lead()
+	if lead == null:
+		return {"xp": 0, "levels": 0, "level": 1, "learned": [] as Array[StringName], "benched": [] as Array[StringName]}
+	return add_member_xp(lead, amount)
+
+
+## Soma XP a um Lumon da equipe (com as conquistas de nivel).
+static func add_member_xp(member: LumonInstance, amount: int) -> Dictionary:
+	var result := member.add_xp(amount)
+	if member.level >= 5:
 		Achievements.unlock(&"level_5")
 	return result
 
@@ -373,9 +471,12 @@ static func set_thalassor_day(day: int) -> void:
 
 ## Estado desta classe para o jogo salvo (ver scripts/save/save_game.gd).
 static func to_save() -> Dictionary:
-	var moves: Array = []
-	for move: StringName in _monster_moves:
-		moves.append(String(move))
+	var team: Array = []
+	for member in _team:
+		team.append(member.to_save())
+	var reserve: Array = []
+	for member in _reserve:
+		reserve.append(member.to_save())
 	var coconuts := {}
 	for palm: StringName in _coconut_days:
 		coconuts[String(palm)] = int(_coconut_days[palm])
@@ -383,8 +484,10 @@ static func to_save() -> Dictionary:
 		"parceiro": String(_selected_monster_id), "escolhido": _selection_confirmed,
 		"almas": Array(_soul_inventory.get_monster_ids()).map(func(id: StringName) -> String: return String(id)),
 		"nivel_jogador": _player_level, "xp_jogador": _player_xp,
-		"vida_parceiro": _monster_hp, "nivel_parceiro": _monster_level, "xp_parceiro": _monster_xp,
-		"ataques": moves, "caverna_andar": _cave_floor, "caverna_recorde": _cave_best_floor, "vulcao": _volcano_visited,
+		"equipe": team, "reserva": reserve,
+		"vistos": _seen.keys().map(func(id: StringName) -> String: return String(id)),
+		"despertados": _awakened.keys().map(func(id: StringName) -> String: return String(id)),
+		"caverna_andar": _cave_floor, "caverna_recorde": _cave_best_floor, "vulcao": _volcano_visited,
 		"casa": _house_level, "cocos": coconuts,
 		"thalassor_etapa": _thalassor_stage, "thalassor_dia": _thalassor_day,
 	}
@@ -403,12 +506,36 @@ static func load_save(data: Dictionary) -> void:
 		_soul_inventory.add_soul(StringName(str(soul)))
 	_player_level = int(data.get("nivel_jogador", 1))
 	_player_xp = int(data.get("xp_jogador", 0))
-	_monster_hp = int(data.get("vida_parceiro", -1))
-	_monster_level = int(data.get("nivel_parceiro", 1))
-	_monster_xp = int(data.get("xp_parceiro", 0))
-	_monster_moves.clear()
-	for move: Variant in data.get("ataques", []):
-		_monster_moves.append(StringName(str(move)))
+	_team.clear()
+	_reserve.clear()
+	_seen.clear()
+	_awakened.clear()
+	if data.has("equipe"):
+		for entry: Variant in data.get("equipe", []):
+			var member := LumonInstance.from_save(entry as Dictionary) if entry is Dictionary else null
+			if member != null and _team.size() < TEAM_SIZE:
+				_team.append(member)
+		for entry: Variant in data.get("reserva", []):
+			var member := LumonInstance.from_save(entry as Dictionary) if entry is Dictionary else null
+			if member != null:
+				_reserve.append(member)
+	elif _selection_confirmed:
+		# Jogo salvo antes da equipe: o parceiro vira o 1o da equipe.
+		var lead := LumonInstance.create(_selected_monster_id, int(data.get("nivel_parceiro", 1)))
+		lead.xp = int(data.get("xp_parceiro", 0))
+		lead.hp = int(data.get("vida_parceiro", -1))
+		var moves: Array[StringName] = []
+		for move: Variant in data.get("ataques", []):
+			moves.append(StringName(str(move)))
+		if not moves.is_empty():
+			lead.moves = moves
+		_team.append(lead)
+	for id: Variant in data.get("vistos", []):
+		mark_seen(StringName(str(id)))
+	for id: Variant in data.get("despertados", []):
+		mark_awakened(StringName(str(id)))
+	for member in _team + _reserve:
+		mark_awakened(member.species_id)
 	_cave_floor = int(data.get("caverna_andar", 1))
 	_cave_best_floor = int(data.get("caverna_recorde", 0))
 	_volcano_visited = bool(data.get("vulcao", false))

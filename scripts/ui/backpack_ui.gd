@@ -1,7 +1,7 @@
 extends RefCounted
 ## Pecas compartilhadas da mochila e da tela de monstros (estilo "caderno de
 ## madeira"): moldura de madeira com miolo de pergaminho dividido em duas
-## partes, abas no alto (Mochila, Lumons, Conquistas, Craft e Menu), espacos de pergaminho escuro e
+## partes, abas no alto (Mochila, Lumons, Lumonário, Conquistas, Craft e Menu), espacos de pergaminho escuro e
 ## a caixa do retrato. Tudo desenhado em retangulos de 1 px com tokens da
 ## paleta (PAL-01); nada aqui guarda estado do jogo.
 ##
@@ -14,21 +14,23 @@ const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 ## Abas na ordem em que aparecem.
 const TAB_BAG: StringName = &"bag"
 const TAB_MONSTERS: StringName = &"monsters"
+const TAB_LUMONARIO: StringName = &"lumonario"
 const TAB_ACHIEVEMENTS: StringName = &"achievements"
 const TAB_CRAFT: StringName = &"craft"
 const TAB_SYSTEM: StringName = &"system"
-const TABS: Array[StringName] = [TAB_BAG, TAB_MONSTERS, TAB_ACHIEVEMENTS, TAB_CRAFT, TAB_SYSTEM]
+const TABS: Array[StringName] = [TAB_BAG, TAB_MONSTERS, TAB_LUMONARIO, TAB_ACHIEVEMENTS, TAB_CRAFT, TAB_SYSTEM]
 const TAB_SIZE := Vector2(26, 20)
 const TAB_GAP := 2
 const CLOSE_SIZE := Vector2(16, 16)
 const TAB_ICONS := {
 	TAB_BAG: "res://assets/farming/harvest_carrot.png",
 	TAB_MONSTERS: "res://assets/ui/ruby.png",
+	TAB_LUMONARIO: "res://art/ui/sprites/lumonario_tab.png",
 	TAB_ACHIEVEMENTS: "res://assets/ui/trophy.png",
 	TAB_CRAFT: "res://assets/objects/crafting/workbench_wood_icon.png",
 	TAB_SYSTEM: "res://assets/ui/title/icon_options.png",
 }
-const TAB_HINTS := {TAB_BAG: "Mochila (I)", TAB_MONSTERS: "Lumons (R)", TAB_ACHIEVEMENTS: "Conquistas",
+const TAB_HINTS := {TAB_BAG: "Mochila (I)", TAB_MONSTERS: "Lumons (R)", TAB_LUMONARIO: "Lumonário", TAB_ACHIEVEMENTS: "Conquistas",
 	TAB_CRAFT: "Craft", TAB_SYSTEM: "Menu"}
 
 

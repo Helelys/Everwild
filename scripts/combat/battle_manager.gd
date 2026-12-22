@@ -14,6 +14,10 @@ extends RefCounted
 ##   minimo 1) e e' consumido nesse ataque; defender de novo nao acumula;
 ## - com HP 0 a batalha termina na hora (vitoria ou derrota) e nenhuma acao e'
 ##   aceita depois; nao ha recompensas, itens nem alteracoes de estado do jogo.
+## - equipe (2026-12-22): o jogador pode trazer ate' 5 Lumons no banco. Trocar
+##   gasta a vez (player_switch). Quando o Lumon em campo desmaia e ainda ha
+##   alguem de pe' no banco, a batalha espera a escolha do proximo (troca de
+##   graca, is_awaiting_switch); so' termina em derrota quando todos caem.
 
 ## Emitido quando o turno passa para o outro monstro.
 signal turn_changed(actor: BattleMonster)
@@ -28,6 +32,8 @@ const ACTION_ITEM: StringName = &"item"
 const ACTION_MOVE: StringName = &"move"
 ## Fugir da batalha (chance pela velocidade; ver ProgressionConfig.flee_min_chance).
 const ACTION_FLEE: StringName = &"flee"
+## Trocar de Lumon (equipe).
+const ACTION_SWITCH: StringName = &"switch"
 const SIDE_PLAYER: StringName = &"player"
 const SIDE_OPPONENT: StringName = &"opponent"
 
@@ -41,6 +47,12 @@ enum Outcome { ONGOING, PLAYER_VICTORY, PLAYER_DEFEAT, FLED }
 
 var _player: BattleMonster
 var _opponent: BattleMonster
+## Lumons do jogador fora de campo (a equipe menos o que esta' lutando).
+var _bench: Array[BattleMonster] = []
+## Lumons do jogador que entraram em campo nesta batalha (dividem a XP).
+var _participants: Array[BattleMonster] = []
+## O Lumon do jogador desmaiou e ainda ha banco: falta escolher o proximo.
+var _awaiting_switch: bool = false
 var _current_side: StringName = &""
 var _outcome: Outcome = Outcome.ONGOING
 var _turn_count: int = 0
@@ -100,13 +112,16 @@ static func move_damage(attacker: BattleMonster, defender: BattleMonster, move_i
 
 
 ## Inicia a batalha com as copias de trabalho. Devolve false se invalido.
-func start(player: BattleMonster, opponent: BattleMonster) -> bool:
+func start(player: BattleMonster, opponent: BattleMonster, bench: Array[BattleMonster] = []) -> bool:
 	if player == null or opponent == null:
 		return false
 	if player.is_defeated() or opponent.is_defeated():
 		return false
 	_player = player
 	_opponent = opponent
+	_bench = bench.duplicate()
+	_participants = [player]
+	_awaiting_switch = false
 	_player.defending = false
 	_player.last_action = &""
 	_opponent.defending = false
@@ -128,6 +143,87 @@ func start(player: BattleMonster, opponent: BattleMonster) -> bool:
 		_add_message("%s começa (velocidade %d contra %d)." % [_opponent.display_name, _opponent.speed, _player.speed])
 	turn_changed.emit(_get_side_monster(_current_side))
 	return true
+
+
+## Lumons do jogador no banco (copia; ordem da equipe).
+func get_bench() -> Array[BattleMonster]:
+	return _bench.duplicate()
+
+
+## Lumons do jogador que entraram em campo (copia).
+func get_participants() -> Array[BattleMonster]:
+	return _participants.duplicate()
+
+
+## True quando o Lumon em campo desmaiou e o jogador precisa escolher outro.
+func is_awaiting_switch() -> bool:
+	return _awaiting_switch and _outcome == Outcome.ONGOING
+
+
+## True se o Lumon do banco nesse indice pode entrar.
+func can_switch_to(bench_index: int) -> bool:
+	if _outcome != Outcome.ONGOING or bench_index < 0 or bench_index >= _bench.size():
+		return false
+	if _bench[bench_index].is_defeated():
+		return false
+	return _awaiting_switch or is_player_turn()
+
+
+## Troca o Lumon em campo pelo do banco. Por escolha, gasta a vez (o
+## adversario age contra o que entrou); depois de um desmaio, e' de graca e o
+## jogador age em seguida.
+func player_switch(bench_index: int) -> Dictionary:
+	if _outcome != Outcome.ONGOING:
+		return _fail(SIDE_PLAYER, ACTION_SWITCH, &"battle_over", "A batalha já terminou.")
+	if bench_index < 0 or bench_index >= _bench.size():
+		return _fail(SIDE_PLAYER, ACTION_SWITCH, &"invalid_target", "Escolha um Lumon da equipe.")
+	var incoming: BattleMonster = _bench[bench_index]
+	if incoming.is_defeated():
+		return _fail(SIDE_PLAYER, ACTION_SWITCH, &"fainted", "%s está sem forças." % incoming.display_name)
+	var forced := _awaiting_switch
+	if not forced and _current_side != SIDE_PLAYER:
+		return _fail(SIDE_PLAYER, ACTION_SWITCH, &"not_your_turn", "Não é o turno do jogador.")
+	var outgoing: BattleMonster = _player
+	var messages: Array[String] = []
+	if not forced:
+		_tick_fortify(outgoing, messages)
+	# Quem sai perde os efeitos de campo (estagios, defesa).
+	outgoing.attack_stage = 0
+	outgoing.defense_stage = 0
+	outgoing.fortify_turns = 0
+	outgoing.defending = false
+	_bench[bench_index] = outgoing
+	_player = incoming
+	_player.defending = false
+	_player.last_action = &""
+	if not _participants.has(incoming):
+		_participants.append(incoming)
+	_awaiting_switch = false
+	if forced:
+		messages.append("Vai, %s!" % incoming.display_name)
+		_current_side = SIDE_PLAYER
+	else:
+		messages.append("%s volta. Vai, %s!" % [outgoing.display_name, incoming.display_name])
+		_current_side = SIDE_OPPONENT
+		_turn_count += 1
+	outgoing.last_action = ACTION_SWITCH
+	for text: String in messages:
+		_add_message(text)
+	var result := {
+		"performed": true, "side": SIDE_PLAYER, "action": ACTION_SWITCH, "forced": forced,
+		"actor": incoming, "target": incoming, "outgoing": outgoing, "damage": 0,
+		"messages": messages, "battle_over": false, "outcome": _outcome,
+		"next_side": _current_side, "turn_count": _turn_count,
+	}
+	turn_changed.emit(_get_side_monster(_current_side))
+	return result
+
+
+func _bench_has_able() -> bool:
+	for member in _bench:
+		if not member.is_defeated():
+			return true
+	return false
 
 
 func has_started() -> bool:
@@ -406,7 +502,12 @@ func _resolve(side: StringName, action: StringName, move_id: StringName) -> Dict
 		else:
 			messages.append("%s está se defendendo: o próximo dano recebido será reduzido em 50%%." % actor.display_name)
 
-	if target.is_defeated():
+	if target.is_defeated() and side == SIDE_OPPONENT and _bench_has_able():
+		# O Lumon do jogador desmaiou, mas a equipe ainda tem quem lute.
+		messages.append("%s desmaiou! Escolha o próximo Lumon." % target.display_name)
+		_awaiting_switch = true
+		_current_side = SIDE_PLAYER
+	elif target.is_defeated():
 		# Fim imediato: o turno nao passa para o derrotado.
 		_outcome = Outcome.PLAYER_VICTORY if side == SIDE_PLAYER else Outcome.PLAYER_DEFEAT
 		messages.append("%s foi derrotado!" % target.display_name)

@@ -26,10 +26,12 @@ const TotemPanelScript := preload("res://scripts/ui/totem_panel.gd")
 const DialogBoxScript := preload("res://scripts/ui/dialog_box.gd")
 const SmithPanelScript := preload("res://scripts/ui/smith_panel.gd")
 const HousePanelScript := preload("res://scripts/ui/house_upgrade_panel.gd")
+const AwakenPanelScript := preload("res://scripts/ui/awaken_panel.gd")
 const ElevatorPanelScript := preload("res://scripts/ui/elevator_panel.gd")
 const ConfirmPanelScript := preload("res://scripts/ui/confirm_panel.gd")
 const ShopPanelScript := preload("res://scripts/ui/shop_panel.gd")
 const AchievementsPanelScript := preload("res://scripts/ui/achievements_panel.gd")
+const LumonarioPanelScript := preload("res://scripts/ui/lumonario_panel.gd")
 const CraftPanelScript := preload("res://scripts/ui/craft_panel.gd")
 const SystemPanelScript := preload("res://scripts/ui/system_panel.gd")
 const PLAYER_GROUP: StringName = &"player"
@@ -60,11 +62,15 @@ var _shop_panel: Control
 var _smith_panel: Control
 ## Reforma da casa (marceneira Dalva, 2026-12-21).
 var _house_panel: Control
+## Despertar de rubis com a Iara (2026-12-22).
+var _awaken_panel: Control
 var _elevator_panel: Control
 ## Pergunta de sim ou nao (alerta de missao).
 var _confirm_panel: Control
 ## Aba de conquistas da mochila (por codigo).
 var _achievements_panel: Control
+## Aba Lumonario (2026-12-22).
+var _lumonario_panel: Control
 ## Abas de craft (tambem usada pela bancada) e do menu (por codigo).
 var _craft_panel: Control
 var _system_panel: Control
@@ -101,6 +107,9 @@ func _ready() -> void:
 	_house_panel = HousePanelScript.new()
 	_house_panel.name = "HouseUpgradePanel"
 	add_child(_house_panel)
+	_awaken_panel = AwakenPanelScript.new()
+	_awaken_panel.name = "AwakenPanel"
+	add_child(_awaken_panel)
 	_elevator_panel = ElevatorPanelScript.new()
 	_elevator_panel.name = "ElevatorPanel"
 	add_child(_elevator_panel)
@@ -111,6 +120,10 @@ func _ready() -> void:
 	_achievements_panel.name = "AchievementsPanel"
 	add_child(_achievements_panel)
 	_achievements_panel.connect(&"tab_requested", _on_tab_requested)
+	_lumonario_panel = LumonarioPanelScript.new()
+	_lumonario_panel.name = "LumonarioPanel"
+	add_child(_lumonario_panel)
+	_lumonario_panel.connect(&"tab_requested", _on_tab_requested)
 	_craft_panel = CraftPanelScript.new()
 	_craft_panel.name = "CraftPanel"
 	add_child(_craft_panel)
@@ -335,6 +348,16 @@ func get_house_panel() -> Control:
 	return _house_panel
 
 
+## Despertar de rubis (depois da conversa com a Iara).
+func open_awaken_panel(title: String) -> void:
+	close_panels()
+	_awaken_panel.open(title)
+
+
+func get_awaken_panel() -> Control:
+	return _awaken_panel
+
+
 ## Elevador da caverna (paradas 1, 5, 10, ...).
 func open_elevator_panel(stops: Array[int]) -> void:
 	close_panels()
@@ -431,7 +454,7 @@ func get_monster_selection() -> Control:
 ## True quando algum painel sobreposto (inventario/venda/almas) esta aberto.
 func is_panel_open() -> bool:
 	return is_inventory_open() or is_sell_panel_open() or is_soul_panel_open() or is_chest_panel_open() \
-		or is_totem_panel_open() or is_dialog_open() or is_shop_panel_open() or _smith_panel.is_open() or _house_panel.is_open() or is_achievements_panel_open() \
+		or is_totem_panel_open() or is_dialog_open() or is_shop_panel_open() or _smith_panel.is_open() or _house_panel.is_open() or _awaken_panel.is_open() or is_achievements_panel_open() or is_lumonario_panel_open() \
 		or is_craft_panel_open() or is_system_panel_open() or is_elevator_panel_open() or is_confirm_open()
 
 
@@ -439,6 +462,7 @@ func toggle_inventory() -> void:
 	if not _inventory_panel.is_open():
 		_soul_panel.close()
 		_achievements_panel.close()
+		_lumonario_panel.close()
 		_craft_panel.close()
 		_system_panel.close()
 		_refresh_summary()
@@ -455,6 +479,8 @@ func _on_tab_requested(tab: StringName) -> void:
 		open_system_panel()
 	elif tab == &"monsters":
 		open_soul_panel()
+	elif tab == &"lumonario":
+		open_lumonario_panel()
 	elif not _inventory_panel.is_open():
 		toggle_inventory()
 
@@ -510,6 +536,20 @@ func get_achievements_panel() -> Control:
 	return _achievements_panel
 
 
+## Aba Lumonario (pelas abas da mochila).
+func open_lumonario_panel() -> void:
+	close_panels()
+	_lumonario_panel.open()
+
+
+func is_lumonario_panel_open() -> bool:
+	return _lumonario_panel != null and _lumonario_panel.is_open()
+
+
+func get_lumonario_panel() -> Control:
+	return _lumonario_panel
+
+
 ## Craft: a aba do menu ou, com `bench`, a bancada de trabalho.
 func open_craft_panel(bench: Workbench = null) -> void:
 	close_panels()
@@ -558,6 +598,7 @@ func close_panels() -> void:
 	_sell_panel.close()
 	close_soul_panel()
 	_achievements_panel.close()
+	_lumonario_panel.close()
 	_craft_panel.close()
 	_system_panel.close()
 	_chest_panel.close()
@@ -568,6 +609,8 @@ func close_panels() -> void:
 		_smith_panel.close()
 	if _house_panel != null:
 		_house_panel.close()
+	if _awaken_panel != null:
+		_awaken_panel.close()
 	if _elevator_panel != null:
 		_elevator_panel.close()
 	if _confirm_panel != null:
@@ -632,6 +675,13 @@ func _input(event: InputEvent) -> void:
 		elif event.is_action_pressed(TOGGLE_INVENTORY_ACTION) or event.is_action_pressed(TOGGLE_SOULS_ACTION):
 			get_viewport().set_input_as_handled()
 		return
+	if _awaken_panel.is_open():
+		if event.is_action_pressed(CANCEL_ACTION) or event.is_action_pressed(INTERACT_ACTION):
+			_awaken_panel.close()
+			get_viewport().set_input_as_handled()
+		elif event.is_action_pressed(TOGGLE_INVENTORY_ACTION) or event.is_action_pressed(TOGGLE_SOULS_ACTION):
+			get_viewport().set_input_as_handled()
+		return
 	if _house_panel.is_open():
 		if event.is_action_pressed(CANCEL_ACTION) or event.is_action_pressed(INTERACT_ACTION):
 			_house_panel.close()
@@ -690,9 +740,10 @@ func _input(event: InputEvent) -> void:
 		_craft_panel.close()
 		get_viewport().set_input_as_handled()
 		return
-	if _achievements_panel.is_open() or is_craft_panel_open() or is_system_panel_open():
+	if _achievements_panel.is_open() or _lumonario_panel.is_open() or is_craft_panel_open() or is_system_panel_open():
 		if event.is_action_pressed(CANCEL_ACTION):
 			_achievements_panel.close()
+			_lumonario_panel.close()
 			_craft_panel.close()
 			_system_panel.close()
 			get_viewport().set_input_as_handled()

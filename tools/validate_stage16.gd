@@ -191,6 +191,11 @@ func _check_after_quest() -> void:
 		"na segunda conversa ela usa as falas de depois")
 	_check(not _ui.is_monster_selection_open() and GameState.get_selected_monster_id() == MonsterCatalog.NERITH_ID,
 		"a escolha não abre de novo")
+	# Depois do inicial, a Iara abre o despertar de rubis (2026-12-22).
+	var awaken: Control = _ui.get_awaken_panel()
+	_check(awaken.is_open(), "depois da conversa abre o despertar de rubis")
+	awaken.call("close")
+	await _wait_physics(2)
 	_check(_player.is_control_enabled(), "o jogador fica livre depois da conversa")
 	GameState.set_monster_hp(GameState.get_monster_max_hp())
 	_check(bool(_main.call("_can_start_wild_battle", MonsterCatalog.MORVANE_ID)),

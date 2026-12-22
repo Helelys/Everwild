@@ -1,15 +1,16 @@
 extends Control
-## Monstros capturados (tecla R): os 5 espacos do bau de almas (SoulInventory)
-## no mesmo caderno de madeira da mochila (scripts/ui/backpack_ui.gd). Em cima
-## ficam os espacos com o sprite de cada criatura; embaixo, a ficha da que
-## estiver selecionada (retrato, elemento, atributos e descricao).
+## Aba Lumons (tecla R), no mesmo caderno de madeira da mochila
+## (scripts/ui/backpack_ui.gd).
 ##
-## O Lumon parceiro (2026-12-21) fica no primeiro espaco, separado das almas:
-## selecionado, a ficha de baixo mostra o nivel e o botao "Ficha tecnica", que
-## abre scripts/ui/lumon_sheet.gd (atributos em hexagono e ordem dos ataques).
-##
-## O painel so' le o bau (fonte: GameState.get_soul_inventory()); nada aqui o
-## altera. A aba "Mochila" pede a game_ui.gd para trocar de painel.
+## Equipe (2026-12-22): a fileira de cima tem os ate' 6 Lumons da equipe (o
+## 1o e' o parceiro, "PartnerSlot"). Embaixo ficam os 5 rubis de alma
+## (SoulInventory) ou, pelo botao "Reserva", os Lumons despertados que nao
+## cabem na equipe. A ficha de baixo mostra o que estiver selecionado:
+## - Lumon da equipe: nivel, atributos, "Ficha tecnica" (lumon_sheet.gd), as
+##   setas que mudam a ordem e "Reserva";
+## - Lumon da reserva: "Para a equipe";
+## - rubi: o Lumon que ele guarda (a Iara desperta).
+## A poção da faixa de baixo vai para o Lumon selecionado (ou o parceiro).
 
 const Palette := preload("res://scripts/art/palette.gd")
 const ItemData := preload("res://scripts/inventory/item_data.gd")
@@ -18,27 +19,35 @@ const BackpackUi := preload("res://scripts/ui/backpack_ui.gd")
 const MonsterSelectionScript := preload("res://scripts/ui/monster_selection.gd")
 const LumonSheetScript := preload("res://scripts/ui/lumon_sheet.gd")
 
-const FRAME_SIZE := Vector2(292, 226)
-## Espaco do parceiro: a esquerda das almas, com um vao e um traco entre eles.
-const PARTNER_GAP := 16
-## Faixa do monstro parceiro (vida + "Usar pocao"), acima do rodape.
-const PARTNER_STRIP_Y := 190.0
-const DIVIDER_Y := 92
+const FRAME_SIZE := Vector2(292, 248)
+const TEAM_TOP := 24
+const ROW2_TOP := 72
+const DIVIDER_Y := 112
+const PARTNER_STRIP_Y := 214.0
 const SLOT_SIZE := Vector2(36, 36)
 const SLOT_GAP := 8
-const SLOTS_TOP := 24
 const PORTRAIT_BOX := Vector2(88, 90)
 const INFO_X := 108
+const ROW2_WIDTH := 204.0
 
-## A aba pedida pelo jogador (BackpackUi.TAB_BAG volta para a mochila).
+const KIND_TEAM: StringName = &"team"
+const KIND_SOUL: StringName = &"soul"
+const KIND_RESERVE: StringName = &"reserve"
+
+## Pede a game_ui.gd para trocar de aba.
 signal tab_requested(tab: StringName)
 
 var _inventory: SoulInventory
 var _frame: Control
+var _team_row: Control
 var _list: HBoxContainer
+var _reserve_scroll: ScrollContainer
+var _reserve_list: HBoxContainer
 var _capacity_label: Label
+var _team_label: Label
+var _row2_tag: Label
+var _reserve_button: Button
 var _message: Label
-var _close_button: Button
 var _portrait_box: Control
 var _portrait: TextureRect
 var _name_label: Label
@@ -46,14 +55,19 @@ var _element_label: Label
 var _stats_label: Label
 var _description: Label
 var _empty_label: Label
-var _selected := 0
 var _items: Inventory
 var _partner_label: Label
 var _potion_button: Button
 var _partner_slot: Control
-var _partner_selected := false
 var _sheet_button: Button
+var _left_button: Button
+var _right_button: Button
+var _bench_button: Button
+var _join_button: Button
 var _sheet: Control
+var _kind: StringName = KIND_SOUL
+var _index := 0
+var _show_reserve := false
 
 
 func _ready() -> void:
@@ -82,26 +96,17 @@ func bind_items(items: Inventory) -> void:
 	_refresh_partner()
 
 
-## "Usar pocao" no parceiro (mesma regra da mochila). Devolve o resultado.
+## "Usar pocao" no Lumon selecionado (mesma regra da mochila).
 func use_potion() -> Dictionary:
-	var result := PartnerCare.use_potion(_items)
+	var result := PartnerCare.use_potion(_items, _care_target())
 	show_message(String(result.get("message", "")), bool(result.get("performed", false)))
+	_rebuild()
 	_refresh_partner()
 	return result
 
 
 func get_partner_text() -> String:
 	return _partner_label.text if _partner_label != null else ""
-
-
-func _refresh_partner() -> void:
-	if _partner_label == null:
-		return
-	var monster := GameState.get_selected_monster()
-	_partner_label.text = "Parceiro: %s   %s" % [monster.display_name, PartnerCare.hp_text()] if monster != null else ""
-	var potions := _items.get_count(ItemData.POTION) if _items != null else 0
-	_potion_button.text = "Usar poção (%d)" % potions
-	_potion_button.disabled = monster == null or potions <= 0 or GameState.is_monster_hp_full()
 
 
 func open() -> void:
@@ -129,42 +134,46 @@ func is_open() -> bool:
 	return visible
 
 
-## Capacidade total do bau (5 mesmo antes do bind).
+## Capacidade total do bau de rubis (5 mesmo antes do bind).
 func get_capacity() -> int:
 	if _inventory == null:
 		return SoulInventory.CAPACITY
 	return _inventory.get_capacity()
 
 
-## Quantidade de almas guardadas.
+## Quantidade de rubis guardados.
 func get_soul_count() -> int:
 	if _inventory == null:
 		return 0
 	return _inventory.count()
 
 
-## Quantidade de espacos exibidos (sempre igual a capacidade).
+## Quantidade de espacos de rubi exibidos (sempre igual a capacidade).
 func get_slot_count() -> int:
 	if _list == null:
 		return 0
 	return _list.get_child_count()
 
 
-## Texto do contador de espacos ("2/5").
+## Texto do contador de rubis ("2/5").
 func get_capacity_text() -> String:
 	if _capacity_label == null:
 		return ""
 	return _capacity_label.text
 
 
-## Texto da mensagem de recompensa ("" quando nada foi exibido).
+## Texto do contador da equipe ("Equipe 2/6").
+func get_team_text() -> String:
+	return _team_label.text if _team_label != null else ""
+
+
 func get_message_text() -> String:
 	if _message == null:
 		return ""
 	return _message.text
 
 
-## Mensagem exibida apos uma batalha (ex.: rubi encontrado ou bau cheio).
+## Mensagem exibida (rubi encontrado, troca na equipe, pocao...).
 func show_message(text: String, success: bool = true) -> void:
 	if _message == null:
 		return
@@ -172,48 +181,140 @@ func show_message(text: String, success: bool = true) -> void:
 	_message.add_theme_color_override("font_color", Palette.GOLD_SHADE if success else Palette.WOOD_SHADE)
 
 
-## Nomes exibidos em cada espaco ("" nos espacos vazios), na ordem.
+## Nomes nos espacos de rubi ("" nos vazios), na ordem.
 func get_slot_names() -> Array[String]:
+	return _names_in(_list)
+
+
+## Nomes da equipe, na ordem.
+func get_team_names() -> Array[String]:
 	var names: Array[String] = []
-	if _list == null:
-		return names
-	for slot in _list.get_children():
-		var label := slot.get_node_or_null("NameLabel") as Label
-		names.append(label.text if label != null else "")
+	for member in GameState.get_team():
+		names.append(member.get_display_name())
 	return names
 
 
-## Nome da criatura na ficha de baixo ("" sem monstros).
+## Nomes da reserva, na ordem.
+func get_reserve_names() -> Array[String]:
+	var names: Array[String] = []
+	for member in GameState.get_reserve():
+		names.append(member.get_display_name())
+	return names
+
+
+## Nome do Lumon na ficha de baixo ("" sem nada selecionado).
 func get_selected_name() -> String:
 	return _name_label.text if _name_label != null and _name_label.visible else ""
 
 
-## Seleciona o espaco (0 a 4) e mostra a ficha da criatura.
+## Seleciona o espaco de rubi (0 a 4).
 func select_slot(index: int) -> void:
-	_partner_selected = false
-	_selected = clampi(index, 0, get_capacity() - 1)
+	_kind = KIND_SOUL
+	_index = clampi(index, 0, get_capacity() - 1)
 	_rebuild()
 
 
-## Seleciona o Lumon parceiro (primeiro espaco). False sem parceiro.
+## Seleciona o parceiro (1o da equipe). False sem Lumon.
 func select_partner() -> bool:
-	if GameState.get_selected_monster() == null:
+	return select_team(0)
+
+
+## Seleciona o Lumon `index` da equipe. False se nao existir.
+func select_team(index: int) -> bool:
+	if GameState.get_team_member(index) == null:
 		return false
-	_partner_selected = true
+	_kind = KIND_TEAM
+	_index = index
+	_rebuild()
+	return true
+
+
+## Mostra a reserva (true) ou os rubis (false) na fileira de baixo.
+func show_reserve(on: bool) -> void:
+	_show_reserve = on
+	if not on and _kind == KIND_RESERVE:
+		_kind = KIND_SOUL
+		_index = 0
+	_rebuild()
+
+
+func is_showing_reserve() -> bool:
+	return _show_reserve
+
+
+## Seleciona o Lumon `index` da reserva (mostra a reserva).
+func select_reserve(index: int) -> bool:
+	if GameState.get_reserve_member(index) == null:
+		return false
+	_show_reserve = true
+	_kind = KIND_RESERVE
+	_index = index
 	_rebuild()
 	return true
 
 
 func is_partner_selected() -> bool:
-	return _partner_selected
+	return _kind == KIND_TEAM and _index == 0
 
 
-## Abre a ficha tecnica do parceiro (a lista de Lumons some ate' voltar).
+func get_selected_kind() -> StringName:
+	return _kind
+
+
+func get_selected_index() -> int:
+	return _index
+
+
+## Muda o Lumon selecionado da equipe de lugar (-1 = esquerda, +1 = direita).
+## O 1o lugar e' o parceiro.
+func move_selected(step: int) -> bool:
+	if _kind != KIND_TEAM or not GameState.swap_team(_index, _index + step):
+		return false
+	_index += step
+	show_message("%s agora é o %dº da equipe." % [GameState.get_team_member(_index).get_display_name(), _index + 1])
+	_rebuild()
+	_refresh_partner()
+	return true
+
+
+## Manda o Lumon selecionado da equipe para a reserva.
+func send_selected_to_reserve() -> bool:
+	if _kind != KIND_TEAM:
+		return false
+	var member := GameState.get_team_member(_index)
+	if member == null or not GameState.move_to_reserve(_index):
+		show_message("A equipe precisa de pelo menos um Lumon.", false)
+		return false
+	show_message("%s foi para a reserva." % member.get_display_name())
+	_index = mini(_index, GameState.get_team_size() - 1)
+	_rebuild()
+	_refresh_partner()
+	return true
+
+
+## Traz o Lumon selecionado da reserva para a equipe.
+func bring_selected_to_team() -> bool:
+	if _kind != KIND_RESERVE:
+		return false
+	var member := GameState.get_reserve_member(_index)
+	if member == null or not GameState.move_to_team(_index):
+		show_message("A equipe está cheia: mande alguém para a reserva antes.", false)
+		return false
+	show_message("%s entrou na equipe." % member.get_display_name())
+	_kind = KIND_TEAM
+	_index = GameState.get_team_size() - 1
+	_rebuild()
+	_refresh_partner()
+	return true
+
+
+## Abre a ficha tecnica do Lumon selecionado da equipe (ou do parceiro).
 func open_sheet() -> bool:
-	if GameState.get_selected_monster() == null or _sheet == null:
+	var member := GameState.get_team_member(_index) if _kind == KIND_TEAM else GameState.get_lead()
+	if member == null or _sheet == null:
 		return false
 	_frame.visible = false
-	_sheet.call("open")
+	_sheet.call("open", member)
 	return true
 
 
@@ -235,54 +336,103 @@ func _on_inventory_changed() -> void:
 	_rebuild()
 
 
+## Quem recebe a pocao: o Lumon selecionado da equipe/reserva, senao o parceiro.
+func _care_target() -> LumonInstance:
+	if _kind == KIND_TEAM:
+		return GameState.get_team_member(_index)
+	if _kind == KIND_RESERVE:
+		return GameState.get_reserve_member(_index)
+	return GameState.get_lead()
+
+
+func _refresh_partner() -> void:
+	if _partner_label == null:
+		return
+	var target := _care_target()
+	_partner_label.text = "%s   HP %d/%d" % [target.get_display_name(), target.get_hp(), target.get_max_hp()] \
+		if target != null else ""
+	var potions := _items.get_count(ItemData.POTION) if _items != null else 0
+	_potion_button.text = "Usar poção (%d)" % potions
+	_potion_button.disabled = target == null or potions <= 0 or target.is_hp_full()
+
+
+func _names_in(container: Container) -> Array[String]:
+	var names: Array[String] = []
+	if container == null:
+		return names
+	for slot in container.get_children():
+		var label := slot.get_node_or_null("NameLabel") as Label
+		names.append(label.text if label != null else "")
+	return names
+
+
+# ------------------------------------------------------------------ montagem
+
 func _build() -> void:
 	_frame = BackpackUi.build_frame(self, FRAME_SIZE, DIVIDER_Y, BackpackUi.TAB_MONSTERS,
 		func(tab: StringName) -> void: tab_requested.emit(tab), close)
-	_close_button = _frame.get_node("CloseButton") as Button
 
 	var title := BackpackUi.ink_label("Title", "Lumons", UiTheme.FONT_SIZE_SECTION)
 	title.position = Vector2(14, 9)
-	title.size = Vector2(180, 12)
+	title.size = Vector2(80, 12)
 	_frame.add_child(title)
-	_capacity_label = BackpackUi.ink_label("CapacityLabel", "0/5", UiTheme.FONT_SIZE_BODY, Palette.WOOD_SHADE)
-	_capacity_label.position = Vector2(FRAME_SIZE.x - 64, 9)
-	_capacity_label.size = Vector2(50, 12)
+	_team_label = BackpackUi.ink_label("TeamLabel", "", UiTheme.FONT_SIZE_BODY, Palette.WOOD_SHADE)
+	_team_label.position = Vector2(FRAME_SIZE.x - 104, 9)
+	_team_label.size = Vector2(90, 12)
+	_team_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_frame.add_child(_team_label)
+
+	# Equipe: 6 espacos (o 1o e' o parceiro).
+	var team_width: float = GameState.TEAM_SIZE * SLOT_SIZE.x + (GameState.TEAM_SIZE - 1) * SLOT_GAP
+	var left: float = floor((FRAME_SIZE.x - team_width) / 2.0)
+	_team_row = Control.new()
+	_team_row.name = "TeamRow"
+	_team_row.position = Vector2(left, TEAM_TOP)
+	_team_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_frame.add_child(_team_row)
+	for i in GameState.TEAM_SIZE:
+		var slot := BackpackUi.make_slot("PartnerSlot" if i == 0 else "TeamSlot_%d" % (i + 1), SLOT_SIZE)
+		slot.position = Vector2(i * (SLOT_SIZE.x + SLOT_GAP), 0)
+		slot.add_child(_make_icon())
+		slot.gui_input.connect(_on_team_input.bind(i))
+		_team_row.add_child(slot)
+		if i == 0:
+			_partner_slot = slot
+			slot.tooltip_text = "Seu Lumon parceiro (o 1º da equipe)"
+	var partner_tag := BackpackUi.ink_label("PartnerTag", "Equipe (o 1º é o parceiro)", UiTheme.FONT_SIZE_SMALL, Palette.WOOD_MID)
+	partner_tag.position = Vector2(64, 11)
+	partner_tag.size = Vector2(130, 9)
+	_frame.add_child(partner_tag)
+
+	# Fileira de baixo: rubis ou reserva.
+	_row2_tag = BackpackUi.ink_label("Row2Tag", "Rubis", UiTheme.FONT_SIZE_SMALL, Palette.WOOD_MID)
+	_row2_tag.position = Vector2(left, ROW2_TOP - 10)
+	_row2_tag.size = Vector2(120, 9)
+	_frame.add_child(_row2_tag)
+	_capacity_label = BackpackUi.ink_label("CapacityLabel", "0/5", UiTheme.FONT_SIZE_SMALL, Palette.WOOD_SHADE)
+	_capacity_label.position = Vector2(left + ROW2_WIDTH - 40, ROW2_TOP - 10)
+	_capacity_label.size = Vector2(40, 9)
 	_capacity_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_frame.add_child(_capacity_label)
-
 	_list = HBoxContainer.new()
 	_list.name = "SoulsList"
 	_list.add_theme_constant_override("separation", SLOT_GAP)
-	var width: float = SoulInventory.CAPACITY * SLOT_SIZE.x + (SoulInventory.CAPACITY - 1) * SLOT_GAP
-	var left: float = floor((FRAME_SIZE.x - width - SLOT_SIZE.x - PARTNER_GAP) / 2.0)
-	_list.position = Vector2(left + SLOT_SIZE.x + PARTNER_GAP, SLOTS_TOP)
+	_list.position = Vector2(left, ROW2_TOP)
 	_list.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_frame.add_child(_list)
-	_partner_slot = BackpackUi.make_slot("PartnerSlot", SLOT_SIZE)
-	_partner_slot.position = Vector2(left, SLOTS_TOP)
-	_partner_slot.tooltip_text = "Seu Lumon parceiro"
-	_partner_slot.gui_input.connect(_on_partner_input)
-	_frame.add_child(_partner_slot)
-	_partner_slot.add_child(_make_icon())
-	var divider := ColorRect.new()
-	divider.name = "PartnerDivider"
-	divider.color = Palette.HUD_PAPER_SHADE
-	divider.position = Vector2(left + SLOT_SIZE.x + PARTNER_GAP / 2.0 - 1, SLOTS_TOP + 2)
-	divider.size = Vector2(2, SLOT_SIZE.y - 4)
-	divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_frame.add_child(divider)
-	var partner_tag := BackpackUi.ink_label("PartnerTag", "Parceiro", UiTheme.FONT_SIZE_SMALL, Palette.WOOD_MID)
-	partner_tag.position = Vector2(left - 6, SLOTS_TOP + SLOT_SIZE.y + 1)
-	partner_tag.size = Vector2(SLOT_SIZE.x + 12, 9)
-	partner_tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_frame.add_child(partner_tag)
-
-	_message = BackpackUi.ink_label("MessageLabel", "", UiTheme.FONT_SIZE_SMALL, Palette.GOLD_SHADE)
-	_message.position = Vector2(14, 66)
-	_message.size = Vector2(FRAME_SIZE.x - 28, 18)
-	_message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_frame.add_child(_message)
+	_reserve_scroll = ScrollContainer.new()
+	_reserve_scroll.name = "ReserveScroll"
+	_reserve_scroll.position = Vector2(left, ROW2_TOP)
+	_reserve_scroll.size = Vector2(ROW2_WIDTH, SLOT_SIZE.y + 4)
+	_reserve_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_reserve_scroll.visible = false
+	_frame.add_child(_reserve_scroll)
+	_reserve_list = HBoxContainer.new()
+	_reserve_list.name = "ReserveList"
+	_reserve_list.add_theme_constant_override("separation", SLOT_GAP)
+	_reserve_scroll.add_child(_reserve_list)
+	_reserve_button = _small_button("ReserveButton", "Reserva", Rect2(left + ROW2_WIDTH + 6, ROW2_TOP + 10, 50, 16))
+	_reserve_button.pressed.connect(func() -> void: show_reserve(not _show_reserve))
 
 	# Ficha da criatura selecionada.
 	_portrait_box = BackpackUi.make_portrait_box("Portrait", PORTRAIT_BOX)
@@ -296,70 +446,62 @@ func _build() -> void:
 
 	_name_label = BackpackUi.ink_label("NameLabel", "", UiTheme.FONT_SIZE_TITLE)
 	_name_label.position = Vector2(INFO_X, DIVIDER_Y + 8)
-	_name_label.size = Vector2(110, 14)
+	_name_label.size = Vector2(170, 14)
 	_frame.add_child(_name_label)
 	_element_label = BackpackUi.ink_label("ElementLabel", "", UiTheme.FONT_SIZE_BODY)
 	_element_label.position = Vector2(INFO_X, DIVIDER_Y + 23)
-	_element_label.size = Vector2(150, 10)
+	_element_label.size = Vector2(170, 10)
 	_element_label.add_theme_color_override("font_outline_color", Palette.INK_DARK)
 	_element_label.add_theme_constant_override("outline_size", UiTheme.OUTLINE_OVER_WORLD)
 	_frame.add_child(_element_label)
-	# Seis atributos em duas linhas curtas (fonte pequena, linhas juntas).
 	_stats_label = BackpackUi.ink_label("StatsLabel", "", UiTheme.FONT_SIZE_SMALL, Palette.WOOD_SHADE)
 	_stats_label.position = Vector2(INFO_X, DIVIDER_Y + 34)
-	_stats_label.size = Vector2(150, 20)
+	_stats_label.size = Vector2(170, 20)
 	_stats_label.add_theme_constant_override("line_spacing", -4)
 	_frame.add_child(_stats_label)
 	_description = BackpackUi.ink_label("DescriptionLabel", "", UiTheme.FONT_SIZE_SMALL)
 	_description.position = Vector2(INFO_X, DIVIDER_Y + 58)
-	_description.size = Vector2(FRAME_SIZE.x - INFO_X - 12, 36)
+	_description.size = Vector2(FRAME_SIZE.x - INFO_X - 12, 24)
 	_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	# No maximo 3 linhas: descricoes longas terminam em "..." em vez de cobrir
-	# a faixa do parceiro.
-	_description.max_lines_visible = 3
+	_description.max_lines_visible = 2
 	_description.text_overrun_behavior = TextServer.OVERRUN_TRIM_WORD_ELLIPSIS
-	_description.tooltip_text = ""
 	_frame.add_child(_description)
-	_sheet_button = Button.new()
-	_sheet_button.name = "SheetButton"
-	_sheet_button.text = "Ficha técnica"
-	UiTheme.style_button(_sheet_button, UiTheme.FONT_SIZE_SMALL)
-	_sheet_button.position = Vector2(INFO_X, DIVIDER_Y + 60)
-	_sheet_button.size = Vector2(80, 16)
+	var y := DIVIDER_Y + 60
+	_sheet_button = _small_button("SheetButton", "Ficha técnica", Rect2(INFO_X, y, 70, 16))
 	_sheet_button.pressed.connect(func() -> void: open_sheet())
-	_frame.add_child(_sheet_button)
-	(func() -> void: _sheet_button.size = Vector2(80, 16)).call_deferred()
-	_empty_label = BackpackUi.ink_label("EmptyLabel",
-		"Nenhum Lumon capturado ainda. Vença batalhas no capim alto para achar rubis de almas.",
-		UiTheme.FONT_SIZE_BODY, Palette.WOOD_SHADE)
+	_left_button = _small_button("LeftButton", "<", Rect2(INFO_X + 74, y, 18, 16))
+	_left_button.tooltip_text = "Mais para a frente da equipe"
+	_left_button.pressed.connect(func() -> void: move_selected(-1))
+	_right_button = _small_button("RightButton", ">", Rect2(INFO_X + 94, y, 18, 16))
+	_right_button.tooltip_text = "Mais para o fim da equipe"
+	_right_button.pressed.connect(func() -> void: move_selected(1))
+	_bench_button = _small_button("BenchButton", "Reserva", Rect2(INFO_X + 116, y, 52, 16))
+	_bench_button.tooltip_text = "Mandar para a reserva"
+	_bench_button.pressed.connect(func() -> void: send_selected_to_reserve())
+	_join_button = _small_button("JoinButton", "Para a equipe", Rect2(INFO_X, y + 24, 80, 16))
+	_join_button.pressed.connect(func() -> void: bring_selected_to_team())
+	_empty_label = BackpackUi.ink_label("EmptyLabel", "", UiTheme.FONT_SIZE_BODY, Palette.WOOD_SHADE)
 	_empty_label.position = Vector2(INFO_X, DIVIDER_Y + 24)
 	_empty_label.size = Vector2(FRAME_SIZE.x - INFO_X - 12, 50)
 	_empty_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_frame.add_child(_empty_label)
-	# Com autowrap, o tamanho definido antes de entrar na cena se perde (o
-	# Label cresce numa linha so' e vaza da moldura): reaplica depois.
+	_message = BackpackUi.ink_label("MessageLabel", "", UiTheme.FONT_SIZE_SMALL, Palette.GOLD_SHADE)
+	_message.position = Vector2(INFO_X, DIVIDER_Y + 82)
+	_message.size = Vector2(FRAME_SIZE.x - INFO_X - 12, 18)
+	_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_frame.add_child(_message)
+	# Com autowrap, o tamanho definido antes de entrar na cena se perde.
 	(func() -> void:
-		_description.size = Vector2(FRAME_SIZE.x - INFO_X - 12, 36)
-		_empty_label.size = Vector2(FRAME_SIZE.x - INFO_X - 12, 50)).call_deferred()
+		_description.size = Vector2(FRAME_SIZE.x - INFO_X - 12, 24)
+		_empty_label.size = Vector2(FRAME_SIZE.x - INFO_X - 12, 50)
+		_message.size = Vector2(FRAME_SIZE.x - INFO_X - 12, 18)).call_deferred()
 
 	_partner_label = BackpackUi.ink_label("PartnerLabel", "", UiTheme.FONT_SIZE_BODY)
 	_partner_label.position = Vector2(14, PARTNER_STRIP_Y)
-	_partner_label.size = Vector2(150, 12)
+	_partner_label.size = Vector2(160, 12)
 	_frame.add_child(_partner_label)
-	_potion_button = Button.new()
-	_potion_button.name = "PotionButton"
-	_potion_button.focus_mode = Control.FOCUS_NONE
-	UiTheme.style_button(_potion_button, UiTheme.FONT_SIZE_SMALL)
-	for state: StringName in [&"normal", &"hover", &"pressed", &"disabled"]:
-		var box := (_potion_button.get_theme_stylebox(state) as StyleBox).duplicate() as StyleBox
-		box.content_margin_top = 1
-		box.content_margin_bottom = 1
-		_potion_button.add_theme_stylebox_override(state, box)
-	_potion_button.position = Vector2(FRAME_SIZE.x - 104, PARTNER_STRIP_Y - 2)
-	_potion_button.size = Vector2(90, 16)
+	_potion_button = _small_button("PotionButton", "Usar poção", Rect2(FRAME_SIZE.x - 104, PARTNER_STRIP_Y - 2, 90, 16))
 	_potion_button.pressed.connect(func() -> void: use_potion())
-	_frame.add_child(_potion_button)
-	(func() -> void: _potion_button.size = Vector2(90, 16)).call_deferred()
 
 	var footer := BackpackUi.ink_label("FooterHint", "R / Esc: fechar   I: mochila",
 		UiTheme.FONT_SIZE_SMALL, Palette.WOOD_MID)
@@ -375,36 +517,88 @@ func _build() -> void:
 	_sheet.connect(&"tab_requested", func(tab: StringName) -> void: tab_requested.emit(tab))
 
 
+func _small_button(button_name: String, text: String, rect: Rect2) -> Button:
+	var button := Button.new()
+	button.name = button_name
+	button.text = text
+	button.focus_mode = Control.FOCUS_NONE
+	UiTheme.style_button(button, UiTheme.FONT_SIZE_SMALL)
+	for state: StringName in [&"normal", &"hover", &"pressed", &"disabled"]:
+		var box := (button.get_theme_stylebox(state) as StyleBox).duplicate() as StyleBox
+		box.content_margin_top = 1
+		box.content_margin_bottom = 1
+		box.content_margin_left = 2
+		box.content_margin_right = 2
+		button.add_theme_stylebox_override(state, box)
+	button.position = rect.position
+	button.size = rect.size
+	_frame.add_child(button)
+	(func() -> void: button.size = rect.size).call_deferred()
+	return button
+
+
 func _rebuild() -> void:
 	if _list == null:
 		return
+	# Equipe.
+	var team := GameState.get_team()
+	if _kind == KIND_TEAM and _index >= team.size():
+		_index = maxi(team.size() - 1, 0)
+		if team.is_empty():
+			_kind = KIND_SOUL
+	for i in _team_row.get_child_count():
+		var slot := _team_row.get_child(i) as Control
+		var member: LumonInstance = team[i] if i < team.size() else null
+		slot.set("highlighted", member != null and _kind == KIND_TEAM and _index == i)
+		var icon := slot.get_node("Sprite") as TextureRect
+		icon.texture = MonsterSelectionScript.portrait_for(member.get_monster()) if member != null else null
+		icon.modulate = Palette.TEXT_DIM if member != null and member.is_fainted() else Color.WHITE
+		if member != null:
+			slot.tooltip_text = "%s Nv. %d  HP %d/%d" % [member.get_display_name(), member.level, member.get_hp(),
+				member.get_max_hp()]
+	_team_label.text = "Equipe %d/%d" % [team.size(), GameState.TEAM_SIZE]
+	# Rubis.
 	for child in _list.get_children():
 		_list.remove_child(child)
 		child.queue_free()
-	var capacity: int = get_capacity()
 	var souls: Array[SoulData] = []
 	if _inventory != null:
 		souls = _inventory.get_souls()
-	if _selected >= souls.size():
-		_selected = maxi(souls.size() - 1, 0)
-	for index in capacity:
-		var soul: SoulData = souls[index] if index < souls.size() else null
-		_list.add_child(_create_slot(index, soul))
-	_capacity_label.text = "%d/%d" % [souls.size(), capacity]
-	var partner := GameState.get_selected_monster()
-	if partner == null:
-		_partner_selected = false
-	_partner_slot.set("highlighted", _partner_selected)
-	(_partner_slot.get_node("Sprite") as TextureRect).texture = MonsterSelectionScript.portrait_for(partner)
-	if _partner_selected:
-		_show_partner_card(partner)
+	if _kind == KIND_SOUL and _index >= souls.size():
+		_index = maxi(souls.size() - 1, 0)
+	for index in get_capacity():
+		_list.add_child(_create_slot(index, souls[index] if index < souls.size() else null))
+	_capacity_label.text = "%d/%d" % [souls.size(), get_capacity()]
+	# Reserva.
+	for child in _reserve_list.get_children():
+		_reserve_list.remove_child(child)
+		child.queue_free()
+	var reserve := GameState.get_reserve()
+	for index in reserve.size():
+		_reserve_list.add_child(_create_reserve_slot(index, reserve[index]))
+	if reserve.is_empty():
+		var none := BackpackUi.ink_label("NoReserve", "Ninguém na reserva.", UiTheme.FONT_SIZE_SMALL, Palette.WOOD_MID)
+		none.custom_minimum_size = Vector2(ROW2_WIDTH - 8, SLOT_SIZE.y)
+		none.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		_reserve_list.add_child(none)
+	_list.visible = not _show_reserve
+	_reserve_scroll.visible = _show_reserve
+	_capacity_label.visible = not _show_reserve
+	_row2_tag.text = "Reserva (%d)" % reserve.size() if _show_reserve else "Rubis de alma"
+	_reserve_button.text = "Rubis" if _show_reserve else "Reserva"
+	# Ficha.
+	if _kind == KIND_TEAM and not team.is_empty():
+		_show_member_card(team[_index], true)
+	elif _kind == KIND_RESERVE and _index < reserve.size():
+		_show_member_card(reserve[_index], false)
 	else:
-		_show_card(souls[_selected] if _selected < souls.size() else null)
+		_show_card(souls[_index] if _index < souls.size() else null)
+	_refresh_partner()
 
 
 func _create_slot(index: int, soul: SoulData) -> Control:
 	var slot := BackpackUi.make_slot("Slot_%d" % (index + 1), SLOT_SIZE)
-	slot.set("highlighted", soul != null and index == _selected and not _partner_selected)
+	slot.set("highlighted", soul != null and index == _index and _kind == KIND_SOUL)
 	var name_label := Label.new()
 	name_label.name = "NameLabel"
 	name_label.visible = false
@@ -420,9 +614,27 @@ func _create_slot(index: int, soul: SoulData) -> Control:
 	return slot
 
 
-func _on_partner_input(event: InputEvent) -> void:
+func _create_reserve_slot(index: int, member: LumonInstance) -> Control:
+	var slot := BackpackUi.make_slot("Reserve_%d" % (index + 1), SLOT_SIZE)
+	slot.set("highlighted", _kind == KIND_RESERVE and index == _index)
+	var name_label := Label.new()
+	name_label.name = "NameLabel"
+	name_label.visible = false
+	name_label.text = member.get_display_name()
+	slot.add_child(name_label)
+	var sprite := _make_icon()
+	sprite.texture = MonsterSelectionScript.portrait_for(member.get_monster())
+	slot.add_child(sprite)
+	slot.tooltip_text = "%s Nv. %d" % [member.get_display_name(), member.level]
+	slot.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			select_reserve(index))
+	return slot
+
+
+func _on_team_input(event: InputEvent, index: int) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		select_partner()
+		select_team(index)
 
 
 func _on_slot_input(event: InputEvent, index: int) -> void:
@@ -430,15 +642,25 @@ func _on_slot_input(event: InputEvent, index: int) -> void:
 		select_slot(index)
 
 
-## Ficha curta do parceiro: nivel, atributos do nivel e o botao da ficha.
-func _show_partner_card(monster: MonsterData) -> void:
+## Ficha curta de um Lumon do jogador: nivel, vida e atributos do nivel.
+func _show_member_card(member: LumonInstance, in_team: bool) -> void:
+	var monster := member.get_monster()
 	_empty_label.visible = false
 	_description.visible = false
-	for node: Control in [_name_label, _element_label, _stats_label, _portrait, _sheet_button]:
+	for node: Control in [_name_label, _element_label, _stats_label, _portrait]:
 		node.visible = true
-	var level := GameState.get_monster_level()
+	_sheet_button.visible = in_team
+	_left_button.visible = in_team
+	_right_button.visible = in_team
+	_bench_button.visible = in_team
+	_join_button.visible = not in_team
+	_left_button.disabled = _index <= 0
+	_right_button.disabled = _index >= GameState.get_team_size() - 1
+	_bench_button.disabled = GameState.get_team_size() <= 1
+	_join_button.disabled = GameState.get_team_size() >= GameState.TEAM_SIZE
+	var level := member.level
 	_name_label.text = monster.display_name
-	_element_label.text = "%s   Nv. %d" % [monster.get_element_name(), level]
+	_element_label.text = "%s   Nv. %d   HP %d/%d" % [monster.get_element_name(), level, member.get_hp(), member.get_max_hp()]
 	_element_label.add_theme_color_override("font_color",
 		MonsterSelectionScript.ELEMENT_COLORS.get(monster.element, Palette.TEXT_DIM))
 	var v := func(key: StringName) -> int: return LumonSheetScript.stat_value(monster, key, level)
@@ -477,10 +699,13 @@ func _place_portrait(texture: Texture2D) -> void:
 		PORTRAIT_BOX.y - 5 - tex_size.y)
 
 
+## Ficha de um rubi: o Lumon que ele guarda (a Iara desperta).
 func _show_card(soul: SoulData) -> void:
-	_sheet_button.visible = false
+	for node: Control in [_sheet_button, _left_button, _right_button, _bench_button, _join_button]:
+		node.visible = false
 	var has_soul: bool = soul != null
 	_empty_label.visible = not has_soul
+	_empty_label.text = "Nenhum rubi de alma ainda. Vença Lumons selvagens para achar rubis; a Iara desperta o Lumon que mora neles."
 	for node: Control in [_name_label, _element_label, _stats_label, _description, _portrait]:
 		node.visible = has_soul
 	if not has_soul:
@@ -495,7 +720,6 @@ func _show_card(soul: SoulData) -> void:
 		_stats_label.text = "HP %d  ATK %d  ATK SP %d\nSPD %d  DEF %d  DEF SP %d" % [
 			monster.base_hp, monster.base_attack, monster.base_sp_attack,
 			monster.base_speed, monster.base_defense, monster.base_sp_defense]
-		_description.text = monster.description
+		_description.text = "Rubi de alma: leve à Professora Iara para despertar, ou use no totem da fazenda."
 		_description.tooltip_text = monster.description
-	# Retrato com os pes na faixa de grama da janela.
 	_place_portrait(MonsterSelectionScript.portrait_for(monster) if monster != null else soul.sprite)

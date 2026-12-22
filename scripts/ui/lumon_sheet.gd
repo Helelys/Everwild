@@ -49,6 +49,8 @@ var _rows: Control
 var _hint: Label
 ## Linha marcada para troca (-1 = nenhuma).
 var _picked := -1
+## Lumon mostrado (2026-12-22: qualquer um da equipe; padrao = o parceiro).
+var _member: LumonInstance
 
 
 func _ready() -> void:
@@ -59,8 +61,9 @@ func _ready() -> void:
 	_build()
 
 
-## Abre a ficha do parceiro atual.
-func open() -> void:
+## Abre a ficha de um Lumon da equipe (sem argumento: o parceiro).
+func open(member: LumonInstance = null) -> void:
+	_member = member if member != null else GameState.get_lead()
 	_picked = -1
 	visible = true
 	refresh()
@@ -80,9 +83,18 @@ func is_open() -> bool:
 ## Nomes dos ataques na ordem da ficha (os max_moves primeiros: batalha).
 func get_move_names() -> Array[String]:
 	var names: Array[String] = []
-	for move_id: StringName in GameState.get_monster_known_moves():
+	for move_id: StringName in _known():
 		names.append(MoveCatalog.move_name(move_id))
 	return names
+
+
+## Lumon mostrado na ficha.
+func get_member() -> LumonInstance:
+	return _member
+
+
+func _known() -> Array[StringName]:
+	return _member.known_moves() if _member != null else ([] as Array[StringName])
 
 
 ## Quantos ataques vao para a batalha.
@@ -135,17 +147,19 @@ func get_picked_row() -> int:
 
 ## Redesenha tudo a partir do GameState.
 func refresh() -> void:
-	var monster := GameState.get_selected_monster()
+	if _member == null:
+		_member = GameState.get_lead()
+	var monster := _member.get_monster() if _member != null else null
 	if monster == null:
 		return
-	var level := GameState.get_monster_level()
+	var level := _member.level
 	_name_label.text = monster.display_name
 	_element_label.text = monster.get_element_name()
 	_element_label.add_theme_color_override("font_color",
 		MonsterSelectionScript.ELEMENT_COLORS.get(monster.element, Palette.TEXT_DIM))
 	_level_label.text = "Nível %d%s" % [level, " (máximo)" if level >= LumonProgression.max_level() else ""]
-	_hp_label.text = "Vida %d/%d" % [GameState.get_monster_hp(), GameState.get_monster_max_hp()]
-	_xp_label.text = "XP %d/%d" % [GameState.get_monster_xp(), GameState.get_monster_xp_to_next()] \
+	_hp_label.text = "Vida %d/%d" % [_member.get_hp(), _member.get_max_hp()]
+	_xp_label.text = "XP %d/%d" % [_member.xp, _member.xp_to_next()] \
 		if level < LumonProgression.max_level() else "XP no máximo"
 	var texture: Texture2D = MonsterSelectionScript.portrait_for(monster)
 	_portrait.texture = texture
@@ -157,7 +171,7 @@ func refresh() -> void:
 
 
 func _swap(index_a: int, index_b: int) -> bool:
-	var ok := GameState.swap_monster_moves(index_a, index_b)
+	var ok := _member != null and _member.swap_moves(index_a, index_b)
 	if ok:
 		_rebuild_rows()
 	return ok
@@ -279,7 +293,7 @@ func _rebuild_rows() -> void:
 	for child in _rows.get_children():
 		_rows.remove_child(child)
 		child.queue_free()
-	var known := GameState.get_monster_known_moves()
+	var known := _known()
 	var slots := LumonProgression.config().max_moves
 	var y := 0.0
 	for i in known.size():

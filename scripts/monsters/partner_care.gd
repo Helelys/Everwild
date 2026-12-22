@@ -8,21 +8,24 @@ extends RefCounted
 const ItemData := preload("res://scripts/inventory/item_data.gd")
 
 
-## Usa 1 pocao da mochila no parceiro. Nao gasta a pocao se nao houver efeito.
-static func use_potion(inventory: Inventory) -> Dictionary:
-	var monster := GameState.get_selected_monster()
-	if monster == null:
+## Usa 1 pocao da mochila num Lumon da equipe (padrao: o parceiro). Nao gasta
+## a pocao se nao houver efeito.
+static func use_potion(inventory: Inventory, member: LumonInstance = null) -> Dictionary:
+	if member == null:
+		member = GameState.get_lead()
+	if member == null or member.get_monster() == null:
 		return {"performed": false, "message": "Você ainda não tem um Lumon parceiro."}
+	var monster := member.get_monster()
 	if inventory == null or inventory.get_count(ItemData.POTION) <= 0:
 		return {"performed": false, "message": "Você não tem poções. Compre no hospital da cidade."}
-	if GameState.is_monster_hp_full():
+	if member.is_hp_full():
 		return {"performed": false, "message": "%s já está com a vida cheia." % monster.display_name}
 	inventory.remove_item(ItemData.POTION, 1)
 	Achievements.unlock(&"first_potion")
-	var healed := GameState.heal_monster(ItemData.heal_amount(ItemData.POTION))
+	var healed := member.heal(ItemData.heal_amount(ItemData.POTION))
 	return {"performed": true, "healed": healed,
 		"message": "%s recuperou %d de vida (%d/%d)." % [monster.display_name, healed,
-			GameState.get_monster_hp(), GameState.get_monster_max_hp()]}
+			member.get_hp(), member.get_max_hp()]}
 
 
 ## Cura completa e gratis (enfermeira do hospital).
@@ -30,10 +33,17 @@ static func heal_at_hospital() -> Dictionary:
 	var monster := GameState.get_selected_monster()
 	if monster == null:
 		return {"performed": false, "message": "Você ainda não tem um Lumon parceiro."}
-	if GameState.is_monster_hp_full():
-		return {"performed": false, "message": "%s já está em plena forma!" % monster.display_name}
+	var everyone := GameState.get_team() + GameState.get_reserve()
+	var all_full := true
+	for member in everyone:
+		all_full = all_full and member.is_hp_full()
+	var team := everyone.size() > 1
+	if all_full:
+		return {"performed": false, "message": "Sua equipe já está em plena forma!" if team
+			else "%s já está em plena forma!" % monster.display_name}
 	GameState.heal_monster_full()
-	return {"performed": true, "message": "%s está curado e pronto para outra!" % monster.display_name}
+	return {"performed": true, "message": "Sua equipe está curada e pronta para outra!" if team
+		else "%s está curado e pronto para outra!" % monster.display_name}
 
 
 ## "HP 20/35" do parceiro (vazio sem monstro).
