@@ -10,7 +10,7 @@ const FRAME_ON := 1
 const WARM_UP := 0.8
 
 ## Forca da luz acesa.
-@export var energy: float = 0.9
+@export var energy: float = 0.8
 
 @onready var _sprite: Sprite2D = $Sprite
 @onready var _light: PointLight2D = $Light

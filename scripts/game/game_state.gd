@@ -31,6 +31,8 @@ static var _monster_moves: Array[StringName] = []
 ## visitado (define as paradas do elevador).
 static var _cave_floor: int = 1
 static var _cave_best_floor: int = 0
+## Ja' chegou ao topo da montanha (o elevador ganha a parada "Topo").
+static var _volcano_visited: bool = false
 ## Nivel da casa do jogador (2026-12-21): 0 = cabana; as reformas da
 ## marceneira sobem (HouseUpgrades).
 static var _house_level: int = 0
@@ -130,6 +132,7 @@ static func reset_progress() -> void:
 	_player_xp = 0
 	_cave_floor = 1
 	_cave_best_floor = 0
+	_volcano_visited = false
 	_house_level = 0
 	_coconut_days.clear()
 	_thalassor_stage = 0
@@ -174,6 +177,15 @@ static func set_cave_floor(floor_number: int) -> void:
 ## Andar mais alto ja' visitado (0 = nunca entrou).
 static func get_cave_best_floor() -> int:
 	return _cave_best_floor
+
+
+## Topo da montanha (o vulcao) ja' visitado.
+static func is_volcano_visited() -> bool:
+	return _volcano_visited
+
+
+static func set_volcano_visited(value: bool) -> void:
+	_volcano_visited = value
 
 
 # ------------------------------------------------------------ vida do parceiro
@@ -372,7 +384,7 @@ static func to_save() -> Dictionary:
 		"almas": Array(_soul_inventory.get_monster_ids()).map(func(id: StringName) -> String: return String(id)),
 		"nivel_jogador": _player_level, "xp_jogador": _player_xp,
 		"vida_parceiro": _monster_hp, "nivel_parceiro": _monster_level, "xp_parceiro": _monster_xp,
-		"ataques": moves, "caverna_andar": _cave_floor, "caverna_recorde": _cave_best_floor,
+		"ataques": moves, "caverna_andar": _cave_floor, "caverna_recorde": _cave_best_floor, "vulcao": _volcano_visited,
 		"casa": _house_level, "cocos": coconuts,
 		"thalassor_etapa": _thalassor_stage, "thalassor_dia": _thalassor_day,
 	}
@@ -399,6 +411,7 @@ static func load_save(data: Dictionary) -> void:
 		_monster_moves.append(StringName(str(move)))
 	_cave_floor = int(data.get("caverna_andar", 1))
 	_cave_best_floor = int(data.get("caverna_recorde", 0))
+	_volcano_visited = bool(data.get("vulcao", false))
 	_house_level = int(data.get("casa", 0))
 	var coconuts: Variant = data.get("cocos", {})
 	if coconuts is Dictionary:

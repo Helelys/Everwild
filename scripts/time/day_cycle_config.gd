@@ -29,3 +29,6 @@ extends Resource
 @export var tint_colors: PackedColorArray = PackedColorArray()
 ## Iluminacao dentro de casa (a lareira e as janelas seguram a luz).
 @export var indoor_tint: Color = Color.WHITE
+## Vulcao (2026-12-22): a lava ilumina a noite; a luz do mundo nunca fica
+## abaixo desta cor, canal a canal.
+@export var volcano_min_tint: Color = Color.BLACK

@@ -332,8 +332,8 @@ func _check_in_game() -> void:
 	await _until(func() -> bool: return not main.is_cave_moving(), 4.0)
 	cave.get_up_stairs().locked = false
 	cave.get_up_stairs().interact()
-	await _physics(2)
-	_check(cave.get_floor() == 50 and messages.back() == CaveFloor.TOP_TEXT, "andar 50: a escada do topo ainda está fechada")
+	await _until(func() -> bool: return not main.is_cave_moving(), 4.0)
+	_check(regions.get_current_region_id() == RegionCatalog.VOLCANO_ID, "andar 50: a escada do topo leva ao vulcão (2026-12-22)")
 	# Rokthar dormindo: a picaretada acorda e a batalha comeca.
 	main.enter_cave(3)
 	await _until(func() -> bool: return not main.is_cave_moving(), 4.0)

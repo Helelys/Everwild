@@ -67,6 +67,11 @@ static func elevator_stops(best_floor: int, config: CaveConfig) -> Array[int]:
 	return stops
 
 
+## Parada do elevador que leva ao topo (o vulcao): uma depois do ultimo andar.
+static func summit_stop(config: CaveConfig) -> int:
+	return config.floors + 1
+
+
 ## Quantos Rokthars disfarcados o andar pode ter (0 acima de rokthar_until).
 static func has_rokthar(floor_number: int, config: CaveConfig) -> bool:
 	return clamp_floor(floor_number, config) <= config.rokthar_until

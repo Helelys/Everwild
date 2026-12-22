@@ -12,6 +12,7 @@
 [node name="Main" type="Node2D" unique_id=1748057993]
 script = ExtResource("2_main")
 test_start_souls = Array[StringName]([&"myrthalis"])
+test_volcano_elevator = true
 test_start_items = {
 &"farm_totem": 1
 }

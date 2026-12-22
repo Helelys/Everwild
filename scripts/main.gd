@@ -47,6 +47,8 @@ const MOUNTAIN_REGION: StringName = &"mountain"
 const FROM_CAVE_SPAWN: StringName = &"from_cave"
 const CAVE_LIGHT_NODE := "CaveLight"
 const CAVE_FLOOR_NOTICE := "Caverna - Andar %d"
+## Topo da montanha (2026-12-22): o vulcao, depois do ultimo andar.
+const VOLCANO_NOTICE := "Topo da Montanha"
 ## Niveis das ferramentas no ferreiro.
 const TOOL_UPGRADE_CONFIG := preload("res://assets/data/tool_upgrades.tres")
 const USE_TOOL_ACTION: StringName = &"use_tool"
@@ -119,6 +121,13 @@ const SLEEP_FADE: float = 0.6
 ## scenes/main.tscn.
 @export var test_start_souls: Array[StringName] = []
 @export var test_start_items: Dictionary = {}
+## TEMPORARIO (2026-12-22, para testar o vulcao): elevador na fazenda, ao lado
+## da porta da cabana, que leva direto ao topo da montanha. Para tirar, apague
+## "test_volcano_elevator" de scenes/main.tscn.
+@export var test_volcano_elevator: bool = false
+const TEST_ELEVATOR_NODE := "TestVolcanoElevator"
+const TEST_ELEVATOR_POSITION := Vector2(432, 176)
+const TEST_ELEVATOR_TEXTURE := "res://assets/environment/cave/stairs_down.png"
 
 @onready var _regions: RegionManager = $Regions
 @onready var _inventory: Inventory = $Inventory
@@ -224,7 +233,7 @@ func _ready() -> void:
 	_energy.energy_changed.connect(_on_energy_changed)
 	_on_energy_changed(_energy.get_energy(), _energy.get_max())
 	_regions.region_changed.connect(_on_region_changed)
-	_ui.get_elevator_panel().floor_chosen.connect(enter_cave)
+	_ui.get_elevator_panel().floor_chosen.connect(_on_elevator_floor_chosen)
 	var current := _regions.get_current_instance()
 	if current != null:
 		_connect_region(current)
@@ -387,7 +396,8 @@ func set_gather_seed(value: int) -> void:
 ## pedrinha do chao continua valendo em todo lugar.
 func get_gather_target() -> Node2D:
 	var on_farm := _current_farming_field() != null
-	var in_cave := _regions.get_current_region_id() == RegionCatalog.CAVE_ID
+	# Na caverna e no vulcao as pedras quebram (minerar); no resto, so' na fazenda.
+	var in_cave := _regions.get_current_region_id() in [RegionCatalog.CAVE_ID, RegionCatalog.VOLCANO_ID]
 	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Node2D
 	var best: Node2D = null
 	for body: Node2D in _bodies_in_front():
@@ -813,6 +823,13 @@ func _refresh_time_of_day() -> void:
 	var cave := _regions.get_current_instance() as CaveFloor
 	if cave != null:
 		_tint.color = CaveRules.tint_for(cave.get_floor(), CAVE_CONFIG)
+	if _regions.get_current_region_id() == RegionCatalog.VOLCANO_ID:
+		var floor_tint := _clock.config.volcano_min_tint
+		var tint := _tint.color
+		tint.r = maxf(tint.r, floor_tint.r)
+		tint.g = maxf(tint.g, floor_tint.g)
+		tint.b = maxf(tint.b, floor_tint.b)
+		_tint.color = tint
 	_refresh_cave_light(cave != null)
 	var encounters := _current_encounter_node()
 	if encounters != null and encounters.has_method("set_night") and bool(encounters.get("night")) != night:
@@ -1098,6 +1115,8 @@ func _play_region_music() -> void:
 ## e' idempotente e feita por regiao: vale para a fazenda e para qualquer
 ## regiao futura que tenha canteiro ou caixa de vendas.
 func _connect_region(region: Node2D) -> void:
+	if test_volcano_elevator and _regions.get_current_region_id() == RegionCatalog.FARM_ID:
+		_add_test_elevator(region)
 	if region == null:
 		return
 	var field := region.find_child(FARM_FIELD_NODE, true, false)
@@ -1159,6 +1178,13 @@ func _connect_region(region: Node2D) -> void:
 			floor_node.climb_requested.connect(climb_cave)
 		if not floor_node.leave_requested.is_connected(leave_cave):
 			floor_node.leave_requested.connect(leave_cave)
+		if not floor_node.summit_requested.is_connected(go_to_summit):
+			floor_node.summit_requested.connect(go_to_summit)
+	if region is VolcanoRegion:
+		var volcano := region as VolcanoRegion
+		if not volcano.leave_requested.is_connected(leave_volcano):
+			volcano.leave_requested.connect(leave_volcano)
+		volcano.refresh_rocks(_clock.day)
 	var on_talk := Callable(self, "_on_npc_talk_requested")
 	for node in get_tree().get_nodes_in_group(Npc.GROUP):
 		if region.is_ancestor_of(node) and not node.is_connected(&"talk_requested", on_talk):
@@ -1209,6 +1235,8 @@ func _on_cave_enter_requested() -> void:
 	if _cave_moving or _ui.is_panel_open() or has_active_battle():
 		return
 	var stops := CaveRules.elevator_stops(GameState.get_cave_best_floor(), CAVE_CONFIG)
+	if GameState.is_volcano_visited():
+		stops.append(CaveRules.summit_stop(CAVE_CONFIG))
 	if stops.size() > 1:
 		_ui.open_elevator_panel(stops)
 		return
@@ -1229,6 +1257,67 @@ func enter_cave(floor_number: int) -> void:
 	await _fade_to(0.0)
 	_set_player_control(true)
 	_cave_moving = false
+
+
+## Elevador: um andar da caverna, ou o topo (a parada depois do ultimo andar).
+func _on_elevator_floor_chosen(floor_number: int) -> void:
+	if floor_number >= CaveRules.summit_stop(CAVE_CONFIG):
+		go_to_summit()
+	else:
+		enter_cave(floor_number)
+
+
+## Escada do ultimo andar (ou o elevador): chega ao topo da montanha, o vulcao.
+func go_to_summit() -> void:
+	if _cave_moving:
+		return
+	_cave_moving = true
+	_set_player_control(false)
+	await _fade_to(1.0)
+	GameState.set_volcano_visited(true)
+	_regions.change_region(RegionCatalog.VOLCANO_ID, &"from_cave")
+	_ui.show_notice(VOLCANO_NOTICE, 2.5)
+	await _fade_to(0.0)
+	_set_player_control(true)
+	_cave_moving = false
+
+
+## TEMPORARIO: o elevador de teste (um buraco com degraus e uma placa).
+func _add_test_elevator(region: Node2D) -> void:
+	var entities := region.get_node_or_null(^"Entities")
+	if entities == null or entities.has_node(TEST_ELEVATOR_NODE):
+		return
+	var spot := InteractSpot.new()
+	spot.name = TEST_ELEVATOR_NODE
+	spot.kind = InteractSpot.KIND_TEST_ELEVATOR
+	spot.collision_mask = 0
+	spot.position = TEST_ELEVATOR_POSITION
+	var sprite := Sprite2D.new()
+	sprite.texture = load(TEST_ELEVATOR_TEXTURE)
+	spot.add_child(sprite)
+	var shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(22, 14)
+	shape.shape = rect
+	spot.add_child(shape)
+	var prompt := Label.new()
+	prompt.name = "Prompt"
+	prompt.text = "E: Vulcão (teste)"
+	prompt.add_theme_font_size_override("font_size", 8)
+	prompt.add_theme_color_override("font_color", Palette.TEXT_GOLD)
+	prompt.add_theme_color_override("font_outline_color", Palette.TEXT_OUTLINE)
+	prompt.add_theme_constant_override("outline_size", 2)
+	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	prompt.position = Vector2(-40, -26)
+	prompt.size = Vector2(80, 12)
+	prompt.z_index = 2
+	spot.add_child(prompt)
+	entities.add_child(spot)
+
+
+## Escada do vulcao: desce para o ultimo andar da caverna.
+func leave_volcano() -> void:
+	await enter_cave(CAVE_CONFIG.floors)
 
 
 ## Escada destrancada: proximo andar.
@@ -1574,11 +1663,14 @@ func _on_wild_encounter_requested(monster_id: StringName, level: int = 0) -> voi
 	_battle = battle
 	battle.name = WILD_BATTLE_NODE_NAME
 	battle.set("opponent_id", monster_id)
+	if level <= 0 and _regions.get_current_region_id() == RegionCatalog.VOLCANO_ID:
+		# Vulcao: Lumons mais fortes (depois do ultimo andar da caverna).
+		level = _wild_rng.randi_range(RegionCatalog.VOLCANO_LEVELS.x, RegionCatalog.VOLCANO_LEVELS.y)
 	battle.set("opponent_level", LumonProgression.clamp_level(level) if level > 0
 		else LumonProgression.roll_wild_level(_wild_rng, _clock.is_night()))
 	battle.set("action_delay", BATTLE_ACTION_DELAY)
 	var region_id := _regions.get_current_region_id()
-	if region_id == CAVE_REGION or region_id == RegionCatalog.TIDAL_GROTTO_ID:
+	if region_id in [CAVE_REGION, RegionCatalog.TIDAL_GROTTO_ID, RegionCatalog.VOLCANO_ID]:
 		battle.set("field_style", BattleField.STYLE_CAVE)
 	if not _active_boss.is_empty():
 		battle.set("boss", _active_boss)
@@ -1815,6 +1907,8 @@ func _on_spot_used(spot: InteractSpot) -> void:
 					ask_to_sail(spot)
 			else:
 				sail_back(spot)
+		InteractSpot.KIND_TEST_ELEVATOR:
+			go_to_summit()
 		InteractSpot.KIND_ALTAR:
 			if not ThalassorQuest.can_summon(stage):
 				_ui.show_notice(ThalassorQuest.ALTAR_SILENT, 3.5)

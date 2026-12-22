@@ -40,6 +40,10 @@ signal encounter_triggered(monster_id: StringName)
 ## Entities na arvore): os pes de quem anda no capim "afundam" nas folhas.
 ## So' visual; nao muda colisao nem encontros.
 @export var draw_front_fringe: bool = true
+## Cores das laminas da franja (o vulcao usa a grama cinzenta).
+@export var fringe_light: Color = Palette.LEAF_LIGHT
+@export var fringe_mid: Color = Palette.LEAF_MID
+@export var fringe_highlight: Color = Palette.LEAF_HIGHLIGHT
 ## Sons de farfalhar tocados enquanto o jogador anda no capim (um por passo,
 ## sorteado entre as variacoes; tom levemente diferente a cada vez).
 @export var rustle_sounds: Array[AudioStream] = [
@@ -283,10 +287,10 @@ func _draw() -> void:
 		for j in h:
 			var dx: float = float(lean) if j >= h - 2 else 0.0
 			var y: float = _fringe_at.y + 1.0 - float(j)
-			draw_rect(Rect2(x + dx, y, 1, 1), Palette.LEAF_LIGHT)
+			draw_rect(Rect2(x + dx, y, 1, 1), fringe_light)
 			if j < h - 3:
-				draw_rect(Rect2(x + dx + 1.0, y, 1, 1), Palette.LEAF_MID)
-		draw_rect(Rect2(x + float(lean), _fringe_at.y + 2.0 - float(h), 1, 1), Palette.LEAF_HIGHLIGHT)
+				draw_rect(Rect2(x + dx + 1.0, y, 1, 1), fringe_mid)
+		draw_rect(Rect2(x + float(lean), _fringe_at.y + 2.0 - float(h), 1, 1), fringe_highlight)
 
 
 ## Farfalhar dos passos: o primeiro toca assim que o jogador entra andando no

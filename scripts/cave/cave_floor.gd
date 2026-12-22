@@ -14,6 +14,8 @@ extends RegionBase
 signal leave_requested
 ## O jogador subiu pela escada destrancada (proximo andar).
 signal climb_requested
+## O jogador subiu a escada do ultimo andar: chega ao topo (o vulcao).
+signal summit_requested
 ## Aviso para a HUD (texto com marcadores de PlayerProfile.fmt).
 signal message(text: String)
 
@@ -30,7 +32,6 @@ const SOLID_TILE := Vector2i(4, 0)
 const FLOOR_VARIANTS := 4
 const LOCKED_TEXT := "A escada está trancada. Alguma pedra deste andar guarda a chave."
 const KEY_TEXT := "Você achou a chave! A escada para cima foi destrancada."
-const TOP_TEXT := "Daqui se vê o topo da montanha... mas a passagem ainda está fechada."
 
 var config: CaveConfig = CONFIG
 var _layout: Dictionary = {}
@@ -146,7 +147,7 @@ func _on_stairs_used(stairs: CaveStairs) -> void:
 	elif stairs.locked:
 		message.emit(LOCKED_TEXT)
 	elif CaveRules.is_top(get_floor(), config):
-		message.emit(TOP_TEXT)
+		summit_requested.emit()
 	else:
 		climb_requested.emit()
 

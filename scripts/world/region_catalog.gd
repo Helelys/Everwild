@@ -33,6 +33,8 @@ const BEACH_ID: StringName = &"beach"
 ## Gruta das Mares (2026-12-22): caverna da ilha, onde o pedestal chama o
 ## Thalassor (o unico lugar onde ele aparece). Chega-se pelo barco do pescador.
 const TIDAL_GROTTO_ID: StringName = &"tidal_grotto"
+## Vulcao no topo da montanha (2026-12-22): depois do ultimo andar da caverna.
+const VOLCANO_ID: StringName = &"volcano"
 
 const FARM_SCENE_PATH := "res://scenes/world/demo_world.tscn"
 const FOREST_SCENE_PATH := "res://scenes/world/regions/forest.tscn"
@@ -43,6 +45,7 @@ const MOUNTAIN_SCENE_PATH := "res://scenes/world/regions/mountain.tscn"
 const CAVE_SCENE_PATH := "res://scenes/world/regions/cave.tscn"
 const BEACH_SCENE_PATH := "res://scenes/world/regions/beach.tscn"
 const TIDAL_GROTTO_SCENE_PATH := "res://scenes/world/regions/tidal_grotto.tscn"
+const VOLCANO_SCENE_PATH := "res://scenes/world/regions/volcano.tscn"
 
 ## Interiores da cidade (cenas geradas por tools/generate_town.gd): id -> nome.
 const TOWN_INTERIORS := {
@@ -59,7 +62,7 @@ const TOWN_INTERIORS := {
 
 ## Monta o catalogo completo (uma RegionData nova a cada chamada).
 static func build_all() -> Array[RegionData]:
-	var regions: Array[RegionData] = [_build_farm(), _build_forest(), _build_cabin(), _build_town(), _build_city(), _build_mountain(), _build_cave(), _build_beach(), _build_tidal_grotto()]
+	var regions: Array[RegionData] = [_build_farm(), _build_forest(), _build_cabin(), _build_town(), _build_city(), _build_mountain(), _build_cave(), _build_beach(), _build_tidal_grotto(), _build_volcano()]
 	for id: StringName in TOWN_INTERIORS:
 		regions.append(_build_interior(id))
 	return regions
@@ -121,6 +124,16 @@ static func _build_tidal_grotto() -> RegionData:
 	data.display_name = "Gruta das Marés"
 	data.scene_path = TIDAL_GROTTO_SCENE_PATH
 	data.encounters = _encounters(TIDAL_GROTTO_ID)
+	return data
+
+
+## Vulcao (tools/generate_volcano.gd): terra preta, lava e Lumons de Fogo.
+static func _build_volcano() -> RegionData:
+	var data := RegionData.new()
+	data.id = VOLCANO_ID
+	data.display_name = "Topo da Montanha"
+	data.scene_path = VOLCANO_SCENE_PATH
+	data.encounters = _volcano_encounters()
 	return data
 
 
@@ -204,6 +217,32 @@ static func _beach_encounters() -> EncounterConfig:
 	var nighttime: Array[Dictionary] = [
 		EncounterConfig.make_entry(MonsterCatalog.NYMBRYALIS_ID, 65),
 		EncounterConfig.make_entry(MonsterCatalog.MYRTHALIS_ID, 35),
+	]
+	config.daytime_entries = daytime
+	config.nighttime_entries = nighttime
+	return config
+
+
+## Elemento da grama cinzenta do vulcao (2026-12-22): os Lumons de Fogo (o
+## Draeven, de Fogo + Normal, tambem: tem Fogo).
+const VOLCANO_ELEMENT: int = MonsterData.Element.FIRE
+## Nivel dos Lumons do vulcao (fica depois do andar 50 da caverna).
+const VOLCANO_LEVELS := Vector2i(14, 20)
+
+
+## Encontros do vulcao: Lumons de Fogo, de dia e de noite (pesos somam 100).
+static func _volcano_encounters() -> EncounterConfig:
+	var config := EncounterConfig.new()
+	config.region_id = VOLCANO_ID
+	var daytime: Array[Dictionary] = [
+		EncounterConfig.make_entry(MonsterCatalog.ZARVETH_ID, 40),
+		EncounterConfig.make_entry(MonsterCatalog.CALDRAK_ID, 35),
+		EncounterConfig.make_entry(MonsterCatalog.DRAEVEN_ID, 25),
+	]
+	var nighttime: Array[Dictionary] = [
+		EncounterConfig.make_entry(MonsterCatalog.CALDRAK_ID, 45),
+		EncounterConfig.make_entry(MonsterCatalog.DRAEVEN_ID, 35),
+		EncounterConfig.make_entry(MonsterCatalog.ZARVETH_ID, 20),
 	]
 	config.daytime_entries = daytime
 	config.nighttime_entries = nighttime

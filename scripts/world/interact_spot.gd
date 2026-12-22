@@ -14,6 +14,8 @@ const PLAYER_GROUP: StringName = &"player"
 ## Tipos usados por main.gd.
 const KIND_BOAT: StringName = &"boat"
 const KIND_ALTAR: StringName = &"altar"
+## TEMPORARIO (2026-12-22): elevador de teste da fazenda direto ao vulcao.
+const KIND_TEST_ELEVATOR: StringName = &"test_elevator"
 
 ## O que e' (KIND_*).
 @export var kind: StringName = &""

@@ -335,7 +335,9 @@ static func not_grass(size_cells: Vector2i, grass: Dictionary) -> Dictionary:
 ## Capim alto (onde os Lumons aparecem) em PNG transparente: contorno
 ## irregular pela mancha e folhas altas de tras para a frente, cujas pontas
 ## passam do contorno de cima; embaixo, a base escura e uma sombra no chao.
-static func build_tall_image(size_cells: Vector2i, patch: Dictionary, s: int) -> Image:
+## `pal` (opcional) troca as cores: "base", "shadow", "back" e "front" (rampas
+## de 4 tons, escuro -> ponta); sem ele, as da floresta.
+static func build_tall_image(size_cells: Vector2i, patch: Dictionary, s: int, pal: Dictionary = {}) -> Image:
 	var w: int = size_cells.x * T
 	var h: int = size_cells.y * T
 	var not_patch := not_grass(size_cells, patch)
@@ -364,12 +366,12 @@ static func build_tall_image(size_cells: Vector2i, patch: Dictionary, s: int) ->
 	for y in h:
 		for x in w:
 			if inside.call(x, y):
-				img.set_pixel(x, y, Palette.LEAF_DARK)
+				img.set_pixel(x, y, pal.get("base", Palette.LEAF_DARK))
 			elif inside.call(x, y - 1) or inside.call(x, y - 2):
-				img.set_pixel(x, y, Palette.FOREST_LEAF_DEEP)
+				img.set_pixel(x, y, pal.get("shadow", Palette.FOREST_LEAF_DEEP))
 	# 2) folhas, fileira por fileira (as de baixo ficam na frente)
-	var back: Array = [Palette.FOREST_LEAF_DEEP, Palette.LEAF_DARK, Palette.LEAF_MID, Palette.LEAF_LIGHT]
-	var front: Array = [Palette.LEAF_DARK, Palette.LEAF_MID, Palette.LEAF_LIGHT, Palette.LEAF_HIGHLIGHT]
+	var back: Array = pal.get("back", [Palette.FOREST_LEAF_DEEP, Palette.LEAF_DARK, Palette.LEAF_MID, Palette.LEAF_LIGHT])
+	var front: Array = pal.get("front", [Palette.LEAF_DARK, Palette.LEAF_MID, Palette.LEAF_LIGHT, Palette.LEAF_HIGHLIGHT])
 	for y in h:
 		for x in w:
 			if not inside.call(x, y):

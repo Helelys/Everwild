@@ -16,6 +16,9 @@ const COLUMNS := 4
 const BUTTON_SIZE := Vector2(48, 20)
 const GAP := 6.0
 const TOP := 30.0
+const CAVE_CONFIG := preload("res://assets/data/cave.tres")
+## Texto da parada do topo (o vulcao: CaveRules.summit_stop).
+const TOP_LABEL := "Topo"
 
 var _frame: Control
 var _stops: Array[int] = []
@@ -92,7 +95,7 @@ func _build() -> void:
 		var stop := _stops[i]
 		var button := Button.new()
 		button.name = "Floor_%d" % stop
-		button.text = "Andar %d" % stop
+		button.text = TOP_LABEL if stop > CAVE_CONFIG.floors else "Andar %d" % stop
 		UiTheme.style_button(button, UiTheme.FONT_SIZE_SMALL)
 		button.focus_mode = Control.FOCUS_NONE
 		button.pressed.connect(choose.bind(stop))
