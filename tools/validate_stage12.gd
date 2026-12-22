@@ -1,7 +1,8 @@
 extends SceneTree
 ## Validacao da Etapa 12: plantacao criada pelo jogador com o totem.
-## Confere: a fazenda comeca sem lotes; a mesa da cabana da' 9 sementes e 1
-## totem; "Usar" o totem finca um campo 3x3 arado (totem no meio); plantar a
+## Confere: a fazenda comeca sem lotes; a mesa da cabana da' 9 sementes; o
+## totem sai da bancada (2026-12-22); "Usar" o totem finca um campo 5x5 arado
+## (totem no meio, 24 lotes); plantar a
 ## mao gasta 1 semente; o rubi sai da lista de monstros ao entrar no totem e
 ## volta ao sair; o trabalho por elemento (Fogo/Normal so' planta, Agua rega,
 ## Grama colhe para o totem, Agua+Grama faz tudo); e arrancar o totem vazio.
@@ -12,6 +13,7 @@ const ItemData := preload("res://scripts/inventory/item_data.gd")
 const CropData := preload("res://scripts/farming/crop_data.gd")
 const Plot := preload("res://scripts/farming/plot.gd")
 const FarmTotemScript := preload("res://scripts/farming/farm_totem.gd")
+const CRAFTING := preload("res://assets/data/crafting.tres")
 const TILE := 16
 ## Celula livre da fazenda onde o jogador fica para fincar o totem (olhando
 ## para baixo, o centro do campo fica 2 celulas abaixo).
@@ -115,10 +117,26 @@ func _check_game() -> void:
 	var cabin := _regions.get_instance(RegionCatalog.CABIN_ID)
 	var pickup := cabin.find_child("TablePickup", true, false) as TablePickup
 	_check(pickup != null and not pickup.is_collected() and pickup.get_node_or_null("Icon_carrot_seeds") != null,
-		"sementes e totem em cima da mesa da cabana")
+		"sementes em cima da mesa da cabana")
 	_main.call("_on_pickup_requested", pickup)
-	_check(_inventory.get_count(ItemData.CARROT_SEEDS) == 9 and _inventory.get_count(ItemData.FARM_TOTEM) == 1,
-		"pegar na mesa: 9 sementes e 1 totem na mochila")
+	_check(_inventory.get_count(ItemData.CARROT_SEEDS) == 9 and _inventory.get_count(ItemData.FARM_TOTEM) == 0,
+		"pegar na mesa: 9 sementes na mochila e nenhum totem")
+
+	# O totem sai da bancada de trabalho.
+	var recipe: Dictionary = CRAFTING.recipe_for(ItemData.FARM_TOTEM)
+	_check(not recipe.is_empty() and bool(recipe.get("table", false)), "o totem é uma receita da bancada")
+	_check(not CRAFTING.craft(_inventory, ItemData.FARM_TOTEM, false)["performed"], "sem bancada o totem não é feito")
+	_check(not CRAFTING.craft(_inventory, ItemData.FARM_TOTEM, true)["performed"], "sem materiais o totem não é feito")
+	var cost: Dictionary = recipe.get("cost", {})
+	for id: StringName in cost:
+		_inventory.add_item(id, int(cost[id]))
+	var crafted: Dictionary = CRAFTING.craft(_inventory, ItemData.FARM_TOTEM, true)
+	_check(crafted["performed"] and _inventory.get_count(ItemData.FARM_TOTEM) == 1,
+		"na bancada, com os materiais, sai 1 totem (%s)" % crafted["message"])
+	var spent := true
+	for id: StringName in cost:
+		spent = spent and _inventory.get_count(id) == 0
+	_check(spent, "os materiais foram gastos")
 	_check(pickup.is_collected() and not pickup.visible, "a mesa fica vazia depois")
 
 	# Fincar fora da fazenda nao pode.
@@ -141,7 +159,7 @@ func _check_game() -> void:
 	await _wait_physics(3)
 	await _stand(STAND_CELL, Vector2.DOWN)
 	var center: Vector2i = _main.call("get_totem_target_cell")
-	_check(center == STAND_CELL + Vector2i(0, 2), "o totem vai 2 células a frente do jogador")
+	_check(center == STAND_CELL + Vector2i(0, 3), "o meio do totem vai 3 células a frente do jogador")
 	var placed: Dictionary = _main.call("place_totem")
 	_check(placed["performed"], "totem fincado na fazenda (%s)" % placed["message"])
 	var totem := placed.get("totem") as FarmTotem
@@ -149,26 +167,29 @@ func _check_game() -> void:
 		return
 	_check(_inventory.get_count(ItemData.FARM_TOTEM) == 0, "o totem saiu da mochila")
 	var plots := totem.get_plots()
-	var all_prepared := plots.size() == 8
+	var n := plots.size()
+	var all_prepared := n == 24
 	for plot in plots:
 		all_prepared = all_prepared and plot.state == Plot.State.PREPARED
-	_check(all_prepared, "campo 3x3: 8 lotes arados em volta do totem")
+	_check(all_prepared, "campo 5x5: 24 lotes arados em volta do totem (%d)" % n)
+	_check(field.get_plot_at(center + Vector2i(2, 2)) != null and field.get_plot_at(center + Vector2i(-2, -2)) != null
+		and field.get_plot_at(center + Vector2i(3, 0)) == null, "os cantos do 5x5 têm lote; fora dele não")
 	_check(field.get_plot_at(center) == null and totem.global_position == Vector2(center * TILE) + Vector2(8, 8),
 		"o meio do campo é o totem (sem lote)")
 	_check(totem.is_in_group(FarmTotemScript.GROUP), "totem no grupo farm_totems")
-	var reason: String = _main.call("_totem_area_blocker", farm, field, center + Vector2i(1, 0))
+	var reason: String = _main.call("_totem_area_blocker", farm, field, center + Vector2i(4, 0))
 	_check(not reason.is_empty(), "não dá para fincar outro campo por cima (%s)" % reason)
 
 	# Plantar a mao gasta semente.
-	var manual: Node2D = field.get_plot_at(center + Vector2i(0, -1))
-	await _stand(center + Vector2i(0, -2), Vector2.DOWN)
+	var manual: Node2D = field.get_plot_at(center + Vector2i(0, -2))
+	await _stand(center + Vector2i(0, -3), Vector2.DOWN)
 	await _press_e()
 	_check(manual.state == Plot.State.PLANTED and _inventory.get_count(ItemData.CARROT_SEEDS) == 8,
 		"plantar a mão (E) gasta 1 semente da mochila")
 	var spare := _inventory.get_count(ItemData.CARROT_SEEDS)
 	_inventory.remove_item(ItemData.CARROT_SEEDS, spare)
-	var dry: Node2D = field.get_plot_at(center + Vector2i(-1, -1))
-	await _stand(center + Vector2i(-1, -2), Vector2.DOWN)
+	var dry: Node2D = field.get_plot_at(center + Vector2i(-1, -2))
+	await _stand(center + Vector2i(-1, -3), Vector2.DOWN)
 	await _press_e()
 	_check(dry.state == Plot.State.PREPARED, "sem sementes, E não planta")
 	_inventory.add_item(ItemData.CARROT_SEEDS, spare)
@@ -184,10 +205,11 @@ func _check_game() -> void:
 	_check(tpanel.insert_soul(MonsterCatalog.SYLVARN_ID) and totem.get_soul_id() == MonsterCatalog.SYLVARN_ID,
 		"rubi de Sylvarn colocado no totem")
 	_check(not _souls.has_soul(MonsterCatalog.SYLVARN_ID), "o rubi saiu da lista de monstros")
+	_inventory.add_item(ItemData.CARROT_SEEDS, n - _inventory.get_count(ItemData.CARROT_SEEDS))
 	var stored: int = tpanel.store_seeds()
-	_check(stored == 8 and _inventory.get_count(ItemData.CARROT_SEEDS) == 0, "as 8 sementes da mochila foram para o totem")
-	_check(_count(totem, Plot.State.PLANTED) == 8 and totem.get_seed_count() == 1,
-		"Sylvarn plantou os 7 lotes vazios (sobrou 1 semente)")
+	_check(stored == n and _inventory.get_count(ItemData.CARROT_SEEDS) == 0, "as %d sementes da mochila foram para o totem" % n)
+	_check(_count(totem, Plot.State.PLANTED) == n and totem.get_seed_count() == 1,
+		"Sylvarn plantou os %d lotes vazios (sobrou 1 semente)" % (n - 1))
 	_check(_count_watered(totem) == 0, "Sylvarn (Grama) não rega")
 	_check(not totem.can_pull() and not tpanel.request_pull(), "totem com rubi e sementes não pode ser arrancado")
 
@@ -198,12 +220,12 @@ func _check_game() -> void:
 		for plot in totem.get_plots():
 			plot.advance_day()
 		totem.advance_day()
-	_check(totem.get_harvest_count() == 8, "Sylvarn colheu as 8 cenouras e guardou no totem (%d)" % totem.get_harvest_count())
+	_check(totem.get_harvest_count() == n, "Sylvarn colheu as %d cenouras e guardou no totem (%d)" % [n, totem.get_harvest_count()])
 	_check(_count(totem, Plot.State.PLANTED) == 1 and totem.get_seed_count() == 0,
 		"replantou com a semente que sobrou")
 	var taken: int = tpanel.take_harvest()
-	_check(taken == 8 and _inventory.get_count(ItemData.CARROT) == 8 and totem.get_harvest_count() == 0,
-		"pegar colheita: 8 cenouras na mochila")
+	_check(taken == n and _inventory.get_count(ItemData.CARROT) == n and totem.get_harvest_count() == 0,
+		"pegar colheita: %d cenouras na mochila" % n)
 
 	# Agua (Nerith): rega.
 	_check(tpanel.remove_soul() and _souls.has_soul(MonsterCatalog.SYLVARN_ID), "retirar o rubi devolve Sylvarn a lista")

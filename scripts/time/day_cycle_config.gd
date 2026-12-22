@@ -19,6 +19,9 @@ extends Resource
 @export var seconds_per_tick: float = 7.0
 ## A partir desta hora a floresta usa a lista de encontros da noite. 1200 = 20:00.
 @export var night_start_minute: int = 1200
+## Dias de cada estacao (2026-12-22): primavera, verao, outono e inverno se
+## revezam a cada `season_length` dias; o dia 1 e' o 1o da primavera.
+@export var season_length: int = 30
 ## Penalidade do desmaio: porcentagem das moedas, com teto.
 @export var pass_out_penalty_percent: int = 10
 @export var pass_out_penalty_max: int = 1000

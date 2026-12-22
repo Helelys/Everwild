@@ -6,7 +6,8 @@ extends SceneTree
 ##   - cada nivel troca a fachada e a colisao na fazenda e abre um comodo novo
 ##     por dentro (quarto a leste, cozinha a oeste), com paredes, corredor e
 ##     piso para os moveis;
-##   - "Usar" o totem mostra a area 3x3 no mouse e o clique finca ali.
+##   - "Usar" o totem mostra a area 5x5 no mouse e o botao direito finca ali;
+##     com o totem escolhido na barra, o botao direito mostra e o segundo finca.
 ## Rodar: godot --headless --path . --script res://tools/validate_stage30.gd
 
 const ItemData := preload("res://scripts/inventory/item_data.gd")
@@ -155,11 +156,40 @@ func _check_game() -> void:
 	aim.aim_at(Vector2((FREE_CENTER + Vector2i(1, 0)) * TILE))
 	_check(not aim.get_reason().is_empty(), "por cima de outro campo a área fica vermelha (%s)" % aim.get_reason())
 	_check(not aim.confirm()["performed"] and aim.is_active(), "clicar no vermelho não finca")
-	var cancel := InputEventMouseButton.new()
-	cancel.button_index = MOUSE_BUTTON_RIGHT
+	var cancel := InputEventAction.new()
+	cancel.action = &"ui_cancel"
 	cancel.pressed = true
 	aim._unhandled_input(cancel)
-	_check(not aim.is_active() and _inventory.get_count(ItemData.FARM_TOTEM) == 1, "botão direito cancela e o totem fica")
+	_check(not aim.is_active() and _inventory.get_count(ItemData.FARM_TOTEM) == 1, "Esc cancela e o totem fica")
+
+	# Pela barra: totem escolhido, botao direito mostra a area, o segundo finca.
+	var hotbar = _main.call("get_hotbar")
+	var slot := -1
+	for i in 10:
+		var entry = _inventory.get_slot(i)
+		if entry != null and entry["id"] == ItemData.FARM_TOTEM:
+			slot = i
+	_check(slot >= 0, "o totem está num espaço da barra (%d)" % slot)
+	hotbar.select(slot)
+	var right := InputEventAction.new()
+	right.action = &"use_tool"
+	right.pressed = true
+	_check(_main.call("_handle_totem_hotbar", right) and aim.is_active(), "botão direito com o totem na barra mostra a área")
+	# Primeiro lugar livre perto do primeiro campo (a fazenda e' fixa: sempre o mesmo).
+	var spot2 := FREE_CENTER
+	for offset: Vector2i in [Vector2i(6, 0), Vector2i(-6, 0), Vector2i(0, 6), Vector2i(0, -6), Vector2i(12, 0), Vector2i(-12, 0)]:
+		aim.aim_at(Vector2((FREE_CENTER + offset) * TILE) + Vector2(4, 4))
+		if aim.get_reason().is_empty():
+			spot2 = FREE_CENTER + offset
+			break
+	aim.aim_at(Vector2(spot2 * TILE) + Vector2(4, 4))
+	var reason2 := aim.get_reason()
+	_check(reason2.is_empty(), "o segundo lugar está livre (%s)" % reason2)
+	_check(_main.call("_handle_totem_hotbar", right) and not aim.is_active()
+		and _inventory.get_count(ItemData.FARM_TOTEM) == 0, "o segundo botão direito finca o totem")
+	var field2 = _regions.get_current_instance().find_child("FarmingField", true, false)
+	_check(field2.get_plot_at(spot2 + Vector2i(2, 2)) != null and field2.get_plot_at(spot2 + Vector2i(-2, -2)) != null,
+		"o campo fincado pela barra é 5x5")
 
 	_main.queue_free()
 	await process_frame

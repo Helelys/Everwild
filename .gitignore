@@ -17,3 +17,6 @@ production/session-state/
 # pxl: previas ampliadas e anotacoes do visualizador (geradas)
 art_src/**/_preview/
 art_src/**/_feedback/
+
+# Previews do pxl (gerados ao montar a arte)
+art/**/_preview/

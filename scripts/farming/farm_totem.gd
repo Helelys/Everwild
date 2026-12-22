@@ -1,7 +1,8 @@
 class_name FarmTotem
 extends StaticBody2D
-## Totem de plantacao: fincado no chao da fazenda, cria um campo 3x3 com o
-## totem no meio (8 lotes ja' arados em volta, via FarmingField.add_plot).
+## Totem de plantacao: fincado no chao da fazenda, cria um campo 5x5 com o
+## totem no meio (24 lotes ja' arados em volta, via FarmingField.add_plot).
+## Desde 2026-12-22 e' feito na bancada de trabalho (assets/data/crafting.tres).
 ##
 ## No totem o jogador coloca o rubi (alma) de uma criatura e as sementes; a
 ## criatura cuida do campo sozinha conforme os elementos dela:
@@ -37,14 +38,28 @@ const TILE := 16
 const INTERACT_RANGE: float = 24.0
 ## Encaixe do rubi no desenho do totem (pixels a partir do canto do sprite).
 const GEM_RECT := Rect2(6, 11, 3, 2)
-## Celulas do campo em volta do totem (o centro e' o proprio totem).
-const RING: Array[Vector2i] = [
-	Vector2i(-1, -1), Vector2i(0, -1), Vector2i(1, -1),
-	Vector2i(-1, 0), Vector2i(1, 0),
-	Vector2i(-1, 1), Vector2i(0, 1), Vector2i(1, 1),
-]
+## Celulas do campo de cada lado do totem: 2 = area 5x5 (2026-12-22; era 3x3).
+const RADIUS: int = 2
+## Celulas do campo em volta do totem (o centro e' o proprio totem), linha a linha.
+static var RING: Array[Vector2i] = _ring()
+
+
+static func _ring() -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	for y in range(-RADIUS, RADIUS + 1):
+		for x in range(-RADIUS, RADIUS + 1):
+			if x != 0 or y != 0:
+				cells.append(Vector2i(x, y))
+	return cells
+
+
+## Largura do campo em celulas (5).
+static func side() -> int:
+	return RADIUS * 2 + 1
 
 ## Cultura que o totem planta (as sementes guardadas sao desta cultura).
+## 2026-12-22: muda para a das sementes postas quando o totem esta' sem
+## sementes; so' planta na estacao da cultura; a criatura limpa plantas secas.
 var crop_id: StringName = CropData.CARROT
 var center_cell: Vector2i
 var _field: Node2D
@@ -52,6 +67,8 @@ var _souls: SoulInventory
 var _soul_id: StringName = &""
 var _seeds: int = 0
 var _harvest: int = 0
+## Item da colheita guardada (so' um tipo por vez).
+var _harvest_item: StringName = &""
 var _sprite: Sprite2D
 var _gem: ColorRect
 var _prompt: Label
@@ -111,7 +128,7 @@ func setup(field: Node2D, cell: Vector2i, souls: SoulInventory = null) -> void:
 ## Estado do totem para o jogo salvo (a posicao vem de center_cell).
 func save_state() -> Dictionary:
 	return {"x": center_cell.x, "y": center_cell.y, "cultura": String(crop_id), "rubi": String(_soul_id),
-		"sementes": _seeds, "colheita": _harvest}
+		"sementes": _seeds, "colheita": _harvest, "item_colheita": String(get_harvest_item())}
 
 
 ## Restaura depois de setup(): o rubi volta direto (ja' saiu da lista ao ser posto).
@@ -122,11 +139,12 @@ func load_state(data: Dictionary) -> void:
 		_soul_id = &""
 	_seeds = int(data.get("sementes", 0))
 	_harvest = int(data.get("colheita", 0))
+	_harvest_item = StringName(str(data.get("item_colheita", String(CropData.harvest_item(crop_id)))))
 	_refresh_gem()
 	changed.emit()
 
 
-## Lotes do campo (8, na ordem de RING).
+## Lotes do campo (24, na ordem de RING).
 func get_plots() -> Array[Node2D]:
 	var plots: Array[Node2D] = []
 	if _field == null:
@@ -215,12 +233,25 @@ func get_seed_count() -> int:
 	return _seeds
 
 
-func add_seeds(amount: int) -> void:
+## Guarda `amount` sementes de `crop` (padrao: a cultura atual). Com sementes
+## de outra cultura dentro, recusa (devolve false).
+func add_seeds(amount: int, crop: StringName = &"") -> bool:
 	if amount <= 0:
-		return
+		return false
+	if crop == &"":
+		crop = crop_id
+	if _seeds > 0 and crop != crop_id:
+		return false
+	crop_id = crop
 	_seeds += amount
 	work()
 	changed.emit()
+	return true
+
+
+## Item das sementes guardadas (o da cultura do totem).
+func get_seed_item() -> StringName:
+	return CropData.seed_item(crop_id)
 
 
 ## Tira todas as sementes do totem e devolve quantas eram.
@@ -236,9 +267,9 @@ func get_harvest_count() -> int:
 	return _harvest
 
 
-## Item guardado como colheita (o da cultura do totem).
+## Item guardado como colheita (o da cultura do totem enquanto nada foi colhido).
 func get_harvest_item() -> StringName:
-	return CropData.harvest_item(crop_id)
+	return _harvest_item if _harvest > 0 and _harvest_item != &"" else CropData.harvest_item(crop_id)
 
 
 ## Tira a colheita guardada e devolve a quantidade.
@@ -289,15 +320,22 @@ func work() -> Dictionary:
 	if monster == null:
 		return done
 	var a := abilities_for(monster)
+	var in_season := CropData.grows_in(crop_id, Season.current())
 	for plot: Node2D in get_plots():
 		var state: int = int(plot.get("state"))
-		if a["harvest"] and state == Plot.State.MATURE:
+		if state == Plot.State.WITHERED:
+			plot.call("clear_withered")
+			state = int(plot.get("state"))
+		# So' guarda um tipo de colheita por vez: outra cultura madura fica para o jogador.
+		var item: StringName = CropData.harvest_item(StringName(plot.get("crop_id")))
+		if a["harvest"] and state == Plot.State.MATURE and (_harvest == 0 or item == _harvest_item):
 			var result: Dictionary = plot.call("harvest")
 			if result.get("performed", false):
+				_harvest_item = item
 				_harvest += int(result.get("amount", 0))
 				done["harvested"] += int(result.get("amount", 0))
 				state = int(plot.get("state"))
-		if state == Plot.State.PREPARED and _seeds > 0:
+		if state == Plot.State.PREPARED and _seeds > 0 and in_season:
 			var planted: Dictionary = plot.call("plant", crop_id)
 			if planted.get("performed", false):
 				_seeds -= 1

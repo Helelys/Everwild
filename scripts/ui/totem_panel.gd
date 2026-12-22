@@ -12,6 +12,7 @@ extends Control
 signal pull_requested(totem: FarmTotem)
 
 const ItemData := preload("res://scripts/inventory/item_data.gd")
+const CropData := preload("res://scripts/farming/crop_data.gd")
 const Palette := preload("res://scripts/art/palette.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const BackpackUi := preload("res://scripts/ui/backpack_ui.gd")
@@ -34,6 +35,8 @@ var _soul_name: Label
 var _soul_work: Label
 var _soul_buttons: HBoxContainer
 var _remove_soul: Button
+var _seeds_icon: TextureRect
+var _harvest_icon: TextureRect
 var _seeds_label: Label
 var _add_seeds: Button
 var _take_seeds: Button
@@ -123,14 +126,36 @@ func remove_soul() -> bool:
 func store_seeds() -> int:
 	if _totem == null or _inventory == null:
 		return 0
-	var amount := _inventory.get_count(ItemData.CARROT_SEEDS)
+	var seed := _bag_seed()
+	var amount := _inventory.get_count(seed) if seed != &"" else 0
 	if amount <= 0:
-		_message.text = "Não há sementes na mochila."
+		_message.text = "Não há sementes na mochila." if _totem.get_seed_count() == 0 \
+			else "Não há mais %s na mochila." % ItemData.display_name(seed).to_lower()
 		return 0
-	_inventory.remove_item(ItemData.CARROT_SEEDS, amount)
-	_totem.add_seeds(amount)
-	_message.text = "%d semente(s) no totem." % amount
+	var crop := CropData.crop_for_seed(seed)
+	if not CropData.grows_in(crop, Season.current()):
+		_message.text = "%s não cresce %s." % [CropData.display_name(crop), Season.IN_NAMES[Season.current()]]
+		return 0
+	_inventory.remove_item(seed, amount)
+	_totem.add_seeds(amount, crop)
+	_message.text = "%d %s no totem." % [amount, ItemData.display_name(seed).to_lower()]
 	return amount
+
+
+## Sementes da mochila que vao para o totem: as da cultura dele, se ja' tiver
+## sementes; senao as primeiras que crescem nesta estacao (ou as primeiras).
+func _bag_seed() -> StringName:
+	if _totem.get_seed_count() > 0:
+		return _totem.get_seed_item()
+	var first := &""
+	for slot in _inventory.get_slots():
+		if slot == null or not CropData.is_seed(slot["id"]):
+			continue
+		if CropData.grows_in(CropData.crop_for_seed(slot["id"]), Season.current()):
+			return slot["id"]
+		if first == &"":
+			first = slot["id"]
+	return first
 
 
 ## Devolve as sementes do totem para a mochila. Devolve quantas voltaram.
@@ -141,7 +166,7 @@ func take_seeds() -> int:
 	if amount <= 0:
 		_message.text = "Nada para retirar."
 		return 0
-	var added := _inventory.add_item(ItemData.CARROT_SEEDS, amount)
+	var added := _inventory.add_item(_totem.get_seed_item(), amount)
 	_totem.restore_seeds(amount - added)
 	_message.text = "%d semente(s) de volta na mochila." % added if added > 0 else "Nada para retirar."
 	return added
@@ -234,8 +259,8 @@ func _build() -> void:
 	_soul_buttons.size = Vector2(204, 18)
 	_frame.add_child(_soul_buttons)
 	# Sementes.
-	var seeds_icon := _icon(ItemData.CARROT_SEEDS, Vector2(14, DIVIDER_Y + 10))
-	_frame.add_child(seeds_icon)
+	_seeds_icon = _icon(ItemData.CARROT_SEEDS, Vector2(14, DIVIDER_Y + 10))
+	_frame.add_child(_seeds_icon)
 	_seeds_label = BackpackUi.ink_label("SeedsLabel", "", UiTheme.FONT_SIZE_BODY)
 	_seeds_label.position = Vector2(34, DIVIDER_Y + 12)
 	_seeds_label.size = Vector2(90, 12)
@@ -249,7 +274,8 @@ func _build() -> void:
 	_take_seeds.size = Vector2(64, 16)
 	_frame.add_child(_take_seeds)
 	# Colheita.
-	_frame.add_child(_icon(ItemData.CARROT, Vector2(14, DIVIDER_Y + 32)))
+	_harvest_icon = _icon(ItemData.CARROT, Vector2(14, DIVIDER_Y + 32))
+	_frame.add_child(_harvest_icon)
 	_harvest_label = BackpackUi.ink_label("HarvestLabel", "", UiTheme.FONT_SIZE_BODY)
 	_harvest_label.position = Vector2(34, DIVIDER_Y + 34)
 	_harvest_label.size = Vector2(90, 12)
@@ -332,7 +358,10 @@ func _refresh() -> void:
 		if _souls.get_monster_ids().is_empty():
 			var none := BackpackUi.ink_label("NoSouls", "Nenhum rubi capturado ainda.", UiTheme.FONT_SIZE_SMALL, Palette.WOOD_SHADE)
 			_soul_buttons.add_child(none)
-	var bag_seeds := _inventory.get_count(ItemData.CARROT_SEEDS) if _inventory != null else 0
+	var seed := _bag_seed() if _inventory != null else &""
+	var bag_seeds := _inventory.get_count(seed) if seed != &"" else 0
+	_seeds_icon.texture = ItemData.icon(_totem.get_seed_item() if _totem.get_seed_count() > 0 or seed == &"" else seed)
+	_harvest_icon.texture = ItemData.icon(_totem.get_harvest_item())
 	_seeds_label.text = "Sementes: %d" % _totem.get_seed_count()
 	_add_seeds.disabled = bag_seeds <= 0
 	_add_seeds.tooltip_text = "Colocar as %d da mochila" % bag_seeds

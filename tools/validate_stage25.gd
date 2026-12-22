@@ -8,7 +8,7 @@ const ItemData := preload("res://scripts/inventory/item_data.gd")
 const CRAFTING := preload("res://assets/data/crafting.tres")
 const GATHERING := preload("res://assets/data/gathering.tres")
 const HAND: Array[StringName] = [&"chest_wood", &"chest_stone", &"workbench_wood"]
-const TABLE_ONLY: Array[StringName] = [&"chest_copper", &"chest_emerald", &"chest_obsidian"]
+const TABLE_ONLY: Array[StringName] = [&"chest_copper", &"chest_emerald", &"chest_obsidian", &"farm_totem"]
 
 var _failures := 0
 var _main: Node2D
@@ -377,7 +377,7 @@ func _check_placing() -> void:
 	await _key(KEY_E)
 	var panel: Control = _ui.get_craft_panel()
 	_check(_ui.is_craft_panel_open() and panel.is_at_table(), "E abre a bancada")
-	_check(panel.get_recipe_ids() == HAND + TABLE_ONLY, "nela aparecem os baús de minério")
+	_check(panel.get_recipe_ids() == HAND + TABLE_ONLY, "nela aparecem os baús de minério e o totem")
 	_inventory.add_item(ItemData.WOOD, 5)
 	_inventory.add_item(ItemData.COPPER_ORE, 5)
 	_check(panel.craft(&"chest_copper")["performed"], "com 5 cobres e 5 madeiras sai o baú de cobre")

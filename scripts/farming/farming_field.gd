@@ -23,6 +23,7 @@ const NEED_CAN_NOTICE := "Use o regador (F) para regar."
 const PlotScene := preload("res://scenes/farming/plot.tscn")
 const ItemData := preload("res://scripts/inventory/item_data.gd")
 const Plot := preload("res://scripts/farming/plot.gd")
+const CropData := preload("res://scripts/farming/crop_data.gd")
 
 ## Marca dos lotes abertos com a enxada.
 const TILLED_META: StringName = &"tilled_by_hoe"
@@ -50,6 +51,10 @@ var _target_plot: Node2D
 ## Mochila do jogador: plantar a mao gasta 1 semente dela. Sem mochila ligada
 ## (cenas de teste isoladas) o plantio a mao continua livre, como antes.
 var _inventory: Inventory
+## () -> StringName: item escolhido na barra (main.gd liga). Sementes
+## escolhidas ali sao as plantadas; sem isso, as primeiras da mochila que
+## crescem nesta estacao (2026-12-22).
+var selected_item: Callable
 
 
 func _ready() -> void:
@@ -131,13 +136,15 @@ func _unhandled_input(event: InputEvent) -> void:
 			message.emit(NEED_CAN_NOTICE)
 		get_viewport().set_input_as_handled()
 		return
+	var result: Dictionary
 	if _inventory != null and int(_target_plot.get("state")) == Plot.State.PREPARED:
-		if not _inventory.has_item(ItemData.CARROT_SEEDS):
-			message.emit("Você precisa de sementes para plantar.")
+		result = plant_from_bag(_target_plot)
+		if not result.get("performed", false):
+			message.emit(String(result.get("message", "")))
 			get_viewport().set_input_as_handled()
 			return
-		_inventory.remove_item(ItemData.CARROT_SEEDS, 1)
-	var result: Dictionary = _target_plot.interact()
+	else:
+		result = _target_plot.interact()
 	if result.get("performed", false):
 		if result.get("action", &"") == &"harvest":
 			_spawn_harvest_feedback(_target_plot)
@@ -147,7 +154,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Mostra o item colhido subindo e desaparecendo sobre o lote.
 func _spawn_harvest_feedback(plot: Node2D) -> void:
-	var texture: Texture2D = load(HARVEST_FEEDBACK_TEXTURE_PATH)
+	var texture: Texture2D = load(CropData.icon_path(StringName(plot.get("crop_id"))))
 	if texture == null:
 		return
 	var feedback := Sprite2D.new()
@@ -160,6 +167,40 @@ func _spawn_harvest_feedback(plot: Node2D) -> void:
 	tween.tween_property(feedback, "position:y", feedback.position.y - HARVEST_FEEDBACK_RISE, HARVEST_FEEDBACK_DURATION)
 	tween.tween_property(feedback, "modulate:a", 0.0, HARVEST_FEEDBACK_DURATION)
 	tween.finished.connect(feedback.queue_free)
+
+
+## Sementes que o E planta: as escolhidas na barra, se forem sementes; senao as
+## primeiras da mochila que crescem nesta estacao; senao as primeiras da
+## mochila (o aviso explica a estacao). &"" sem sementes.
+func pick_seed() -> StringName:
+	if _inventory == null:
+		return &""
+	var chosen: StringName = selected_item.call() if selected_item.is_valid() else &""
+	if CropData.is_seed(chosen) and _inventory.has_item(chosen):
+		return chosen
+	var first := &""
+	for slot in _inventory.get_slots():
+		if slot == null or not CropData.is_seed(slot["id"]):
+			continue
+		if CropData.grows_in(CropData.crop_for_seed(slot["id"]), Season.current()):
+			return slot["id"]
+		if first == &"":
+			first = slot["id"]
+	return first
+
+
+## Planta em `plot` uma semente da mochila (ver pick_seed): so' na estacao certa.
+func plant_from_bag(plot: Node2D) -> Dictionary:
+	var seed := pick_seed()
+	if seed == &"":
+		return {"performed": false, "message": "Você precisa de sementes para plantar."}
+	var crop := CropData.crop_for_seed(seed)
+	if not CropData.grows_in(crop, Season.current()):
+		return {"performed": false, "message": "%s não cresce %s." % [CropData.display_name(crop), Season.IN_NAMES[Season.current()]]}
+	var result: Dictionary = plot.call("plant", crop)
+	if result.get("performed", false):
+		_inventory.remove_item(seed, 1)
+	return result
 
 
 ## Lote atualmente selecionado (a frente do jogador, ou sob os pes) ou null.

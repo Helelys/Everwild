@@ -113,7 +113,7 @@ func _check_inventory_panel() -> void:
 	_check(count_1.text.is_empty() and int(panel.call("get_displayed_count", ItemData.CARROT)) == 1,
 		"pilha de 1 não mostra número (como no Stardew)")
 	panel.call("set_summary", 4, 250, "2/5")
-	_check((panel.get_node("Frame/DayLabel") as Label).text == "Dia 4"
+	_check((panel.get_node("Frame/DayLabel") as Label).text == "Primavera 4"
 		and (panel.get_node("Frame/CoinsLabel") as Label).text == "250 moedas"
 		and (panel.get_node("Frame/SoulsLabel") as Label).text == "Lumons: 2/5",
 		"resumo mostra dia, moedas e monstros capturados")

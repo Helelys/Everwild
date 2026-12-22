@@ -31,6 +31,7 @@ const Palette := preload("res://scripts/art/palette.gd")
 const ItemData := preload("res://scripts/inventory/item_data.gd")
 const PlotScript := preload("res://scripts/farming/plot.gd")
 const FarmTotemScript := preload("res://scripts/farming/farm_totem.gd")
+const CropData := preload("res://scripts/farming/crop_data.gd")
 ## Cortar arvores e quebrar pedras (tecla F): regras em gathering.tres.
 const GATHERING_CONFIG := preload("res://assets/data/gathering.tres")
 const CAVE_CONFIG := preload("res://assets/data/cave.tres")
@@ -78,7 +79,7 @@ const RESEARCHER_ID: StringName = &"iara"
 ## Teclas da barra de equipamentos: 1..9 escolhem os espacos 1..9 e 0 o 10o.
 const HOTBAR_KEYS: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9, KEY_0]
 ## Totem a quantas celulas a frente do jogador (o campo 3x3 fica todo a frente).
-const TOTEM_DISTANCE: int = 2
+const TOTEM_DISTANCE: int = FarmTotemScript.RADIUS + 1
 const TOTEM_TILE: int = 16
 ## Centro dos pes do jogador em relacao a' posicao dele.
 const FEET_CENTER := Vector2(0, -3)
@@ -260,6 +261,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _handle_hotbar_input(event):
 		get_viewport().set_input_as_handled()
 		return
+	if _handle_totem_hotbar(event):
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed(USE_TOOL_ACTION) and not event.is_echo():
 		# Segurar F golpeia sem parar (_process repete o golpe ao fim de cada um).
 		_tool_held = true
@@ -282,25 +286,54 @@ func _try_use_tool() -> void:
 		_tool_held = false
 
 
+## Totem escolhido na barra (2026-12-22): o botao direito (ou F) mostra a
+## area 5x5 no mouse; o segundo finca (quem finca e' a mira, TotemAim).
+func _handle_totem_hotbar(event: InputEvent) -> bool:
+	if not event.is_action_pressed(USE_TOOL_ACTION) or event.is_echo():
+		return false
+	var hotbar := get_hotbar()
+	if hotbar == null or hotbar.get_selected_item() != ItemData.FARM_TOTEM or _totem_aim == null:
+		return false
+	if _totem_aim.is_active():
+		_totem_aim._unhandled_input(event)
+		return true
+	_start_totem_aim()
+	return true
+
+
+func _start_totem_aim() -> void:
+	if _farm_field() == null:
+		_ui.show_notice("O totem só pode ser fincado na fazenda.")
+		return
+	_ui.close_panels()
+	_totem_aim.start()
+	_ui.show_notice("Botão direito onde quer fincar o totem (Esc cancela).")
+
+
 ## Teclas 1 a 0 e a roda do mouse escolhem o espaco da barra (fora das telas).
 func _handle_hotbar_input(event: InputEvent) -> bool:
 	var hotbar := get_hotbar()
 	if hotbar == null or _ui.is_panel_open() or has_active_battle():
 		return false
+	var before := hotbar.get_selected_index()
+	var changed := false
 	if event is InputEventKey and event.pressed and not event.echo:
 		var index := HOTBAR_KEYS.find((event as InputEventKey).physical_keycode)
 		if index >= 0:
 			hotbar.select(index)
-			return true
+			changed = true
 	if event is InputEventMouseButton and event.pressed:
 		var button := (event as InputEventMouseButton).button_index
 		if button == MOUSE_BUTTON_WHEEL_DOWN:
 			hotbar.select(hotbar.get_selected_index() + 1)
-			return true
-		if button == MOUSE_BUTTON_WHEEL_UP:
+			changed = true
+		elif button == MOUSE_BUTTON_WHEEL_UP:
 			hotbar.select(hotbar.get_selected_index() - 1)
-			return true
-	return false
+			changed = true
+	# Trocar de espaco guarda o totem que estava na mira.
+	if changed and hotbar.get_selected_index() != before and _totem_aim != null and _totem_aim.is_active():
+		_totem_aim.cancel()
+	return changed
 
 
 ## Barra de equipamentos da HUD (null sem interface).
@@ -812,8 +845,44 @@ func _on_time_changed(_day: int, _minute: int) -> void:
 	_refresh_time_of_day()
 
 
+## Estacao (2026-12-22): Season.today acompanha o relogio; as arvores da regiao
+## ativa trocam de copa quando a estacao muda.
+func _sync_season() -> void:
+	var before := Season.current()
+	Season.today = _clock.day
+	if Season.current() != before and _regions != null:
+		SeasonalTrees.apply(_regions.get_current_instance(), Season.current())
+
+
+## Na virada para uma estacao nova, as plantas fora de epoca murcham.
+func _wither_out_of_season() -> int:
+	var count := 0
+	for plot in get_tree().get_nodes_in_group(PLOT_GROUP):
+		if not CropData.grows_in(StringName(plot.get("crop_id")), Season.current()) and bool(plot.call("wither")):
+			count += 1
+	return count
+
+
+## Loja de sementes: no lugar das sementes do estoque, as da estacao atual.
+func _season_stock(stock: Array[StringName]) -> Array[StringName]:
+	var out: Array[StringName] = []
+	var has_seeds := false
+	for id: StringName in stock:
+		if CropData.is_seed(id):
+			has_seeds = true
+		else:
+			out.append(id)
+	if has_seeds:
+		var seeds: Array[StringName] = []
+		for crop: StringName in CropData.for_season(Season.current()):
+			seeds.append(CropData.seed_item(crop))
+		out = seeds + out
+	return out
+
+
 ## Relogio da HUD, luz do mundo e encontros dia/noite da regiao ativa.
 func _refresh_time_of_day() -> void:
+	_sync_season()
 	var night := _clock.is_night()
 	_ui.show_clock(_clock.day, _clock.get_time_text(), night)
 	for lamp in get_tree().get_nodes_in_group(LampPost.GROUP):
@@ -911,6 +980,13 @@ func _end_day(passed_out: bool) -> void:
 			_economy.remove_coins(lost)
 	for plot in get_tree().get_nodes_in_group(PLOT_GROUP):
 		plot.call("advance_day")
+	# A estacao vira na manha seguinte: o que nao cresce nela murcha antes de
+	# as criaturas trabalharem (elas limpam as plantas secas e replantam).
+	var season_before := Season.current()
+	Season.today = _clock.day + 1
+	var withered := 0
+	if Season.current() != season_before:
+		withered = _wither_out_of_season()
 	# De manha as criaturas dos totens colhem, replantam e regam.
 	for totem in get_tree().get_nodes_in_group(FarmTotemScript.GROUP):
 		totem.call("advance_day")
@@ -928,9 +1004,13 @@ func _end_day(passed_out: bool) -> void:
 	await _fade_to(0.0)
 	_sleeping = false
 	_set_player_control(true)
-	var notice := "Dia %d" % _clock.day
+	var notice := Season.label(_clock.day)
+	if Season.day_in_season(_clock.day) == 1:
+		notice = "Começou %s! %s" % [Season.display_name(Season.current()).to_lower(), notice]
 	if passed_out:
-		notice = "Você desmaiou de cansaço... Dia %d (-%d moedas)" % [_clock.day, lost]
+		notice = "Você desmaiou de cansaço... %s (-%d moedas)" % [Season.label(_clock.day), lost]
+	if withered > 0:
+		notice += " - %d planta(s) secaram" % withered
 	_deliver_thalassor_letter()
 	if save_game() == OK:
 		notice += " - Jogo salvo"
@@ -970,7 +1050,7 @@ func _begin_new_game_if_needed() -> void:
 		# Jogo salvo: acorda na cama, na manha do dia salvo.
 		_regions.change_region.call_deferred(RegionCatalog.CABIN_ID, BED_SPAWN)
 		_move_player_to_bed.call_deferred()
-		_ui.show_notice("Dia %d" % _clock.day, 3.0)
+		_ui.show_notice(Season.label(_clock.day), 3.0)
 		return
 	if GameState.is_selection_confirmed():
 		return
@@ -1119,6 +1199,8 @@ func _connect_region(region: Node2D) -> void:
 		_add_test_elevator(region)
 	if region == null:
 		return
+	Season.today = _clock.day
+	SeasonalTrees.apply(region, Season.current())
 	var field := region.find_child(FARM_FIELD_NODE, true, false)
 	if field != null and field.has_signal("harvested"):
 		var on_harvested := Callable(self, "_on_harvested")
@@ -1126,6 +1208,9 @@ func _connect_region(region: Node2D) -> void:
 			field.connect(&"harvested", on_harvested)
 		if field.has_method("bind_inventory"):
 			field.call("bind_inventory", _inventory)
+		field.set("selected_item", func() -> StringName:
+			var bar := get_hotbar()
+			return bar.get_selected_item() if bar != null else &"")
 		var on_field_message := Callable(_ui, "show_notice").bind(3.5)
 		if field.has_signal("message") and not field.is_connected(&"message", on_field_message):
 			field.connect(&"message", on_field_message)
@@ -1405,7 +1490,7 @@ func _on_dialog_finished() -> void:
 		var panel: Control = _ui.get_shop_panel()
 		if not panel.is_connected(&"closed", _on_service_closed):
 			panel.connect(&"closed", _on_service_closed)
-		_ui.open_shop_panel(npc.service_title, npc.stock, npc.service == Npc.SERVICE_HOSPITAL)
+		_ui.open_shop_panel(npc.service_title, _season_stock(npc.stock), npc.service == Npc.SERVICE_HOSPITAL)
 		return
 	_on_service_closed()
 
@@ -1451,13 +1536,8 @@ func _on_item_use_requested(item_id: StringName) -> void:
 		_ui.show_notice("Clique para colocar (ou F, a frente).")
 		return
 	if item_id == ItemData.FARM_TOTEM:
-		# Escolher o lugar com o mouse (2026-12-21): a area 3x3 segue o mouse.
-		if _farm_field() == null:
-			_ui.show_notice("O totem só pode ser fincado na fazenda.")
-			return
-		_ui.close_panels()
-		_totem_aim.start()
-		_ui.show_notice("Clique onde quer fincar o totem (botão direito cancela).")
+		# Escolher o lugar com o mouse (2026-12-21): a area 5x5 segue o mouse.
+		_start_totem_aim()
 
 
 ## Mira do totem com o mouse (null antes do _ready).
@@ -1488,7 +1568,7 @@ func get_totem_target_cell() -> Vector2i:
 
 
 ## Finca o totem a frente do jogador: precisa estar na fazenda, ter um totem
-## na mochila e um espaco 3x3 livre (sem lotes, totens ou obstaculos).
+## na mochila e um espaco 5x5 livre (sem lotes, totens ou obstaculos).
 func place_totem() -> Dictionary:
 	if not _inventory.has_item(ItemData.FARM_TOTEM):
 		return {"performed": false, "message": "Você não tem um totem."}
@@ -1499,7 +1579,7 @@ func place_totem() -> Dictionary:
 	return place_totem_at(get_totem_target_cell())
 
 
-## Finca o totem com o meio da area 3x3 em `center` (a mira do mouse usa).
+## Finca o totem com o meio da area 5x5 em `center` (a mira do mouse usa).
 func place_totem_at(center: Vector2i) -> Dictionary:
 	if not _inventory.has_item(ItemData.FARM_TOTEM):
 		return {"performed": false, "message": "Você não tem um totem."}
@@ -1527,15 +1607,16 @@ func _spawn_totem(region: Node2D, field: Node2D, center: Vector2i) -> FarmTotem:
 	return totem
 
 
-## Motivo para nao fincar o totem em `center` ("" quando o espaco 3x3 esta livre).
+## Motivo para nao fincar o totem em `center` ("" quando o espaco 5x5 esta livre).
 func _totem_area_blocker(region: Node2D, field: Node2D, center: Vector2i) -> String:
 	var map_rect: Rect2 = region.call("get_map_rect") if region.has_method("get_map_rect") else Rect2()
 	var space := region.get_world_2d().direct_space_state
 	var shape := RectangleShape2D.new()
 	shape.size = Vector2(TOTEM_TILE - 2, TOTEM_TILE - 2)
 	var player := get_tree().get_first_node_in_group(PLAYER_GROUP)
-	for dy in range(-1, 2):
-		for dx in range(-1, 2):
+	var r: int = FarmTotemScript.RADIUS
+	for dy in range(-r, r + 1):
+		for dx in range(-r, r + 1):
 			var cell := center + Vector2i(dx, dy)
 			var middle := Vector2(cell * TOTEM_TILE) + Vector2(TOTEM_TILE, TOTEM_TILE) * 0.5
 			if map_rect.size != Vector2.ZERO and not map_rect.grow(-TOTEM_TILE).has_point(middle):
@@ -1550,7 +1631,7 @@ func _totem_area_blocker(region: Node2D, field: Node2D, center: Vector2i) -> Str
 			if player is CollisionObject2D:
 				query.exclude = [(player as CollisionObject2D).get_rid()]
 			if not space.intersect_shape(query, 1).is_empty():
-				return "Precisa de um espaco livre de 3x3."
+				return "Precisa de um espaço livre de %dx%d." % [FarmTotemScript.side(), FarmTotemScript.side()]
 	return ""
 
 

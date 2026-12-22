@@ -5,6 +5,8 @@ extends Resource
 ## Cada receita: "item" (id do catalogo), "cost" ({id: quantidade}) e "table"
 ## (true = so' na bancada de trabalho).
 
+const ItemData := preload("res://scripts/inventory/item_data.gd")
+
 @export var recipes: Array[Dictionary] = []
 
 
@@ -50,4 +52,4 @@ func craft(inventory: Inventory, item_id: StringName, at_table: bool) -> Diction
 		for id: StringName in cost:
 			inventory.add_item(id, int(cost[id]))
 		return {"performed": false, "message": "Mochila cheia! Libere um espaco."}
-	return {"performed": true, "message": "%s na mochila!" % PlaceableCatalog.item(item_id).get("display_name", "Item")}
+	return {"performed": true, "message": "%s na mochila!" % ItemData.display_name(item_id)}

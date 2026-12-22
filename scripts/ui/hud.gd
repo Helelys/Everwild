@@ -225,7 +225,7 @@ func get_displayed_souls() -> String:
 func show_clock(day: int, time_text: String, night: bool) -> void:
 	if _day_label == null:
 		return
-	_day_label.text = "Dia %d" % maxi(1, day)
+	_day_label.text = Season.label(day)
 	_time_label.text = time_text
 	_clock_icon.set("night", night)
 

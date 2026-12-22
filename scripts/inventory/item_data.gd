@@ -10,12 +10,15 @@ extends RefCounted
 ## (0 = a loja nao vende). "heal": quanto de vida a pocao devolve ao parceiro.
 ##
 ## Os moveis tambem sao itens, mas vem do FurnitureCatalog; baus, bancadas e a
-## semente de arvore vem do PlaceableCatalog.
+## semente de arvore vem do PlaceableCatalog; colheitas e sementes das culturas
+## novas (2026-12-22) vem do CropData (a cenoura continua aqui em ITEMS).
+
+const CropData := preload("res://scripts/farming/crop_data.gd")
 
 const CARROT: StringName = &"carrot"
 ## Semente de cenoura: plantar (a mao ou pelo totem) gasta 1.
 const CARROT_SEEDS: StringName = &"carrot_seeds"
-## Totem de plantacao: fincado no chao, cria um campo 3x3 (ver farm_totem.gd).
+## Totem de plantacao: feito na bancada; fincado no chao, cria um campo 5x5 (ver farm_totem.gd).
 const FARM_TOTEM: StringName = &"farm_totem"
 ## Pocao: devolve vida ao monstro parceiro (mochila, tela de monstros e batalha).
 const POTION: StringName = &"potion"
@@ -141,12 +144,18 @@ const DEFAULT_STACK := 99
 
 
 static func has_item(item_id: StringName) -> bool:
-	return ITEMS.has(item_id) or FurnitureCatalog.has_piece(item_id) or PlaceableCatalog.has_placeable(item_id)
+	return ITEMS.has(item_id) or not CropData.item_entry(item_id).is_empty() or FurnitureCatalog.has_piece(item_id) \
+		or PlaceableCatalog.has_placeable(item_id)
 
 
 ## Ids na ordem de configuracao (usada pela interface).
 static func item_ids() -> Array:
-	return ITEMS.keys() + PlaceableCatalog.ids() + FurnitureCatalog.ids()
+	var crops: Array = []
+	for crop: StringName in CropData.ids():
+		for id: StringName in [crop, CropData.seed_item(crop)]:
+			if not ITEMS.has(id):
+				crops.append(id)
+	return ITEMS.keys() + crops + PlaceableCatalog.ids() + FurnitureCatalog.ids()
 
 
 static func display_name(item_id: StringName) -> String:
@@ -201,6 +210,9 @@ static func heal_amount(item_id: StringName) -> int:
 static func _item(item_id: StringName) -> Dictionary:
 	if ITEMS.has(item_id):
 		return ITEMS[item_id]
+	var crop := CropData.item_entry(item_id)
+	if not crop.is_empty():
+		return crop
 	if PlaceableCatalog.has_placeable(item_id):
 		return PlaceableCatalog.item(item_id)
 	return FurnitureCatalog.item(item_id)

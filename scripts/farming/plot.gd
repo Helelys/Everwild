@@ -6,13 +6,18 @@ extends StaticBody2D
 ## O crescimento so avanca enquanto o lote esta regado; ao concluir cada
 ## estagio a agua e' consumida e o solo seca (e' preciso regar de novo).
 ## Todos os dados de cultura/tempo vem de crop_data.gd.
+##
+## 2026-12-22: culturas que dao de novo (morango, tomate, berinjela, uva) voltam
+## ao broto depois de colher; na troca de estacao, a planta fora de epoca
+## murcha (WITHERED) e a tecla E limpa o lote.
 
 const CropData = preload("res://scripts/farming/crop_data.gd")
 
 ## Emitido sempre que o estado do lote muda (util para HUD/sons futuros).
 signal state_changed(plot: StaticBody2D)
 
-enum State { UNPREPARED, PREPARED, PLANTED, MATURE }
+## WITHERED fica no fim por causa dos jogos salvos (o estado vai como numero).
+enum State { UNPREPARED, PREPARED, PLANTED, MATURE, WITHERED }
 
 @export var crop_id: StringName = CropData.CARROT
 
@@ -78,7 +83,33 @@ func interact() -> Dictionary:
 			return water()
 		State.MATURE:
 			return harvest()
+		State.WITHERED:
+			return clear_withered()
 	return _fail("Estado inválido.")
+
+
+## A planta murcha (troca de estacao). So' muda lotes com planta.
+func wither() -> bool:
+	if state != State.PLANTED and state != State.MATURE:
+		return false
+	state = State.WITHERED
+	watered = false
+	_refresh_visuals()
+	state_changed.emit(self)
+	return true
+
+
+## Tira a planta seca: o lote volta a ficar preparado.
+func clear_withered() -> Dictionary:
+	if state != State.WITHERED:
+		return _fail("Não há planta seca aqui.")
+	state = State.PREPARED
+	watered = false
+	growth_stage = CropData.Stage.SEED
+	growth_elapsed = 0.0
+	_refresh_visuals()
+	state_changed.emit(self)
+	return _ok(&"clear", "Planta seca removida.")
 
 
 ## Cultiva o solo (UNPREPARED -> PREPARED).
@@ -115,6 +146,8 @@ func water() -> Dictionary:
 		return _fail("Prepare o solo antes de regar.")
 	if state == State.MATURE:
 		return _fail("A cultura já está pronta para colher.")
+	if state == State.WITHERED:
+		return _fail("A planta secou. Limpe o lote com E.")
 	if watered:
 		return _fail("O solo já está molhado.")
 	watered = true
@@ -130,11 +163,18 @@ func harvest() -> Dictionary:
 	var amount: int = CropData.harvest_amount(crop_id)
 	var item_name: String = CropData.display_name(crop_id)
 	var item: StringName = CropData.harvest_item(crop_id)
-	# Depois da colheita o lote volta a ficar preparado (pode ser reutilizado).
-	state = State.PREPARED
+	var regrow: int = CropData.regrow_days(crop_id)
 	watered = false
-	growth_stage = CropData.Stage.SEED
-	growth_elapsed = 0.0
+	if regrow > 0:
+		# Da de novo: volta ao broto, faltando `regrow` dias regados.
+		state = State.PLANTED
+		growth_stage = CropData.Stage.GROWING
+		growth_elapsed = maxf(0.0, CropData.stage_duration(crop_id, CropData.Stage.GROWING) - regrow)
+	else:
+		# Depois da colheita o lote volta a ficar preparado (pode ser reutilizado).
+		state = State.PREPARED
+		growth_stage = CropData.Stage.SEED
+		growth_elapsed = 0.0
 	_refresh_visuals()
 	state_changed.emit(self)
 	var result := _ok(&"harvest", "Colheu %s x%d." % [item_name, amount])
@@ -151,10 +191,22 @@ func _refresh_visuals() -> void:
 	if _soil == null:
 		return
 	_soil.frame = _soil_frame()
-	var show_crop: bool = state == State.PLANTED or state == State.MATURE
+	var show_crop: bool = state == State.PLANTED or state == State.MATURE or state == State.WITHERED
 	_crop.visible = show_crop
-	if show_crop:
-		_crop.frame = CropData.stage_frame(crop_id, growth_stage)
+	if not show_crop:
+		return
+	if state == State.WITHERED:
+		_set_crop_texture(CropData.WITHERED_TEXTURE, 1)
+		_crop.frame = 0
+		return
+	_set_crop_texture(CropData.stages_texture_path(crop_id), 3)
+	_crop.frame = CropData.stage_frame(crop_id, growth_stage)
+
+
+func _set_crop_texture(path: String, frames: int) -> void:
+	if _crop.texture == null or _crop.texture.resource_path != path:
+		_crop.texture = load(path) as Texture2D
+	_crop.hframes = frames
 
 
 func _soil_frame() -> int:

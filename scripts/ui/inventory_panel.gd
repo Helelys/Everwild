@@ -65,7 +65,7 @@ func bind(inventory: Inventory) -> void:
 func set_summary(day: int, coins: int, souls_text: String) -> void:
 	if _day_label == null:
 		return
-	_day_label.text = "Dia %d" % maxi(day, 1)
+	_day_label.text = Season.label(day)
 	_coins_label.text = "%d moedas" % coins
 	_souls_label.text = "Lumons: %s" % souls_text
 

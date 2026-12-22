@@ -150,7 +150,7 @@ func _check_main() -> void:
 	_check(_main.get_node_or_null("DayTint") is CanvasModulate, "luz do mundo por CanvasModulate (a HUD fica fora)")
 	_check(_regions.get_current_region_id() == RegionCatalog.CABIN_ID and _regions.get_current_spawn_id() == &"bed",
 		"partida nova começa dentro da cabana, ao lado da cama")
-	_check(String(_ui.get_hud().call("get_displayed_clock")) == "Dia 1 6:00", "relógio na HUD: Dia 1 6:00")
+	_check(String(_ui.get_hud().call("get_displayed_clock")) == "Primavera 1 6:00", "relógio na HUD: Primavera 1 6:00")
 	# Sem Lumon a selecao so' abre pela pesquisadora (2026-12-20): abre-se
 	# aqui como ela faria.
 	_ui.open_monster_selection()
@@ -178,7 +178,7 @@ func _check_main() -> void:
 	_clock.set_time(1, 23 * 60)
 	await _wait_physics(2)
 	_check(tint.color.v < 0.8, "na fazenda as 23:00 a luz é escura (%.2f)" % tint.color.v)
-	_check(String(_ui.get_hud().call("get_displayed_clock")) == "Dia 1 23:00", "relógio acompanha a hora (23:00)")
+	_check(String(_ui.get_hud().call("get_displayed_clock")) == "Primavera 1 23:00", "relógio acompanha a hora (23:00)")
 	var farm := _regions.get_current_instance()
 	var cliffs := farm.get_node_or_null("Cliffs") as TileMapLayer
 	_check(cliffs != null and cliffs.collision_enabled, "parede de terra com colisão ativa na fazenda")
@@ -211,7 +211,7 @@ func _check_main() -> void:
 			and _player.global_position.distance_to(_regions.get_current_instance().get_spawn_position(&"bed")) < 1.0,
 		"acorda ao lado da cama")
 	_check(_player.is_control_enabled() and not bool(_main.call("is_sleeping")), "jogador livre depois de acordar")
-	_check(String(_ui.get_hud().call("get_displayed_clock")) == "Dia 2 6:00", "HUD mostra Dia 2 6:00")
+	_check(String(_ui.get_hud().call("get_displayed_clock")) == "Primavera 2 6:00", "HUD mostra Primavera 2 6:00")
 
 	# Desmaio as 2:00 na fazenda.
 	_regions.change_region(RegionCatalog.FARM_ID, &"from_cabin")

@@ -1,8 +1,9 @@
 class_name TotemAim
 extends Node2D
 ## Escolher onde fincar o totem (2026-12-21): depois de "Usar" o totem na
-## mochila, a area 3x3 do campo segue o mouse pela fazenda, verde onde cabe e
-## vermelha onde nao cabe. O clique esquerdo finca; o direito ou Esc cancela.
+## mochila, ou do botao direito com o totem escolhido na barra (2026-12-22), a
+## area 5x5 do campo segue o mouse pela fazenda, verde onde cabe e vermelha
+## onde nao cabe. O botao direito (ou F) finca; Esc cancela.
 ## As regras de onde cabe ficam em main.gd (_totem_area_blocker), recebidas
 ## por `blocker`; quem finca de verdade e' `place`.
 
@@ -11,6 +12,9 @@ const TILE := 16
 const FILL_ALPHA := 0.28
 const LINE_ALPHA := 0.9
 const CANCEL_ACTION := &"ui_cancel"
+## Botao direito do mouse e F (a mesma acao de usar ferramenta).
+const PLACE_ACTION := &"use_tool"
+const FarmTotemScript := preload("res://scripts/farming/farm_totem.gd")
 
 ## (center: Vector2i) -> String; "" = cabe.
 var blocker: Callable
@@ -85,15 +89,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		_say("Totem guardado.")
 		get_viewport().set_input_as_handled()
 		return
-	var click := event as InputEventMouseButton
-	if click == null or not click.pressed:
-		return
-	if click.button_index == MOUSE_BUTTON_RIGHT:
-		cancel()
-		_say("Totem guardado.")
-		get_viewport().set_input_as_handled()
-	elif click.button_index == MOUSE_BUTTON_LEFT:
-		_update(get_canvas_transform().affine_inverse() * _mouse)
+	if event.is_action_pressed(PLACE_ACTION) and not event.is_echo():
+		if event is InputEventMouse:
+			_update(get_canvas_transform().affine_inverse() * _mouse)
 		_say(String(confirm().get("message", "")))
 		get_viewport().set_input_as_handled()
 
@@ -108,9 +106,10 @@ func _draw() -> void:
 	if not _active:
 		return
 	var tone: Color = Palette.ELEM_GRASS if _reason.is_empty() else Palette.HP_LOW
-	var area := Rect2(Vector2((_center - Vector2i.ONE) * TILE), Vector2(TILE * 3, TILE * 3))
+	var side: int = FarmTotemScript.side()
+	var area := Rect2(Vector2((_center - Vector2i.ONE * FarmTotemScript.RADIUS) * TILE), Vector2(TILE * side, TILE * side))
 	draw_rect(area, Color(tone, FILL_ALPHA))
-	for i in range(1, 3):
+	for i in range(1, side):
 		draw_line(area.position + Vector2(i * TILE, 0), area.position + Vector2(i * TILE, area.size.y), Color(tone, FILL_ALPHA * 1.6))
 		draw_line(area.position + Vector2(0, i * TILE), area.position + Vector2(area.size.x, i * TILE), Color(tone, FILL_ALPHA * 1.6))
 	draw_rect(area, Color(tone, LINE_ALPHA), false, 1.0)

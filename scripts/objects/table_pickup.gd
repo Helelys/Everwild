@@ -19,7 +19,7 @@ const PLAYER_GROUP: StringName = &"player"
 const INTERACT_RANGE: float = 30.0
 
 ## Itens e quantidades (id do catalogo -> quantidade).
-@export var items: Dictionary = {ItemData.CARROT_SEEDS: 9, ItemData.FARM_TOTEM: 1}
+@export var items: Dictionary = {ItemData.CARROT_SEEDS: 9}
 ## Onde cada icone fica desenhado (em relacao a este no), na ordem de `items`.
 @export var icon_offsets: Array[Vector2] = [Vector2(-7, -20), Vector2(7, -21)]
 
