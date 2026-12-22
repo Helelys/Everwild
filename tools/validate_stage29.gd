@@ -91,6 +91,22 @@ func _run() -> void:
 	panel.call("close")
 	_check(not bool(panel.call("is_sheet_open")) and not panel.visible and frame.visible,
 		"fechar a aba com a ficha aberta fecha tudo")
+	# Opcao temporaria de teste (scenes/main.tscn): ao escolher o inicial pela
+	# tela de selecao, a partida ganha o rubi do Myrthalis e um totem.
+	GameState.clear_selection()
+	GameState.clear_souls()
+	var inventory: Inventory = main.get("_inventory")
+	var totems_before := inventory.get_count(&"farm_totem")
+	ui.call("open_monster_selection")
+	var selection: Node = ui.call("get_monster_selection")
+	selection.call("select_option", MonsterCatalog.NERITH_ID)
+	selection.call("request_confirmation")
+	selection.call("confirm_selection")
+	await process_frame
+	_check(GameState.get_selected_monster_id() == MonsterCatalog.NERITH_ID
+		and GameState.get_soul_inventory().has_soul(&"myrthalis")
+		and inventory.get_count(&"farm_totem") == totems_before + 1,
+		"ao escolher o inicial vem o rubi do Myrthalis (Agua + Grama) e um totem")
 	main.queue_free()
 	await process_frame
 	print("TODAS AS VERIFICACOES PASSARAM" if _failures == 0 else "%d VERIFICACAO(OES) FALHARAM" % _failures)

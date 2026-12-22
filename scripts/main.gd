@@ -95,6 +95,13 @@ const NO_LUMON_NOTICE := "Sem um Lumon, e' perigoso andar no capim alto!"
 ## Duracao (s) de cada metade do escurecer ao dormir.
 const SLEEP_FADE: float = 0.6
 
+## TEMPORARIO (2026-12-21, para testar o totem): ao escolher o inicial, a
+## partida ganha estes rubis de alma (aba Lumons) e itens (mochila). Para
+## voltar ao normal, apague "test_start_souls" e "test_start_items" de
+## scenes/main.tscn.
+@export var test_start_souls: Array[StringName] = []
+@export var test_start_items: Dictionary = {}
+
 @onready var _regions: RegionManager = $Regions
 @onready var _inventory: Inventory = $Inventory
 @onready var _economy: Economy = $Economy
@@ -883,10 +890,21 @@ func is_first_quest_active() -> bool:
 	return not GameState.is_selection_confirmed()
 
 
+## Entrega os rubis e itens de teste (test_start_souls/test_start_items).
+func _grant_test_start() -> void:
+	var souls := GameState.get_soul_inventory()
+	for soul_id: StringName in test_start_souls:
+		if not souls.has_soul(soul_id):
+			souls.add_soul(soul_id)
+	for item_id: StringName in test_start_items:
+		_inventory.add_item(item_id, int(test_start_items[item_id]))
+
+
 func _on_monster_selected(monster_id: StringName) -> void:
 	if not GameState.confirm_monster_selection(monster_id):
 		return
 	_refresh_quest()
+	_grant_test_start()
 	Achievements.unlock(&"first_lumon")
 	var monster := GameState.get_selected_monster()
 	if monster != null:
