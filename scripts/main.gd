@@ -33,6 +33,13 @@ const PlotScript := preload("res://scripts/farming/plot.gd")
 const FarmTotemScript := preload("res://scripts/farming/farm_totem.gd")
 ## Cortar arvores e quebrar pedras (tecla F): regras em gathering.tres.
 const GATHERING_CONFIG := preload("res://assets/data/gathering.tres")
+const CAVE_CONFIG := preload("res://assets/data/cave.tres")
+## Caverna (2026-12-21): regiao dos andares e ponto de volta na montanha.
+const CAVE_REGION: StringName = &"cave"
+const MOUNTAIN_REGION: StringName = &"mountain"
+const FROM_CAVE_SPAWN: StringName = &"from_cave"
+const CAVE_LIGHT_NODE := "CaveLight"
+const CAVE_FLOOR_NOTICE := "Caverna - Andar %d"
 ## Niveis das ferramentas no ferreiro.
 const TOOL_UPGRADE_CONFIG := preload("res://assets/data/tool_upgrades.tres")
 const USE_TOOL_ACTION: StringName = &"use_tool"
@@ -128,6 +135,9 @@ var _seating: Seating
 var _town_life: TownLife
 ## Abertura depois da criacao de personagem (scripts/cutscene/intro_cutscene.gd).
 var _cutscene: CutscenePlayer
+## Troca de andar/saida da caverna em andamento (ignora novos pedidos).
+var _cave_moving: bool = false
+var _cave_light: PointLight2D
 
 
 func _ready() -> void:
@@ -168,6 +178,7 @@ func _ready() -> void:
 	_energy.energy_changed.connect(_on_energy_changed)
 	_on_energy_changed(_energy.get_energy(), _energy.get_max())
 	_regions.region_changed.connect(_on_region_changed)
+	_ui.get_elevator_panel().floor_chosen.connect(enter_cave)
 	var current := _regions.get_current_instance()
 	if current != null:
 		_connect_region(current)
@@ -622,7 +633,11 @@ func _break_gatherable(target: Node2D, kind: StringName) -> void:
 	var origin := target.global_position
 	var items: Array[StringName] = []
 	items.resize(Gathering.roll_drop_count(target, _gathering, _gather_rng))
-	items.fill(Gathering.item_for(kind))
+	items.fill(Gathering.drop_item(target, kind))
+	if target.has_meta(CaveFloor.KEY_META):
+		var cave := _regions.get_current_instance() as CaveFloor
+		if cave != null:
+			cave.reveal_key(origin + Vector2(0, 4))
 	if kind == Gathering.KIND_WOOD:
 		for i in _gathering.seeds_per_tree:
 			items.append(PlaceableCatalog.TREE_SEED)
@@ -702,6 +717,10 @@ func _refresh_time_of_day() -> void:
 		(lamp as LampPost).set_lit(night)
 	var indoor := INDOOR_REGIONS.has(_regions.get_current_region_id())
 	_tint.color = _clock.config.indoor_tint if indoor else _clock.current_tint()
+	var cave := _regions.get_current_instance() as CaveFloor
+	if cave != null:
+		_tint.color = CaveRules.tint_for(cave.get_floor(), CAVE_CONFIG)
+	_refresh_cave_light(cave != null)
 	var encounters := _current_encounter_node()
 	if encounters != null and encounters.has_method("set_night") and bool(encounters.get("night")) != night:
 		encounters.call("set_night", night)
@@ -955,9 +974,20 @@ func _connect_region(region: Node2D) -> void:
 		if region.is_ancestor_of(node) and not node.is_connected(&"sleep_requested", on_sleep):
 			node.connect(&"sleep_requested", on_sleep)
 	var on_cave := Callable(self, "_on_cave_message")
+	var on_enter := Callable(self, "_on_cave_enter_requested")
 	for node in get_tree().get_nodes_in_group(CaveEntrance.GROUP):
 		if region.is_ancestor_of(node) and not node.is_connected(&"message", on_cave):
 			node.connect(&"message", on_cave)
+		if region.is_ancestor_of(node) and not node.is_connected(&"enter_requested", on_enter):
+			node.connect(&"enter_requested", on_enter)
+	if region is CaveFloor:
+		var floor_node := region as CaveFloor
+		if not floor_node.message.is_connected(_on_cave_message):
+			floor_node.message.connect(_on_cave_message)
+		if not floor_node.climb_requested.is_connected(climb_cave):
+			floor_node.climb_requested.connect(climb_cave)
+		if not floor_node.leave_requested.is_connected(leave_cave):
+			floor_node.leave_requested.connect(leave_cave)
 	var on_talk := Callable(self, "_on_npc_talk_requested")
 	for node in get_tree().get_nodes_in_group(Npc.GROUP):
 		if region.is_ancestor_of(node) and not node.is_connected(&"talk_requested", on_talk):
@@ -988,9 +1018,92 @@ func _on_npc_talk_requested(npc: Npc) -> void:
 	_ui.open_dialog(npc.npc_name, PlayerProfile.fmt_lines(lines))
 
 
-## Boca da caverna (ainda fechada): so' o aviso.
+## Avisos da caverna (escada trancada, chave achada, topo).
 func _on_cave_message(text: String) -> void:
 	_ui.show_notice(PlayerProfile.fmt(text), 4.0)
+
+
+## E na boca da caverna: com paradas alem do andar 1, abre o elevador; senao
+## entra direto no andar 1.
+func _on_cave_enter_requested() -> void:
+	if _cave_moving or _ui.is_panel_open() or has_active_battle():
+		return
+	var stops := CaveRules.elevator_stops(GameState.get_cave_best_floor(), CAVE_CONFIG)
+	if stops.size() > 1:
+		_ui.open_elevator_panel(stops)
+		return
+	enter_cave(1)
+
+
+## Entra (ou sobe) no andar `floor_number`: escurece, sorteia o andar novo e
+## clareia com o jogador na escada de chegada.
+func enter_cave(floor_number: int) -> void:
+	if _cave_moving:
+		return
+	_cave_moving = true
+	_set_player_control(false)
+	await _fade_to(1.0)
+	GameState.set_cave_floor(CaveRules.clamp_floor(floor_number, CAVE_CONFIG))
+	_regions.change_region(CAVE_REGION, &"default")
+	_ui.show_notice(CAVE_FLOOR_NOTICE % GameState.get_cave_floor(), 2.5)
+	await _fade_to(0.0)
+	_set_player_control(true)
+	_cave_moving = false
+
+
+## Escada destrancada: proximo andar.
+func climb_cave() -> void:
+	await enter_cave(GameState.get_cave_floor() + 1)
+
+
+## Escada de chegada: volta para a frente da caverna, na trilha da montanha.
+func leave_cave() -> void:
+	if _cave_moving:
+		return
+	_cave_moving = true
+	_set_player_control(false)
+	await _fade_to(1.0)
+	_regions.change_region(MOUNTAIN_REGION, FROM_CAVE_SPAWN)
+	await _fade_to(0.0)
+	_set_player_control(true)
+	_cave_moving = false
+
+
+func is_cave_moving() -> bool:
+	return _cave_moving
+
+
+## Halo de luz do jogador: so' na caverna.
+func _refresh_cave_light(on: bool) -> void:
+	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Node2D
+	if player == null:
+		return
+	if _cave_light == null or not is_instance_valid(_cave_light):
+		_cave_light = PointLight2D.new()
+		_cave_light.name = CAVE_LIGHT_NODE
+		var gradient := Gradient.new()
+		gradient.set_color(0, Color.WHITE)
+		gradient.set_color(1, Color.TRANSPARENT)
+		var mid := Color.WHITE
+		mid.a = 0.55
+		gradient.add_point(0.55, mid)
+		var texture := GradientTexture2D.new()
+		texture.gradient = gradient
+		texture.width = int(CAVE_CONFIG.light_radius * 2.0)
+		texture.height = texture.width
+		texture.fill = GradientTexture2D.FILL_RADIAL
+		texture.fill_from = Vector2(0.5, 0.5)
+		texture.fill_to = Vector2(1.0, 0.5)
+		_cave_light.texture = texture
+		_cave_light.color = CAVE_CONFIG.light_color
+		_cave_light.energy = CAVE_CONFIG.light_energy
+		_cave_light.position = Vector2(0, -10)
+		player.add_child(_cave_light)
+	_cave_light.enabled = on
+
+
+func get_cave_light() -> PointLight2D:
+	return _cave_light
 
 
 func _on_dialog_finished() -> void:

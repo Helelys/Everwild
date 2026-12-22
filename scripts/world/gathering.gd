@@ -75,6 +75,22 @@ static func item_for(kind: StringName) -> StringName:
 	return ItemData.WOOD if kind == KIND_WOOD else ItemData.STONE
 
 
+## Minerio de cada mineral da caverna.
+const ORE_ITEMS := {
+	&"copper": ItemData.COPPER_ORE,
+	&"emerald": ItemData.EMERALD_ORE,
+	&"obsidian": ItemData.OBSIDIAN_ORE,
+}
+
+
+## Item que cai de `node`: o minerio dele, se for pedra de minerio; senao
+## madeira ou pedra (item_for).
+static func drop_item(node: Node, kind: StringName) -> StringName:
+	if node is WorldRock and (node as WorldRock).ore != &"":
+		return ORE_ITEMS.get((node as WorldRock).ore, ItemData.STONE)
+	return item_for(kind)
+
+
 ## Golpes que `node` ja' levou.
 static func hits_taken(node: Node) -> int:
 	return int(node.get_meta(HITS_META, 0))
@@ -99,6 +115,15 @@ static func hit(node: Node, config: GatheringConfig) -> Dictionary:
 
 ## Quantos itens caem ao quebrar (ou pegar) `node`.
 static func roll_drop_count(node: Node, config: GatheringConfig, rng: RandomNumberGenerator) -> int:
+	if node is WorldRock and (node as WorldRock).ore != &"":
+		match rock_row(node):
+			2:
+				return config.ore_small_drop
+			3:
+				return config.ore_medium_drop
+			4:
+				return config.ore_large_drop
+		return config.ore_giant_drop
 	match rock_row(node):
 		0:
 			return rng.randi_range(config.wood_min, maxi(config.wood_min, config.wood_max))

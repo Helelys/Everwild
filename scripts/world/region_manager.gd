@@ -110,6 +110,9 @@ func change_region(region_id: StringName, spawn_id: StringName = &"") -> bool:
 	var region := target as RegionBase
 	if region == null:
 		return false
+	# Regiao que se remonta a cada entrada (os andares da caverna).
+	if region.has_method("prepare_entry"):
+		region.call("prepare_entry", spawn_id)
 	var requested: StringName = spawn_id if not String(spawn_id).is_empty() else RegionBase.DEFAULT_SPAWN
 	var spawn: StringName = requested
 	if not region.has_spawn(spawn):

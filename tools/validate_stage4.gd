@@ -218,7 +218,7 @@ func _check_registry() -> void:
 	# 2 -> 3 em 2026-12-19: o interior da cabana da fazenda virou regiao.
 	# 12 desde 2026-12-21: + a cidade grande da abertura (so' de cutscene);
 	# 13 no mesmo dia: + a trilha da montanha.
-	_check(regions.size() == 13, "catalogo com 13 regioes: fazenda, floresta, cabana, vila, cidade grande, montanha e 7 interiores (encontradas: %d)" % regions.size())
+	_check(regions.size() == 14, "catalogo com 14 regioes: fazenda, floresta, cabana, vila, cidade grande, montanha, caverna e 7 interiores (encontradas: %d)" % regions.size())
 	var farm_data: RegionData = _regions.get_region_data(&"farm")
 	var forest_data: RegionData = _regions.get_region_data(&"forest")
 	_check(farm_data != null and farm_data.display_name == "Fazenda"

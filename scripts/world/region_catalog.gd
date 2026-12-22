@@ -25,6 +25,7 @@ const HOUSE_C_ID: StringName = &"house_c"
 const CITY_ID: StringName = &"city"
 ## Trilha da montanha ao norte da fazenda (2026-12-21), ate' a boca da caverna.
 const MOUNTAIN_ID: StringName = &"mountain"
+const CAVE_ID: StringName = &"cave"
 
 const FARM_SCENE_PATH := "res://scenes/world/demo_world.tscn"
 const FOREST_SCENE_PATH := "res://scenes/world/regions/forest.tscn"
@@ -32,6 +33,7 @@ const CABIN_SCENE_PATH := "res://scenes/world/regions/cabin_interior.tscn"
 const TOWN_SCENE_PATH := "res://scenes/world/regions/town.tscn"
 const CITY_SCENE_PATH := "res://scenes/world/regions/city.tscn"
 const MOUNTAIN_SCENE_PATH := "res://scenes/world/regions/mountain.tscn"
+const CAVE_SCENE_PATH := "res://scenes/world/regions/cave.tscn"
 
 ## Interiores da cidade (cenas geradas por tools/generate_town.gd): id -> nome.
 const TOWN_INTERIORS := {
@@ -47,7 +49,7 @@ const TOWN_INTERIORS := {
 
 ## Monta o catalogo completo (uma RegionData nova a cada chamada).
 static func build_all() -> Array[RegionData]:
-	var regions: Array[RegionData] = [_build_farm(), _build_forest(), _build_cabin(), _build_town(), _build_city(), _build_mountain()]
+	var regions: Array[RegionData] = [_build_farm(), _build_forest(), _build_cabin(), _build_town(), _build_city(), _build_mountain(), _build_cave()]
 	for id: StringName in TOWN_INTERIORS:
 		regions.append(_build_interior(id))
 	return regions
@@ -79,6 +81,17 @@ static func _build_mountain() -> RegionData:
 	data.display_name = "Trilha da Montanha"
 	data.scene_path = MOUNTAIN_SCENE_PATH
 	data.encounters = _encounters(MOUNTAIN_ID)
+	return data
+
+
+## Caverna da montanha (2026-12-21): uma regiao so', remontada a cada andar
+## (CaveFloor). Sem encontros por enquanto.
+static func _build_cave() -> RegionData:
+	var data := RegionData.new()
+	data.id = CAVE_ID
+	data.display_name = "Caverna"
+	data.scene_path = CAVE_SCENE_PATH
+	data.encounters = _encounters(CAVE_ID)
 	return data
 
 

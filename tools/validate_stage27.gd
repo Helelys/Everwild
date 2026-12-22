@@ -1,7 +1,8 @@
 extends SceneTree
 ## Validacao da trilha da montanha (2026-12-21): passagem norte da fazenda,
 ## mapa da montanha (patamares, escadas, trilha livre ate' a caverna), boca da
-## caverna fechada e as duas saidas.
+## caverna (desde 2026-12-21 ela leva aos andares, ver validate_stage28) e as
+## duas saidas.
 ## Uso: godot --headless --path . --script res://tools/validate_stage27.gd
 
 const CliffArt := preload("res://tools/cliff_art.gd")
@@ -102,11 +103,9 @@ func _check_in_game() -> void:
 	await _walk(player, Vector2.UP, 12)
 	_check(player.global_position.y > Mountain.CAVE_POSITION.y - 2.0, "a boca da caverna nao deixa entrar")
 	_check(cave.can_interact(), "E na frente da caverna")
-	var got := [""]
-	cave.message.connect(func(t: String) -> void: got[0] = t, CONNECT_ONE_SHOT)
-	cave.interact()
-	_check(got[0] == CaveEntrance.CLOSED_TEXT and cave.is_connected(&"message", Callable(main, "_on_cave_message")),
-		"caverna fechada so' avisa (aviso ligado na HUD)")
+	# A caverna em si e' testada em validate_stage28; aqui so' a ligacao.
+	_check(cave.is_connected(&"enter_requested", Callable(main, "_on_cave_enter_requested")),
+		"E na caverna pede a entrada (ligado em main.gd)")
 	# Descendo de volta.
 	player.global_position = Mountain.GATE_POSITION + Vector2(0, -34)
 	await _walk(player, Vector2.DOWN, 60, regions)

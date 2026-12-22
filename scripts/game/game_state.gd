@@ -27,6 +27,10 @@ static var _monster_hp: int = -1
 static var _monster_level: int = 1
 static var _monster_xp: int = 0
 static var _monster_moves: Array[StringName] = []
+## Caverna (2026-12-21): andar onde o jogador entra/esta' e o mais alto ja'
+## visitado (define as paradas do elevador).
+static var _cave_floor: int = 1
+static var _cave_best_floor: int = 0
 
 
 ## Registra o monstro escolhido pelo jogador (chamado pela selecao inicial).
@@ -114,6 +118,26 @@ static func add_battle_xp(amount: int) -> int:
 static func reset_progress() -> void:
 	_player_level = 1
 	_player_xp = 0
+	_cave_floor = 1
+	_cave_best_floor = 0
+
+
+# --------------------------------------------------------------- caverna
+
+## Andar da caverna em que o jogador entra (ou esta').
+static func get_cave_floor() -> int:
+	return _cave_floor
+
+
+## Escolhe o andar da proxima entrada e marca como visitado.
+static func set_cave_floor(floor_number: int) -> void:
+	_cave_floor = maxi(1, floor_number)
+	_cave_best_floor = maxi(_cave_best_floor, _cave_floor)
+
+
+## Andar mais alto ja' visitado (0 = nunca entrou).
+static func get_cave_best_floor() -> int:
+	return _cave_best_floor
 
 
 # ------------------------------------------------------------ vida do parceiro

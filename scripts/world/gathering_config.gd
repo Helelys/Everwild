@@ -19,6 +19,12 @@ extends Resource
 @export var boulder_stone: int = 6
 @export var huge_boulder_hits: int = 8
 @export var huge_boulder_stone: int = 10
+## Minerio que cai das pedras de minerio da caverna (2026-12-21): pequenas,
+## medias, grandes e gigantes (os golpes seguem as linhas 2 a 5 acima).
+@export var ore_small_drop: int = 1
+@export var ore_medium_drop: int = 2
+@export var ore_large_drop: int = 4
+@export var ore_giant_drop: int = 6
 ## Tremor do personagem ao bater num rochedo: duracao (s) e forca (px).
 @export var recoil_duration: float = 0.4
 @export var recoil_strength: float = 2.0

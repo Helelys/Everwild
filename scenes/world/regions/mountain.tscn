@@ -553,3 +553,7 @@ rotation = -1.5707964
 [node name="from_farm" type="Marker2D" parent="Spawns" unique_id=1670345240]
 position = Vector2(320, 776)
 rotation = -1.5707964
+
+[node name="from_cave" type="Marker2D" parent="Spawns"]
+position = Vector2(320, 108)
+rotation = 1.5707964

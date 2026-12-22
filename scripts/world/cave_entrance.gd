@@ -1,19 +1,21 @@
 class_name CaveEntrance
 extends Node2D
-## Boca da caverna no alto da trilha da montanha (2026-12-21). A caverna ainda
-## nao existe: olhando para a entrada e apertando E (acao "interact"), o jogo
-## so' avisa (sinal message, ligado por main.gd ao aviso da HUD). A boca em si
-## e' desenhada no paredao (tools/cliff_art.gd) e as celulas dela tem colisao.
+## Boca da caverna no alto da trilha da montanha (2026-12-21). Olhando para a
+## entrada e apertando E (acao "interact"), emite enter_requested: main.gd
+## abre o elevador (quando ja' ha' paradas alem do andar 1) ou entra direto no
+## andar 1. A boca em si e' desenhada no paredao (tools/cliff_art.gd) e as
+## celulas dela tem colisao.
 
 ## Pedido de aviso na HUD (texto com marcadores de PlayerProfile.fmt).
 signal message(text: String)
+## O jogador quer entrar na caverna.
+signal enter_requested
 
 const GROUP: StringName = &"cave_entrances"
 const INTERACT_ACTION: StringName = &"interact"
 const PLAYER_GROUP: StringName = &"player"
 ## Distancia maxima (px) entre os pes do jogador e o pe' da entrada.
 const INTERACT_RANGE := 30.0
-const CLOSED_TEXT := "A caverna e' escura e funda demais... Melhor voltar quando estiver {preparado|preparada|preparade}."
 
 var _player: Node2D
 var _prompt: Label
@@ -38,7 +40,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Mesma resposta da tecla E (os testes chamam direto).
 func interact() -> void:
-	message.emit(CLOSED_TEXT)
+	enter_requested.emit()
 
 
 ## Perto da entrada e olhando para cima.

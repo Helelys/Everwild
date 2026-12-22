@@ -64,6 +64,8 @@ const CAVE_POSITION := Vector2(320, 84)
 const GATE_POSITION := Vector2(320, 824)
 const GATE_TRIGGER := Vector2(64, 16)
 const FROM_FARM_SPAWN := Vector2(320, 776)
+## Saindo da caverna (2026-12-21): na frente da boca, olhando para baixo.
+const FROM_CAVE_SPAWN := Vector2(320, 108)
 ## Arvores e pedras: chance por celula livre e a mistura.
 const PROP_DENSITY := 0.16
 const PROP_MIX: Array = [["Pine", 0.52], ["Tree", 0.22], ["TreeBig", 0.05], ["Bush", 0.21]]
@@ -240,6 +242,11 @@ func _build_mountain() -> void:
 		marker.position = FROM_FARM_SPAWN
 		marker.rotation = -PI * 0.5
 		spawns.add_child(marker)
+	var from_cave := Marker2D.new()
+	from_cave.name = "from_cave"
+	from_cave.position = FROM_CAVE_SPAWN
+	from_cave.rotation = PI * 0.5
+	spawns.add_child(from_cave)
 
 	# Flores e capim baixo na grama livre; grama V3 por cima do chao de terra.
 	for y in range(CliffArt.TOP_ROWS + 1, SIZE.y - 2):

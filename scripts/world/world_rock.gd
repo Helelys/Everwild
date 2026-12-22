@@ -24,6 +24,17 @@ const BASE_Y := 1.0
 	set(value):
 		col = maxi(1, value)
 		_apply()
+## Pedra de minerio da caverna (2026-12-21): com `ore` preenchido a imagem
+## vem de OreCatalog (variante 1 a 6) e `row` segue o tamanho dela
+## (CaveRules.row_for_variant), entao a regra de quebra e' a mesma.
+@export var ore: StringName = &"":
+	set(value):
+		ore = value
+		_apply()
+@export_range(0, 6) var variant: int = 0:
+	set(value):
+		variant = clampi(value, 0, OreCatalog.VARIANTS)
+		_apply()
 
 
 func _ready() -> void:
@@ -38,7 +49,10 @@ static func base_size(for_row: int, width: float) -> Vector2:
 func _apply() -> void:
 	if not is_node_ready():
 		return
-	var texture := load(TEXTURE_PATH % [row, mini(col, ROW_COUNTS[row - 1])]) as Texture2D
+	var path := TEXTURE_PATH % [row, mini(col, ROW_COUNTS[row - 1])]
+	if ore != &"" and variant > 0:
+		path = OreCatalog.texture_path(ore, variant)
+	var texture := load(path) as Texture2D
 	var sprite := $Sprite as Sprite2D
 	sprite.texture = texture
 	sprite.offset = Vector2(0, 2.0 - texture.get_height() * 0.5)

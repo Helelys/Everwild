@@ -126,20 +126,22 @@ static func _clear_background(img: Image) -> void:
 			stack.append(p + d)
 
 
-static func convert_rock(src: Image, colors: Array[Color]) -> Image:
-	var size := Vector2i(ceili(src.get_width() / SCALE), ceili(src.get_height() / SCALE))
+## `scale`: pixels da referencia por pixel do jogo (as paredes da caverna usam
+## outra escala).
+static func convert_rock(src: Image, colors: Array[Color], scale: float = SCALE) -> Image:
+	var size := Vector2i(ceili(src.get_width() / scale), ceili(src.get_height() / scale))
 	size.x += size.x % 2
 	var out := Image.create_empty(size.x, size.y, false, Image.FORMAT_RGBA8)
 	out.fill(Color(0, 0, 0, 0))
-	var origin := Vector2((size.x - src.get_width() / SCALE) * 0.5, size.y - src.get_height() / SCALE)
+	var origin := Vector2((size.x - src.get_width() / scale) * 0.5, size.y - src.get_height() / scale)
 	for y in size.y:
 		for x in size.x:
-			var from := (Vector2(x, y) - origin) * SCALE
+			var from := (Vector2(x, y) - origin) * scale
 			var votes := {}
 			var empty := 0
 			var total := 0
-			for sy in range(floori(from.y), floori(from.y + SCALE)):
-				for sx in range(floori(from.x), floori(from.x + SCALE)):
+			for sy in range(floori(from.y), floori(from.y + scale)):
+				for sx in range(floori(from.x), floori(from.x + scale)):
 					total += 1
 					if sx < 0 or sy < 0 or sx >= src.get_width() or sy >= src.get_height() \
 							or src.get_pixel(sx, sy).a < 0.5:
