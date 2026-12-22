@@ -18,6 +18,10 @@ extends Resource
 ## Multiplicadores de dano: com vantagem e com desvantagem elemental.
 @export var super_effective: float = 2.0
 @export var not_effective: float = 0.5
+## TEMPORARIO (2026-12-21, para testar as batalhas): o Lumon inicial ja'
+## comeca no nivel maximo, com todos os ataques aprendidos. Desligue
+## (false) para o jogo normal, em que ele comeca no nivel 1.
+@export var starter_max_level: bool = true
 ## Ataques que um Lumon carrega na batalha.
 @export_range(1, 8) var max_moves: int = 4
 ## Fracao da vida maxima curada por um ataque de cura.

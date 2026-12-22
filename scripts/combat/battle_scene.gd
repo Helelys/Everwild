@@ -455,8 +455,8 @@ func _on_battle_finished(outcome: int) -> void:
 		_manager.add_note("%s subiu para o nivel %d!" % [player.display_name, int(_xp_result["level"])])
 	for move_id: StringName in _xp_result.get("learned", []):
 		_manager.add_note("%s aprendeu %s!" % [player.display_name, MoveCatalog.move_name(move_id)])
-	for move_id: StringName in _xp_result.get("forgotten", []):
-		_manager.add_note("%s esqueceu %s." % [player.display_name, MoveCatalog.move_name(move_id)])
+	for move_id: StringName in _xp_result.get("benched", []):
+		_manager.add_note("%s foi para a reserva (troque na ficha do Lumon)." % MoveCatalog.move_name(move_id))
 
 
 ## XP ganho nesta batalha (vazio antes da vitoria).

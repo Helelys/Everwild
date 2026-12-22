@@ -114,6 +114,46 @@ static func moves_at(monster: MonsterData, level: int) -> Array[StringName]:
 	return moves
 
 
+## Todos os ataques que o Lumon sabe no nivel, na ordem da ficha: primeiro os
+## que vao para a batalha (os mesmos de moves_at), depois a reserva, em ordem
+## de nivel.
+static func known_moves_at(monster: MonsterData, level: int) -> Array[StringName]:
+	var known := moves_at(monster, level)
+	for entry: Array in MoveCatalog.learnset(monster):
+		if int(entry[0]) > level:
+			break
+		var move_id: StringName = entry[1]
+		if not known.has(move_id) and MoveCatalog.has_move(move_id):
+			known.append(move_id)
+	return known
+
+
+## Aprende um ataque na lista da ficha (nenhum ataque e' esquecido; os
+## max_moves primeiros sao os da batalha). Com vaga na batalha ele entra nela;
+## sem vaga, toma o lugar do mais fraco da batalha se nao for mais fraco que
+## ele (mesma regra de learn) e o que saiu vai para o 1o lugar da reserva; se
+## for mais fraco, fica no fim da reserva. Devolve o ataque que saiu da batalha
+## (&"" se nenhum).
+static func learn_known(known: Array[StringName], move_id: StringName) -> StringName:
+	if known.has(move_id) or not MoveCatalog.has_move(move_id):
+		return &""
+	var slots := config().max_moves
+	if known.size() < slots:
+		known.append(move_id)
+		return &""
+	var weakest := 0
+	for i in range(1, slots):
+		if MoveCatalog.move_rank(known[i]) < MoveCatalog.move_rank(known[weakest]):
+			weakest = i
+	if MoveCatalog.move_rank(move_id) < MoveCatalog.move_rank(known[weakest]):
+		known.append(move_id)
+		return &""
+	var benched := known[weakest]
+	known[weakest] = move_id
+	known.insert(slots, benched)
+	return benched
+
+
 ## Ataques novos ao passar de `from_level` para `to_level` (exclusivo/inclusivo).
 static func moves_learned_between(monster: MonsterData, from_level: int, to_level: int) -> Array[StringName]:
 	var learned: Array[StringName] = []

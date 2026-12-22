@@ -38,6 +38,7 @@ const MOVES := {
 	&"roll": {"name": "Rolamento", "element": MonsterData.Element.NORMAL, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 130, "rank": 130},
 	&"night_pounce": {"name": "Bote Noturno", "element": MonsterData.Element.NORMAL, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 140, "rank": 140},
 	&"slam": {"name": "Pancada", "element": MonsterData.Element.NORMAL, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 150, "rank": 150},
+	&"mega_impact": {"name": "Impacto Total", "element": MonsterData.Element.NORMAL, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 200, "rank": 200},
 	&"fury_strike": {"name": "Golpe Feroz", "element": MonsterData.Element.NORMAL, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 190, "rank": 190},
 	&"roar": {"name": "Rugido", "element": MonsterData.Element.NORMAL, "kind": Kind.WEAKEN, "category": Category.STATUS, "power": 0, "rank": 115},
 	&"trunk_stance": {"name": "Postura de Tronco", "element": MonsterData.Element.NORMAL, "kind": Kind.FORTIFY, "category": Category.STATUS, "power": 0, "rank": 999},
@@ -89,25 +90,28 @@ const MOVES := {
 	&"stone_skin": {"name": "Couraca de Pedra", "element": MonsterData.Element.STONE, "kind": Kind.FORTIFY, "category": Category.STATUS, "power": 0, "rank": 999},
 }
 
-## Lumon -> [[nivel, ataque], ...] (em ordem de nivel).
+## Lumon -> [[nivel, ataque], ...] (em ordem de nivel). Desde 2026-12-21
+## cada um aprende 8 ataques (niveis 1, 1, 3, 5, 8, 10, 15 e 20); nenhum e'
+## esquecido: os 4 primeiros da ficha vao para a batalha e o resto fica na
+## reserva (GameState.get_monster_known_moves).
 const LUMON_LEARNSETS := {
-	&"varkhan": [[1, &"scratch"], [1, &"fireball"], [5, &"smoke"], [10, &"flamethrower"], [15, &"fire_blast"]],
-	&"sylvarn": [[1, &"tackle"], [1, &"leaf_cut"], [5, &"slam"], [10, &"leaf_blade"], [15, &"razor_storm"]],
-	&"nerith": [[1, &"sting"], [1, &"water_jet"], [5, &"mist"], [10, &"wave"], [15, &"tidal"]],
-	&"kaedron": [[1, &"wood_punch"], [1, &"trunk_stance"], [5, &"slam"], [10, &"roar"], [15, &"fury_strike"]],
-	&"caldrak": [[1, &"bite"], [1, &"ember_fangs"], [5, &"magma_spit"], [10, &"slam"], [15, &"eruption_dig"]],
-	&"zarveth": [[1, &"quick_strike"], [1, &"fire_breath"], [5, &"smoke"], [10, &"flamethrower"], [15, &"inferno"]],
-	&"draeven": [[1, &"bite"], [1, &"flame_claw"], [5, &"roar"], [10, &"slam"], [15, &"blazing_rush"]],
-	&"verdaryn": [[1, &"tackle"], [1, &"leaf_gust"], [5, &"photosynthesis"], [10, &"green_beam"], [15, &"leaf_storm"]],
-	&"elarion": [[1, &"tackle"], [1, &"petal_rain"], [5, &"photosynthesis"], [10, &"green_beam"], [15, &"leaf_storm"]],
-	&"thalassor": [[1, &"headbutt"], [1, &"surge"], [5, &"slam"], [10, &"wave"], [15, &"tidal"]],
-	&"nymbryalis": [[1, &"claw"], [1, &"shell"], [5, &"pincer"], [10, &"slam"], [15, &"crushing_claw"]],
-	&"myrthalis": [[1, &"tackle"], [1, &"whirlpool"], [5, &"leaf_gust"], [10, &"wave"], [15, &"tidal"]],
-	&"morvane": [[1, &"claw"], [1, &"night_pounce"], [5, &"roar"], [10, &"slam"], [15, &"fury_strike"]],
-	&"ravok": [[1, &"bamboo_strike"], [1, &"roll"], [5, &"roar"], [10, &"slam"], [15, &"fury_strike"]],
-	&"rokthar": [[1, &"tackle"], [1, &"rock_throw"], [5, &"stone_skin"], [10, &"rockslide"], [15, &"avalanche"]],
-	&"draknid": [[1, &"bite"], [1, &"rock_fangs"], [5, &"stone_web"], [10, &"rockslide"], [15, &"avalanche"]],
-	&"veydrak": [[1, &"quick_strike"], [1, &"pick_strike"], [5, &"roar"], [10, &"crystal_slash"], [15, &"crystal_fury"]],
+	&"varkhan": [[1, &"scratch"], [1, &"fireball"], [3, &"ember"], [5, &"smoke"], [8, &"flame_claw"], [10, &"flamethrower"], [15, &"fire_blast"], [20, &"inferno"]],
+	&"sylvarn": [[1, &"tackle"], [1, &"leaf_cut"], [3, &"razor_leaf"], [5, &"slam"], [8, &"bark"], [10, &"leaf_blade"], [15, &"razor_storm"], [20, &"leaf_storm"]],
+	&"nerith": [[1, &"sting"], [1, &"water_jet"], [3, &"surge"], [5, &"mist"], [8, &"pincer"], [10, &"wave"], [15, &"tidal"], [20, &"shell"]],
+	&"kaedron": [[1, &"wood_punch"], [1, &"trunk_stance"], [3, &"headbutt"], [5, &"slam"], [8, &"bark"], [10, &"roar"], [15, &"fury_strike"], [20, &"mega_impact"]],
+	&"caldrak": [[1, &"bite"], [1, &"ember_fangs"], [3, &"smoke"], [5, &"magma_spit"], [8, &"flame"], [10, &"slam"], [15, &"eruption_dig"], [20, &"inferno"]],
+	&"zarveth": [[1, &"quick_strike"], [1, &"fire_breath"], [3, &"ember"], [5, &"smoke"], [8, &"flame_claw"], [10, &"flamethrower"], [15, &"inferno"], [20, &"fire_blast"]],
+	&"draeven": [[1, &"bite"], [1, &"flame_claw"], [3, &"ember"], [5, &"roar"], [8, &"smoke"], [10, &"slam"], [15, &"blazing_rush"], [20, &"eruption_dig"]],
+	&"verdaryn": [[1, &"tackle"], [1, &"leaf_gust"], [3, &"razor_leaf"], [5, &"photosynthesis"], [8, &"bark"], [10, &"green_beam"], [15, &"leaf_storm"], [20, &"razor_storm"]],
+	&"elarion": [[1, &"tackle"], [1, &"petal_rain"], [3, &"leaf_cut"], [5, &"photosynthesis"], [8, &"bark"], [10, &"green_beam"], [15, &"leaf_storm"], [20, &"razor_storm"]],
+	&"thalassor": [[1, &"headbutt"], [1, &"surge"], [3, &"water_jet"], [5, &"slam"], [8, &"mist"], [10, &"wave"], [15, &"tidal"], [20, &"crushing_claw"]],
+	&"nymbryalis": [[1, &"claw"], [1, &"shell"], [3, &"water_jet"], [5, &"pincer"], [8, &"mist"], [10, &"slam"], [15, &"crushing_claw"], [20, &"tidal"]],
+	&"myrthalis": [[1, &"tackle"], [1, &"whirlpool"], [3, &"water_jet"], [5, &"leaf_gust"], [8, &"mist"], [10, &"wave"], [15, &"tidal"], [20, &"leaf_storm"]],
+	&"morvane": [[1, &"claw"], [1, &"night_pounce"], [3, &"bite"], [5, &"roar"], [8, &"roll"], [10, &"slam"], [15, &"fury_strike"], [20, &"mega_impact"]],
+	&"ravok": [[1, &"bamboo_strike"], [1, &"roll"], [3, &"headbutt"], [5, &"roar"], [8, &"claw"], [10, &"slam"], [15, &"fury_strike"], [20, &"mega_impact"]],
+	&"rokthar": [[1, &"tackle"], [1, &"rock_throw"], [3, &"headbutt"], [5, &"stone_skin"], [8, &"rock_fangs"], [10, &"rockslide"], [15, &"avalanche"], [20, &"mega_impact"]],
+	&"draknid": [[1, &"bite"], [1, &"rock_fangs"], [3, &"claw"], [5, &"stone_web"], [8, &"pick_strike"], [10, &"rockslide"], [15, &"avalanche"], [20, &"crystal_fury"]],
+	&"veydrak": [[1, &"quick_strike"], [1, &"pick_strike"], [3, &"rock_throw"], [5, &"roar"], [8, &"stone_skin"], [10, &"crystal_slash"], [15, &"crystal_fury"], [20, &"avalanche"]],
 }
 
 ## Elemento -> [[nivel, ataque], ...]: lista antiga, para Lumons fora de

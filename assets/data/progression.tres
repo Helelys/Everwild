@@ -13,6 +13,7 @@ stat_growth = 0.1
 super_effective = 2.0
 not_effective = 0.5
 max_moves = 4
+starter_max_level = true
 heal_ratio = 0.3
 fortify_multiplier = 1.5
 fortify_turns = 5

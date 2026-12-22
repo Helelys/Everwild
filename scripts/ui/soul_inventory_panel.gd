@@ -4,6 +4,10 @@ extends Control
 ## ficam os espacos com o sprite de cada criatura; embaixo, a ficha da que
 ## estiver selecionada (retrato, elemento, atributos e descricao).
 ##
+## O Lumon parceiro (2026-12-21) fica no primeiro espaco, separado das almas:
+## selecionado, a ficha de baixo mostra o nivel e o botao "Ficha tecnica", que
+## abre scripts/ui/lumon_sheet.gd (atributos em hexagono e ordem dos ataques).
+##
 ## O painel so' le o bau (fonte: GameState.get_soul_inventory()); nada aqui o
 ## altera. A aba "Mochila" pede a game_ui.gd para trocar de painel.
 
@@ -12,8 +16,11 @@ const ItemData := preload("res://scripts/inventory/item_data.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const BackpackUi := preload("res://scripts/ui/backpack_ui.gd")
 const MonsterSelectionScript := preload("res://scripts/ui/monster_selection.gd")
+const LumonSheetScript := preload("res://scripts/ui/lumon_sheet.gd")
 
-const FRAME_SIZE := Vector2(268, 226)
+const FRAME_SIZE := Vector2(292, 226)
+## Espaco do parceiro: a esquerda das almas, com um vao e um traco entre eles.
+const PARTNER_GAP := 16
 ## Faixa do monstro parceiro (vida + "Usar pocao"), acima do rodape.
 const PARTNER_STRIP_Y := 190.0
 const DIVIDER_Y := 92
@@ -43,6 +50,10 @@ var _selected := 0
 var _items: Inventory
 var _partner_label: Label
 var _potion_button: Button
+var _partner_slot: Control
+var _partner_selected := false
+var _sheet_button: Button
+var _sheet: Control
 
 
 func _ready() -> void:
@@ -101,6 +112,9 @@ func open() -> void:
 
 
 func close() -> void:
+	if _sheet != null and _sheet.visible:
+		_sheet.visible = false
+		_frame.visible = true
 	visible = false
 
 
@@ -176,7 +190,44 @@ func get_selected_name() -> String:
 
 ## Seleciona o espaco (0 a 4) e mostra a ficha da criatura.
 func select_slot(index: int) -> void:
+	_partner_selected = false
 	_selected = clampi(index, 0, get_capacity() - 1)
+	_rebuild()
+
+
+## Seleciona o Lumon parceiro (primeiro espaco). False sem parceiro.
+func select_partner() -> bool:
+	if GameState.get_selected_monster() == null:
+		return false
+	_partner_selected = true
+	_rebuild()
+	return true
+
+
+func is_partner_selected() -> bool:
+	return _partner_selected
+
+
+## Abre a ficha tecnica do parceiro (a lista de Lumons some ate' voltar).
+func open_sheet() -> bool:
+	if GameState.get_selected_monster() == null or _sheet == null:
+		return false
+	_frame.visible = false
+	_sheet.call("open")
+	return true
+
+
+func is_sheet_open() -> bool:
+	return _sheet != null and _sheet.visible
+
+
+## A ficha tecnica (para os testes e capturas).
+func get_sheet() -> Control:
+	return _sheet
+
+
+func _on_sheet_closed() -> void:
+	_frame.visible = true
 	_rebuild()
 
 
@@ -189,7 +240,7 @@ func _build() -> void:
 		func(tab: StringName) -> void: tab_requested.emit(tab), close)
 	_close_button = _frame.get_node("CloseButton") as Button
 
-	var title := BackpackUi.ink_label("Title", "Lumons capturados", UiTheme.FONT_SIZE_SECTION)
+	var title := BackpackUi.ink_label("Title", "Lumons", UiTheme.FONT_SIZE_SECTION)
 	title.position = Vector2(14, 9)
 	title.size = Vector2(180, 12)
 	_frame.add_child(title)
@@ -203,9 +254,33 @@ func _build() -> void:
 	_list.name = "SoulsList"
 	_list.add_theme_constant_override("separation", SLOT_GAP)
 	var width: float = SoulInventory.CAPACITY * SLOT_SIZE.x + (SoulInventory.CAPACITY - 1) * SLOT_GAP
-	_list.position = Vector2(floor((FRAME_SIZE.x - width) / 2.0), SLOTS_TOP)
+	var left: float = floor((FRAME_SIZE.x - width - SLOT_SIZE.x - PARTNER_GAP) / 2.0)
+	_list.position = Vector2(left + SLOT_SIZE.x + PARTNER_GAP, SLOTS_TOP)
 	_list.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_frame.add_child(_list)
+	_partner_slot = BackpackUi.make_slot("PartnerSlot", SLOT_SIZE)
+	_partner_slot.position = Vector2(left, SLOTS_TOP)
+	_partner_slot.tooltip_text = "Seu Lumon parceiro"
+	_partner_slot.gui_input.connect(_on_partner_input)
+	_frame.add_child(_partner_slot)
+	var partner_sprite := TextureRect.new()
+	partner_sprite.name = "Sprite"
+	partner_sprite.position = Vector2(2, 2)
+	partner_sprite.size = Vector2(32, 32)
+	partner_sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_partner_slot.add_child(partner_sprite)
+	var divider := ColorRect.new()
+	divider.name = "PartnerDivider"
+	divider.color = Palette.HUD_PAPER_SHADE
+	divider.position = Vector2(left + SLOT_SIZE.x + PARTNER_GAP / 2.0 - 1, SLOTS_TOP + 2)
+	divider.size = Vector2(2, SLOT_SIZE.y - 4)
+	divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_frame.add_child(divider)
+	var partner_tag := BackpackUi.ink_label("PartnerTag", "Parceiro", UiTheme.FONT_SIZE_SMALL, Palette.WOOD_MID)
+	partner_tag.position = Vector2(left - 6, SLOTS_TOP + SLOT_SIZE.y + 1)
+	partner_tag.size = Vector2(SLOT_SIZE.x + 12, 9)
+	partner_tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_frame.add_child(partner_tag)
 
 	_message = BackpackUi.ink_label("MessageLabel", "", UiTheme.FONT_SIZE_SMALL, Palette.GOLD_SHADE)
 	_message.position = Vector2(14, 66)
@@ -245,6 +320,15 @@ func _build() -> void:
 	_description.size = Vector2(FRAME_SIZE.x - INFO_X - 12, 36)
 	_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_frame.add_child(_description)
+	_sheet_button = Button.new()
+	_sheet_button.name = "SheetButton"
+	_sheet_button.text = "Ficha tecnica"
+	UiTheme.style_button(_sheet_button, UiTheme.FONT_SIZE_SMALL)
+	_sheet_button.position = Vector2(INFO_X, DIVIDER_Y + 60)
+	_sheet_button.size = Vector2(80, 16)
+	_sheet_button.pressed.connect(func() -> void: open_sheet())
+	_frame.add_child(_sheet_button)
+	(func() -> void: _sheet_button.size = Vector2(80, 16)).call_deferred()
 	_empty_label = BackpackUi.ink_label("EmptyLabel",
 		"Nenhum Lumon capturado ainda. Vença batalhas no capim alto para achar rubis de almas.",
 		UiTheme.FONT_SIZE_BODY, Palette.WOOD_SHADE)
@@ -284,6 +368,12 @@ func _build() -> void:
 	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_frame.add_child(footer)
 
+	_sheet = LumonSheetScript.new()
+	_sheet.name = "LumonSheet"
+	add_child(_sheet)
+	_sheet.connect(&"closed", _on_sheet_closed)
+	_sheet.connect(&"tab_requested", func(tab: StringName) -> void: tab_requested.emit(tab))
+
 
 func _rebuild() -> void:
 	if _list == null:
@@ -301,7 +391,15 @@ func _rebuild() -> void:
 		var soul: SoulData = souls[index] if index < souls.size() else null
 		_list.add_child(_create_slot(index, soul))
 	_capacity_label.text = "%d/%d" % [souls.size(), capacity]
-	_show_card(souls[_selected] if _selected < souls.size() else null)
+	var partner := GameState.get_selected_monster()
+	if partner == null:
+		_partner_selected = false
+	_partner_slot.set("highlighted", _partner_selected)
+	(_partner_slot.get_node("Sprite") as TextureRect).texture = partner.sprite if partner != null else null
+	if _partner_selected:
+		_show_partner_card(partner)
+	else:
+		_show_card(souls[_selected] if _selected < souls.size() else null)
 
 
 func _create_slot(index: int, soul: SoulData) -> Control:
@@ -325,12 +423,44 @@ func _create_slot(index: int, soul: SoulData) -> Control:
 	return slot
 
 
+func _on_partner_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		select_partner()
+
+
 func _on_slot_input(event: InputEvent, index: int) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		select_slot(index)
 
 
+## Ficha curta do parceiro: nivel, atributos do nivel e o botao da ficha.
+func _show_partner_card(monster: MonsterData) -> void:
+	_empty_label.visible = false
+	_description.visible = false
+	for node: Control in [_name_label, _element_label, _stats_label, _portrait, _sheet_button]:
+		node.visible = true
+	var level := GameState.get_monster_level()
+	_name_label.text = monster.display_name
+	_element_label.text = "%s   Nv. %d" % [monster.get_element_name(), level]
+	_element_label.add_theme_color_override("font_color",
+		MonsterSelectionScript.ELEMENT_COLORS.get(monster.element, Palette.TEXT_DIM))
+	var v := func(key: StringName) -> int: return LumonSheetScript.stat_value(monster, key, level)
+	_stats_label.text = "HP %d  ATK %d  ATK SP %d\nSPD %d  DEF %d  DEF SP %d" % [
+		v.call(&"hp"), v.call(&"attack"), v.call(&"sp_attack"),
+		v.call(&"speed"), v.call(&"defense"), v.call(&"sp_defense")]
+	_place_portrait(MonsterSelectionScript.portrait_for(monster))
+
+
+func _place_portrait(texture: Texture2D) -> void:
+	_portrait.texture = texture
+	var tex_size: Vector2 = texture.get_size() if texture != null else Vector2.ZERO
+	_portrait.size = tex_size
+	_portrait.position = Vector2(floor((PORTRAIT_BOX.x - tex_size.x) / 2.0),
+		PORTRAIT_BOX.y - 5 - tex_size.y)
+
+
 func _show_card(soul: SoulData) -> void:
+	_sheet_button.visible = false
 	var has_soul: bool = soul != null
 	_empty_label.visible = not has_soul
 	for node: Control in [_name_label, _element_label, _stats_label, _description, _portrait]:

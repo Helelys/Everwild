@@ -19,6 +19,9 @@ const LEGACY_STATS := {
 ## golpes especiais darem o mesmo dano de antes).
 static func apply() -> void:
 	MoveCatalog.lumon_learnsets_enabled = false
+	# O jogo antigo comeca com o parceiro no nivel 1 (a opcao temporaria de
+	# comecar no maximo, de 2026-12-21, fica desligada aqui).
+	LumonProgression.config().starter_max_level = false
 	for id: StringName in LEGACY_STATS:
 		var monster: MonsterData = MonsterCatalog.get_monster(id)
 		if monster == null:

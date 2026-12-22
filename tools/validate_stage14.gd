@@ -17,6 +17,9 @@ var _failures := 0
 
 
 func _initialize() -> void:
+	# Estes testes sao do jogo normal: parceiro comeca no nivel 1 (a opcao
+	# temporaria de comecar no maximo, de 2026-12-21, fica desligada).
+	LumonProgression.config().starter_max_level = false
 	_run.call_deferred()
 
 
@@ -134,12 +137,34 @@ func _check_effectiveness() -> void:
 
 func _check_moves() -> void:
 	print("--- Ataques ---")
-	# Golpes proprios de cada Lumon (2026-12-20): 2 no nivel 1, mais nos niveis 5, 10 e 15.
+	# Golpes proprios de cada Lumon (2026-12-20; 8 desde 2026-12-21): 2 no nivel 1,
+	# mais nos niveis 3, 5, 8, 10, 15 e 20.
 	var varkhan := _monster(MonsterCatalog.VARKHAN_ID)
 	_check(LumonProgression.moves_at(varkhan, 1) == _names([&"scratch", &"fireball"]),
 		"nivel 1: Arranhao (Normal) e Bola de Fogo (Fogo)")
-	_check(LumonProgression.moves_at(varkhan, 5) == _names([&"scratch", &"fireball", &"smoke"]),
+	_check(LumonProgression.moves_at(varkhan, 3) == _names([&"scratch", &"fireball", &"ember"]),
+		"Varkhan aprende Brasa no nivel 3")
+	_check(LumonProgression.moves_at(varkhan, 5) == _names([&"scratch", &"fireball", &"ember", &"smoke"]),
 		"Varkhan aprende Fumaca no nivel 5")
+	var eight := true
+	for id: StringName in MoveCatalog.LUMON_LEARNSETS:
+		var levels: Array = []
+		var ids: Array = []
+		for entry: Array in MoveCatalog.LUMON_LEARNSETS[id]:
+			levels.append(int(entry[0]))
+			if not ids.has(entry[1]):
+				ids.append(entry[1])
+		eight = eight and levels == [1, 1, 3, 5, 8, 10, 15, 20] and ids.size() == 8
+	_check(eight, "cada Lumon aprende 8 ataques diferentes (niveis 1, 1, 3, 5, 8, 10, 15 e 20)")
+	var known := LumonProgression.known_moves_at(varkhan, 20)
+	_check(known.size() == 8 and known.slice(0, 4) == LumonProgression.moves_at(varkhan, 20),
+		"no nivel 20 sabe os 8: os 4 mais fortes na batalha, o resto na reserva")
+	var bench: Array[StringName] = [&"scratch", &"ember", &"smoke", &"flame"]
+	var out := LumonProgression.learn_known(bench, &"inferno")
+	_check(out == &"scratch" and bench.size() == 5 and bench.slice(0, 4).has(&"inferno") and bench[4] == &"scratch",
+		"ficha cheia: o novo forte entra na batalha e o mais fraco vai para a reserva (nada e' esquecido)")
+	_check(LumonProgression.learn_known(bench, &"tackle") == &"" and bench[5] == &"tackle",
+		"ataque mais fraco que os da batalha vai direto para a reserva")
 	var at15 := LumonProgression.moves_at(varkhan, 15)
 	_check(at15.size() == 4 and at15.has(&"fire_blast") and at15.has(&"flamethrower") and not at15.has(&"scratch"),
 		"nivel 15: 4 ataques, Arranhao (mais fraco) saiu")
@@ -199,6 +224,45 @@ func _check_partner() -> void:
 	GameState.confirm_monster_selection(MonsterCatalog.NERITH_ID)
 	_check(GameState.get_monster_level() == 1 and GameState.get_monster_moves() == _names([&"sting", &"water_jet"]),
 		"trocar de parceiro recomeca no nivel 1")
+	_check(GameState.add_monster_xp(LumonProgression.xp_to_next(1) + LumonProgression.xp_to_next(2))["learned"] == [&"surge"]
+		and GameState.get_monster_known_moves() == _names([&"sting", &"water_jet", &"surge"]),
+		"ao subir de nivel ganha ataque novo (Nerith: Onda no nivel 3)")
+	_check_starter_max()
+	_check_move_order()
+
+
+## Opcao temporaria (2026-12-21): o inicial comeca no nivel maximo com tudo.
+func _check_starter_max() -> void:
+	LumonProgression.config().starter_max_level = true
+	GameState.confirm_monster_selection(MonsterCatalog.KAEDRON_ID)
+	var known := GameState.get_monster_known_moves()
+	_check(GameState.get_monster_level() == LumonProgression.max_level() and known.size() == 8
+		and GameState.get_monster_moves().size() == 4 and known.has(&"mega_impact"),
+		"com a opcao ligada o inicial comeca no nivel 20 com os 8 ataques")
+	LumonProgression.config().starter_max_level = false
+
+
+## Ficha: trocar a ordem decide quais 4 vao para a batalha.
+func _check_move_order() -> void:
+	LumonProgression.config().starter_max_level = true
+	GameState.confirm_monster_selection(MonsterCatalog.VARKHAN_ID)
+	var known := GameState.get_monster_known_moves()
+	var reserve: StringName = known[6]
+	_check(not GameState.get_monster_moves().has(reserve) and GameState.swap_monster_moves(0, 6)
+		and GameState.get_monster_moves()[0] == reserve and GameState.get_monster_known_moves()[6] == known[0],
+		"trocar um ataque da reserva com um da batalha")
+	_check(not GameState.swap_monster_moves(0, 99) and not GameState.swap_monster_moves(2, 2),
+		"troca com indice invalido nao muda nada")
+	var reversed := GameState.get_monster_known_moves()
+	reversed.reverse()
+	_check(GameState.set_monster_move_order(reversed) and GameState.get_monster_known_moves() == reversed,
+		"a ordem inteira pode ser definida")
+	var wrong := reversed.duplicate()
+	wrong[0] = &"tackle"
+	_check(not GameState.set_monster_move_order(wrong), "ordem com ataque que ele nao sabe e' recusada")
+	var xp := GameState.add_monster_xp(500)
+	_check(xp["xp"] == 0 and GameState.get_monster_known_moves() == reversed, "no nivel maximo a ordem fica")
+	LumonProgression.config().starter_max_level = false
 
 
 func _pair(attacker_id: StringName, defender_id: StringName, attacker_level: int = 10) -> BattleManager:
@@ -249,11 +313,12 @@ func _check_combat() -> void:
 	var gres: Dictionary = guard.player_use_move(&"bark")
 	_check(gres["performed"] and gres["action"] == BattleManager.ACTION_MOVE and guard.get_player().defense_stage == 1
 		and guard.get_player().effective_defense() > guard.get_player().defense, "Casca Dura sobe a defesa (estagio +1)")
-	var smoke := _pair(MonsterCatalog.VARKHAN_ID, MonsterCatalog.KAEDRON_ID)
+	# Nivel 5: com 8 ataques por Lumon (2026-12-21) os de status saem da batalha no 10.
+	var smoke := _pair(MonsterCatalog.VARKHAN_ID, MonsterCatalog.KAEDRON_ID, 5)
 	smoke.player_use_move(&"smoke")
 	_check(smoke.get_opponent().attack_stage == -1
 		and smoke.get_opponent().effective_attack() < smoke.get_opponent().attack, "Fumaca baixa o ataque do adversario")
-	var heal := _pair(MonsterCatalog.NERITH_ID, MonsterCatalog.KAEDRON_ID)
+	var heal := _pair(MonsterCatalog.NERITH_ID, MonsterCatalog.KAEDRON_ID, 5)
 	heal.get_player().hp = 5
 	var hres: Dictionary = heal.player_use_move(&"mist")
 	var heal_amount := int(round(heal.get_player().max_hp * 0.3))
@@ -285,9 +350,9 @@ func _check_ai() -> void:
 	crab.fortify_turns = 3
 	crab.last_action = BattleManager.ACTION_MOVE
 	_check(BattleAI.choose_move(crab, grass) == &"claw", "com a Carapaca ativa, o defensor ataca")
-	var fresh := BattleMonster.from_monster_data(_monster(MonsterCatalog.VARKHAN_ID), 10)
+	var fresh := BattleMonster.from_monster_data(_monster(MonsterCatalog.VARKHAN_ID), 5)
 	_check(BattleAI.choose_move(fresh, grass) == &"smoke", "na primeira acao, a IA usa o ataque de status")
-	var healer := BattleMonster.from_monster_data(_monster(MonsterCatalog.NERITH_ID), 10)
+	var healer := BattleMonster.from_monster_data(_monster(MonsterCatalog.NERITH_ID), 5)
 	healer.hp = 3
 	healer.last_action = BattleManager.ACTION_ATTACK
 	_check(BattleAI.choose_action(healer, grass) == BattleManager.ACTION_ATTACK
@@ -319,7 +384,7 @@ func _check_battle_scene() -> void:
 	print("--- Tela de batalha ---")
 	GameState.clear_selection()
 	GameState.confirm_monster_selection(MonsterCatalog.VARKHAN_ID)
-	GameState.set_monster_level(6)
+	GameState.set_monster_level(4)
 	var battle := (load(BATTLE_SCENE_PATH) as PackedScene).instantiate()
 	battle.set("opponent_id", MonsterCatalog.SYLVARN_ID)
 	battle.set("opponent_level", 4)
@@ -329,8 +394,8 @@ func _check_battle_scene() -> void:
 	var manager: BattleManager = battle.get_manager()
 	if not manager.has_started():
 		battle.call("start_from_game_state")
-	_check(manager.get_player().level == 6 and manager.get_player().moves.size() == 3,
-		"a batalha usa o nivel e os ataques do parceiro (nivel 6, 3 ataques)")
+	_check(manager.get_player().level == 4 and manager.get_player().moves.size() == 3,
+		"a batalha usa o nivel e os ataques do parceiro (nivel 4, 3 ataques)")
 	_check(manager.get_opponent().level == 4, "o adversario vem no nivel sorteado (4)")
 	var player_level := battle.find_child("LevelLabel", true, false) as Label
 	_check(player_level != null and player_level.text.begins_with("Nv."), "placas mostram o nivel")
@@ -346,7 +411,7 @@ func _check_battle_scene() -> void:
 	var move3 := battle.find_child("MoveButton3", true, false) as Button
 	_check(battle.is_moves_open() and move0.visible and move2.visible and not move3.visible
 		and not attack.visible, "Ataque abre a lista com os 3 golpes que ele sabe")
-	_check(move0.text.contains("Arranhao") and move2.text.contains("Fumaca"), "botoes com nome e resumo do ataque")
+	_check(move0.text.contains("Arranhao") and move2.text.contains("Brasa"), "botoes com nome e resumo do ataque")
 	var back := battle.find_child("MoveBackButton", true, false) as Button
 	back.pressed.emit()
 	await _wait_frames(2)
@@ -386,6 +451,6 @@ func _check_texts() -> void:
 	var sel := FileAccess.get_file_as_string("res://scenes/ui/monster_selection.tscn")
 	_check(sel.contains("Escolha seu primeiro Lumon"), "selecao inicial fala em Lumon")
 	var soul := FileAccess.get_file_as_string("res://scripts/ui/soul_inventory_panel.gd")
-	_check(soul.contains("\"Lumons capturados\""), "tela de capturados: 'Lumons capturados'")
+	_check(soul.contains("\"Lumons\""), "aba Lumons (parceiro + capturados): 'Lumons'")
 	var tabs := FileAccess.get_file_as_string("res://scripts/ui/backpack_ui.gd")
 	_check(tabs.contains("\"Lumons (R)\""), "aba da mochila: 'Lumons (R)'")

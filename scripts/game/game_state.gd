@@ -187,13 +187,15 @@ static func heal_monster_full() -> int:
 
 # ------------------------------------------------------------ nivel do parceiro
 
+## Parceiro novo: nivel 1 (ou o maximo, com ProgressionConfig.starter_max_level
+## ligado) e os ataques desse nivel.
 static func _reset_partner() -> void:
 	_monster_hp = -1
-	_monster_level = 1
+	_monster_level = LumonProgression.max_level() if LumonProgression.config().starter_max_level else 1
 	_monster_xp = 0
 	_monster_moves.clear()
 	if get_selected_monster() != null:
-		_monster_moves = LumonProgression.moves_at(get_selected_monster(), 1)
+		_monster_moves = LumonProgression.known_moves_at(get_selected_monster(), _monster_level)
 
 
 ## Nivel do Lumon parceiro (1..20).
@@ -211,11 +213,45 @@ static func get_monster_xp_to_next() -> int:
 	return LumonProgression.xp_to_next(_monster_level)
 
 
-## Ataques que o parceiro leva para a batalha (copia).
+## Ataques que o parceiro leva para a batalha: os max_moves primeiros da ficha
+## (copia).
 static func get_monster_moves() -> Array[StringName]:
+	return get_monster_known_moves().slice(0, LumonProgression.config().max_moves)
+
+
+## Todos os ataques que o parceiro sabe, na ordem da ficha: os max_moves
+## primeiros vao para a batalha, o resto fica na reserva (copia).
+static func get_monster_known_moves() -> Array[StringName]:
 	if _monster_moves.is_empty() and get_selected_monster() != null:
-		_monster_moves = LumonProgression.moves_at(get_selected_monster(), _monster_level)
+		_monster_moves = LumonProgression.known_moves_at(get_selected_monster(), _monster_level)
 	return _monster_moves.duplicate()
+
+
+## Troca de lugar dois ataques da ficha (indices em get_monster_known_moves).
+## E' assim que um ataque da reserva entra na batalha. False se algum indice
+## for invalido ou forem iguais.
+static func swap_monster_moves(index_a: int, index_b: int) -> bool:
+	var known := get_monster_known_moves()
+	if index_a == index_b or index_a < 0 or index_b < 0 or index_a >= known.size() or index_b >= known.size():
+		return false
+	var held := known[index_a]
+	known[index_a] = known[index_b]
+	known[index_b] = held
+	_monster_moves = known
+	return true
+
+
+## Poe os ataques da ficha nesta ordem. Precisa ter exatamente os mesmos
+## ataques; senao nada muda e devolve false.
+static func set_monster_move_order(order: Array[StringName]) -> bool:
+	var known := get_monster_known_moves()
+	if order.size() != known.size():
+		return false
+	for move_id: StringName in order:
+		if not known.has(move_id) or order.count(move_id) != 1:
+			return false
+	_monster_moves = order.duplicate()
+	return true
 
 
 ## Coloca o parceiro num nivel (testes/depuracao): atributos e ataques do nivel,
@@ -226,22 +262,23 @@ static func set_monster_level(level: int) -> void:
 	_monster_hp = -1
 	_monster_moves.clear()
 	if get_selected_monster() != null:
-		_monster_moves = LumonProgression.moves_at(get_selected_monster(), _monster_level)
+		_monster_moves = LumonProgression.known_moves_at(get_selected_monster(), _monster_level)
 
 
 ## Soma XP ao parceiro e sobe de nivel quantas vezes couber. A cada nivel a
-## vida maxima cresce e a vida atual sobe junto; ataques novos entram na lista
-## (o mais fraco sai se passar de 4). Devolve {xp, levels, level, learned,
-## forgotten} com os ataques aprendidos e esquecidos.
+## vida maxima cresce e a vida atual sobe junto; ataques novos entram na ficha
+## (LumonProgression.learn_known: nada e' esquecido; se a batalha estiver
+## cheia, o mais fraco vai para a reserva). Devolve {xp, levels, level,
+## learned, benched} com os ataques aprendidos e os que sairam da batalha.
 static func add_monster_xp(amount: int) -> Dictionary:
 	var result := {"xp": 0, "levels": 0, "level": _monster_level,
-		"learned": [] as Array[StringName], "forgotten": [] as Array[StringName]}
+		"learned": [] as Array[StringName], "benched": [] as Array[StringName]}
 	var monster := get_selected_monster()
 	if monster == null or amount <= 0 or _monster_level >= LumonProgression.max_level():
 		return result
 	result["xp"] = amount
 	_monster_xp += amount
-	var moves := get_monster_moves()
+	var moves := get_monster_known_moves()
 	while _monster_level < LumonProgression.max_level() and _monster_xp >= get_monster_xp_to_next():
 		_monster_xp -= get_monster_xp_to_next()
 		var old_max := get_monster_max_hp()
@@ -251,11 +288,12 @@ static func add_monster_xp(amount: int) -> Dictionary:
 		if _monster_hp >= 0:
 			_monster_hp = clampi(old_hp + get_monster_max_hp() - old_max, 0, get_monster_max_hp())
 		for move_id: StringName in LumonProgression.moves_learned_between(monster, _monster_level - 1, _monster_level):
-			var dropped := LumonProgression.learn(moves, move_id)
 			if moves.has(move_id):
-				(result["learned"] as Array).append(move_id)
-			if dropped != &"" and dropped != move_id:
-				(result["forgotten"] as Array).append(dropped)
+				continue
+			var benched := LumonProgression.learn_known(moves, move_id)
+			(result["learned"] as Array).append(move_id)
+			if benched != &"":
+				(result["benched"] as Array).append(benched)
 	if _monster_level >= LumonProgression.max_level():
 		_monster_xp = 0
 	_monster_moves = moves

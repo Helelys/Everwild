@@ -22,6 +22,9 @@ var _heard: Array[StringName] = []
 
 
 func _initialize() -> void:
+	# Estes testes sao do jogo normal: parceiro comeca no nivel 1 (a opcao
+	# temporaria de comecar no maximo, de 2026-12-21, fica desligada).
+	LumonProgression.config().starter_max_level = false
 	_run.call_deferred()
 
 
