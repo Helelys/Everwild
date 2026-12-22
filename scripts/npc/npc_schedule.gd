@@ -14,7 +14,7 @@ const BENCH_PREFIX := "bench_"
 ## Casa de cada morador (id da folha -> regiao).
 const HOMES := {
 	&"lauro": &"shop", &"bras": &"smithy", &"clara": &"hospital", &"lena": &"furniture_shop",
-	&"iara": &"house_c", &"rosa": &"house_a", &"lia": &"house_a", &"tito": &"house_b", &"joca": &"house_b",
+	&"dalva": &"carpentry", &"iara": &"house_c", &"rosa": &"house_a", &"lia": &"house_a", &"tito": &"house_b", &"joca": &"house_b",
 }
 
 const DAYS := {
@@ -24,6 +24,8 @@ const DAYS := {
 	&"clara": [[0, HOME], [780, &"bench_north_right"], [840, HOME], [1140, &"fountain_west"], [1230, HOME]],
 	&"lena": [[0, HOME], [660, &"furniture_front"], [720, HOME], [1050, &"fountain_east"],
 		[1140, &"bench_south_right"], [1260, HOME]],
+	&"dalva": [[0, HOME], [690, &"carpentry_front"], [750, HOME], [1080, &"fountain_south"],
+		[1170, &"bench_north_right"], [1260, HOME]],
 	&"iara": [[0, HOME], [960, &"garden_east"], [1020, HOME], [1200, &"fountain_north"], [1320, HOME]],
 	&"rosa": [[0, HOME], [420, &"garden_west"], [570, &"shop_front"], [660, &"bench_west"], [780, HOME],
 		[900, &"garden_east"], [1020, &"fountain_west"], [1170, HOME]],

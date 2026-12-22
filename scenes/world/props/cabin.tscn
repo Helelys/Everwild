@@ -3,12 +3,14 @@
 [ext_resource type="Texture2D" path="res://assets/objects/cabin.png" id="1_epr5r"]
 [ext_resource type="PackedScene" path="res://scenes/world/door.tscn" id="2_ry81d"]
 [ext_resource type="Script" path="res://scripts/world/region_exit.gd" id="3_gh2in"]
+[ext_resource type="Script" path="res://scripts/home/house_exterior.gd" id="4_house"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_y0lch"]
 size = Vector2(88, 40)
 
 [node name="Cabin" type="StaticBody2D" unique_id=869143261]
 collision_mask = 0
+script = ExtResource("4_house")
 
 [node name="Sprite" type="Sprite2D" parent="." unique_id=51059876]
 texture = ExtResource("1_epr5r")

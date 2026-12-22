@@ -32,6 +32,9 @@ const FARM_SCENE := "res://scenes/world/demo_world.tscn"
 
 const REGION_EXIT_SCRIPT := "res://scripts/world/region_exit.gd"
 const REGION_BASE_SCRIPT := "res://scripts/world/region_base.gd"
+const HOUSE_EXTERIOR_SCRIPT := "res://scripts/home/house_exterior.gd"
+## Interior com os comodos da reforma (2026-12-21).
+const CABIN_INTERIOR_SCRIPT := "res://scripts/home/cabin_interior.gd"
 const PICKUP_SCRIPT := "res://scripts/objects/table_pickup.gd"
 const CHEST_SCRIPT := "res://scripts/objects/chest.gd"
 const INVENTORY_SCRIPT := "res://scripts/inventory/inventory.gd"
@@ -206,6 +209,8 @@ func _build_chest() -> void:
 
 func _build_cabin() -> void:
 	var root := _prop("Cabin", CABIN_PNG, Vector2(88, 40), Vector2(0, -20))
+	# Troca o desenho com o nivel da casa (reforma da marceneira, 2026-12-21).
+	root.set_script(load(HOUSE_EXTERIOR_SCRIPT))
 	var door := (load(DOOR_SCENE) as PackedScene).instantiate() as Node2D
 	door.name = "Door"
 	door.position = Vector2(0, 2)
@@ -222,7 +227,7 @@ func _build_cabin() -> void:
 func _build_interior() -> void:
 	var root := Node2D.new()
 	root.name = "CabinInterior"
-	root.set_script(load(REGION_BASE_SCRIPT))
+	root.set_script(load(CABIN_INTERIOR_SCRIPT))
 	root.set("region_id", CabinLayout.CABIN_REGION)
 	root.set_meta(&"furniture_area", CabinLayout.FURNITURE_AREA)
 	var ground := TileMapLayer.new()

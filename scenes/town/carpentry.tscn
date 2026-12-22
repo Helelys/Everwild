@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/town/carpentry.png" id="1_we57x"]
+[ext_resource type="PackedScene" path="res://scenes/world/door.tscn" id="2_jgn5h"]
+[ext_resource type="Script" path="res://scripts/world/region_exit.gd" id="3_f8wyg"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_eudfw"]
+size = Vector2(80, 36)
+
+[node name="Carpentry" type="StaticBody2D" unique_id=1553429887]
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=644701737]
+texture = ExtResource("1_we57x")
+offset = Vector2(0, -46)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1111994214]
+position = Vector2(0, -18)
+shape = SubResource("RectangleShape2D_eudfw")
+
+[node name="Door" type="StaticBody2D" parent="." unique_id=1559313309 groups=["region_exits"] instance=ExtResource("2_jgn5h")]
+position = Vector2(0, 2)
+collision_layer = 0
+collision_mask = 0
+script = ExtResource("3_f8wyg")
+target_region = &"carpentry"
+target_spawn = &"from_town"
+
+[node name="SignLabel" type="Label" parent="." unique_id=343653891]
+offset_left = -32.0
+offset_top = -51.5
+offset_right = 32.0
+offset_bottom = -25.5
+theme_override_font_sizes/font_size = 6
+theme_override_colors/font_color = Color(0.2901961, 0.18431373, 0.10980392, 1)
+text = "MARCENARIA"
+horizontal_alignment = 1
+vertical_alignment = 1

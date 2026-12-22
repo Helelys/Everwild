@@ -84,7 +84,7 @@ const PLOT_GROUP: StringName = &"plots"
 ## Ponto da cabana ao lado da cama (acordar e partida nova).
 const BED_SPAWN: StringName = &"bed"
 ## Regioes cobertas (luz de dentro de casa, sem o escuro da noite).
-const INDOOR_REGIONS: Array[StringName] = [&"cabin", &"shop", &"smithy", &"hospital", &"furniture_shop", &"house_a", &"house_b", &"house_c"]
+const INDOOR_REGIONS: Array[StringName] = [&"cabin", &"shop", &"smithy", &"hospital", &"furniture_shop", &"house_a", &"house_b", &"house_c", &"carpentry"]
 ## Intervalo minimo (s) entre avisos de "parceiro sem forcas" no capim.
 const FAINTED_NOTICE_COOLDOWN: float = 6.0
 ## Primeira missao (2026-12-20): a partida comeca sem Lumon; a Professora
@@ -135,6 +135,8 @@ var _gathering: GatheringConfig = GATHERING_CONFIG
 var _furniture: FurniturePlacer
 ## Baus, bancada e sementes: da mochila para o chao e de volta.
 var _placer: PlaceablePlacer
+## Mira do totem com o mouse (2026-12-21).
+var _totem_aim: TotemAim
 ## Casas que a enxada vai arar (verde) ou que nao aceitam (vermelho).
 var _hoe_grid: PlacementGrid
 ## Sentar nas cadeiras e bancos (tecla E).
@@ -156,6 +158,7 @@ func _ready() -> void:
 	_economy.bind_inventory(_inventory)
 	_ui.bind(_inventory, _economy, GameState.get_soul_inventory())
 	_ui.get_smith_panel().bind(_inventory, _economy, _upgrades)
+	_ui.get_house_panel().bind(_economy)
 	_upgrades.upgraded.connect(_on_tool_upgraded)
 	_can_water = _gathering.watering_can_capacity
 	var hotbar := get_hotbar()
@@ -172,6 +175,12 @@ func _ready() -> void:
 	add_child(_placer)
 	_placer.bind(_inventory, _regions, hotbar, GATHERING_CONFIG, _can_use_furniture, _ui.show_notice)
 	_placer.placed.connect(func(_node: Node2D) -> void: _connect_region(_regions.get_current_instance()))
+	_totem_aim = TotemAim.new()
+	_totem_aim.name = "TotemAim"
+	_totem_aim.blocker = _totem_blocker_here
+	_totem_aim.place = place_totem_at
+	_totem_aim.notify = _ui.show_notice
+	add_child(_totem_aim)
 	_seating = Seating.new()
 	_seating.name = "Seating"
 	add_child(_seating)
@@ -937,6 +946,8 @@ func _leave_seat() -> void:
 
 func _on_region_changed(_region_id: StringName, _spawn_id: StringName) -> void:
 	_leave_seat()
+	if _totem_aim != null:
+		_totem_aim.cancel()
 	_connect_region(_regions.get_current_instance())
 	_play_region_music()
 	_refresh_time_of_day()
@@ -1143,6 +1154,12 @@ func _on_dialog_finished() -> void:
 			smith.connect(&"closed", _on_service_closed)
 		_ui.open_smith_panel(npc.service_title)
 		return
+	if npc != null and is_instance_valid(npc) and npc.service == Npc.SERVICE_CARPENTER:
+		var house: Control = _ui.get_house_panel()
+		if not house.is_connected(&"closed", _on_service_closed):
+			house.connect(&"closed", _on_service_closed)
+		_ui.open_house_panel(npc.service_title)
+		return
 	if npc != null and is_instance_valid(npc) and npc.has_service():
 		var panel: Control = _ui.get_shop_panel()
 		if not panel.is_connected(&"closed", _on_service_closed):
@@ -1190,10 +1207,31 @@ func _on_item_use_requested(item_id: StringName) -> void:
 		_ui.show_notice("Clique para colocar (ou F, a frente).")
 		return
 	if item_id == ItemData.FARM_TOTEM:
-		var result := place_totem()
-		_ui.show_notice(String(result.get("message", "")))
-		if result.get("performed", false):
-			_ui.close_panels()
+		# Escolher o lugar com o mouse (2026-12-21): a area 3x3 segue o mouse.
+		if _farm_field() == null:
+			_ui.show_notice("O totem so' pode ser fincado na fazenda.")
+			return
+		_ui.close_panels()
+		_totem_aim.start()
+		_ui.show_notice("Clique onde quer fincar o totem (botao direito cancela).")
+
+
+## Mira do totem com o mouse (null antes do _ready).
+func get_totem_aim() -> TotemAim:
+	return _totem_aim
+
+
+## Campo da fazenda da regiao atual (null fora da fazenda).
+func _farm_field() -> Node2D:
+	var region := _regions.get_current_instance()
+	return region.find_child(FARM_FIELD_NODE, true, false) as Node2D if region != null else null
+
+
+func _totem_blocker_here(center: Vector2i) -> String:
+	var field := _farm_field()
+	if field == null:
+		return "O totem so' pode ser fincado na fazenda."
+	return _totem_area_blocker(_regions.get_current_instance(), field, center)
 
 
 ## Celula onde o totem seria fincado (TOTEM_DISTANCE a frente do jogador).
@@ -1214,7 +1252,17 @@ func place_totem() -> Dictionary:
 	var field := region.find_child(FARM_FIELD_NODE, true, false) as Node2D if region != null else null
 	if field == null:
 		return {"performed": false, "message": "O totem so' pode ser fincado na fazenda."}
-	var center := get_totem_target_cell()
+	return place_totem_at(get_totem_target_cell())
+
+
+## Finca o totem com o meio da area 3x3 em `center` (a mira do mouse usa).
+func place_totem_at(center: Vector2i) -> Dictionary:
+	if not _inventory.has_item(ItemData.FARM_TOTEM):
+		return {"performed": false, "message": "Voce nao tem um totem."}
+	var region := _regions.get_current_instance()
+	var field := _farm_field()
+	if field == null:
+		return {"performed": false, "message": "O totem so' pode ser fincado na fazenda."}
 	var reason := _totem_area_blocker(region, field, center)
 	if not reason.is_empty():
 		return {"performed": false, "message": reason}
@@ -1252,7 +1300,7 @@ func _totem_area_blocker(region: Node2D, field: Node2D, center: Vector2i) -> Str
 			if player is CollisionObject2D:
 				query.exclude = [(player as CollisionObject2D).get_rid()]
 			if not space.intersect_shape(query, 1).is_empty():
-				return "Precisa de um espaco livre de 3x3 a frente."
+				return "Precisa de um espaco livre de 3x3."
 	return ""
 
 

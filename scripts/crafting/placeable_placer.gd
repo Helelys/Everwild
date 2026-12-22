@@ -205,7 +205,7 @@ func get_blocker(region: Node2D, id: StringName, base: Vector2) -> String:
 func is_cell_free(region: Node2D, cell: Vector2i, walkable: bool = false) -> bool:
 	var area := PlacementGrid.cell_rect(cell)
 	var player := _player()
-	if not _bounds(region).encloses(area):
+	if not _in_bounds(region, area):
 		return false
 	if player != null and not walkable and Rect2(player.global_position + FurniturePlacer.PLAYER_BODY.position,
 			FurniturePlacer.PLAYER_BODY.size).intersects(area):
@@ -235,6 +235,13 @@ func _cells_for(id: StringName, base: Vector2) -> Array[Vector2i]:
 
 
 ## Piso onde da' para colocar: o da casa ou o mapa menos a borda.
+## True se o retangulo cabe no piso (na casa, em qualquer comodo construido).
+func _in_bounds(region: Node2D, area: Rect2) -> bool:
+	if region.has_meta(FurniturePlacer.AREA_META):
+		return FurniturePlacer.in_home(region, area)
+	return _bounds(region).encloses(area)
+
+
 func _bounds(region: Node2D) -> Rect2:
 	return region.get_meta(FurniturePlacer.AREA_META) if region.has_meta(FurniturePlacer.AREA_META) \
 		else (region as RegionBase).get_map_rect().grow(-TILE)
@@ -250,7 +257,12 @@ func _reaches(region: Node2D, point: Vector2) -> bool:
 func _grid_cells(region: Node2D) -> Array[Vector2i]:
 	var bounds := _bounds(region)
 	var player := _player()
-	if region.has_meta(FurniturePlacer.AREA_META) or player == null:
+	if region.has_meta(FurniturePlacer.AREA_META):
+		var cells: Array[Vector2i] = []
+		for room in FurniturePlacer.home_areas(region):
+			cells.append_array(PlacementGrid.cells_in(Rect2i(room.position / TILE, room.size / TILE)))
+		return cells
+	if player == null:
 		return PlacementGrid.cells_in(Rect2i(bounds.position / TILE, bounds.size / TILE))
 	var near: Array[Vector2i] = []
 	var box := Rect2(player.global_position, Vector2.ZERO).grow(REACH)

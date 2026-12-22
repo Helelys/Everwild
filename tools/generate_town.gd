@@ -77,6 +77,9 @@ const BUILDINGS: Array = [
 	# Loja de moveis (2026-12-21).
 	{"id": "FurnitureShop", "art": "furniture_shop", "base": Vector2(740, 232), "door_x": FurnitureShopArt.DOOR_X,
 		"region": &"furniture_shop", "sign": ["MOVEIS", Rect2(0, -40, 40, 9)]},
+	# Marcenaria (2026-12-21): a Dalva reforma a casa do jogador.
+	{"id": "Carpentry", "art": "carpentry", "base": Vector2(600, 576), "door_x": 0, "region": &"carpentry",
+		"sign": ["MARCENARIA", Rect2(-27, -43, 54, 9)]},
 	{"id": "HouseA", "art": "house_a", "base": Vector2(144, 200), "door_x": 0, "region": &"house_a"},
 	{"id": "HouseB", "art": "house_b", "base": Vector2(240, 576), "door_x": 0, "region": &"house_b"},
 	# A antiga casa do Seu Bento virou o centro de pesquisa (2026-12-20); a
@@ -130,6 +133,7 @@ const SPOTS := {
 	&"smithy_front": [Vector2(924, 316), Vector2.DOWN], &"smithy_front_2": [Vector2(864, 316), Vector2.UP],
 	&"furniture_front": [Vector2(780, 252), Vector2.DOWN], &"furniture_front_2": [Vector2(724, 252), Vector2.UP],
 	&"hospital_front": [Vector2(552, 250), Vector2.DOWN],
+	&"carpentry_front": [Vector2(644, 594), Vector2.LEFT], &"carpentry_front_2": [Vector2(560, 594), Vector2.RIGHT],
 	&"lab_front": [Vector2(816, 548), Vector2.LEFT], &"lab_front_2": [Vector2(752, 548), Vector2.RIGHT],
 	&"gate": [Vector2(120, 332), Vector2.LEFT], &"gate_2": [Vector2(120, 380), Vector2.UP],
 	&"garden_west": [Vector2(144, 504), Vector2.LEFT], &"garden_east": [Vector2(848, 504), Vector2.RIGHT],
@@ -148,10 +152,10 @@ const TREES: Array = [
 	["Tree", Vector2(56, 276)], ["Tree", Vector2(972, 300)], ["Tree", Vector2(808, 268)], ["Tree", Vector2(200, 420)],
 	["TreeBig", Vector2(296, 452)], ["Tree", Vector2(56, 420)], ["Tree", Vector2(712, 420)], ["Tree", Vector2(968, 420)],
 	["Tree", Vector2(56, 640)], ["TreeBig", Vector2(152, 672)], ["Tree", Vector2(312, 676)], ["Tree", Vector2(680, 660)],
-	["Tree", Vector2(608, 520)], ["TreeBig", Vector2(864, 668)], ["Tree", Vector2(960, 600)], ["Tree", Vector2(408, 496)],
+	["TreeBig", Vector2(864, 668)], ["Tree", Vector2(960, 600)], ["Tree", Vector2(408, 496)],
 	["Bush", Vector2(208, 256)], ["Bush", Vector2(348, 252)], ["Bush", Vector2(448, 226)], ["Bush", Vector2(580, 226)],
 	["Bush", Vector2(676, 244)], ["Bush", Vector2(944, 312)], ["Bush", Vector2(60, 512)], ["Bush", Vector2(176, 512)],
-	["Bush", Vector2(824, 470)], ["Bush", Vector2(936, 512)], ["Bush", Vector2(544, 560)], ["Bush", Vector2(456, 640)],
+	["Bush", Vector2(824, 470)], ["Bush", Vector2(936, 512)], ["Bush", Vector2(456, 640)],
 	["Bush", Vector2(568, 640)], ["Bush", Vector2(712, 536)],
 ]
 
@@ -173,11 +177,17 @@ const NPCS: Array = [
 		"lines": ["Ola! Aqui no hospital cuidamos do seu Lumon.",
 			"A cura e' gratis. As pocoes ficam a venda para as suas viagens."]},
 	# Loja de moveis (2026-12-21): vende o catalogo inteiro (FurnitureCatalog).
-	{"id": &"lena", "name": "Marceneira Lena", "region": &"furniture_shop", "pos": Vector2(170, 82), "range": 46.0,
+	{"id": &"lena", "name": "Moveleira Lena", "region": &"furniture_shop", "pos": Vector2(170, 82), "range": 46.0,
 		"service": &"shop", "title": "Moveis da Lena", "stock": "furniture",
 		"lines": ["Oi! Eu sou a Lena. Cada cama e cadeira daqui sai da minha oficina.",
 			"Em casa, clique no movel para guardar na mochila e clique de novo para colocar.",
 			"E o botao direito do mouse gira o movel. Fique a vontade!"]},
+	# Marceneira (2026-12-21): reforma e aumenta a casa (servico "carpenter").
+	{"id": &"dalva", "name": "Marceneira Dalva", "region": &"carpentry", "pos": Vector2(176, 82), "range": 46.0,
+		"service": &"carpenter", "title": "Marcenaria da Dalva", "stock": [],
+		"lines": ["Ola! Eu sou a Dalva, a marceneira da vila.",
+			"Sua cabana e' charmosa, mas cabe pouca coisa nela, nao e'?",
+			"Eu aumento a sua casa: comodos novos por dentro e uma fachada caprichada por fora."]},
 	{"id": &"rosa", "name": "Dona Rosa", "region": &"house_a", "pos": Vector2(216, 112),
 		"lines": ["Bom dia! Eu cuido das flores da praca.",
 			"Dizem que de noite aparecem Lumons diferentes na floresta..."]},
@@ -221,6 +231,7 @@ const ROOM_PROPS := {
 	"lab_counter": Vector2(72, 12), "lab_bookcase": Vector2(56, 10), "lab_incubator": Vector2(32, 12),
 	"lab_terrarium": Vector2(44, 12), "lab_nests": Vector2(62, 10), "lab_telescope": Vector2(24, 8),
 	"lab_samples": Vector2(36, 10), "furniture_counter": Vector2(72, 12),
+	"workbench": Vector2(56, 12), "lumber_rack": Vector2(40, 10),
 }
 ## Paredes do hospital e do Centro de Pesquisa (mesma planta).
 const CIVIC_WALLS: Array = [Rect2(16, 16, 320, 48), Rect2(8, 16, 16, 176), Rect2(328, 16, 16, 176),
@@ -270,6 +281,14 @@ const PAINTED_ROOMS := {
 			[&"bench_red", Vector2(60, 162), 0], [&"chair_carved", Vector2(108, 162), 0],
 			[&"throne", Vector2(266, 142), 0], [&"armchair_green", Vector2(230, 140), 0], [&"armchair_cream", Vector2(304, 138), 0],
 			[&"bench_blue", Vector2(296, 162), 0], [&"stool_wood", Vector2(240, 162), 0]],
+	},
+	&"carpentry": {
+		"art": "carpentry_room", "size": Vector2i(22, 12), "exit": Vector2(176, 182), "spawn": Vector2(176, 156),
+		"walls": CIVIC_WALLS,
+		"props": [["lumber_rack", Vector2(50, 80)], ["lumber_rack", Vector2(302, 80)],
+			["furniture_counter", Vector2(176, 106)], ["workbench", Vector2(70, 120)], ["workbench", Vector2(282, 120)],
+			["barrels", Vector2(240, 166)], ["crate_flowers", Vector2(46, 166)],
+			["plant", Vector2(150, 166)], ["plant", Vector2(202, 166)]],
 	},
 	&"house_c": {
 		"art": "lab_room", "size": Vector2i(22, 12), "exit": Vector2(176, 182), "spawn": Vector2(176, 156),

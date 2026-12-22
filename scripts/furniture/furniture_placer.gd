@@ -223,6 +223,31 @@ func get_grid() -> PlacementGrid:
 	return _grid if is_instance_valid(_grid) else null
 
 
+## Pisos da casa (2026-12-21): o principal (metadata) e os comodos da reforma.
+static func home_areas(region: Node) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	if region == null or not region.has_meta(AREA_META):
+		return out
+	out.append(region.get_meta(AREA_META) as Rect2)
+	if region.has_method(&"get_extra_areas"):
+		for rect: Rect2 in region.call(&"get_extra_areas"):
+			out.append(rect)
+	return out
+
+
+## True se o retangulo cabe num dos pisos da casa e fora da frente dos
+## corredores entre os comodos.
+static func in_home(region: Node, rect: Rect2) -> bool:
+	if region != null and region.has_method(&"get_blocked_rects"):
+		for blocked: Rect2 in region.call(&"get_blocked_rects"):
+			if blocked.intersects(rect):
+				return false
+	for area in home_areas(region):
+		if area.encloses(rect):
+			return true
+	return false
+
+
 func has_area(region: Node2D) -> bool:
 	return region != null and region.has_meta(AREA_META)
 
@@ -252,7 +277,7 @@ func get_blocker(region: Node2D, id: StringName, facing: int, base: Vector2, ign
 ## True se nada ocupa a casa: piso da casa, moveis, porta e jogador.
 func is_cell_free(region: Node2D, cell: Vector2i, ignore: Node2D = null) -> bool:
 	var area := PlacementGrid.cell_rect(cell)
-	if not (region.get_meta(AREA_META) as Rect2).encloses(area):
+	if not in_home(region, area):
 		return false
 	for solid in _solid_rects(region, ignore):
 		if solid.intersects(area):
@@ -290,10 +315,10 @@ func get_wake_position(region: RegionBase) -> Vector2:
 			Vector2(area.get_center().x, area.end.y + 10), Vector2(area.get_center().x, area.position.y - 3)])
 	var target := usual if bed == null else bed.get_footprint().get_center()
 	var free: Array[Vector2] = []
-	var room := region.get_meta(AREA_META) as Rect2
-	for y in range(int(room.position.y) + 8, int(room.end.y), 8):
-		for x in range(int(room.position.x) + 8, int(room.end.x), 8):
-			free.append(Vector2(x, y))
+	for room in home_areas(region):
+		for y in range(int(room.position.y) + 8, int(room.end.y), 8):
+			for x in range(int(room.position.x) + 8, int(room.end.x), 8):
+				free.append(Vector2(x, y))
 	free.sort_custom(func(a: Vector2, b: Vector2) -> bool:
 		return a.distance_squared_to(target) < b.distance_squared_to(target))
 	for spot: Vector2 in spots + free:
@@ -350,7 +375,7 @@ func _solid_rects(region: Node2D, ignore: Node2D) -> Array[Rect2]:
 
 func _player_fits(region: Node2D, spot: Vector2) -> bool:
 	var body := Rect2(spot + PLAYER_BODY.position, PLAYER_BODY.size)
-	if not (region.get_meta(AREA_META) as Rect2).encloses(body):
+	if not in_home(region, body):
 		return false
 	for solid in _solid_rects(region, null):
 		if solid.intersects(body):
@@ -392,5 +417,7 @@ func _refresh_ghost() -> void:
 	if not is_instance_valid(_grid):
 		_grid = PlacementGrid.new()
 		_grid.name = "FurnitureGrid"
-	var room := region.get_meta(AREA_META) as Rect2
-	_grid.show_in(region, PlacementGrid.cells_in(Rect2i(room.position / PlacementGrid.CELL, room.size / PlacementGrid.CELL)), marks)
+	var cells: Array[Vector2i] = []
+	for room in home_areas(region):
+		cells.append_array(PlacementGrid.cells_in(Rect2i(room.position / PlacementGrid.CELL, room.size / PlacementGrid.CELL)))
+	_grid.show_in(region, cells, marks)

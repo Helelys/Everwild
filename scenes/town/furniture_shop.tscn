@@ -7,14 +7,14 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_nwiq3"]
 size = Vector2(80, 36)
 
-[node name="FurnitureShop" type="StaticBody2D" unique_id=717018795]
+[node name="FurnitureShop" type="StaticBody2D" unique_id=880207155]
 collision_mask = 0
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=1014958880]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1192672425]
 texture = ExtResource("1_8rfn6")
 offset = Vector2(0, -45)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2104934804]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1562655439]
 position = Vector2(0, -18)
 shape = SubResource("RectangleShape2D_nwiq3")
 
@@ -26,7 +26,7 @@ script = ExtResource("3_py13f")
 target_region = &"furniture_shop"
 target_spawn = &"from_town"
 
-[node name="SignLabel" type="Label" parent="." unique_id=982056268]
+[node name="SignLabel" type="Label" parent="." unique_id=1301147825]
 offset_left = -12.0
 offset_top = -48.5
 offset_right = 52.0

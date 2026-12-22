@@ -58,6 +58,10 @@ const NPCS := {
 	&"lena": {"hair": Palette.CARROT_ORANGE, "hair_dark": Palette.CARROT_DARK,
 		"shirt": Palette.LEAF_LIGHT, "shirt_dark": Palette.LEAF_MID,
 		"overall": Palette.SHOP_WOOD_MID, "overall_dark": Palette.SHOP_WOOD_DARK, "overall_light": Palette.SHOP_WOOD_LIGHT},
+	# Marceneira da reforma da casa (2026-12-21): avental verde-musgo.
+	&"dalva": {"hair": Palette.SHOP_WINE, "hair_dark": Palette.SHOP_WINE_DARK,
+		"shirt": Palette.BLUEBELL_LIGHT, "shirt_dark": Palette.BLUEBELL_MID,
+		"overall": Palette.LEAF_MID, "overall_dark": Palette.LEAF_DARK, "overall_light": Palette.LEAF_LIGHT},
 	&"lia": {"hair": Palette.C_BAND, "hair_dark": Palette.SOIL_EDGE,
 		"shirt": Palette.PETAL_WHITE, "shirt_dark": Palette.MUSHROOM_STEM_SHADE,
 		"overall": Palette.CARROT_ORANGE, "overall_dark": Palette.CARROT_DARK, "overall_light": Palette.CARROT_LIGHT,

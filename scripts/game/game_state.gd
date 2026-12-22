@@ -31,6 +31,9 @@ static var _monster_moves: Array[StringName] = []
 ## visitado (define as paradas do elevador).
 static var _cave_floor: int = 1
 static var _cave_best_floor: int = 0
+## Nivel da casa do jogador (2026-12-21): 0 = cabana; as reformas da
+## marceneira sobem (HouseUpgrades).
+static var _house_level: int = 0
 
 
 ## Registra o monstro escolhido pelo jogador (chamado pela selecao inicial).
@@ -120,6 +123,18 @@ static func reset_progress() -> void:
 	_player_xp = 0
 	_cave_floor = 1
 	_cave_best_floor = 0
+	_house_level = 0
+
+
+# --------------------------------------------------------------- casa
+
+## Nivel da casa (0 = cabana do comeco).
+static func get_house_level() -> int:
+	return _house_level
+
+
+static func set_house_level(value: int) -> void:
+	_house_level = maxi(0, value)
 
 
 # --------------------------------------------------------------- caverna

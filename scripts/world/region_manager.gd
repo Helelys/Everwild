@@ -239,8 +239,11 @@ func _set_collisions_active(instance: Node, active: bool) -> void:
 	if not _collision_backups.has(instance):
 		return
 	for entry: Dictionary in _collision_backups[instance]:
+		# A regiao pode ter trocado objetos enquanto estava fora (reforma da casa).
+		if not is_instance_valid(entry["node"]):
+			continue
 		var object := entry["node"] as CollisionObject2D
-		if is_instance_valid(object):
+		if object != null:
 			object.collision_layer = int(entry["layer"])
 			object.collision_mask = int(entry["mask"])
 	_collision_backups.erase(instance)

@@ -25,6 +25,7 @@ const ChestPanelScript := preload("res://scripts/ui/chest_panel.gd")
 const TotemPanelScript := preload("res://scripts/ui/totem_panel.gd")
 const DialogBoxScript := preload("res://scripts/ui/dialog_box.gd")
 const SmithPanelScript := preload("res://scripts/ui/smith_panel.gd")
+const HousePanelScript := preload("res://scripts/ui/house_upgrade_panel.gd")
 const ElevatorPanelScript := preload("res://scripts/ui/elevator_panel.gd")
 const ShopPanelScript := preload("res://scripts/ui/shop_panel.gd")
 const AchievementsPanelScript := preload("res://scripts/ui/achievements_panel.gd")
@@ -56,6 +57,8 @@ var _totem_panel: Control
 var _dialog_box: Control
 var _shop_panel: Control
 var _smith_panel: Control
+## Reforma da casa (marceneira Dalva, 2026-12-21).
+var _house_panel: Control
 var _elevator_panel: Control
 ## Aba de conquistas da mochila (por codigo).
 var _achievements_panel: Control
@@ -92,6 +95,9 @@ func _ready() -> void:
 	_smith_panel = SmithPanelScript.new()
 	_smith_panel.name = "SmithPanel"
 	add_child(_smith_panel)
+	_house_panel = HousePanelScript.new()
+	_house_panel.name = "HouseUpgradePanel"
+	add_child(_house_panel)
 	_elevator_panel = ElevatorPanelScript.new()
 	_elevator_panel.name = "ElevatorPanel"
 	add_child(_elevator_panel)
@@ -313,6 +319,16 @@ func get_smith_panel() -> Control:
 	return _smith_panel
 
 
+## Reforma da casa (depois da conversa com a marceneira).
+func open_house_panel(title: String) -> void:
+	close_panels()
+	_house_panel.open(title)
+
+
+func get_house_panel() -> Control:
+	return _house_panel
+
+
 ## Elevador da caverna (paradas 1, 5, 10, ...).
 func open_elevator_panel(stops: Array[int]) -> void:
 	close_panels()
@@ -395,7 +411,7 @@ func get_monster_selection() -> Control:
 ## True quando algum painel sobreposto (inventario/venda/almas) esta aberto.
 func is_panel_open() -> bool:
 	return is_inventory_open() or is_sell_panel_open() or is_soul_panel_open() or is_chest_panel_open() \
-		or is_totem_panel_open() or is_dialog_open() or is_shop_panel_open() or _smith_panel.is_open() or is_achievements_panel_open() \
+		or is_totem_panel_open() or is_dialog_open() or is_shop_panel_open() or _smith_panel.is_open() or _house_panel.is_open() or is_achievements_panel_open() \
 		or is_craft_panel_open() or is_system_panel_open() or is_elevator_panel_open()
 
 
@@ -530,6 +546,8 @@ func close_panels() -> void:
 		_shop_panel.close()
 	if _smith_panel != null:
 		_smith_panel.close()
+	if _house_panel != null:
+		_house_panel.close()
 	if _elevator_panel != null:
 		_elevator_panel.close()
 
@@ -580,6 +598,13 @@ func _input(event: InputEvent) -> void:
 	if _elevator_panel.is_open():
 		if event.is_action_pressed(CANCEL_ACTION) or event.is_action_pressed(INTERACT_ACTION):
 			_elevator_panel.close()
+			get_viewport().set_input_as_handled()
+		elif event.is_action_pressed(TOGGLE_INVENTORY_ACTION) or event.is_action_pressed(TOGGLE_SOULS_ACTION):
+			get_viewport().set_input_as_handled()
+		return
+	if _house_panel.is_open():
+		if event.is_action_pressed(CANCEL_ACTION) or event.is_action_pressed(INTERACT_ACTION):
+			_house_panel.close()
 			get_viewport().set_input_as_handled()
 		elif event.is_action_pressed(TOGGLE_INVENTORY_ACTION) or event.is_action_pressed(TOGGLE_SOULS_ACTION):
 			get_viewport().set_input_as_handled()

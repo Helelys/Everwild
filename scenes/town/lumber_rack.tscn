@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/town/lumber_rack.png" id="1_1yj6x"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_8qft8"]
+size = Vector2(40, 10)
+
+[node name="LumberRack" type="StaticBody2D" unique_id=1982394894]
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1531001071]
+texture = ExtResource("1_1yj6x")
+offset = Vector2(0, -24)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=70240845]
+position = Vector2(0, -5)
+shape = SubResource("RectangleShape2D_8qft8")

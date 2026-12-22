@@ -25,6 +25,8 @@ const SERVICE_RESEARCH: StringName = &"research"
 
 ## Ferreiro (2026-12-21): melhora as ferramentas.
 const SERVICE_SMITH: StringName = &"smith"
+## Marceneira (2026-12-21): abre o painel da reforma da casa.
+const SERVICE_CARPENTER: StringName = &"carpenter"
 
 ## Nome mostrado na caixa de dialogo.
 @export var npc_name: String = "Morador"

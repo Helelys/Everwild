@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="HouseUpgradeConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/home/house_upgrade_config.gd" id="1_house"]
+
+[resource]
+script = ExtResource("1_house")
+level_names = PackedStringArray("Cabana", "Casa", "Casarao")
+descriptions = PackedStringArray("", "Um quarto novo a leste da sala e a fachada nova: varanda, floreiras e telhado vermelho.", "Uma cozinha a oeste da sala e um casarao de dois andares com sacada.")
+costs = PackedInt32Array(0, 0, 5000)
