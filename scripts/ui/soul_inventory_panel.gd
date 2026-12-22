@@ -263,12 +263,7 @@ func _build() -> void:
 	_partner_slot.tooltip_text = "Seu Lumon parceiro"
 	_partner_slot.gui_input.connect(_on_partner_input)
 	_frame.add_child(_partner_slot)
-	var partner_sprite := TextureRect.new()
-	partner_sprite.name = "Sprite"
-	partner_sprite.position = Vector2(2, 2)
-	partner_sprite.size = Vector2(32, 32)
-	partner_sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_partner_slot.add_child(partner_sprite)
+	_partner_slot.add_child(_make_icon())
 	var divider := ColorRect.new()
 	divider.name = "PartnerDivider"
 	divider.color = Palette.HUD_PAPER_SHADE
@@ -319,6 +314,11 @@ func _build() -> void:
 	_description.position = Vector2(INFO_X, DIVIDER_Y + 58)
 	_description.size = Vector2(FRAME_SIZE.x - INFO_X - 12, 36)
 	_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# No maximo 3 linhas: descricoes longas terminam em "..." em vez de cobrir
+	# a faixa do parceiro.
+	_description.max_lines_visible = 3
+	_description.text_overrun_behavior = TextServer.OVERRUN_TRIM_WORD_ELLIPSIS
+	_description.tooltip_text = ""
 	_frame.add_child(_description)
 	_sheet_button = Button.new()
 	_sheet_button.name = "SheetButton"
@@ -395,7 +395,7 @@ func _rebuild() -> void:
 	if partner == null:
 		_partner_selected = false
 	_partner_slot.set("highlighted", _partner_selected)
-	(_partner_slot.get_node("Sprite") as TextureRect).texture = partner.sprite if partner != null else null
+	(_partner_slot.get_node("Sprite") as TextureRect).texture = MonsterSelectionScript.portrait_for(partner)
 	if _partner_selected:
 		_show_partner_card(partner)
 	else:
@@ -404,19 +404,16 @@ func _rebuild() -> void:
 
 func _create_slot(index: int, soul: SoulData) -> Control:
 	var slot := BackpackUi.make_slot("Slot_%d" % (index + 1), SLOT_SIZE)
-	slot.set("highlighted", soul != null and index == _selected)
+	slot.set("highlighted", soul != null and index == _selected and not _partner_selected)
 	var name_label := Label.new()
 	name_label.name = "NameLabel"
 	name_label.visible = false
 	name_label.text = soul.display_name if soul != null else ""
 	slot.add_child(name_label)
 	if soul != null:
-		var sprite := TextureRect.new()
-		sprite.name = "Sprite"
-		sprite.texture = soul.sprite
-		sprite.position = Vector2(2, 2)
-		sprite.size = Vector2(32, 32)
-		sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var sprite := _make_icon()
+		var monster: MonsterData = MonsterCatalog.get_monster(soul.monster_id)
+		sprite.texture = MonsterSelectionScript.portrait_for(monster) if monster != null else soul.sprite
 		slot.add_child(sprite)
 		slot.tooltip_text = "%s (%s)" % [soul.display_name, soul.get_element_name()]
 		slot.gui_input.connect(_on_slot_input.bind(index))
@@ -451,9 +448,30 @@ func _show_partner_card(monster: MonsterData) -> void:
 	_place_portrait(MonsterSelectionScript.portrait_for(monster))
 
 
+## Icone do espaco: o retrato da arte nova reduzido para caber em 32x32
+## (filtro suave na reducao, para o desenho nao virar pontos soltos).
+func _make_icon() -> TextureRect:
+	var sprite := TextureRect.new()
+	sprite.name = "Sprite"
+	sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	sprite.position = Vector2(2, 2)
+	sprite.size = Vector2(32, 32)
+	sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return sprite
+
+
+## Retrato no tamanho real; os maiores que a janela (Veydrak, Draknid) sao
+## reduzidos para caber.
 func _place_portrait(texture: Texture2D) -> void:
 	_portrait.texture = texture
 	var tex_size: Vector2 = texture.get_size() if texture != null else Vector2.ZERO
+	var room := PORTRAIT_BOX - Vector2(6, 8)
+	if tex_size.x > room.x or tex_size.y > room.y:
+		tex_size = (tex_size * minf(room.x / tex_size.x, room.y / tex_size.y)).floor()
+	_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_portrait.stretch_mode = TextureRect.STRETCH_SCALE
 	_portrait.size = tex_size
 	_portrait.position = Vector2(floor((PORTRAIT_BOX.x - tex_size.x) / 2.0),
 		PORTRAIT_BOX.y - 5 - tex_size.y)
@@ -478,10 +496,6 @@ func _show_card(soul: SoulData) -> void:
 			monster.base_hp, monster.base_attack, monster.base_sp_attack,
 			monster.base_speed, monster.base_defense, monster.base_sp_defense]
 		_description.text = monster.description
-	var texture: Texture2D = MonsterSelectionScript.portrait_for(monster) if monster != null else soul.sprite
-	_portrait.texture = texture
-	# Retrato 1:1 (sem esticar), com os pes na faixa de grama da janela.
-	var tex_size: Vector2 = texture.get_size() if texture != null else Vector2.ZERO
-	_portrait.size = tex_size
-	_portrait.position = Vector2(floor((PORTRAIT_BOX.x - tex_size.x) / 2.0),
-		PORTRAIT_BOX.y - 5 - tex_size.y)
+		_description.tooltip_text = monster.description
+	# Retrato com os pes na faixa de grama da janela.
+	_place_portrait(MonsterSelectionScript.portrait_for(monster) if monster != null else soul.sprite)

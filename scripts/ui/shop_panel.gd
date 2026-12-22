@@ -286,7 +286,10 @@ func _build_heal_strip() -> void:
 	_heal_strip.add_child(slot)
 	_partner_sprite = TextureRect.new()
 	_partner_sprite.name = "Sprite"
-	_partner_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	# Retrato da arte nova reduzido para o espaco 32x32 (filtro suave na reducao).
+	_partner_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_partner_sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_partner_sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_partner_sprite.position = Vector2(2, 2)
 	_partner_sprite.size = Vector2(32, 32)
 	_partner_sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -390,7 +393,7 @@ func _refresh() -> void:
 				bulk.disabled = not can_buy
 	if _heal_strip != null:
 		var monster := GameState.get_selected_monster()
-		_partner_sprite.texture = monster.sprite if monster != null else null
+		_partner_sprite.texture = MonsterSelectionScript.portrait_for(monster)
 		_partner_name.text = monster.display_name if monster != null else "Sem parceiro"
 		_partner_hp.text = PartnerCare.hp_text()
 		_heal_button.disabled = monster == null or GameState.is_monster_hp_full()

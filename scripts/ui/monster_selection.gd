@@ -349,9 +349,13 @@ func _on_no_pressed() -> void:
 	cancel_confirmation()
 
 
-## Imagem do cartao: o retrato de PORTRAITS quando existe, senao o icone do catalogo.
+## Imagem do cartao: o retrato de PORTRAITS, senao o retrato da arte nova
+## (res://art/<id>/<id>_portrait.png, que todos os Lumons tem desde
+## 2026-12-21), senao o icone do catalogo.
 static func portrait_for(monster: MonsterData) -> Texture2D:
-	var path: String = PORTRAITS.get(monster.id, "")
-	if path != "" and ResourceLoader.exists(path, "Texture2D"):
+	if monster == null:
+		return null
+	var path: String = PORTRAITS.get(monster.id, "res://art/%s/%s_portrait.png" % [monster.id, monster.id])
+	if ResourceLoader.exists(path, "Texture2D"):
 		return load(path) as Texture2D
 	return monster.sprite

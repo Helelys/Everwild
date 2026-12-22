@@ -15,6 +15,7 @@ const ItemData := preload("res://scripts/inventory/item_data.gd")
 const Palette := preload("res://scripts/art/palette.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const BackpackUi := preload("res://scripts/ui/backpack_ui.gd")
+const MonsterSelectionScript := preload("res://scripts/ui/monster_selection.gd")
 
 const FRAME_SIZE := Vector2(272, 176)
 const DIVIDER_Y := 78
@@ -206,8 +207,10 @@ func _build() -> void:
 	_frame.add_child(slot)
 	_soul_sprite = TextureRect.new()
 	_soul_sprite.name = "Sprite"
-	_soul_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_soul_sprite.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	# Retrato da arte nova reduzido para o espaco (filtro suave na reducao).
+	_soul_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_soul_sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_soul_sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_soul_sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_soul_sprite.position = Vector2(2, 2)
 	_soul_sprite.size = SOUL_SLOT - Vector2(4, 4)
@@ -306,7 +309,7 @@ func _refresh() -> void:
 	if _frame == null or _totem == null or not is_instance_valid(_totem):
 		return
 	var monster := _totem.get_monster()
-	_soul_sprite.texture = monster.sprite if monster != null else null
+	_soul_sprite.texture = MonsterSelectionScript.portrait_for(monster)
 	if monster != null:
 		_soul_name.text = "%s (%s)" % [monster.display_name, monster.get_element_name()]
 		_soul_work.text = "Cuida do campo: %s." % FarmTotem.describe_abilities(monster)
