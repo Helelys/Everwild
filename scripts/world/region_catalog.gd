@@ -135,27 +135,26 @@ static func _build_cabin() -> RegionData:
 	return data
 
 
-## Encontros da floresta (Etapa 7): as 10 criaturas selvagens divididas entre
-## dia e noite, com pesos que somam 100 em cada periodo.
+## Elementos que aparecem no capim da floresta (2026-12-22): so' Grama e Normal.
+## Um Lumon de dois elementos so' entra se os dois forem daqui (Myrthalis, de
+## Agua + Grama, e Draeven, de Fogo + Normal, ficam para outros lugares).
+const FOREST_ELEMENTS: Array[int] = [MonsterData.Element.GRASS, MonsterData.Element.NORMAL]
+
+
+## Encontros da floresta: Lumons de Grama e Normais, divididos entre dia e
+## noite como antes (Etapa 7), com pesos que somam 100 em cada periodo. Os de
+## Fogo e Agua sairam (2026-12-22); vao aparecer em outros lugares.
 static func _forest_encounters() -> EncounterConfig:
 	var config := EncounterConfig.new()
 	config.region_id = FOREST_ID
 	var daytime: Array[Dictionary] = [
-		EncounterConfig.make_entry(MonsterCatalog.VERDARYN_ID, 22),
-		EncounterConfig.make_entry(MonsterCatalog.ELARION_ID, 18),
-		EncounterConfig.make_entry(MonsterCatalog.ZARVETH_ID, 16),
-		EncounterConfig.make_entry(MonsterCatalog.RAVOK_ID, 14),
-		EncounterConfig.make_entry(MonsterCatalog.CALDRAK_ID, 12),
-		EncounterConfig.make_entry(MonsterCatalog.THALASSOR_ID, 10),
-		EncounterConfig.make_entry(MonsterCatalog.MYRTHALIS_ID, 8),
+		EncounterConfig.make_entry(MonsterCatalog.VERDARYN_ID, 40),
+		EncounterConfig.make_entry(MonsterCatalog.ELARION_ID, 34),
+		EncounterConfig.make_entry(MonsterCatalog.RAVOK_ID, 26),
 	]
 	var nighttime: Array[Dictionary] = [
-		EncounterConfig.make_entry(MonsterCatalog.NYMBRYALIS_ID, 24),
-		EncounterConfig.make_entry(MonsterCatalog.MORVANE_ID, 22),
-		EncounterConfig.make_entry(MonsterCatalog.RAVOK_ID, 14),
-		EncounterConfig.make_entry(MonsterCatalog.THALASSOR_ID, 14),
-		EncounterConfig.make_entry(MonsterCatalog.DRAEVEN_ID, 14),
-		EncounterConfig.make_entry(MonsterCatalog.CALDRAK_ID, 12),
+		EncounterConfig.make_entry(MonsterCatalog.MORVANE_ID, 55),
+		EncounterConfig.make_entry(MonsterCatalog.RAVOK_ID, 45),
 	]
 	config.daytime_entries = daytime
 	config.nighttime_entries = nighttime

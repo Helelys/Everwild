@@ -24,8 +24,11 @@ const EXPECTED_MONSTER_COUNT := 17
 const EXPECTED_STARTER_COUNT := 4
 const EXPECTED_WILD_COUNT := 10
 const EXPECTED_DUAL_COUNT := 2
-const EXPECTED_DAY_ENTRIES := 7
-const EXPECTED_NIGHT_ENTRIES := 6
+## 2026-12-22: so' Lumons de Grama e Normais na floresta (Verdaryn, Elarion e
+## Ravok de dia; Morvane e Ravok de noite).
+const EXPECTED_DAY_ENTRIES := 3
+const EXPECTED_NIGHT_ENTRIES := 2
+const EXPECTED_FOREST_SPECIES := 4
 const EXPECTED_PATCH_CELLS := 70
 const EXPECTED_PATCHES := 5
 const GRASS_ROW := 2
@@ -356,31 +359,43 @@ func _check_encounter_config() -> void:
 	_check(config.daytime_entries.size() == EXPECTED_DAY_ENTRIES
 		and config.nighttime_entries.size() == EXPECTED_NIGHT_ENTRIES
 		and config.entry_count() == EXPECTED_DAY_ENTRIES + EXPECTED_NIGHT_ENTRIES,
-		"floresta com 7 criaturas de dia e 6 de noite cadastradas")
+		"floresta com 3 criaturas de dia e 2 de noite cadastradas")
 	_check(config.total_weight(false) == 100 and config.total_weight(true) == 100,
 		"pesos da floresta somam 100 no dia e 100 na noite")
 	var all_valid := true
+	var only_forest_elements := true
 	var seen := {}
 	for flag: bool in [false, true]:
 		for entry: Dictionary in config.get_entries(flag):
 			var monster_id: StringName = StringName(entry.get("monster_id", &""))
 			if monster_id.is_empty() or not MonsterCatalog.has_monster(monster_id):
 				all_valid = false
+				continue
 			seen[monster_id] = true
+			var data := MonsterCatalog.get_monster(monster_id)
+			if not RegionCatalog.FOREST_ELEMENTS.has(data.element) \
+					or not RegionCatalog.FOREST_ELEMENTS.has(data.secondary_element):
+				only_forest_elements = false
 	_check(all_valid and config.get_monster_ids(false).size() == EXPECTED_DAY_ENTRIES
 		and config.get_monster_ids(true).size() == EXPECTED_NIGHT_ENTRIES
-		and seen.size() == EXPECTED_WILD_COUNT,
-		"todas as entradas sao monstros do catalogo e as 10 selvagens aparecem entre dia e noite")
+		and seen.size() == EXPECTED_FOREST_SPECIES,
+		"todas as entradas sao monstros do catalogo (4 especies entre dia e noite)")
+	_check(only_forest_elements, "na floresta so' aparecem Lumons de Grama e Normais")
+	var others_absent := true
+	for id: StringName in [MonsterCatalog.ZARVETH_ID, MonsterCatalog.CALDRAK_ID, MonsterCatalog.THALASSOR_ID,
+			MonsterCatalog.NYMBRYALIS_ID, MonsterCatalog.MYRTHALIS_ID, MonsterCatalog.DRAEVEN_ID]:
+		if config.has_monster(id, false) or config.has_monster(id, true):
+			others_absent = false
+	_check(others_absent, "Lumons de Fogo e Agua ficam fora da floresta (Myrthalis e Draeven tambem)")
 	var starters_absent := true
 	for starter: StringName in MonsterCatalog.starter_ids():
 		if config.has_monster(starter, false) or config.has_monster(starter, true):
 			starters_absent = false
 	_check(starters_absent, "monstros iniciais nunca aparecem nos encontros da floresta")
-	_check(config.has_monster(MonsterCatalog.DRAEVEN_ID, true) and not config.has_monster(MonsterCatalog.DRAEVEN_ID, false)
-		and config.has_monster(MonsterCatalog.NYMBRYALIS_ID, true) and not config.has_monster(MonsterCatalog.NYMBRYALIS_ID, false)
+	_check(config.has_monster(MonsterCatalog.MORVANE_ID, true) and not config.has_monster(MonsterCatalog.MORVANE_ID, false)
 		and config.has_monster(MonsterCatalog.VERDARYN_ID, false) and not config.has_monster(MonsterCatalog.VERDARYN_ID, true)
 		and config.has_monster(MonsterCatalog.ELARION_ID, false) and not config.has_monster(MonsterCatalog.ELARION_ID, true),
-		"criaturas exclusivas de periodo (Draeven/Nymbryalis a noite, Verdaryn/Elarion de dia)")
+		"criaturas exclusivas de periodo (Morvane a noite, Verdaryn/Elarion de dia)")
 	var farm: EncounterConfig = RegionCatalog.get_encounter_config(RegionCatalog.FARM_ID)
 	_check(farm != null and farm.is_empty() and farm.total_weight(false) == 0,
 		"fazenda continua sem criaturas configuradas")
@@ -638,7 +653,7 @@ func _check_forest_scene() -> void:
 	var config: EncounterConfig = _encounters.get_config()
 	_check(config != null and config.total_weight(false) == 100 and config.total_weight(true) == 100
 		and config.has_monster(MonsterCatalog.VERDARYN_ID, false)
-		and config.has_monster(MonsterCatalog.DRAEVEN_ID, true),
+		and config.has_monster(MonsterCatalog.MORVANE_ID, true),
 		"capim alto usa a configuracao dia/noite da floresta")
 	_check(_encounters.get_patch_cell_count() == EXPECTED_PATCH_CELLS
 		and cells.size() == EXPECTED_PATCH_CELLS,
@@ -726,32 +741,20 @@ func _check_encounter_pick_monster() -> void:
 	_encounters.set_blocked(true)
 	_encounters.set_night(false)
 	_check(_encounters.pick_monster(0.0) == MonsterCatalog.VERDARYN_ID
-		and _encounters.pick_monster(0.10) == MonsterCatalog.VERDARYN_ID
-		and _encounters.pick_monster(0.219) == MonsterCatalog.VERDARYN_ID
-		and _encounters.pick_monster(0.221) == MonsterCatalog.ELARION_ID
-		and _encounters.pick_monster(0.48) == MonsterCatalog.ZARVETH_ID
-		and _encounters.pick_monster(0.63) == MonsterCatalog.RAVOK_ID
-		and _encounters.pick_monster(0.76) == MonsterCatalog.CALDRAK_ID
-		and _encounters.pick_monster(0.87) == MonsterCatalog.THALASSOR_ID
-		and _encounters.pick_monster(0.96) == MonsterCatalog.MYRTHALIS_ID
-		and _encounters.pick_monster(0.999) == MonsterCatalog.MYRTHALIS_ID
-		and _encounters.pick_monster(5.0) == MonsterCatalog.MYRTHALIS_ID
+		and _encounters.pick_monster(0.399) == MonsterCatalog.VERDARYN_ID
+		and _encounters.pick_monster(0.401) == MonsterCatalog.ELARION_ID
+		and _encounters.pick_monster(0.739) == MonsterCatalog.ELARION_ID
+		and _encounters.pick_monster(0.741) == MonsterCatalog.RAVOK_ID
+		and _encounters.pick_monster(0.999) == MonsterCatalog.RAVOK_ID
+		and _encounters.pick_monster(5.0) == MonsterCatalog.RAVOK_ID
 		and _encounters.pick_monster(-1.0) == MonsterCatalog.VERDARYN_ID,
-		"sorteio diurno segue os pesos da floresta (Verdaryn 22 ... Myrthalis 8)")
+		"sorteio diurno segue os pesos da floresta (Verdaryn 40, Elarion 34, Ravok 26)")
 	_encounters.set_night(true)
-	_check(_encounters.pick_monster(0.0) == MonsterCatalog.NYMBRYALIS_ID
-		and _encounters.pick_monster(0.12) == MonsterCatalog.NYMBRYALIS_ID
-		and _encounters.pick_monster(0.239) == MonsterCatalog.NYMBRYALIS_ID
-		and _encounters.pick_monster(0.241) == MonsterCatalog.MORVANE_ID
-		and _encounters.pick_monster(0.53) == MonsterCatalog.RAVOK_ID
-		and _encounters.pick_monster(0.599) == MonsterCatalog.RAVOK_ID
-		and _encounters.pick_monster(0.601) == MonsterCatalog.THALASSOR_ID
-		and _encounters.pick_monster(0.739) == MonsterCatalog.THALASSOR_ID
-		and _encounters.pick_monster(0.741) == MonsterCatalog.DRAEVEN_ID
-		and _encounters.pick_monster(0.879) == MonsterCatalog.DRAEVEN_ID
-		and _encounters.pick_monster(0.881) == MonsterCatalog.CALDRAK_ID
-		and _encounters.pick_monster(0.999) == MonsterCatalog.CALDRAK_ID,
-		"sorteio noturno segue os pesos da floresta (Nymbryalis 24 ... Caldrak 12)")
+	_check(_encounters.pick_monster(0.0) == MonsterCatalog.MORVANE_ID
+		and _encounters.pick_monster(0.549) == MonsterCatalog.MORVANE_ID
+		and _encounters.pick_monster(0.551) == MonsterCatalog.RAVOK_ID
+		and _encounters.pick_monster(0.999) == MonsterCatalog.RAVOK_ID,
+		"sorteio noturno segue os pesos da floresta (Morvane 55, Ravok 45)")
 	var config: EncounterConfig = _encounters.get_config()
 	var coverage_ok: bool = config != null
 	for flag: bool in [false, true]:

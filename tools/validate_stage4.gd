@@ -849,18 +849,16 @@ func _check_encounters() -> void:
 		"fazenda sem monstros configurados")
 	_check(farm_enc.get_entries(false).is_empty() and farm_enc.get_entries(true).is_empty(),
 		"listas de dia/noite vazias na fazenda")
-	_check(not forest_enc.is_empty() and forest_enc.entry_count() == 13,
-		"floresta com listas de monstros de dia (7) e de noite (6)")
+	_check(not forest_enc.is_empty() and forest_enc.entry_count() == 5,
+		"floresta com listas de monstros de dia (3) e de noite (2)")
 	var day_ids: Array[StringName] = forest_enc.get_monster_ids(false)
 	var night_ids: Array[StringName] = forest_enc.get_monster_ids(true)
+	# 2026-12-22: so' Lumons de Grama e Normais na floresta.
 	var expected_day: Array[StringName] = [MonsterCatalog.VERDARYN_ID, MonsterCatalog.ELARION_ID,
-		MonsterCatalog.ZARVETH_ID, MonsterCatalog.RAVOK_ID, MonsterCatalog.CALDRAK_ID,
-		MonsterCatalog.THALASSOR_ID, MonsterCatalog.MYRTHALIS_ID]
-	var expected_night: Array[StringName] = [MonsterCatalog.NYMBRYALIS_ID, MonsterCatalog.MORVANE_ID,
-		MonsterCatalog.RAVOK_ID, MonsterCatalog.THALASSOR_ID, MonsterCatalog.DRAEVEN_ID,
-		MonsterCatalog.CALDRAK_ID]
-	_check(day_ids == expected_day, "monstros de dia da floresta: 7 criaturas selvagens")
-	_check(night_ids == expected_night, "monstros de noite da floresta: 6 criaturas selvagens")
+		MonsterCatalog.RAVOK_ID]
+	var expected_night: Array[StringName] = [MonsterCatalog.MORVANE_ID, MonsterCatalog.RAVOK_ID]
+	_check(day_ids == expected_day, "monstros de dia da floresta: Verdaryn, Elarion e Ravok")
+	_check(night_ids == expected_night, "monstros de noite da floresta: Morvane e Ravok")
 	var all_valid := true
 	for is_night: bool in [false, true]:
 		for entry: Dictionary in forest_enc.get_entries(is_night):
@@ -872,7 +870,7 @@ func _check_encounters() -> void:
 		"pesos de dia/noite somam 100 na floresta")
 	var copy_entries: Array[Dictionary] = forest_enc.get_entries(false)
 	copy_entries.clear()
-	_check(forest_enc.get_monster_ids(false).size() == 7,
+	_check(forest_enc.get_monster_ids(false).size() == 3,
 		"get_entries devolve copia (lista original preservada)")
 	_check(_count_encounter_nodes(_farm) == 0 and _count_encounter_nodes(_forest) == 0,
 		"nenhum encontro/combate instanciado nas regioes (somente dados nesta etapa)")

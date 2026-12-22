@@ -473,19 +473,17 @@ func _check_regions_and_encounters() -> void:
 		_check(forest_enc != null and forest_enc.region_id == RegionCatalog.FOREST_ID,
 			"configuracao de encontros da floresta vinculada a regiao")
 		if forest_enc != null:
+			# 2026-12-22: so' Lumons de Grama e Normais na floresta.
 			var expected_day: Array[StringName] = [MonsterCatalog.VERDARYN_ID, MonsterCatalog.ELARION_ID,
-				MonsterCatalog.ZARVETH_ID, MonsterCatalog.RAVOK_ID, MonsterCatalog.CALDRAK_ID,
-				MonsterCatalog.THALASSOR_ID, MonsterCatalog.MYRTHALIS_ID]
-			var expected_night: Array[StringName] = [MonsterCatalog.NYMBRYALIS_ID, MonsterCatalog.MORVANE_ID,
-				MonsterCatalog.RAVOK_ID, MonsterCatalog.THALASSOR_ID, MonsterCatalog.DRAEVEN_ID,
-				MonsterCatalog.CALDRAK_ID]
+				MonsterCatalog.RAVOK_ID]
+			var expected_night: Array[StringName] = [MonsterCatalog.MORVANE_ID, MonsterCatalog.RAVOK_ID]
 			var day_ids: Array[StringName] = forest_enc.get_monster_ids(false)
 			var night_ids: Array[StringName] = forest_enc.get_monster_ids(true)
-			_check(day_ids == expected_day, "floresta de dia: 7 criaturas selvagens")
-			_check(night_ids == expected_night, "floresta de noite: 6 criaturas selvagens")
+			_check(day_ids == expected_day, "floresta de dia: Verdaryn, Elarion e Ravok")
+			_check(night_ids == expected_night, "floresta de noite: Morvane e Ravok")
 			_check(forest_enc.has_monster(MonsterCatalog.VERDARYN_ID, false)
 				and forest_enc.has_monster(MonsterCatalog.RAVOK_ID, false)
-				and not forest_enc.has_monster(MonsterCatalog.NYMBRYALIS_ID, false),
+				and not forest_enc.has_monster(MonsterCatalog.MORVANE_ID, false),
 				"has_monster() respeita o periodo (dia)")
 			var valid := true
 			for is_night: bool in [false, true]:
