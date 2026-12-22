@@ -28,6 +28,7 @@ const GHOST_TINT := 0.2
 
 const PLACE_NOTICE := "Isso só pode ser colocado na sua casa ou na fazenda."
 const SEED_NOTICE := "A semente só pode ser plantada na fazenda."
+const SPRINKLER_NOTICE := "O irrigador só pode ser colocado na fazenda."
 const BLOCKED_NOTICE := "Não cabe aqui."
 const FAR_NOTICE := "Muito longe."
 const NOT_EMPTY_NOTICE := "Esvazie o baú antes de recolher."
@@ -189,6 +190,8 @@ func get_blocker(region: Node2D, id: StringName, base: Vector2) -> String:
 	var home := region.has_meta(FurniturePlacer.AREA_META)
 	if PlaceableCatalog.kind_of(id) == PlaceableCatalog.KIND_SAPLING and field == null:
 		return SEED_NOTICE
+	if PlaceableCatalog.kind_of(id) == PlaceableCatalog.KIND_SPRINKLER and field == null:
+		return SPRINKLER_NOTICE
 	if field == null and not home:
 		return PLACE_NOTICE
 	if not _reaches(region, base):

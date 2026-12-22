@@ -45,6 +45,27 @@ recipes = Array[Dictionary]([{
 },
 "table": true
 }, {
+"item": &"sprinkler_copper",
+"cost": {
+&"copper_ore": 5,
+&"stone": 5
+},
+"table": true
+}, {
+"item": &"sprinkler_emerald",
+"cost": {
+&"emerald_ore": 5,
+&"copper_ore": 5
+},
+"table": true
+}, {
+"item": &"sprinkler_obsidian",
+"cost": {
+&"obsidian_ore": 5,
+&"emerald_ore": 5
+},
+"table": true
+}, {
 "item": &"farm_totem",
 "cost": {
 &"wood": 20,

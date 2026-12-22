@@ -213,7 +213,11 @@ func _ready() -> void:
 	_placer.name = "PlaceablePlacer"
 	add_child(_placer)
 	_placer.bind(_inventory, _regions, hotbar, GATHERING_CONFIG, _can_use_furniture, _ui.show_notice)
-	_placer.placed.connect(func(_node: Node2D) -> void: _connect_region(_regions.get_current_instance()))
+	_placer.placed.connect(func(node: Node2D) -> void:
+		_connect_region(_regions.get_current_instance())
+		# O irrigador rega assim que e' colocado.
+		if node is Sprinkler:
+			(node as Sprinkler).water())
 	_totem_aim = TotemAim.new()
 	_totem_aim.name = "TotemAim"
 	_totem_aim.blocker = _totem_blocker_here
@@ -987,6 +991,9 @@ func _end_day(passed_out: bool) -> void:
 	var withered := 0
 	if Season.current() != season_before:
 		withered = _wither_out_of_season()
+	# De manha os irrigadores regam os lotes em volta.
+	for sprinkler in get_tree().get_nodes_in_group(Sprinkler.GROUP):
+		(sprinkler as Sprinkler).water()
 	# De manha as criaturas dos totens colhem, replantam e regam.
 	for totem in get_tree().get_nodes_in_group(FarmTotemScript.GROUP):
 		totem.call("advance_day")

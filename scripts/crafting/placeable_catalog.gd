@@ -1,13 +1,16 @@
 class_name PlaceableCatalog
 extends RefCounted
 ## Itens que saem da mochila para o chao (2026-12-21): baus, bancadas de
-## trabalho e a semente de arvore. Tambem sao itens do inventario (item_data.gd
+## trabalho, a semente de arvore e os irrigadores (2026-12-22). Tambem sao itens do inventario (item_data.gd
 ## junta este catalogo ao dele). Quem coloca e recolhe e' o PlaceablePlacer; os
 ## precos em materiais ficam em assets/data/crafting.tres.
 
 const KIND_CHEST: StringName = &"chest"
 const KIND_WORKBENCH: StringName = &"workbench"
 const KIND_SAPLING: StringName = &"sapling"
+const KIND_SPRINKLER: StringName = &"sprinkler"
+## Desenho dos irrigadores (o mesmo serve de icone).
+const SPRINKLER_DIR := "res://art/sprinklers/sprites/"
 
 const TREE_SEED: StringName = &"tree_seed"
 const DIR := "res://assets/objects/crafting/"
@@ -15,11 +18,13 @@ const SCENES := {
 	KIND_CHEST: "res://scenes/objects/chest.tscn",
 	KIND_WORKBENCH: "res://scenes/objects/workbench.tscn",
 	KIND_SAPLING: "res://scenes/world/props/sapling.tscn",
+	KIND_SPRINKLER: "res://scenes/objects/sprinkler.tscn",
 }
 ## Casas da grade ocupadas por tipo (largura x altura).
-const CELLS := {KIND_CHEST: Vector2i(1, 1), KIND_WORKBENCH: Vector2i(2, 1), KIND_SAPLING: Vector2i(1, 1)}
+const CELLS := {KIND_CHEST: Vector2i(1, 1), KIND_WORKBENCH: Vector2i(2, 1), KIND_SAPLING: Vector2i(1, 1),
+	KIND_SPRINKLER: Vector2i(1, 1)}
 ## Quadros lado a lado no desenho (bau fechado/aberto; muda em tres fases).
-const FRAMES := {KIND_CHEST: 2, KIND_WORKBENCH: 1, KIND_SAPLING: 3}
+const FRAMES := {KIND_CHEST: 2, KIND_WORKBENCH: 1, KIND_SAPLING: 3, KIND_SPRINKLER: 1}
 
 const NAMES := {
 	&"chest_wood": "Baú de madeira", &"chest_stone": "Baú de pedra", &"chest_copper": "Baú de cobre",
@@ -27,6 +32,8 @@ const NAMES := {
 	&"workbench_wood": "Bancada de trabalho", &"workbench_stone": "Bancada de pedra",
 	&"workbench_copper": "Bancada de cobre", &"workbench_emerald": "Bancada de esmeralda",
 	&"workbench_obsidian": "Bancada de obsidiana", TREE_SEED: "Semente de árvore",
+	&"sprinkler_copper": "Irrigador de cobre", &"sprinkler_emerald": "Irrigador de esmeralda",
+	&"sprinkler_obsidian": "Irrigador de obsidiana",
 }
 
 
@@ -43,6 +50,8 @@ static func kind_of(id: StringName) -> StringName:
 		return &""
 	if id == TREE_SEED:
 		return KIND_SAPLING
+	if String(id).begins_with("sprinkler_"):
+		return KIND_SPRINKLER
 	return KIND_CHEST if String(id).begins_with("chest_") else KIND_WORKBENCH
 
 
@@ -51,10 +60,14 @@ static func item(id: StringName) -> Dictionary:
 	if not NAMES.has(id):
 		return {}
 	var icon := "res://assets/items/tree_seed.png" if id == TREE_SEED else "%s%s_icon.png" % [DIR, id]
+	if kind_of(id) == KIND_SPRINKLER:
+		icon = "%s%s.png" % [SPRINKLER_DIR, id]
 	return {"display_name": NAMES[id], "icon": icon, "sell_price": 0, "usable": true}
 
 
 static func texture(id: StringName) -> Texture2D:
+	if kind_of(id) == KIND_SPRINKLER:
+		return load("%s%s.png" % [SPRINKLER_DIR, id]) as Texture2D
 	return load("res://assets/environment/props/sapling.png" if id == TREE_SEED else "%s%s.png" % [DIR, id]) as Texture2D
 
 
