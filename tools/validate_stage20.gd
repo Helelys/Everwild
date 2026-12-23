@@ -131,19 +131,19 @@ func _empty_hand() -> void:
 
 
 func _check_pebble() -> void:
-	print("--- Linha 1: pegar com F ---")
+	print("--- Linha 1: 1 golpe de picareta ---")
 	_empty_hand()
 	_energy.refill()
 	var before := _inventory.get_count(ItemData.STONE)
 	var rock := await _spawn_rock(1)
 	_check(_main.call("get_gather_target") == rock, "a pedrinha é o alvo")
-	var result: Dictionary = _main.call("use_tool")
-	_check(result["performed"] and bool(result.get("picked_up", false)) and not _player.is_swinging(),
-		"mão vazia: F pega a pedrinha sem golpe")
-	await _wait(1.6)
-	_check(not is_instance_valid(rock), "a pedrinha some do chão")
-	_check(_inventory.get_count(ItemData.STONE) - before == CONFIG.pebble_stone, "entrou 1 pedra na mochila")
-	_check(_energy.get_energy() == _energy.get_max(), "pegar não gasta energia")
+	_check(not _main.call("use_tool")["performed"] and not rock.has_meta(Gathering.BROKEN_META), "de mão vazia a pedrinha não sai do chão")
+	_equip(ItemData.AXE)
+	_check(not _main.call("use_tool")["performed"] and not rock.has_meta(Gathering.BROKEN_META), "com o machado também não")
+	rock.queue_free()
+	await _physics(2)
+	_check(_inventory.get_count(ItemData.STONE) == before and _energy.get_energy() == _energy.get_max(), "e nada é gasto nem ganho")
+	await _check_breakable(1, 1, CONFIG.pebble_stone)
 
 
 func _check_breakable(row: int, hits: int, stones: int) -> void:
@@ -218,7 +218,7 @@ func _press(pressed: bool) -> void:
 
 func _check_forest_pebble() -> void:
 	print("--- Pedrinha da floresta ---")
-	_empty_hand()
+	_equip(ItemData.PICKAXE)
 	var before := _inventory.get_count(ItemData.STONE)
 	var picked := false
 	for child in _regions.get_current_instance().get_node(RegionBase.ENTITIES_NODE).get_children():
@@ -227,7 +227,7 @@ func _check_forest_pebble() -> void:
 		await _face_up(child as Node2D)
 		if _main.call("get_gather_target") != child:
 			continue
-		picked = bool((_main.call("use_tool") as Dictionary).get("picked_up", false))
+		picked = bool((_main.call("use_tool") as Dictionary)["performed"])
 		break
 	await _wait(1.6)
-	_check(picked and _inventory.get_count(ItemData.STONE) == before + 1, "na floresta também dá para pegar pedrinhas")
+	_check(picked and _inventory.get_count(ItemData.STONE) == before + 1, "na floresta a picareta também quebra pedrinhas")

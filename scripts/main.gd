@@ -432,8 +432,8 @@ func set_gather_seed(value: int) -> void:
 ## Arvores so' na fazenda: as da floresta e da cidade formam os limites do
 ## mapa. Pedras valem em qualquer lugar. Com varios alvos, vale o mais perto.
 ## Fora da fazenda nada e' cortado nem quebrado (2026-12-22): arvores so' na
-## fazenda, pedras na fazenda e na caverna (que existe para minerar). Pegar
-## pedrinha do chao continua valendo em todo lugar.
+## fazenda, pedras na fazenda e na caverna (que existe para minerar). Pedrinhas
+## quebram com a picareta em todo lugar.
 func get_gather_target() -> Node2D:
 	var on_farm := _current_farming_field() != null
 	# Na caverna e no vulcao as pedras quebram (minerar); no resto, so' na fazenda.
@@ -456,8 +456,7 @@ func get_gather_target() -> Node2D:
 ## coisa so': machado nas arvores, picareta nas pedras, regador nos lotes (e no
 ## poco, para encher), enxada no chao da fazenda e foice nas plantas maduras. Com a ferramenta errada aparece um aviso e nada e'
 ## gasto; com a mao vazia nada acontece. Golpe no ar nao gasta energia.
-## Pedrinhas sao pegas com qualquer coisa na mao, sem energia. Bater num
-## rochedo faz o personagem tremer e tambem nao gasta energia.
+## Bater num rochedo faz o personagem tremer e tambem nao gasta energia.
 func use_tool() -> Dictionary:
 	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Player
 	if player == null or has_active_battle() or _sleeping or _ui.is_panel_open():
@@ -465,8 +464,6 @@ func use_tool() -> Dictionary:
 	if not player.is_control_enabled() or player.is_swinging() or player.is_sitting():
 		return {"performed": false, "message": ""}
 	var target := get_gather_target()
-	if target != null and Gathering.is_pebble(target):
-		return _pick_up_pebble(target)
 	var palm := get_palm_in_front()
 	if palm != null:
 		return _pick_coconut(palm)
@@ -729,15 +726,6 @@ func eat_item(item_id: StringName) -> Dictionary:
 	_energy.restore(amount)
 	_inventory.remove_item(item_id, 1)
 	return {"eaten": true, "message": ATE_NOTICE % [ItemData.display_name(item_id), _energy.get_energy() - before]}
-
-
-## Pega uma pedrinha do chao: sem ferramenta, sem golpe e sem energia.
-func _pick_up_pebble(target: Node2D) -> Dictionary:
-	# Cada aperto pega uma; segurar F nao emenda um golpe depois.
-	_tool_held = false
-	target.set_meta(Gathering.BROKEN_META, true)
-	_break_gatherable(target, Gathering.KIND_STONE)
-	return {"performed": true, "message": "", "kind": Gathering.KIND_STONE, "target": target, "picked_up": true}
 
 
 ## Ferramenta batendo num rochedo: faiscas e o corpo inteiro tremendo.

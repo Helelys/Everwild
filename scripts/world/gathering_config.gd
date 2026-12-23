@@ -5,8 +5,9 @@ extends Resource
 
 ## Golpes para derrubar uma arvore (qualquer tamanho).
 @export var tree_hits: int = 4
-## Pedras (2026-12-21): golpes e pedras que caem das pequenas (linha 2) e das
-## medias (linha 3); a pedrinha (linha 1) so' e' pega. Rochedos nao quebram.
+## Pedras (2026-12-21): golpes e pedras que caem das pedrinhas (linha 1),
+## das pequenas (linha 2) e das medias (linha 3). Rochedos nao quebram.
+@export var pebble_hits: int = 1
 @export var pebble_stone: int = 1
 @export var small_rock_hits: int = 1
 @export var small_rock_stone: int = 1

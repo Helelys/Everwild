@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("1_cfg")
 tree_hits = 4
+pebble_hits = 1
 pebble_stone = 1
 small_rock_hits = 1
 small_rock_stone = 1

@@ -4,7 +4,7 @@ extends StaticBody2D
 ## Pedra do mapa (2026-12-21): uma das 32 pedras de assets/environment/rocks/,
 ## escolhida por linha (row) e coluna (col) da imagem de referencia. A linha
 ## define a regra (ver Gathering):
-##   1 = pedrinha, pega com F; 2 = pequena, 1 golpe; 3 = media, 3 golpes;
+##   1 = pedrinha e 2 = pequena, 1 golpe; 3 = media, 3 golpes;
 ##   4 e 5 = rochedos, que ainda nao podem ser quebrados.
 ## O no fica na base da pedra (Y-sort); a colisao cobre so' o pe' dela.
 

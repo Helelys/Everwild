@@ -153,7 +153,7 @@ func _check_layouts() -> void:
 						hard[cell] = true
 				if bool(rock["key"]):
 					keys += 1
-					key_ok = key_ok and int(rock["row"]) in [2, 3]
+					key_ok = key_ok and _one_hit(int(rock["row"]))
 				var ore := StringName(rock["ore"])
 				if ore != &"":
 					ore_ok = ore_ok and ore in CaveRules.ores_for(f, CONFIG) \
@@ -221,7 +221,7 @@ func _check_layouts() -> void:
 	_check(sizes_ok, "andares no tamanho configurado (%d andares gerados)" % count)
 	_check(different, "mesmo andar com outra semente sai diferente")
 	_check(reach_ok, "todo o chão, a saída e a pedra da chave alcançáveis sem quebrar rochedos")
-	_check(key_ok, "uma chave por andar, numa pedra pequena ou média")
+	_check(key_ok, "uma chave por andar, sempre numa pedra de 1 golpe")
 	_check(ore_ok and stones_only_ok, "minérios só nos andares e tamanhos da regra")
 	_check(big_ore_seen, "cobre grande/gigante aparece nos andares 10-15")
 	_check(rokthar_ok, "andares 1-20: 1 ou 2 Rokthars disfarçados de pedra comum; acima do 20 nenhum")
@@ -286,7 +286,7 @@ func _check_in_game() -> void:
 		"sem a chave a escada não abre")
 	# Quebrar a pedra da chave solta a chave; pegar destranca.
 	var key_rock := cave.get_key_rock()
-	_check(key_rock != null and int(key_rock.row) in [2, 3], "uma pedra quebrável guarda a chave")
+	_check(key_rock != null and Gathering.hits_needed(key_rock, load("res://assets/data/gathering.tres")) == 1, "uma pedra de 1 golpe guarda a chave")
 	main._break_gatherable(key_rock, Gathering.KIND_STONE)
 	await _physics(2)
 	var key := cave.get_entities().get_node_or_null("Key") as CaveKey
@@ -418,3 +418,13 @@ func _check(ok: bool, what: String) -> void:
 	print("[%s] %s" % [" OK " if ok else "FALHA", what])
 	if not ok:
 		_failures += 1
+
+
+## True se a pedra da linha quebra com 1 golpe da picareta comum.
+func _one_hit(row: int) -> bool:
+	var rock := WorldRock.new()
+	rock.row = row
+	var hits := Gathering.hits_needed(rock, load("res://assets/data/gathering.tres"))
+	var hard := Gathering.is_unbreakable(rock)
+	rock.free()
+	return hits == 1 and not hard

@@ -9,8 +9,7 @@ extends RefCounted
 ## que caem (ItemDrop).
 ##
 ## Pedras (2026-12-21): a linha da pedra (WorldRock.row) decide a regra.
-## Linha 1 e' pega com F, sem ferramenta nem energia; 2 e 3 quebram com a
-## picareta; 4 e 5 so' com a picareta no nivel maximo do ferreiro.
+## Linhas 1 (pedrinha), 2 e 3 quebram com a picareta; 4 e 5 so' com a picareta no nivel maximo do ferreiro.
 
 const ItemData := preload("res://scripts/inventory/item_data.gd")
 
@@ -46,7 +45,7 @@ static func rock_row(node: Node) -> int:
 	return (node as WorldRock).row if node is WorldRock else 0
 
 
-## Pedrinha que se pega com a mao (sem golpe).
+## Pedrinha (linha 1): quebra com a picareta tambem fora da fazenda.
 static func is_pebble(node: Node) -> bool:
 	return rock_row(node) == 1
 
@@ -61,6 +60,8 @@ static func hits_needed(node: Node, config: GatheringConfig) -> int:
 	match rock_row(node):
 		0:
 			return maxi(1, config.tree_hits)
+		1:
+			return maxi(1, config.pebble_hits)
 		3:
 			return maxi(1, config.medium_rock_hits)
 		4:
@@ -113,7 +114,7 @@ static func hit(node: Node, config: GatheringConfig) -> Dictionary:
 	return {"kind": kind, "hits": hits, "needed": needed, "broken": broken}
 
 
-## Quantos itens caem ao quebrar (ou pegar) `node`.
+## Quantos itens caem ao quebrar `node`.
 static func roll_drop_count(node: Node, config: GatheringConfig, rng: RandomNumberGenerator) -> int:
 	if node is WorldRock and (node as WorldRock).ore != &"":
 		match rock_row(node):

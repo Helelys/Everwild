@@ -23,7 +23,7 @@ extends RefCounted
 ## grade fina, paredes finas demais para a arte viram chao (pelo menos 4
 ## celulas na vertical e na horizontal); (3) a saida fica no paredao mais
 ## longe da chegada; (4) pedras espalhadas: as que a picareta comum nao quebra
-## so' entram onde nao fecham caminho; uma pedra quebravel guarda a chave.
+## so' entram onde nao fecham caminho; a chave fica numa pedra de 1 golpe.
 
 const T := 16
 const WALL_DIR := "res://assets/environment/cave/walls/"
@@ -43,6 +43,9 @@ const BOTTOM_OVERLAP := 10
 const SIDE_OVERLAP := 3
 ## Pedras de rochedo (linha >= 4) nunca guardam a chave nem fecham caminho.
 const UNBREAKABLE_ROW := 4
+## Linhas que a picareta comum quebra com 1 golpe: so' elas guardam a chave
+## (2026-12-22).
+const KEY_ROWS: Array[int] = [1, 2]
 ## Sorteios por andar ate' sair um com saida, e o passo entre as sementes.
 const MAX_ATTEMPTS := 20
 const SEED_STEP := 104729
@@ -408,10 +411,10 @@ static func _rocks(layout: Dictionary, spawn_cell: Vector2i, exit_cell: Vector2i
 		var placed := _place(spec, free, taken, hard, open, size, spawn_cell, exit_cell, rng)
 		if not placed.is_empty():
 			rocks.append(placed)
-	# A chave: numa pedra quebravel com a picareta comum (linha 2 ou 3).
+	# A chave: numa pedra que quebra com 1 golpe da picareta comum.
 	var candidates: Array[int] = []
 	for i in rocks.size():
-		if int(rocks[i]["row"]) in [2, 3]:
+		if int(rocks[i]["row"]) in KEY_ROWS:
 			candidates.append(i)
 	var guard := 0
 	while candidates.is_empty() and guard < 20:
