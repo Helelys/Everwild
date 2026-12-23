@@ -24,6 +24,10 @@ const FARM_TOTEM: StringName = &"farm_totem"
 const POTION: StringName = &"potion"
 ## Coco (2026-12-22): cai dos coqueiros da praia; usar na mochila devolve energia.
 const COCONUT: StringName = &"coconut"
+## Ovo de Haxe (2026-12-22): um por Haxe a cada manha, nos ninhos do galinheiro.
+const HAXE_EGG: StringName = &"haxe_egg"
+## Leite de Terrabell (2026-12-22): um por Terrabell a cada manha, no celeiro.
+const TERRABELL_MILK: StringName = &"terrabell_milk"
 ## Materiais de construcao (2026-12-20): caem de arvores e pedras quebradas.
 const WOOD: StringName = &"wood"
 const STONE: StringName = &"stone"
@@ -67,6 +71,16 @@ const ITEMS := {
 		"usable": true,
 		## "energy": quanto de energia (estamina) o item devolve ao ser usado.
 		"energy": 25,
+	},
+	HAXE_EGG: {
+		"display_name": "Ovo de Haxe",
+		"icon": "res://art/coop/sprites/egg.png",
+		"sell_price": 25,
+	},
+	TERRABELL_MILK: {
+		"display_name": "Leite de Terrabell",
+		"icon": "res://art/barn/sprites/milk.png",
+		"sell_price": 45,
 	},
 	POTION: {
 		"display_name": "Poção",

@@ -35,6 +35,10 @@ const BEACH_ID: StringName = &"beach"
 const TIDAL_GROTTO_ID: StringName = &"tidal_grotto"
 ## Vulcao no topo da montanha (2026-12-22): depois do ultimo andar da caverna.
 const VOLCANO_ID: StringName = &"volcano"
+## Galinheiro da fazenda (2026-12-22): os Haxes soltos e os ninhos.
+const COOP_ID: StringName = &"coop"
+## Celeiro da fazenda (2026-12-22): as Terrabell e os latoes de leite.
+const BARN_ID: StringName = &"barn"
 
 const FARM_SCENE_PATH := "res://scenes/world/demo_world.tscn"
 const FOREST_SCENE_PATH := "res://scenes/world/regions/forest.tscn"
@@ -62,7 +66,7 @@ const TOWN_INTERIORS := {
 
 ## Monta o catalogo completo (uma RegionData nova a cada chamada).
 static func build_all() -> Array[RegionData]:
-	var regions: Array[RegionData] = [_build_farm(), _build_forest(), _build_cabin(), _build_town(), _build_city(), _build_mountain(), _build_cave(), _build_beach(), _build_tidal_grotto(), _build_volcano()]
+	var regions: Array[RegionData] = [_build_farm(), _build_forest(), _build_cabin(), _build_town(), _build_city(), _build_mountain(), _build_cave(), _build_beach(), _build_tidal_grotto(), _build_volcano(), _build_ranch(COOP_ID, "Galinheiro"), _build_ranch(BARN_ID, "Celeiro")]
 	for id: StringName in TOWN_INTERIORS:
 		regions.append(_build_interior(id))
 	return regions
@@ -134,6 +138,16 @@ static func _build_volcano() -> RegionData:
 	data.display_name = "Topo da Montanha"
 	data.scene_path = VOLCANO_SCENE_PATH
 	data.encounters = _volcano_encounters()
+	return data
+
+
+## Predios de criacao da fazenda (RanchInterior). Sem encontros.
+static func _build_ranch(id: StringName, label: String) -> RegionData:
+	var data := RegionData.new()
+	data.id = id
+	data.display_name = label
+	data.scene_path = "res://scenes/world/regions/%s_interior.tscn" % String(id)
+	data.encounters = _encounters(id)
 	return data
 
 

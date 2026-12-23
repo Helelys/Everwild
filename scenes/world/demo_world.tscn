@@ -20,6 +20,8 @@
 [ext_resource type="PackedScene" path="res://scenes/world/props/tree_big.tscn" id="17_r36et"]
 [ext_resource type="PackedScene" path="res://scenes/world/props/pine.tscn" id="18_rnxxt"]
 [ext_resource type="PackedScene" path="res://scenes/town/well.tscn" id="19_aj4bo"]
+[ext_resource type="PackedScene" path="res://scenes/coop/coop.tscn" id="20_coop"]
+[ext_resource type="PackedScene" path="res://scenes/barn/barn.tscn" id="21_barn"]
 
 [node name="DemoWorld" type="Node2D" unique_id=674527878]
 script = ExtResource("1_3x46r")
@@ -83,6 +85,12 @@ script = ExtResource("15_re3sy")
 [node name="Cabin" type="StaticBody2D" parent="Entities" unique_id=869143261 instance=ExtResource("12_t5wpy")]
 position = Vector2(384, 144)
 collision_mask = 0
+
+[node name="Barn" parent="Entities" instance=ExtResource("21_barn")]
+position = Vector2(203, 332)
+
+[node name="Coop" parent="Entities" instance=ExtResource("20_coop")]
+position = Vector2(808, 448)
 
 [node name="ExitToForest" type="StaticBody2D" parent="Entities" unique_id=1195271100 groups=["region_exits"] instance=ExtResource("9_re3sy")]
 position = Vector2(512, 664)
@@ -327,10 +335,6 @@ collision_mask = 0
 position = Vector2(69, 270)
 collision_mask = 0
 
-[node name="Pine_011" type="StaticBody2D" parent="Entities" unique_id=1215039803 instance=ExtResource("18_rnxxt")]
-position = Vector2(203, 268)
-collision_mask = 0
-
 [node name="Bush_002" type="StaticBody2D" parent="Entities" unique_id=1255386393 instance=ExtResource("13_vmu1p")]
 position = Vector2(264, 270)
 collision_mask = 0
@@ -534,11 +538,6 @@ collision_mask = 0
 position = Vector2(394, 478)
 collision_mask = 0
 
-[node name="Tree_070" type="StaticBody2D" parent="Entities" unique_id=516267007 instance=ExtResource("11_rnxxt")]
-position = Vector2(807, 477)
-scale = Vector2(-1, 1)
-collision_mask = 0
-
 [node name="Pine_020" type="StaticBody2D" parent="Entities" unique_id=104391320 instance=ExtResource("18_rnxxt")]
 position = Vector2(71, 491)
 scale = Vector2(-1, 1)
@@ -559,11 +558,6 @@ col = 4
 
 [node name="Tree_072" type="StaticBody2D" parent="Entities" unique_id=1927332853 instance=ExtResource("11_rnxxt")]
 position = Vector2(731, 490)
-collision_mask = 0
-
-[node name="Tree_073" type="StaticBody2D" parent="Entities" unique_id=1664715042 instance=ExtResource("11_rnxxt")]
-position = Vector2(774, 491)
-scale = Vector2(-1, 1)
 collision_mask = 0
 
 [node name="Bush_007" type="StaticBody2D" parent="Entities" unique_id=173969831 instance=ExtResource("13_vmu1p")]
@@ -1008,13 +1002,6 @@ collision_mask = 0
 script = ExtResource("13_breen")
 col = 6
 
-[node name="Stone_024" type="StaticBody2D" parent="Entities" unique_id=504701898 instance=ExtResource("12_tol3b")]
-position = Vector2(198, 316)
-collision_mask = 0
-script = ExtResource("13_breen")
-row = 3
-col = 4
-
 [node name="Stone_025" type="StaticBody2D" parent="Entities" unique_id=909261450 instance=ExtResource("12_tol3b")]
 position = Vector2(760, 267)
 scale = Vector2(-1, 1)
@@ -1055,6 +1042,14 @@ rotation = -1.5707964
 
 [node name="from_cabin" type="Marker2D" parent="Spawns" unique_id=893445046]
 position = Vector2(384, 160)
+rotation = 1.5707964
+
+[node name="from_barn" type="Marker2D" parent="Spawns"]
+position = Vector2(203, 348)
+rotation = 1.5707964
+
+[node name="from_coop" type="Marker2D" parent="Spawns"]
+position = Vector2(808, 464)
 rotation = 1.5707964
 
 [node name="from_town" type="Marker2D" parent="Spawns" unique_id=2143993486]

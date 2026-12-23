@@ -17,6 +17,7 @@
 [ext_resource type="SpriteFrames" path="res://assets/characters/npc/iara_frames.tres" id="15_1likc"]
 [ext_resource type="PackedScene" path="res://scenes/world/door.tscn" id="16_qwq64"]
 [ext_resource type="Script" path="res://scripts/world/region_exit.gd" id="17_q42il"]
+[ext_resource type="PackedScene" path="res://scenes/town/lumon_computer.tscn" id="18_lumpc"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_by13w"]
 size = Vector2(320, 48)
@@ -56,8 +57,11 @@ position = Vector2(54, 80)
 collision_mask = 0
 
 [node name="Plant" type="StaticBody2D" parent="Entities" unique_id=43666489 instance=ExtResource("5_2l0m3")]
-position = Vector2(94, 80)
+position = Vector2(110, 166)
 collision_mask = 0
+
+[node name="LumonComputer" parent="Entities" instance=ExtResource("18_lumpc")]
+position = Vector2(94, 80)
 
 [node name="LabCounter" type="StaticBody2D" parent="Entities" unique_id=643403762 instance=ExtResource("6_j2lf6")]
 position = Vector2(176, 106)

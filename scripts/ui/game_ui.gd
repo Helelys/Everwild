@@ -26,6 +26,7 @@ const TotemPanelScript := preload("res://scripts/ui/totem_panel.gd")
 const DialogBoxScript := preload("res://scripts/ui/dialog_box.gd")
 const SmithPanelScript := preload("res://scripts/ui/smith_panel.gd")
 const HousePanelScript := preload("res://scripts/ui/house_upgrade_panel.gd")
+const ComputerPanelScript := preload("res://scripts/ui/lumon_computer_panel.gd")
 const AwakenPanelScript := preload("res://scripts/ui/awaken_panel.gd")
 const ElevatorPanelScript := preload("res://scripts/ui/elevator_panel.gd")
 const ConfirmPanelScript := preload("res://scripts/ui/confirm_panel.gd")
@@ -64,6 +65,7 @@ var _smith_panel: Control
 var _house_panel: Control
 ## Despertar de rubis com a Iara (2026-12-22).
 var _awaken_panel: Control
+var _computer_panel: Control
 var _elevator_panel: Control
 ## Pergunta de sim ou nao (alerta de missao).
 var _confirm_panel: Control
@@ -110,6 +112,9 @@ func _ready() -> void:
 	_awaken_panel = AwakenPanelScript.new()
 	_awaken_panel.name = "AwakenPanel"
 	add_child(_awaken_panel)
+	_computer_panel = ComputerPanelScript.new()
+	_computer_panel.name = "LumonComputerPanel"
+	add_child(_computer_panel)
 	_elevator_panel = ElevatorPanelScript.new()
 	_elevator_panel.name = "ElevatorPanel"
 	add_child(_elevator_panel)
@@ -358,6 +363,16 @@ func get_awaken_panel() -> Control:
 	return _awaken_panel
 
 
+## Computador dos Lumons (cabana e centro de pesquisa).
+func open_computer_panel() -> void:
+	close_panels()
+	_computer_panel.open()
+
+
+func get_computer_panel() -> Control:
+	return _computer_panel
+
+
 ## Elevador da caverna (paradas 1, 5, 10, ...).
 func open_elevator_panel(stops: Array[int]) -> void:
 	close_panels()
@@ -454,7 +469,7 @@ func get_monster_selection() -> Control:
 ## True quando algum painel sobreposto (inventario/venda/almas) esta aberto.
 func is_panel_open() -> bool:
 	return is_inventory_open() or is_sell_panel_open() or is_soul_panel_open() or is_chest_panel_open() \
-		or is_totem_panel_open() or is_dialog_open() or is_shop_panel_open() or _smith_panel.is_open() or _house_panel.is_open() or _awaken_panel.is_open() or is_achievements_panel_open() or is_lumonario_panel_open() \
+		or is_totem_panel_open() or is_dialog_open() or is_shop_panel_open() or _smith_panel.is_open() or _house_panel.is_open() or _awaken_panel.is_open() or _computer_panel.is_open() or is_achievements_panel_open() or is_lumonario_panel_open() \
 		or is_craft_panel_open() or is_system_panel_open() or is_elevator_panel_open() or is_confirm_open()
 
 
@@ -611,6 +626,8 @@ func close_panels() -> void:
 		_house_panel.close()
 	if _awaken_panel != null:
 		_awaken_panel.close()
+	if _computer_panel != null:
+		_computer_panel.close()
 	if _elevator_panel != null:
 		_elevator_panel.close()
 	if _confirm_panel != null:
@@ -671,6 +688,13 @@ func _input(event: InputEvent) -> void:
 	if _elevator_panel.is_open():
 		if event.is_action_pressed(CANCEL_ACTION) or event.is_action_pressed(INTERACT_ACTION):
 			_elevator_panel.close()
+			get_viewport().set_input_as_handled()
+		elif event.is_action_pressed(TOGGLE_INVENTORY_ACTION) or event.is_action_pressed(TOGGLE_SOULS_ACTION):
+			get_viewport().set_input_as_handled()
+		return
+	if _computer_panel.is_open():
+		if event.is_action_pressed(CANCEL_ACTION) or event.is_action_pressed(INTERACT_ACTION):
+			_computer_panel.close()
 			get_viewport().set_input_as_handled()
 		elif event.is_action_pressed(TOGGLE_INVENTORY_ACTION) or event.is_action_pressed(TOGGLE_SOULS_ACTION):
 			get_viewport().set_input_as_handled()

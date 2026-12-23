@@ -1,0 +1,42 @@
+class_name RanchInterior
+extends RegionBase
+## Predio de criacao por dentro (2026-12-22): solta os Lumons, mostra os
+## produtos e poe todo mundo para dormir de noite. main.gd avisa a hora
+## (set_night) e chama refresh_products() quando a contagem muda. A cena precisa
+## de "RoomArt" (Sprite2D) e "Entities/Products" (ProductSpot).
+
+const LUMON_SCENE := preload("res://scenes/ranch/ranch_lumon.tscn")
+
+@export var config: RanchConfig
+
+var _lumons: Array[RanchLumon] = []
+
+
+func _ready() -> void:
+	for i in config.lumons:
+		var lumon := LUMON_SCENE.instantiate() as RanchLumon
+		lumon.name = "%s%d" % [config.lumon_name, i + 1]
+		var bed := config.beds[i % config.beds.size()] + Vector2(0, 6) * floorf(float(i) / config.beds.size())
+		lumon.setup(bed, config, randi(), _lumons)
+		get_entities().add_child(lumon)
+		_lumons.append(lumon)
+	refresh_products()
+
+
+func get_lumons() -> Array[RanchLumon]:
+	return _lumons
+
+
+func get_products() -> ProductSpot:
+	return get_entities().get_node("Products") as ProductSpot
+
+
+func refresh_products() -> void:
+	get_products().show_products(Ranch.stock(config.id))
+
+
+## `at_once`: o jogador acabou de entrar, entao eles ja' estao dormindo.
+func set_night(night: bool, at_once: bool = false) -> void:
+	($RoomArt as Sprite2D).texture = config.night_art if night else config.day_art
+	for lumon in _lumons:
+		lumon.set_night(night, at_once)

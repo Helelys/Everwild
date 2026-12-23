@@ -244,10 +244,8 @@ func _check_panels() -> void:
 		"a aba Lumons mostra a equipe")
 	_check(bool(panel.call("select_team", 1)) and bool(panel.call("move_selected", -1))
 		and GameState.get_selected_monster_id() == MonsterCatalog.MYRTHALIS_ID, "as setas mudam a ordem")
-	_check(bool(panel.call("send_selected_to_reserve")) and panel.call("get_reserve_names") == ["Myrthalis"],
-		"mandar para a reserva")
-	_check(bool(panel.call("select_reserve", 0)) and bool(panel.call("bring_selected_to_team"))
-		and GameState.get_team_size() == 2, "trazer de volta para a equipe")
+	_check(bool(panel.call("move_selected", 1)) and GameState.get_team_member(1).species_id == MonsterCatalog.MYRTHALIS_ID,
+		"e desfazem a mudança")
 	_check(bool(panel.call("select_team", 1)) and bool(panel.call("open_sheet"))
 		and (panel.call("get_sheet").call("get_member") as LumonInstance).species_id == MonsterCatalog.MYRTHALIS_ID,
 		"a ficha técnica abre para qualquer um da equipe")

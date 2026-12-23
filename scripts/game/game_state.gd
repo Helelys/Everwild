@@ -41,6 +41,8 @@ static var _volcano_visited: bool = false
 static var _house_level: int = 0
 ## Coqueiros da praia (2026-12-22): palm_id -> dia em que o coco foi colhido.
 static var _coconut_days: Dictionary = {}
+## Produtos esperando em cada predio de criacao (ver Ranch).
+static var _ranch_stock: Dictionary = {}
 ## Etapa da missao do pescador (ThalassorQuest.Stage), 2026-12-22.
 static var _thalassor_stage: int = 0
 ## Dia guardado pela missao do Thalassor (o dia do 'me deixa em paz' e, depois,
@@ -140,6 +142,7 @@ static func reset_progress() -> void:
 	_volcano_visited = false
 	_house_level = 0
 	_coconut_days.clear()
+	_ranch_stock.clear()
 	_thalassor_stage = 0
 	_thalassor_day = 0
 
@@ -153,6 +156,17 @@ static func get_house_level() -> int:
 
 static func set_house_level(value: int) -> void:
 	_house_level = maxi(0, value)
+
+
+# --------------------------------------------------------------- criacao
+
+## Produtos guardados no predio; -1 = ninguem mexeu ainda (use Ranch.stock()).
+static func get_ranch_stock(house: StringName) -> int:
+	return int(_ranch_stock.get(house, -1))
+
+
+static func set_ranch_stock(house: StringName, value: int) -> void:
+	_ranch_stock[house] = maxi(0, value)
 
 
 # --------------------------------------------------------------- coqueiros
@@ -201,7 +215,7 @@ static func get_team() -> Array[LumonInstance]:
 	return _team.duplicate()
 
 
-## Lumons despertados que nao cabem na equipe (o santuario, na fase 2).
+## Lumons despertados fora da equipe, guardados no computador (fase 2).
 static func get_reserve() -> Array[LumonInstance]:
 	return _reserve.duplicate()
 
@@ -267,6 +281,17 @@ static func move_to_team(reserve_index: int) -> bool:
 	return true
 
 
+## Troca um Lumon da equipe com um guardado, cada um no lugar do outro (para
+## a equipe cheia).
+static func swap_with_reserve(team_index: int, reserve_index: int) -> bool:
+	if get_team_member(team_index) == null or get_reserve_member(reserve_index) == null:
+		return false
+	var held := _team[team_index]
+	_team[team_index] = _reserve[reserve_index]
+	_reserve[reserve_index] = held
+	return true
+
+
 ## Poe um Lumon novo na equipe, ou na reserva com a equipe cheia. Devolve
 ## true se entrou na equipe.
 static func add_lumon(inst: LumonInstance) -> bool:
@@ -289,7 +314,7 @@ static func awaken_soul(soul_index: int) -> Dictionary:
 		return {"performed": false, "message": "Esse rubi não pode ser despertado."}
 	var inst := LumonInstance.create(soul.monster_id, 1)
 	var in_team := add_lumon(inst)
-	var where := "entrou na sua equipe" if in_team else "foi para a reserva (equipe cheia)"
+	var where := "entrou na sua equipe" if in_team else "foi para o computador (equipe cheia)"
 	return {"performed": true, "lumon": inst, "in_team": in_team,
 		"message": "%s despertou e %s!" % [inst.get_display_name(), where]}
 
@@ -480,6 +505,9 @@ static func to_save() -> Dictionary:
 	var coconuts := {}
 	for palm: StringName in _coconut_days:
 		coconuts[String(palm)] = int(_coconut_days[palm])
+	var ranch := {}
+	for house: StringName in _ranch_stock:
+		ranch[String(house)] = int(_ranch_stock[house])
 	return {
 		"parceiro": String(_selected_monster_id), "escolhido": _selection_confirmed,
 		"almas": Array(_soul_inventory.get_monster_ids()).map(func(id: StringName) -> String: return String(id)),
@@ -488,7 +516,7 @@ static func to_save() -> Dictionary:
 		"vistos": _seen.keys().map(func(id: StringName) -> String: return String(id)),
 		"despertados": _awakened.keys().map(func(id: StringName) -> String: return String(id)),
 		"caverna_andar": _cave_floor, "caverna_recorde": _cave_best_floor, "vulcao": _volcano_visited,
-		"casa": _house_level, "cocos": coconuts,
+		"casa": _house_level, "cocos": coconuts, "criacao": ranch,
 		"thalassor_etapa": _thalassor_stage, "thalassor_dia": _thalassor_day,
 	}
 
@@ -540,6 +568,10 @@ static func load_save(data: Dictionary) -> void:
 	_cave_best_floor = int(data.get("caverna_recorde", 0))
 	_volcano_visited = bool(data.get("vulcao", false))
 	_house_level = int(data.get("casa", 0))
+	var ranch: Variant = data.get("criacao", {})
+	if ranch is Dictionary:
+		for house: Variant in ranch:
+			_ranch_stock[StringName(str(house))] = int(ranch[house])
 	var coconuts: Variant = data.get("cocos", {})
 	if coconuts is Dictionary:
 		for palm: Variant in coconuts:

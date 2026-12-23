@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/monsters/monster_data.gd" id="1_mdata"]
+[ext_resource type="Texture2D" path="res://art/haxe/haxe_portrait.png" id="2_hxpor"]
+
+[resource]
+script = ExtResource("1_mdata")
+id = &"haxe"
+display_name = "Haxe"
+element = 3
+description = "Ave fofa de crista vermelha e chifrinhos. Vive em galinheiros, cisca o dia todo e põe ovos para quem cuida bem dela."
+sprite = ExtResource("2_hxpor")
+base_hp = 18
+base_attack = 7
+base_sp_attack = 4
+base_defense = 6
+base_sp_defense = 5
+base_speed = 6
+soul_chance = 0

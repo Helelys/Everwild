@@ -179,6 +179,6 @@ func _refresh() -> void:
 		return
 	var chosen: SoulData = souls[_selected]
 	var where := "Ele entra na sua equipe." if GameState.get_team_size() < GameState.TEAM_SIZE \
-		else "A equipe está cheia: ele vai para a reserva."
+		else "A equipe está cheia: ele vai para o computador."
 	_info.text = "Rubi de %s: desperta no nível 1. O rubi é gasto. %s" % [chosen.display_name, where]
 	_button.disabled = false

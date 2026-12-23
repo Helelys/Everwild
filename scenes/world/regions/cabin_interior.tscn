@@ -16,6 +16,7 @@
 [ext_resource type="Script" path="res://scripts/objects/chest.gd" id="14_pgv80"]
 [ext_resource type="PackedScene" path="res://scenes/world/door.tscn" id="15_tw83n"]
 [ext_resource type="Script" path="res://scripts/world/region_exit.gd" id="16_7fc5e"]
+[ext_resource type="PackedScene" path="res://scenes/town/lumon_computer.tscn" id="17_lumpc"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_h83it"]
 size = Vector2(224, 32)
@@ -80,6 +81,9 @@ collision_mask = 0
 [node name="Bookcase" type="StaticBody2D" parent="Entities" unique_id=1647047981 instance=ExtResource("11_hy3bh")]
 position = Vector2(208, 60)
 collision_mask = 0
+
+[node name="LumonComputer" parent="Entities" instance=ExtResource("17_lumpc")]
+position = Vector2(160, 60)
 
 [node name="PlantRight" type="StaticBody2D" parent="Entities" unique_id=43666489 instance=ExtResource("12_pu3pk")]
 position = Vector2(248, 157)

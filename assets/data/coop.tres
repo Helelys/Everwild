@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="RanchConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/ranch/ranch_config.gd" id="1_cfg"]
+[ext_resource type="SpriteFrames" path="res://art/haxe/haxe_world_frames.tres" id="2_frames"]
+[ext_resource type="Texture2D" path="res://art/coop/sprites/coop_room.png" id="3_day"]
+[ext_resource type="Texture2D" path="res://art/coop/sprites/coop_room_night.png" id="4_night"]
+
+[resource]
+script = ExtResource("1_cfg")
+id = &"coop"
+lumon_name = "Haxe"
+lumons = 3
+walk_speed = 14.0
+rest_time = Vector2(1, 3.5)
+personal_space = 30.0
+product = &"haxe_egg"
+products_per_lumon = 1
+slots = 6
+notice_one = "Pegou 1 ovo de Haxe."
+notice_many = "Pegou %d ovos de Haxe."
+notice_empty = "Os ninhos estão vazios. Amanhã de manhã tem mais."
+wander_area = Rect2(78, 84, 164, 50)
+beds = PackedVector2Array(100, 114, 198, 128, 126, 126, 224, 134)
+lumon_frames = ExtResource("2_frames")
+day_art = ExtResource("3_day")
+night_art = ExtResource("4_night")

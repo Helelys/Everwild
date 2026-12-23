@@ -60,6 +60,12 @@ const CREATURES := {
 		"frame": 128, "feet": 120, "attack_dx": -4},
 	&"draknid": {"poses": "res://art_src/pxl/out_draknid/sprites/", "prefix": "dk_",
 		"frame": 128, "feet": 120, "attack_dx": -4},
+	# Lumon de criacao (galinheiro, fase 7 do roteiro); fora do MonsterCatalog por enquanto.
+	&"haxe": {"poses": "res://art_src/pxl/out_haxe/sprites/", "prefix": "hx_",
+		"frame": 128, "feet": 120, "attack_dx": -4},
+	# Lumon de criacao do celeiro (idem).
+	&"terrabell": {"poses": "res://art_src/pxl/out_terrabell/sprites/", "prefix": "tb_",
+		"frame": 128, "feet": 120, "attack_dx": -4},
 }
 
 

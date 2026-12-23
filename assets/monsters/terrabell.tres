@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/monsters/monster_data.gd" id="1_mdata"]
+[ext_resource type="Texture2D" path="res://art/terrabell/terrabell_portrait.png" id="2_tbpor"]
+
+[resource]
+script = ExtResource("1_mdata")
+id = &"terrabell"
+display_name = "Terrabell"
+element = 3
+has_secondary_element = true
+secondary_element = 4
+description = "Vaquinha brava de patas de rocha, cobertas de musgo. Bate o pé quando fica nervosa, mas dá leite todo dia para quem cuida bem dela."
+sprite = ExtResource("2_tbpor")
+base_hp = 30
+base_attack = 11
+base_sp_attack = 4
+base_defense = 13
+base_sp_defense = 8
+base_speed = 4
+soul_chance = 0

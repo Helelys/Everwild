@@ -14,6 +14,10 @@ const PLAYER_GROUP: StringName = &"player"
 ## Tipos usados por main.gd.
 const KIND_BOAT: StringName = &"boat"
 const KIND_ALTAR: StringName = &"altar"
+## Computador dos Lumons (guarda quem esta' fora da equipe).
+const KIND_COMPUTER: StringName = &"computer"
+## Ninhos do galinheiro e latoes do celeiro (pegar os produtos).
+const KIND_PRODUCTS: StringName = &"products"
 ## TEMPORARIO (2026-12-22): elevador de teste da fazenda direto ao vulcao.
 const KIND_TEST_ELEVATOR: StringName = &"test_elevator"
 

@@ -300,7 +300,7 @@ const PAINTED_ROOMS := {
 	&"house_c": {
 		"art": "lab_room", "size": Vector2i(22, 12), "exit": Vector2(176, 182), "spawn": Vector2(176, 156),
 		"walls": CIVIC_WALLS,
-		"props": [["lab_bookcase", Vector2(54, 80)], ["plant", Vector2(94, 80)], ["lab_counter", Vector2(176, 106)],
+		"props": [["lab_bookcase", Vector2(54, 80)], ["lumon_computer", Vector2(94, 80)], ["plant", Vector2(110, 166)], ["lab_counter", Vector2(176, 106)],
 			["lab_incubator", Vector2(254, 80)], ["lab_terrarium", Vector2(300, 80)], ["lab_nests", Vector2(284, 128)],
 			["lab_telescope", Vector2(304, 166)], ["lab_samples", Vector2(46, 166)], ["home_armchair", Vector2(42, 124)],
 			["plant", Vector2(236, 166)]],

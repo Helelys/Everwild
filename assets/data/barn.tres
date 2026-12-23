@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="RanchConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/ranch/ranch_config.gd" id="1_cfg"]
+[ext_resource type="SpriteFrames" path="res://art/terrabell/terrabell_world_frames.tres" id="2_frames"]
+[ext_resource type="Texture2D" path="res://art/barn/sprites/barn_room.png" id="3_day"]
+[ext_resource type="Texture2D" path="res://art/barn/sprites/barn_room_night.png" id="4_night"]
+
+[resource]
+script = ExtResource("1_cfg")
+id = &"barn"
+lumon_name = "Terrabell"
+lumons = 3
+walk_speed = 11.0
+rest_time = Vector2(2, 5)
+personal_space = 46.0
+product = &"terrabell_milk"
+products_per_lumon = 1
+slots = 6
+notice_one = "Pegou 1 leite de Terrabell."
+notice_many = "Pegou %d leites de Terrabell."
+notice_empty = "Os latões estão vazios. Amanhã de manhã tem mais."
+wander_area = Rect2(48, 96, 256, 58)
+beds = PackedVector2Array(76, 128, 258, 136, 120, 144)
+lumon_frames = ExtResource("2_frames")
+day_art = ExtResource("3_day")
+night_art = ExtResource("4_night")

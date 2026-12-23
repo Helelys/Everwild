@@ -64,6 +64,7 @@ const ONLY_FARM_NOTICE := "A enxada só ara o chão da fazenda."
 const CAN_FULL_NOTICE := "Regador cheio!"
 ## Coqueiros da praia (2026-12-22).
 const COCONUT_NOTICE := "Você pegou um coco!"
+const FULL_BAG_NOTICE := "Mochila cheia!"
 const NO_COCONUT_NOTICE := "Nenhum coco maduro neste coqueiro hoje."
 const BARE_PALM_NOTICE := "Esse coqueiro não dá coco."
 const BAG_FULL_NOTICE := "A mochila está cheia."
@@ -105,7 +106,7 @@ const BED_SLEEP := "Até amanhã"
 const BED_REST := "Até a noite"
 const BED_RESTED := "Você descansou até a noite (%s)."
 ## Regioes cobertas (luz de dentro de casa, sem o escuro da noite).
-const INDOOR_REGIONS: Array[StringName] = [&"cabin", &"shop", &"smithy", &"hospital", &"furniture_shop", &"house_a", &"house_b", &"house_c", &"carpentry"]
+const INDOOR_REGIONS: Array[StringName] = [&"cabin", &"shop", &"smithy", &"hospital", &"furniture_shop", &"house_a", &"house_b", &"house_c", &"carpentry", &"coop", &"barn"]
 ## Intervalo minimo (s) entre avisos de "parceiro sem forcas" no capim.
 const FAINTED_NOTICE_COOLDOWN: float = 6.0
 ## Primeira missao (2026-12-20): a partida comeca sem Lumon; a Professora
@@ -904,6 +905,9 @@ func _refresh_time_of_day() -> void:
 		tint.b = maxf(tint.b, floor_tint.b)
 		_tint.color = tint
 	_refresh_cave_light(cave != null)
+	var ranch := _regions.get_current_instance() as RanchInterior
+	if ranch != null:
+		ranch.set_night(night)
 	var encounters := _current_encounter_node()
 	if encounters != null and encounters.has_method("set_night") and bool(encounters.get("night")) != night:
 		encounters.call("set_night", night)
@@ -999,6 +1003,7 @@ func _end_day(passed_out: bool) -> void:
 		totem.call("advance_day")
 	for sapling in get_tree().get_nodes_in_group(Sapling.GROUP):
 		(sapling as Sapling).advance_day()
+	Ranch.advance_day()
 	if passed_out:
 		_energy.restore_after_pass_out()
 	else:
@@ -1181,6 +1186,10 @@ func _on_region_changed(_region_id: StringName, _spawn_id: StringName) -> void:
 	if _totem_aim != null:
 		_totem_aim.cancel()
 	_connect_region(_regions.get_current_instance())
+	var ranch := _regions.get_current_instance() as RanchInterior
+	if ranch != null:
+		ranch.refresh_products()
+		ranch.set_night(_clock.is_night(), true)
 	_play_region_music()
 	_refresh_time_of_day()
 	if _region_id == RegionCatalog.BEACH_ID and GameState.get_thalassor_stage() == ThalassorQuest.Stage.LETTER \
@@ -2003,6 +2012,10 @@ func _on_spot_used(spot: InteractSpot) -> void:
 					ask_to_sail(spot)
 			else:
 				sail_back(spot)
+		InteractSpot.KIND_COMPUTER:
+			_ui.open_computer_panel()
+		InteractSpot.KIND_PRODUCTS:
+			collect_products()
 		InteractSpot.KIND_TEST_ELEVATOR:
 			go_to_summit()
 		InteractSpot.KIND_ALTAR:
@@ -2010,6 +2023,23 @@ func _on_spot_used(spot: InteractSpot) -> void:
 				_ui.show_notice(ThalassorQuest.ALTAR_SILENT, 3.5)
 			elif _can_start_wild_battle(MonsterCatalog.THALASSOR_ID):
 				summon_thalassor(spot)
+
+
+## Pega os produtos do predio de criacao em que o jogador esta' (ovos, leite).
+## Devolve quantos foram para a mochila.
+func collect_products() -> int:
+	var house := _regions.get_current_instance() as RanchInterior
+	if house == null:
+		return 0
+	var config := house.config
+	if Ranch.stock(config.id) <= 0:
+		_ui.show_notice(config.notice_empty)
+		return 0
+	var added := Ranch.collect(config.id, _inventory)
+	var notice := config.notice_one if added == 1 else config.notice_many % added
+	_ui.show_notice(notice if added > 0 else FULL_BAG_NOTICE)
+	house.refresh_products()
+	return added
 
 
 func _ensure_cutscene() -> CutscenePlayer:

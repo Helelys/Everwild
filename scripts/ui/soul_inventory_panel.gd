@@ -4,11 +4,11 @@ extends Control
 ##
 ## Equipe (2026-12-22): a fileira de cima tem os ate' 6 Lumons da equipe (o
 ## 1o e' o parceiro, "PartnerSlot"). Embaixo ficam os 5 rubis de alma
-## (SoulInventory) ou, pelo botao "Reserva", os Lumons despertados que nao
-## cabem na equipe. A ficha de baixo mostra o que estiver selecionado:
-## - Lumon da equipe: nivel, atributos, "Ficha tecnica" (lumon_sheet.gd), as
-##   setas que mudam a ordem e "Reserva";
-## - Lumon da reserva: "Para a equipe";
+## (SoulInventory). Os Lumons fora da equipe ficam no computador
+## (lumon_computer_panel.gd): so' la' da' para guardar e trocar. A ficha de
+## baixo mostra o que estiver selecionado:
+## - Lumon da equipe: nivel, atributos, "Ficha tecnica" (lumon_sheet.gd) e as
+##   setas que mudam a ordem;
 ## - rubi: o Lumon que ele guarda (a Iara desperta).
 ## A poção da faixa de baixo vai para o Lumon selecionado (ou o parceiro).
 
@@ -32,7 +32,6 @@ const ROW2_WIDTH := 204.0
 
 const KIND_TEAM: StringName = &"team"
 const KIND_SOUL: StringName = &"soul"
-const KIND_RESERVE: StringName = &"reserve"
 
 ## Pede a game_ui.gd para trocar de aba.
 signal tab_requested(tab: StringName)
@@ -41,12 +40,10 @@ var _inventory: SoulInventory
 var _frame: Control
 var _team_row: Control
 var _list: HBoxContainer
-var _reserve_scroll: ScrollContainer
-var _reserve_list: HBoxContainer
 var _capacity_label: Label
 var _team_label: Label
 var _row2_tag: Label
-var _reserve_button: Button
+var _stored_label: Label
 var _message: Label
 var _portrait_box: Control
 var _portrait: TextureRect
@@ -62,12 +59,9 @@ var _partner_slot: Control
 var _sheet_button: Button
 var _left_button: Button
 var _right_button: Button
-var _bench_button: Button
-var _join_button: Button
 var _sheet: Control
 var _kind: StringName = KIND_SOUL
 var _index := 0
-var _show_reserve := false
 
 
 func _ready() -> void:
@@ -194,14 +188,6 @@ func get_team_names() -> Array[String]:
 	return names
 
 
-## Nomes da reserva, na ordem.
-func get_reserve_names() -> Array[String]:
-	var names: Array[String] = []
-	for member in GameState.get_reserve():
-		names.append(member.get_display_name())
-	return names
-
-
 ## Nome do Lumon na ficha de baixo ("" sem nada selecionado).
 func get_selected_name() -> String:
 	return _name_label.text if _name_label != null and _name_label.visible else ""
@@ -229,30 +215,6 @@ func select_team(index: int) -> bool:
 	return true
 
 
-## Mostra a reserva (true) ou os rubis (false) na fileira de baixo.
-func show_reserve(on: bool) -> void:
-	_show_reserve = on
-	if not on and _kind == KIND_RESERVE:
-		_kind = KIND_SOUL
-		_index = 0
-	_rebuild()
-
-
-func is_showing_reserve() -> bool:
-	return _show_reserve
-
-
-## Seleciona o Lumon `index` da reserva (mostra a reserva).
-func select_reserve(index: int) -> bool:
-	if GameState.get_reserve_member(index) == null:
-		return false
-	_show_reserve = true
-	_kind = KIND_RESERVE
-	_index = index
-	_rebuild()
-	return true
-
-
 func is_partner_selected() -> bool:
 	return _kind == KIND_TEAM and _index == 0
 
@@ -272,37 +234,6 @@ func move_selected(step: int) -> bool:
 		return false
 	_index += step
 	show_message("%s agora é o %dº da equipe." % [GameState.get_team_member(_index).get_display_name(), _index + 1])
-	_rebuild()
-	_refresh_partner()
-	return true
-
-
-## Manda o Lumon selecionado da equipe para a reserva.
-func send_selected_to_reserve() -> bool:
-	if _kind != KIND_TEAM:
-		return false
-	var member := GameState.get_team_member(_index)
-	if member == null or not GameState.move_to_reserve(_index):
-		show_message("A equipe precisa de pelo menos um Lumon.", false)
-		return false
-	show_message("%s foi para a reserva." % member.get_display_name())
-	_index = mini(_index, GameState.get_team_size() - 1)
-	_rebuild()
-	_refresh_partner()
-	return true
-
-
-## Traz o Lumon selecionado da reserva para a equipe.
-func bring_selected_to_team() -> bool:
-	if _kind != KIND_RESERVE:
-		return false
-	var member := GameState.get_reserve_member(_index)
-	if member == null or not GameState.move_to_team(_index):
-		show_message("A equipe está cheia: mande alguém para a reserva antes.", false)
-		return false
-	show_message("%s entrou na equipe." % member.get_display_name())
-	_kind = KIND_TEAM
-	_index = GameState.get_team_size() - 1
 	_rebuild()
 	_refresh_partner()
 	return true
@@ -336,12 +267,10 @@ func _on_inventory_changed() -> void:
 	_rebuild()
 
 
-## Quem recebe a pocao: o Lumon selecionado da equipe/reserva, senao o parceiro.
+## Quem recebe a pocao: o Lumon selecionado da equipe, senao o parceiro.
 func _care_target() -> LumonInstance:
 	if _kind == KIND_TEAM:
 		return GameState.get_team_member(_index)
-	if _kind == KIND_RESERVE:
-		return GameState.get_reserve_member(_index)
 	return GameState.get_lead()
 
 
@@ -404,7 +333,7 @@ func _build() -> void:
 	partner_tag.size = Vector2(130, 9)
 	_frame.add_child(partner_tag)
 
-	# Fileira de baixo: rubis ou reserva.
+	# Fileira de baixo: rubis e quantos estao no computador.
 	_row2_tag = BackpackUi.ink_label("Row2Tag", "Rubis", UiTheme.FONT_SIZE_SMALL, Palette.WOOD_MID)
 	_row2_tag.position = Vector2(left, ROW2_TOP - 10)
 	_row2_tag.size = Vector2(120, 9)
@@ -420,19 +349,13 @@ func _build() -> void:
 	_list.position = Vector2(left, ROW2_TOP)
 	_list.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_frame.add_child(_list)
-	_reserve_scroll = ScrollContainer.new()
-	_reserve_scroll.name = "ReserveScroll"
-	_reserve_scroll.position = Vector2(left, ROW2_TOP)
-	_reserve_scroll.size = Vector2(ROW2_WIDTH, SLOT_SIZE.y + 4)
-	_reserve_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_reserve_scroll.visible = false
-	_frame.add_child(_reserve_scroll)
-	_reserve_list = HBoxContainer.new()
-	_reserve_list.name = "ReserveList"
-	_reserve_list.add_theme_constant_override("separation", SLOT_GAP)
-	_reserve_scroll.add_child(_reserve_list)
-	_reserve_button = _small_button("ReserveButton", "Reserva", Rect2(left + ROW2_WIDTH + 6, ROW2_TOP + 10, 50, 16))
-	_reserve_button.pressed.connect(func() -> void: show_reserve(not _show_reserve))
+	_stored_label = BackpackUi.ink_label("StoredLabel", "", UiTheme.FONT_SIZE_SMALL, Palette.WOOD_MID)
+	_stored_label.position = Vector2(left + ROW2_WIDTH + 2, ROW2_TOP + 8)
+	_stored_label.size = Vector2(56, 20)
+	_stored_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_stored_label.mouse_filter = Control.MOUSE_FILTER_STOP
+	_stored_label.tooltip_text = "Guarde e troque Lumons no computador da cabana ou do centro de pesquisa."
+	_frame.add_child(_stored_label)
 
 	# Ficha da criatura selecionada.
 	_portrait_box = BackpackUi.make_portrait_box("Portrait", PORTRAIT_BOX)
@@ -475,11 +398,6 @@ func _build() -> void:
 	_right_button = _small_button("RightButton", ">", Rect2(INFO_X + 94, y, 18, 16))
 	_right_button.tooltip_text = "Mais para o fim da equipe"
 	_right_button.pressed.connect(func() -> void: move_selected(1))
-	_bench_button = _small_button("BenchButton", "Reserva", Rect2(INFO_X + 116, y, 52, 16))
-	_bench_button.tooltip_text = "Mandar para a reserva"
-	_bench_button.pressed.connect(func() -> void: send_selected_to_reserve())
-	_join_button = _small_button("JoinButton", "Para a equipe", Rect2(INFO_X, y + 24, 80, 16))
-	_join_button.pressed.connect(func() -> void: bring_selected_to_team())
 	_empty_label = BackpackUi.ink_label("EmptyLabel", "", UiTheme.FONT_SIZE_BODY, Palette.WOOD_SHADE)
 	_empty_label.position = Vector2(INFO_X, DIVIDER_Y + 24)
 	_empty_label.size = Vector2(FRAME_SIZE.x - INFO_X - 12, 50)
@@ -569,28 +487,11 @@ func _rebuild() -> void:
 	for index in get_capacity():
 		_list.add_child(_create_slot(index, souls[index] if index < souls.size() else null))
 	_capacity_label.text = "%d/%d" % [souls.size(), get_capacity()]
-	# Reserva.
-	for child in _reserve_list.get_children():
-		_reserve_list.remove_child(child)
-		child.queue_free()
-	var reserve := GameState.get_reserve()
-	for index in reserve.size():
-		_reserve_list.add_child(_create_reserve_slot(index, reserve[index]))
-	if reserve.is_empty():
-		var none := BackpackUi.ink_label("NoReserve", "Ninguém na reserva.", UiTheme.FONT_SIZE_SMALL, Palette.WOOD_MID)
-		none.custom_minimum_size = Vector2(ROW2_WIDTH - 8, SLOT_SIZE.y)
-		none.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		_reserve_list.add_child(none)
-	_list.visible = not _show_reserve
-	_reserve_scroll.visible = _show_reserve
-	_capacity_label.visible = not _show_reserve
-	_row2_tag.text = "Reserva (%d)" % reserve.size() if _show_reserve else "Rubis de alma"
-	_reserve_button.text = "Rubis" if _show_reserve else "Reserva"
+	_row2_tag.text = "Rubis de alma"
+	_stored_label.text = "Guardados:\n%d" % GameState.get_reserve().size()
 	# Ficha.
 	if _kind == KIND_TEAM and not team.is_empty():
-		_show_member_card(team[_index], true)
-	elif _kind == KIND_RESERVE and _index < reserve.size():
-		_show_member_card(reserve[_index], false)
+		_show_member_card(team[_index])
 	else:
 		_show_card(souls[_index] if _index < souls.size() else null)
 	_refresh_partner()
@@ -614,24 +515,6 @@ func _create_slot(index: int, soul: SoulData) -> Control:
 	return slot
 
 
-func _create_reserve_slot(index: int, member: LumonInstance) -> Control:
-	var slot := BackpackUi.make_slot("Reserve_%d" % (index + 1), SLOT_SIZE)
-	slot.set("highlighted", _kind == KIND_RESERVE and index == _index)
-	var name_label := Label.new()
-	name_label.name = "NameLabel"
-	name_label.visible = false
-	name_label.text = member.get_display_name()
-	slot.add_child(name_label)
-	var sprite := _make_icon()
-	sprite.texture = MonsterSelectionScript.portrait_for(member.get_monster())
-	slot.add_child(sprite)
-	slot.tooltip_text = "%s Nv. %d" % [member.get_display_name(), member.level]
-	slot.gui_input.connect(func(event: InputEvent) -> void:
-		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-			select_reserve(index))
-	return slot
-
-
 func _on_team_input(event: InputEvent, index: int) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		select_team(index)
@@ -642,22 +525,18 @@ func _on_slot_input(event: InputEvent, index: int) -> void:
 		select_slot(index)
 
 
-## Ficha curta de um Lumon do jogador: nivel, vida e atributos do nivel.
-func _show_member_card(member: LumonInstance, in_team: bool) -> void:
+## Ficha curta de um Lumon da equipe: nivel, vida e atributos do nivel.
+func _show_member_card(member: LumonInstance) -> void:
 	var monster := member.get_monster()
 	_empty_label.visible = false
 	_description.visible = false
 	for node: Control in [_name_label, _element_label, _stats_label, _portrait]:
 		node.visible = true
-	_sheet_button.visible = in_team
-	_left_button.visible = in_team
-	_right_button.visible = in_team
-	_bench_button.visible = in_team
-	_join_button.visible = not in_team
+	_sheet_button.visible = true
+	_left_button.visible = true
+	_right_button.visible = true
 	_left_button.disabled = _index <= 0
 	_right_button.disabled = _index >= GameState.get_team_size() - 1
-	_bench_button.disabled = GameState.get_team_size() <= 1
-	_join_button.disabled = GameState.get_team_size() >= GameState.TEAM_SIZE
 	var level := member.level
 	_name_label.text = monster.display_name
 	_element_label.text = "%s   Nv. %d   HP %d/%d" % [monster.get_element_name(), level, member.get_hp(), member.get_max_hp()]
@@ -701,7 +580,7 @@ func _place_portrait(texture: Texture2D) -> void:
 
 ## Ficha de um rubi: o Lumon que ele guarda (a Iara desperta).
 func _show_card(soul: SoulData) -> void:
-	for node: Control in [_sheet_button, _left_button, _right_button, _bench_button, _join_button]:
+	for node: Control in [_sheet_button, _left_button, _right_button]:
 		node.visible = false
 	var has_soul: bool = soul != null
 	_empty_label.visible = not has_soul
