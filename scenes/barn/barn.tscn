@@ -3,12 +3,18 @@
 [ext_resource type="Texture2D" path="res://art/barn/sprites/barn_exterior.png" id="1_art"]
 [ext_resource type="PackedScene" path="res://scenes/world/door.tscn" id="2_door"]
 [ext_resource type="Script" path="res://scripts/world/region_exit.gd" id="3_exit"]
+[ext_resource type="Script" path="res://scripts/ranch/ranch_building.gd" id="4_building"]
+[ext_resource type="Texture2D" path="res://art/ranch/sprites/site_barn.png" id="5_site"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_base"]
 size = Vector2(106, 46)
 
 [node name="Barn" type="StaticBody2D"]
 collision_mask = 0
+script = ExtResource("4_building")
+house = &"barn"
+site_texture = ExtResource("5_site")
+built_texture = ExtResource("1_art")
 
 [node name="Sprite" type="Sprite2D" parent="."]
 texture = ExtResource("1_art")

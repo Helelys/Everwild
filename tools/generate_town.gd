@@ -193,7 +193,7 @@ const NPCS: Array = [
 		"service": &"carpenter", "title": "Marcenaria da Dalva", "stock": [],
 		"lines": ["Olá! Eu sou a Dalva, a marceneira da vila.",
 			"Sua cabana é charmosa, mas cabe pouca coisa nela, não é?",
-			"Eu aumento a sua casa: cômodos novos por dentro e uma fachada caprichada por fora."]},
+			"Eu aumento a sua casa: cômodos novos por dentro e uma fachada caprichada por fora.", "E construo galinheiro e celeiro na sua fazenda: você escolhe o lugar, e fica pronto na manhã seguinte."]},
 	{"id": &"rosa", "name": "Dona Rosa", "region": &"house_a", "pos": Vector2(216, 112),
 		"lines": ["Bom dia! Eu cuido das flores da praça.",
 			"Dizem que de noite aparecem Lumons diferentes na floresta..."]},
@@ -398,7 +398,7 @@ func _build_art() -> void:
 	_save_png(TownArt.plant(), ART_DIR + "plant.png")
 	_save_png(TownArt.potion_icon(), POTION_PNG)
 	var sheet := Image.load_from_file(ProjectSettings.globalize_path(PLAYER_SHEET))
-	for npc_id: StringName in TownArt.NPCS:
+	for npc_id: StringName in TownArt.town_npcs():
 		_save_png(TownArt.npc_sheet(sheet, npc_id), NPC_DIR + "%s_sheet.png" % npc_id)
 
 
@@ -407,7 +407,7 @@ func _build_art() -> void:
 ## SpriteFrames de cada morador: as animacoes do jogador com a folha trocada.
 func _build_npc_frames() -> void:
 	var base := load(PLAYER_FRAMES) as SpriteFrames
-	for npc_id: StringName in TownArt.NPCS:
+	for npc_id: StringName in TownArt.town_npcs():
 		if not _wants(String(npc_id)):
 			continue
 		var sheet := load(NPC_DIR + "%s_sheet.png" % npc_id) as Texture2D

@@ -4,15 +4,23 @@
 [ext_resource type="SpriteFrames" path="res://art/haxe/haxe_world_frames.tres" id="2_frames"]
 [ext_resource type="Texture2D" path="res://art/coop/sprites/coop_room.png" id="3_day"]
 [ext_resource type="Texture2D" path="res://art/coop/sprites/coop_room_night.png" id="4_night"]
+[ext_resource type="Texture2D" path="res://art/coop/sprites/coop_exterior.png" id="5_ext"]
 
 [resource]
 script = ExtResource("1_cfg")
 id = &"coop"
+house_name = "Galinheiro"
+build_coins = 1500
+build_wood = 60
+build_stone = 20
+cells = Vector2i(5, 4)
 lumon_name = "Haxe"
-lumons = 3
+capacity = 3
+lumon_price = 400
 walk_speed = 14.0
 rest_time = Vector2(1, 3.5)
 personal_space = 30.0
+exterior = ExtResource("5_ext")
 product = &"haxe_egg"
 products_per_lumon = 1
 slots = 6

@@ -1,5 +1,7 @@
 # Celeiro e Terrabell — decisões
 
+> Prédio pronto e animais de graça foram substituídos por compra: `2026-12-22-construir-e-comprar.md`.
+
 Roteiro: `docs/decisions/2026-12-22-roteiro-fazenda-lumons.md`, fase 7 (parte adiantada). Segue o que foi escolhido para o galinheiro (`2026-12-22-galinheiro.md`).
 
 | Decisão | Escolha | Por quê | Rever quando |

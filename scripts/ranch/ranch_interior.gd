@@ -13,7 +13,16 @@ var _lumons: Array[RanchLumon] = []
 
 
 func _ready() -> void:
-	for i in config.lumons:
+	refresh()
+
+
+## Moradores e produtos de agora (main.gd chama ao entrar: pode ter chegado gente).
+func refresh() -> void:
+	while _lumons.size() > Ranch.lumons(config.id):
+		var gone: RanchLumon = _lumons.pop_back()
+		get_entities().remove_child(gone)
+		gone.queue_free()
+	for i in range(_lumons.size(), Ranch.lumons(config.id)):
 		var lumon := LUMON_SCENE.instantiate() as RanchLumon
 		lumon.name = "%s%d" % [config.lumon_name, i + 1]
 		var bed := config.beds[i % config.beds.size()] + Vector2(0, 6) * floorf(float(i) / config.beds.size())

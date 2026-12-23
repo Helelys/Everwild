@@ -7,7 +7,7 @@ extends Node2D
 enum State { REST, WALK, SLEEP }
 
 ## Quantos sorteios tenta para nao parar em cima de outro.
-const TARGET_TRIES := 12
+const TARGET_TRIES := 60
 const ANIM_REST: StringName = &"peck"
 const ANIM_SLEEP: StringName = &"sleep"
 
@@ -41,6 +41,14 @@ func setup(bed_position: Vector2, config: RanchConfig, seed_value: int, flock: A
 	speed = config.walk_speed
 	rest_time = config.rest_time
 	_rng.seed = seed_value
+	position = _random_point()
+	_target = position
+
+
+## Solta o Lumon noutra area (o cercado do fazendeiro).
+func pen_in(area: Rect2, bed_position: Vector2) -> void:
+	bounds = area
+	bed = bed_position
 	position = _random_point()
 	_target = position
 

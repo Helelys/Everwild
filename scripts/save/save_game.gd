@@ -224,7 +224,7 @@ static func baseline_entities(scene_path: String) -> Dictionary:
 static func _tracked(node: Node, authored: bool) -> bool:
 	if not node is Node2D or node.is_queued_for_deletion() or node.is_in_group(PLAYER_GROUP):
 		return false
-	if node is ItemDrop or node is Npc or node is ToolFx or String(node.name).begins_with(SKIP_PREFIX):
+	if node is ItemDrop or node is Npc or node is ToolFx or node is RanchBuilding or String(node.name).begins_with(SKIP_PREFIX):
 		return false
 	if node.has_meta(Gathering.BROKEN_META):
 		return false

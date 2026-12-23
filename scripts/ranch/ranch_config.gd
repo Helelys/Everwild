@@ -4,18 +4,29 @@ extends Resource
 ## e celeiro (assets/data/barn.tres). Um predio novo = um .tres novo, a sala
 ## (RanchInterior) e uma linha em Ranch.HOUSES.
 ##
-## Produtos de cada manha = lumons * products_per_lumon, ate' encher (slots). O
+## Produtos de cada manha = moradores * products_per_lumon, ate' encher (slots). O
 ## que nao cabe nao e' produzido.
 
 ## Id do predio (o mesmo da regiao).
 @export var id: StringName = &""
+@export var house_name: String = ""
+
+@export_group("Obra")
+@export var build_coins: int = 1500
+@export var build_wood: int = 60
+@export var build_stone: int = 20
+## Casas da grade que o predio ocupa, com a fileira livre na frente da porta.
+@export var cells: Vector2i = Vector2i(5, 4)
+## Desenho do predio pronto (a previa na fazenda).
+@export var exterior: Texture2D
 
 @export_group("Lumons")
 @export var lumon_name: String = ""
 ## Folha do mapa: walk_down, walk_side (olhando para a esquerda), walk_up, peck e sleep.
 @export var lumon_frames: SpriteFrames
-## Quantos moram aqui.
-@export var lumons: int = 3
+## Quantos cabem aqui e o preco de cada um no fazendeiro.
+@export var capacity: int = 3
+@export var lumon_price: int = 400
 @export var walk_speed: float = 14.0
 ## Pausa entre dois passeios (s): minimo e maximo.
 @export var rest_time: Vector2 = Vector2(1.0, 3.5)

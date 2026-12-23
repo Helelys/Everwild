@@ -1,0 +1,114 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://art/ranch/sprites/fence_h.png" id="1_h"]
+[ext_resource type="Texture2D" path="res://art/ranch/sprites/fence_v.png" id="2_v"]
+[ext_resource type="Texture2D" path="res://art/ranch/sprites/cart.png" id="3_cart"]
+[ext_resource type="Texture2D" path="res://art/ranch/sprites/yard_sign.png" id="4_sign"]
+[ext_resource type="PackedScene" path="res://scenes/coop/hay_bale.tscn" id="5_hay"]
+[ext_resource type="PackedScene" path="res://scenes/barn/trough.tscn" id="6_trough"]
+[ext_resource type="Script" path="res://scripts/ranch/lumon_pen.gd" id="7_pen"]
+[ext_resource type="Resource" path="res://assets/data/coop.tres" id="8_coop"]
+[ext_resource type="Resource" path="res://assets/data/barn.tres" id="9_barn"]
+[ext_resource type="Script" path="res://scripts/ranch/ranch_config.gd" id="10_cfg"]
+
+[sub_resource type="RectangleShape2D" id="Rect_h"]
+size = Vector2(128, 8)
+
+[sub_resource type="RectangleShape2D" id="Rect_v"]
+size = Vector2(6, 62)
+
+[sub_resource type="RectangleShape2D" id="Rect_cart"]
+size = Vector2(46, 14)
+
+[sub_resource type="RectangleShape2D" id="Rect_sign"]
+size = Vector2(24, 6)
+
+[node name="RancherYard" type="Node2D"]
+y_sort_enabled = true
+
+[node name="FenceBack" type="StaticBody2D" parent="."]
+position = Vector2(0, -58)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="FenceBack"]
+texture = ExtResource("1_h")
+offset = Vector2(0, -9)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="FenceBack"]
+position = Vector2(0, -4)
+shape = SubResource("Rect_h")
+
+[node name="FenceLeft" type="StaticBody2D" parent="."]
+position = Vector2(-62, -1)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="FenceLeft"]
+texture = ExtResource("2_v")
+offset = Vector2(0, -31)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="FenceLeft"]
+position = Vector2(0, -31)
+shape = SubResource("Rect_v")
+
+[node name="FenceRight" type="StaticBody2D" parent="."]
+position = Vector2(62, -1)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="FenceRight"]
+texture = ExtResource("2_v")
+offset = Vector2(0, -31)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="FenceRight"]
+position = Vector2(0, -31)
+shape = SubResource("Rect_v")
+
+[node name="Pen" type="Node2D" parent="."]
+y_sort_enabled = true
+script = ExtResource("7_pen")
+configs = Array[ExtResource("10_cfg")]([ExtResource("8_coop"), ExtResource("9_barn")])
+area = Rect2(-54, -40, 108, 26)
+
+[node name="Trough" parent="." instance=ExtResource("6_trough")]
+position = Vector2(26, -47)
+
+[node name="FenceFront" type="StaticBody2D" parent="."]
+position = Vector2(0, 0)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="FenceFront"]
+texture = ExtResource("1_h")
+offset = Vector2(0, -9)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="FenceFront"]
+position = Vector2(0, -4)
+shape = SubResource("Rect_h")
+
+[node name="Cart" type="StaticBody2D" parent="."]
+position = Vector2(-100, -22)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="Cart"]
+texture = ExtResource("3_cart")
+offset = Vector2(0, -18)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Cart"]
+position = Vector2(0, -7)
+shape = SubResource("Rect_cart")
+
+[node name="Sign" type="StaticBody2D" parent="."]
+position = Vector2(46, 26)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="Sign"]
+texture = ExtResource("4_sign")
+offset = Vector2(0, -15)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Sign"]
+position = Vector2(0, -3)
+shape = SubResource("Rect_sign")
+
+[node name="HayBale" parent="." instance=ExtResource("5_hay")]
+position = Vector2(84, 6)
+
+[node name="HayBale2" parent="." instance=ExtResource("5_hay")]
+position = Vector2(98, 22)

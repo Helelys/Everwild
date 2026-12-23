@@ -72,6 +72,12 @@ const NPCS := {
 		"shirt": Palette.BLUEBELL_DARK, "shirt_dark": Palette.TITLE_WATER_DARK,
 		"overall": Palette.ROCK_WARM_MID, "overall_dark": Palette.SHOP_WOOD_DARK, "overall_light": Palette.ROCK_WARM_LIGHT,
 		"skin": Palette.DIRT_LIGHT, "skin_dark": Palette.DIRT_BASE},
+	# Fazendeiro da floresta (2026-12-22): chapeu de palha,
+	# camisa verde e macacao de brim. Folha em art/ranch (tools/generate_rancher.gd).
+	&"tiao": {"hair": Palette.ROCK_LIGHT, "hair_dark": Palette.ROCK_MID, "hat": true, "beard": true,
+		"shirt": Palette.LEAF_LIGHT, "shirt_dark": Palette.LEAF_MID,
+		"overall": Palette.BLUEBELL_DARK, "overall_dark": Palette.TITLE_WATER_DARK, "overall_light": Palette.BLUEBELL_MID,
+		"skin": Palette.DIRT_LIGHT, "skin_dark": Palette.DIRT_BASE},
 	&"joca": {"hair": Palette.PETAL_WHITE, "hair_dark": Palette.ROCK_LIGHT,
 		"shirt": Palette.BLUEBELL_MID, "shirt_dark": Palette.BLUEBELL_DARK,
 		"overall": Palette.WOOD_SHADE, "overall_dark": Palette.WOOD_DEEP, "overall_light": Palette.WOOD_MID},
@@ -441,6 +447,11 @@ static func ore_icon(ore: StringName) -> Image:
 
 # ---------------------------------------------------------------- moradores
 
+## Quem mora na cidade (o pescador e o fazendeiro tem gerador proprio).
+static func town_npcs() -> Array:
+	return NPCS.keys().filter(func(id: StringName) -> bool: return id != &"anselmo" and id != &"tiao")
+
+
 ## Folha de um morador: a do jogador com as cores trocadas (NPCS[id]).
 static func npc_sheet(player_sheet: Image, npc_id: StringName) -> Image:
 	if npc_id == &"iara":
@@ -459,7 +470,29 @@ static func npc_sheet(player_sheet: Image, npc_id: StringName) -> Image:
 	_swap(img, Rect2i(Vector2i.ZERO, img.get_size()), swap)
 	if bool(colors.get("beard", false)):
 		_add_beard(img, colors)
+	if bool(colors.get("hat", false)):
+		_add_hat(img)
 	return img
+
+
+## Chapeu de palha em cada quadro 16x24: aba larga na testa e copa com fita. A
+## folha comeca a cabeca na 1a linha com desenho.
+static func _add_hat(img: Image) -> void:
+	for top in range(0, img.get_height(), 24):
+		for left in range(0, img.get_width(), 16):
+			var used := img.get_region(Rect2i(left, top, 16, 14)).get_used_rect()
+			if not used.has_area():
+				continue
+			var x := left + used.position.x
+			var w := used.size.x
+			var y := top + used.position.y
+			_rect(img, x + 2, y, w - 4, 1, Palette.WOOD_DEEP)
+			_rect(img, x + 1, y + 1, w - 2, 3, Palette.WOOD_DEEP)
+			_rect(img, x + 2, y + 1, w - 4, 2, Palette.GOLD)
+			_rect(img, x + 2, y + 1, 2, 1, Palette.MUSHROOM_STEM)
+			_rect(img, x + 2, y + 3, w - 4, 1, Palette.BERRY)
+			_rect(img, x, y + 4, w, 1, Palette.GOLD)
+			_rect(img, x, y + 5, w, 1, Palette.GOLD_SHADE)
 
 
 ## Barba: as 3 linhas de baixo do rosto (so' a metade de cima de cada quadro

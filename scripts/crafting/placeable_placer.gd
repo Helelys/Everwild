@@ -22,6 +22,8 @@ const FARM_FIELD_NODE := "FarmingField"
 const TILE := PlacementGrid.CELL
 ## Alcance do jogador na fazenda (px). Em casa vale o piso todo.
 const REACH := 80.0
+## Predio e' grande: o alcance tambem.
+const BUILDING_REACH := 176.0
 const DOOR_CLEARANCE := Vector2(28, 28)
 const GHOST_ALPHA := 0.85
 const GHOST_TINT := 0.2
@@ -29,6 +31,8 @@ const GHOST_TINT := 0.2
 const PLACE_NOTICE := "Isso só pode ser colocado na sua casa ou na fazenda."
 const SEED_NOTICE := "A semente só pode ser plantada na fazenda."
 const SPRINKLER_NOTICE := "O irrigador só pode ser colocado na fazenda."
+const BUILDING_NOTICE := "O prédio só pode ser construído na sua fazenda."
+const PATH_NOTICE := "Assim o caminho da fazenda ficaria fechado."
 const BLOCKED_NOTICE := "Não cabe aqui."
 const FAR_NOTICE := "Muito longe."
 const NOT_EMPTY_NOTICE := "Esvazie o baú antes de recolher."
@@ -43,6 +47,13 @@ var _config: GatheringConfig
 var _ghost: Sprite2D
 var _grid: PlacementGrid
 var _mouse := Vector2(-1000, -1000)
+## Canteiro e borda da ultima regiao (procurar a cada quadrado pesa).
+var _seen_region: Node2D
+var _seen_field: Node
+var _seen_bounds := Rect2()
+## Casas com linhas ja' calculadas para [regiao, casa do jogador, alcance].
+var _near_key: Array = []
+var _near_cells: Array[Vector2i] = []
 
 
 ## `can_act` diz se o jogador esta' livre; `notify` mostra um aviso.
@@ -131,6 +142,8 @@ func place_at(id: StringName, base: Vector2) -> Dictionary:
 	var reason := get_blocker(region, id, base)
 	if not reason.is_empty():
 		return _result("blocked", reason)
+	if PlaceableCatalog.kind_of(id) == PlaceableCatalog.KIND_BUILDING:
+		return _place_building(region as RegionBase, id, base)
 	if not _inventory.take_from_slot(_hotbar.get_selected_index()):
 		return {"used": false}
 	var node := (load(PlaceableCatalog.SCENES[PlaceableCatalog.kind_of(id)]) as PackedScene).instantiate() as Node2D
@@ -144,10 +157,43 @@ func place_at(id: StringName, base: Vector2) -> Dictionary:
 	return _result("placed", "", node)
 
 
+## Comeca a obra do predio com a frente em `base` (a fileira de baixo fica livre
+## para a porta). Nao deixa fechar o caminho para as saidas da fazenda.
+func _place_building(farm: RegionBase, id: StringName, base: Vector2) -> Dictionary:
+	var house := Ranch.house_of_plan(id)
+	var from := _player().global_position
+	var before := RanchYard.reachable(farm, from)
+	Ranch.start_site(house, base - RanchYard.FRONT)
+	RanchYard.refresh(farm)
+	var after := RanchYard.reachable(farm, from)
+	before.append(RanchYard.spawn_name(house))
+	if not before.all(func(spawn: String) -> bool: return after.has(spawn)):
+		Ranch.cancel_site(house)
+		RanchYard.refresh(farm)
+		return _result("blocked", PATH_NOTICE)
+	_inventory.take_from_slot(_hotbar.get_selected_index())
+	var node := RanchYard.building(farm, house)
+	placed.emit(node)
+	return _result("placed", "Obra começada! Fica pronta amanhã de manhã.", node)
+
+
+## Obra que ainda nao ficou pronta: volta a ser planta na mochila.
+func _take_site(site: RanchBuilding) -> Dictionary:
+	var id := Ranch.plan_item(site.house)
+	if _inventory.add_item(id, 1) < 1:
+		return _result("blocked", FULL_NOTICE)
+	Ranch.cancel_site(site.house)
+	RanchYard.refresh(_regions.get_current_instance() as RegionBase)
+	taken.emit(id)
+	return _result("taken", "Obra desfeita. A planta voltou para a mochila.")
+
+
 ## Recolhe um objeto colocado. Bau com itens dentro nao sai do lugar.
 func take(node: Node2D) -> Dictionary:
 	if not _reaches(_regions.get_current_instance(), node.global_position):
 		return _result("blocked", FAR_NOTICE)
+	if node is RanchBuilding:
+		return _take_site(node as RanchBuilding)
 	if node is Chest and (node as Chest).storage.get_used_slots() > 0:
 		return _result("blocked", NOT_EMPTY_NOTICE)
 	var id: StringName = node.get_meta(PLACED_META)
@@ -168,6 +214,8 @@ func placed_at(point: Vector2) -> Node2D:
 		return null
 	for child in entities.get_children():
 		var node := child as Node2D
+		if node is RanchBuilding and (node as RanchBuilding).is_site() and (node as RanchBuilding).contains_point(point):
+			return node
 		if node == null or not node.has_meta(PLACED_META):
 			continue
 		var size := (node.get_node("Sprite") as Sprite2D).get_rect().size
@@ -186,15 +234,18 @@ func base_for(id: StringName, point: Vector2) -> Vector2:
 func get_blocker(region: Node2D, id: StringName, base: Vector2) -> String:
 	if region == null:
 		return PLACE_NOTICE
-	var field := region.find_child(FARM_FIELD_NODE, true, false)
+	var field := _field_of(region)
 	var home := region.has_meta(FurniturePlacer.AREA_META)
 	if PlaceableCatalog.kind_of(id) == PlaceableCatalog.KIND_SAPLING and field == null:
 		return SEED_NOTICE
 	if PlaceableCatalog.kind_of(id) == PlaceableCatalog.KIND_SPRINKLER and field == null:
 		return SPRINKLER_NOTICE
+	var building := PlaceableCatalog.kind_of(id) == PlaceableCatalog.KIND_BUILDING
+	if building and field == null:
+		return BUILDING_NOTICE
 	if field == null and not home:
 		return PLACE_NOTICE
-	if not _reaches(region, base):
+	if not _reaches(region, base, _reach_of(id)):
 		return FAR_NOTICE
 	for cell in _cells_for(id, base):
 		if not is_cell_free(region, cell):
@@ -218,7 +269,7 @@ func is_cell_free(region: Node2D, cell: Vector2i, walkable: bool = false) -> boo
 		if String(marker.name) != FurniturePlacer.WAKE_SPAWN \
 				and Rect2((marker as Node2D).position - DOOR_CLEARANCE * 0.5, DOOR_CLEARANCE).intersects(area):
 			return false
-	var field := region.find_child(FARM_FIELD_NODE, true, false)
+	var field := _field_of(region)
 	if field != null and field.call("get_plot_at", cell) != null:
 		return false
 	return not _hits_something(region, area.grow(-0.5), player)
@@ -246,18 +297,38 @@ func _in_bounds(region: Node2D, area: Rect2) -> bool:
 
 
 func _bounds(region: Node2D) -> Rect2:
-	return region.get_meta(FurniturePlacer.AREA_META) if region.has_meta(FurniturePlacer.AREA_META) \
-		else (region as RegionBase).get_map_rect().grow(-TILE)
+	if region.has_meta(FurniturePlacer.AREA_META):
+		return region.get_meta(FurniturePlacer.AREA_META)
+	_look_at(region)
+	return _seen_bounds
 
 
-func _reaches(region: Node2D, point: Vector2) -> bool:
+## Canteiro da regiao (null fora da fazenda).
+func _field_of(region: Node2D) -> Node:
+	_look_at(region)
+	return _seen_field
+
+
+func _look_at(region: Node2D) -> void:
+	if region == _seen_region and is_instance_valid(_seen_region):
+		return
+	_seen_region = region
+	_seen_field = region.find_child(FARM_FIELD_NODE, true, false)
+	_seen_bounds = (region as RegionBase).get_map_rect().grow(-TILE)
+
+
+func _reach_of(id: StringName) -> float:
+	return BUILDING_REACH if PlaceableCatalog.kind_of(id) == PlaceableCatalog.KIND_BUILDING else REACH
+
+
+func _reaches(region: Node2D, point: Vector2, reach: float = REACH) -> bool:
 	var player := _player()
 	return player == null or region.has_meta(FurniturePlacer.AREA_META) \
-		or point.distance_to(player.global_position) <= REACH
+		or point.distance_to(player.global_position) <= reach
 
 
 ## Casas com linhas: a casa toda ou, na fazenda, o alcance do jogador.
-func _grid_cells(region: Node2D) -> Array[Vector2i]:
+func _grid_cells(region: Node2D, reach: float) -> Array[Vector2i]:
 	var bounds := _bounds(region)
 	var player := _player()
 	if region.has_meta(FurniturePlacer.AREA_META):
@@ -267,12 +338,17 @@ func _grid_cells(region: Node2D) -> Array[Vector2i]:
 		return cells
 	if player == null:
 		return PlacementGrid.cells_in(Rect2i(bounds.position / TILE, bounds.size / TILE))
+	var key := [region, PlacementGrid.cells_at(player.global_position, Vector2i.ONE).position, reach]
+	if key == _near_key:
+		return _near_cells
 	var near: Array[Vector2i] = []
-	var box := Rect2(player.global_position, Vector2.ZERO).grow(REACH)
+	var box := Rect2(player.global_position, Vector2.ZERO).grow(reach)
 	for cell in PlacementGrid.cells_in(Rect2i(Rect2(box.position / TILE, box.size / TILE)).grow(1)):
 		var rect := PlacementGrid.cell_rect(cell)
-		if bounds.encloses(rect) and _reaches(region, PlacementGrid.base_of(Rect2i(cell, Vector2i.ONE))):
+		if bounds.encloses(rect) and _reaches(region, PlacementGrid.base_of(Rect2i(cell, Vector2i.ONE)), reach):
 			near.append(cell)
+	_near_key = key
+	_near_cells = near
 	return near
 
 
@@ -310,7 +386,7 @@ func _refresh_ghost() -> void:
 	_ghost.visible = held != &"" and get_viewport().gui_get_hovered_control() == null
 	var region := _regions.get_current_instance()
 	var allowed := region != null and (region.has_meta(FurniturePlacer.AREA_META)
-		or region.find_child(FARM_FIELD_NODE, true, false) != null)
+		or _field_of(region) != null)
 	if not _ghost.visible or not allowed:
 		if is_instance_valid(_grid):
 			_grid.visible = false
@@ -333,4 +409,4 @@ func _refresh_ghost() -> void:
 	if not is_instance_valid(_grid):
 		_grid = PlacementGrid.new()
 		_grid.name = "PlaceableGrid"
-	_grid.show_in(region, _grid_cells(region), marks)
+	_grid.show_in(region, _grid_cells(region, _reach_of(held)), marks)

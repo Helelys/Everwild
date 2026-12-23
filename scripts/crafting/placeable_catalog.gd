@@ -9,6 +9,9 @@ const KIND_CHEST: StringName = &"chest"
 const KIND_WORKBENCH: StringName = &"workbench"
 const KIND_SAPLING: StringName = &"sapling"
 const KIND_SPRINKLER: StringName = &"sprinkler"
+## Planta de predio (2026-12-22): vira obra na fazenda (Ranch, RanchYard).
+const KIND_BUILDING: StringName = &"building"
+const PLAN_DIR := "res://art/ranch/sprites/"
 ## Desenho dos irrigadores (o mesmo serve de icone).
 const SPRINKLER_DIR := "res://art/sprinklers/sprites/"
 
@@ -34,6 +37,7 @@ const NAMES := {
 	&"workbench_obsidian": "Bancada de obsidiana", TREE_SEED: "Semente de árvore",
 	&"sprinkler_copper": "Irrigador de cobre", &"sprinkler_emerald": "Irrigador de esmeralda",
 	&"sprinkler_obsidian": "Irrigador de obsidiana",
+	&"plan_coop": "Planta do galinheiro", &"plan_barn": "Planta do celeiro",
 }
 
 
@@ -52,6 +56,8 @@ static func kind_of(id: StringName) -> StringName:
 		return KIND_SAPLING
 	if String(id).begins_with("sprinkler_"):
 		return KIND_SPRINKLER
+	if Ranch.house_of_plan(id) != &"":
+		return KIND_BUILDING
 	return KIND_CHEST if String(id).begins_with("chest_") else KIND_WORKBENCH
 
 
@@ -62,16 +68,22 @@ static func item(id: StringName) -> Dictionary:
 	var icon := "res://assets/items/tree_seed.png" if id == TREE_SEED else "%s%s_icon.png" % [DIR, id]
 	if kind_of(id) == KIND_SPRINKLER:
 		icon = "%s%s.png" % [SPRINKLER_DIR, id]
+	if kind_of(id) == KIND_BUILDING:
+		icon = "%s%s.png" % [PLAN_DIR, id]
 	return {"display_name": NAMES[id], "icon": icon, "sell_price": 0, "usable": true}
 
 
 static func texture(id: StringName) -> Texture2D:
 	if kind_of(id) == KIND_SPRINKLER:
 		return load("%s%s.png" % [SPRINKLER_DIR, id]) as Texture2D
+	if kind_of(id) == KIND_BUILDING:
+		return Ranch.config(Ranch.house_of_plan(id)).exterior
 	return load("res://assets/environment/props/sapling.png" if id == TREE_SEED else "%s%s.png" % [DIR, id]) as Texture2D
 
 
 static func cells(id: StringName) -> Vector2i:
+	if kind_of(id) == KIND_BUILDING:
+		return Ranch.config(Ranch.house_of_plan(id)).cells
 	return CELLS[kind_of(id)]
 
 
@@ -84,6 +96,9 @@ static func footprint(id: StringName) -> Rect2:
 ## Veste um Sprite2D com o objeto (tambem usado pela previa).
 static func dress_sprite(sprite: Sprite2D, id: StringName) -> void:
 	sprite.texture = texture(id)
-	sprite.hframes = FRAMES[kind_of(id)]
+	sprite.hframes = FRAMES.get(kind_of(id), 1)
 	sprite.frame = 0
 	sprite.offset = Vector2(0, -sprite.texture.get_height() * 0.5)
+	if kind_of(id) == KIND_BUILDING:
+		# A fileira da frente fica livre: o predio comeca uma casa acima.
+		sprite.offset.y += 1.0 - RanchYard.FRONT.y

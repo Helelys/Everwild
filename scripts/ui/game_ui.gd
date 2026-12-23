@@ -25,6 +25,7 @@ const ChestPanelScript := preload("res://scripts/ui/chest_panel.gd")
 const TotemPanelScript := preload("res://scripts/ui/totem_panel.gd")
 const DialogBoxScript := preload("res://scripts/ui/dialog_box.gd")
 const SmithPanelScript := preload("res://scripts/ui/smith_panel.gd")
+const RancherPanelScript := preload("res://scripts/ui/rancher_panel.gd")
 const HousePanelScript := preload("res://scripts/ui/house_upgrade_panel.gd")
 const ComputerPanelScript := preload("res://scripts/ui/lumon_computer_panel.gd")
 const AwakenPanelScript := preload("res://scripts/ui/awaken_panel.gd")
@@ -63,6 +64,7 @@ var _shop_panel: Control
 var _smith_panel: Control
 ## Reforma da casa (marceneira Dalva, 2026-12-21).
 var _house_panel: Control
+var _rancher_panel: Control
 ## Despertar de rubis com a Iara (2026-12-22).
 var _awaken_panel: Control
 var _computer_panel: Control
@@ -109,6 +111,9 @@ func _ready() -> void:
 	_house_panel = HousePanelScript.new()
 	_house_panel.name = "HouseUpgradePanel"
 	add_child(_house_panel)
+	_rancher_panel = RancherPanelScript.new()
+	_rancher_panel.name = "RancherPanel"
+	add_child(_rancher_panel)
 	_awaken_panel = AwakenPanelScript.new()
 	_awaken_panel.name = "AwakenPanel"
 	add_child(_awaken_panel)
@@ -353,6 +358,16 @@ func get_house_panel() -> Control:
 	return _house_panel
 
 
+## Lumons de criacao a' venda (depois da conversa com o fazendeiro).
+func open_rancher_panel(title: String) -> void:
+	close_panels()
+	_rancher_panel.open(title)
+
+
+func get_rancher_panel() -> Control:
+	return _rancher_panel
+
+
 ## Despertar de rubis (depois da conversa com a Iara).
 func open_awaken_panel(title: String) -> void:
 	close_panels()
@@ -469,7 +484,7 @@ func get_monster_selection() -> Control:
 ## True quando algum painel sobreposto (inventario/venda/almas) esta aberto.
 func is_panel_open() -> bool:
 	return is_inventory_open() or is_sell_panel_open() or is_soul_panel_open() or is_chest_panel_open() \
-		or is_totem_panel_open() or is_dialog_open() or is_shop_panel_open() or _smith_panel.is_open() or _house_panel.is_open() or _awaken_panel.is_open() or _computer_panel.is_open() or is_achievements_panel_open() or is_lumonario_panel_open() \
+		or is_totem_panel_open() or is_dialog_open() or is_shop_panel_open() or _smith_panel.is_open() or _house_panel.is_open() or _rancher_panel.is_open() or _awaken_panel.is_open() or _computer_panel.is_open() or is_achievements_panel_open() or is_lumonario_panel_open() \
 		or is_craft_panel_open() or is_system_panel_open() or is_elevator_panel_open() or is_confirm_open()
 
 
@@ -624,6 +639,8 @@ func close_panels() -> void:
 		_smith_panel.close()
 	if _house_panel != null:
 		_house_panel.close()
+	if _rancher_panel != null:
+		_rancher_panel.close()
 	if _awaken_panel != null:
 		_awaken_panel.close()
 	if _computer_panel != null:
@@ -702,6 +719,13 @@ func _input(event: InputEvent) -> void:
 	if _awaken_panel.is_open():
 		if event.is_action_pressed(CANCEL_ACTION) or event.is_action_pressed(INTERACT_ACTION):
 			_awaken_panel.close()
+			get_viewport().set_input_as_handled()
+		elif event.is_action_pressed(TOGGLE_INVENTORY_ACTION) or event.is_action_pressed(TOGGLE_SOULS_ACTION):
+			get_viewport().set_input_as_handled()
+		return
+	if _rancher_panel.is_open():
+		if event.is_action_pressed(CANCEL_ACTION) or event.is_action_pressed(INTERACT_ACTION):
+			_rancher_panel.close()
 			get_viewport().set_input_as_handled()
 		elif event.is_action_pressed(TOGGLE_INVENTORY_ACTION) or event.is_action_pressed(TOGGLE_SOULS_ACTION):
 			get_viewport().set_input_as_handled()

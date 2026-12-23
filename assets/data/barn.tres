@@ -4,15 +4,23 @@
 [ext_resource type="SpriteFrames" path="res://art/terrabell/terrabell_world_frames.tres" id="2_frames"]
 [ext_resource type="Texture2D" path="res://art/barn/sprites/barn_room.png" id="3_day"]
 [ext_resource type="Texture2D" path="res://art/barn/sprites/barn_room_night.png" id="4_night"]
+[ext_resource type="Texture2D" path="res://art/barn/sprites/barn_exterior.png" id="5_ext"]
 
 [resource]
 script = ExtResource("1_cfg")
 id = &"barn"
+house_name = "Celeiro"
+build_coins = 4000
+build_wood = 120
+build_stone = 60
+cells = Vector2i(7, 4)
 lumon_name = "Terrabell"
-lumons = 3
+capacity = 3
+lumon_price = 1200
 walk_speed = 11.0
 rest_time = Vector2(2, 5)
 personal_space = 46.0
+exterior = ExtResource("5_ext")
 product = &"terrabell_milk"
 products_per_lumon = 1
 slots = 6

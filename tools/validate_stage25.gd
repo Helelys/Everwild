@@ -388,14 +388,14 @@ func _check_placing() -> void:
 	for id: StringName in PlaceableCatalog.ids():
 		if PlaceableCatalog.texture(id) == null or ItemData.icon(id) == null or not ItemData.has_item(id):
 			broken.append(id)
-	_check(PlaceableCatalog.ids().size() == 14 and broken.is_empty(), "5 baús, 5 bancadas, a semente e 3 irrigadores no catálogo %s" % [broken])
+	_check(PlaceableCatalog.ids().size() == 16 and broken.is_empty(), "5 baús, 5 bancadas, a semente, 3 irrigadores e 2 plantas no catálogo %s" % [broken])
 
 
 func _check_sizes() -> void:
 	var wrong: Array[StringName] = []
 	for id: StringName in PlaceableCatalog.ids():
 		var kind := PlaceableCatalog.kind_of(id)
-		if kind == PlaceableCatalog.KIND_SAPLING or kind == PlaceableCatalog.KIND_SPRINKLER:
+		if kind in [PlaceableCatalog.KIND_SAPLING, PlaceableCatalog.KIND_SPRINKLER, PlaceableCatalog.KIND_BUILDING]:
 			continue
 		var chest := kind == PlaceableCatalog.KIND_CHEST
 		var cells := PlaceableCatalog.cells(id)

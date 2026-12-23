@@ -64,6 +64,7 @@ const ONLY_FARM_NOTICE := "A enxada só ara o chão da fazenda."
 const CAN_FULL_NOTICE := "Regador cheio!"
 ## Coqueiros da praia (2026-12-22).
 const COCONUT_NOTICE := "Você pegou um coco!"
+const EMPTY_HOUSE_NOTICE := "Ainda não mora ninguém aqui. O fazendeiro Tião, da floresta, vende Lumons."
 const FULL_BAG_NOTICE := "Mochila cheia!"
 const NO_COCONUT_NOTICE := "Nenhum coco maduro neste coqueiro hoje."
 const BARE_PALM_NOTICE := "Esse coqueiro não dá coco."
@@ -198,7 +199,8 @@ func _ready() -> void:
 	_economy.bind_inventory(_inventory)
 	_ui.bind(_inventory, _economy, GameState.get_soul_inventory())
 	_ui.get_smith_panel().bind(_inventory, _economy, _upgrades)
-	_ui.get_house_panel().bind(_economy)
+	_ui.get_house_panel().bind(_economy, _inventory)
+	_ui.get_rancher_panel().bind(_economy)
 	_upgrades.upgraded.connect(_on_tool_upgraded)
 	_can_water = _gathering.watering_can_capacity
 	var hotbar := get_hotbar()
@@ -908,6 +910,7 @@ func _refresh_time_of_day() -> void:
 	var ranch := _regions.get_current_instance() as RanchInterior
 	if ranch != null:
 		ranch.set_night(night)
+	get_tree().call_group(LumonPen.GROUP, &"set_night", night)
 	var encounters := _current_encounter_node()
 	if encounters != null and encounters.has_method("set_night") and bool(encounters.get("night")) != night:
 		encounters.call("set_night", night)
@@ -1188,7 +1191,7 @@ func _on_region_changed(_region_id: StringName, _spawn_id: StringName) -> void:
 	_connect_region(_regions.get_current_instance())
 	var ranch := _regions.get_current_instance() as RanchInterior
 	if ranch != null:
-		ranch.refresh_products()
+		ranch.refresh()
 		ranch.set_night(_clock.is_night(), true)
 	_play_region_music()
 	_refresh_time_of_day()
@@ -1217,6 +1220,9 @@ func _connect_region(region: Node2D) -> void:
 		return
 	Season.today = _clock.day
 	SeasonalTrees.apply(region, Season.current())
+	if region is RegionBase and _regions.get_current_region_id() == RegionCatalog.FARM_ID:
+		RanchYard.refresh(region as RegionBase)
+		_regions.connect_exits(region)
 	var field := region.find_child(FARM_FIELD_NODE, true, false)
 	if field != null and field.has_signal("harvested"):
 		var on_harvested := Callable(self, "_on_harvested")
@@ -1505,6 +1511,12 @@ func _on_dialog_finished() -> void:
 		if not house.is_connected(&"closed", _on_service_closed):
 			house.connect(&"closed", _on_service_closed)
 		_ui.open_house_panel(npc.service_title)
+		return
+	if npc != null and is_instance_valid(npc) and npc.service == Npc.SERVICE_RANCHER:
+		var rancher: Control = _ui.get_rancher_panel()
+		if not rancher.is_connected(&"closed", _on_service_closed):
+			rancher.connect(&"closed", _on_service_closed)
+		_ui.open_rancher_panel(npc.service_title)
 		return
 	if npc != null and is_instance_valid(npc) and npc.has_service():
 		var panel: Control = _ui.get_shop_panel()
@@ -2033,7 +2045,7 @@ func collect_products() -> int:
 		return 0
 	var config := house.config
 	if Ranch.stock(config.id) <= 0:
-		_ui.show_notice(config.notice_empty)
+		_ui.show_notice(config.notice_empty if Ranch.lumons(config.id) > 0 else EMPTY_HOUSE_NOTICE)
 		return 0
 	var added := Ranch.collect(config.id, _inventory)
 	var notice := config.notice_one if added == 1 else config.notice_many % added

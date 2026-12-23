@@ -1,6 +1,9 @@
 [gd_scene format=4]
 
 [ext_resource type="Script" path="res://scripts/world/region_base.gd" id="1_8dty7"]
+[ext_resource type="PackedScene" path="res://scenes/ranch/rancher_yard.tscn" id="20_yard"]
+[ext_resource type="PackedScene" path="res://scenes/characters/npc.tscn" id="21_npc"]
+[ext_resource type="SpriteFrames" path="res://art/ranch/tiao_frames.tres" id="22_tiao"]
 [ext_resource type="TileSet" path="res://assets/environment/forest_tileset.tres" id="2_718ol"]
 [ext_resource type="Texture2D" path="res://assets/environment/props/canopy_shadow.png" id="3_ckpuo"]
 [ext_resource type="Texture2D" path="res://assets/environment/grass/forest_grass.png" id="3_ns54e"]
@@ -1609,15 +1612,6 @@ position = Vector2(1252, 316)
 scale = Vector2(0.82, 0.82)
 texture = ExtResource("3_ckpuo")
 
-[node name="Shadow_356" type="Sprite2D" parent="Shadows" unique_id=1434863480]
-position = Vector2(613, 334)
-texture = ExtResource("3_ckpuo")
-
-[node name="Shadow_357" type="Sprite2D" parent="Shadows" unique_id=1674707313]
-position = Vector2(647, 331)
-scale = Vector2(0.82, 0.82)
-texture = ExtResource("3_ckpuo")
-
 [node name="Shadow_358" type="Sprite2D" parent="Shadows" unique_id=1395121739]
 position = Vector2(1221, 334)
 texture = ExtResource("3_ckpuo")
@@ -2537,6 +2531,18 @@ texture = ExtResource("3_ckpuo")
 
 [node name="Entities" type="Node2D" parent="." unique_id=1354903675]
 y_sort_enabled = true
+
+[node name="RancherYard" parent="Entities" instance=ExtResource("20_yard")]
+position = Vector2(610, 378)
+
+[node name="Npc_Tiao" parent="Entities" instance=ExtResource("21_npc")]
+position = Vector2(610, 400)
+npc_name = "Fazendeiro Tião"
+lines = PackedStringArray("Ô, {nome}! Eu sou o Tião. Crio Lumons mansos aqui na floresta desde menino.", "A Haxe bota ovo e a Terrabell dá leite, um por dia cada uma.", "Só vendo para quem tem onde guardar: a Dalva, na vila, constrói o galinheiro e o celeiro.")
+service = &"rancher"
+service_title = "Sítio do Tião"
+talk_range = 32.0
+frames = ExtResource("22_tiao")
 
 [node name="ExitToFarm" type="StaticBody2D" parent="Entities" unique_id=411626628 groups=["region_exits"] instance=ExtResource("4_ns54e")]
 position = Vector2(8, 560)
@@ -7698,10 +7704,6 @@ collision_mask = 0
 position = Vector2(409, 316)
 collision_mask = 0
 
-[node name="Bush_023" type="StaticBody2D" parent="Entities" unique_id=565984628 instance=ExtResource("13_hh0tp")]
-position = Vector2(583, 317)
-collision_mask = 0
-
 [node name="BushForest_023" type="StaticBody2D" parent="Entities" unique_id=58628652 instance=ExtResource("12_meeur")]
 position = Vector2(714, 316)
 scale = Vector2(-1, 1)
@@ -7722,14 +7724,6 @@ collision_mask = 0
 
 [node name="Pine_318" type="StaticBody2D" parent="Entities" unique_id=1790328781 instance=ExtResource("7_px14s")]
 position = Vector2(375, 333)
-collision_mask = 0
-
-[node name="TreeBig_562" type="StaticBody2D" parent="Entities" unique_id=1562468165 instance=ExtResource("9_7mydo")]
-position = Vector2(615, 334)
-collision_mask = 0
-
-[node name="Pine_319" type="StaticBody2D" parent="Entities" unique_id=1734182352 instance=ExtResource("7_px14s")]
-position = Vector2(649, 331)
 collision_mask = 0
 
 [node name="Bush_024" type="StaticBody2D" parent="Entities" unique_id=507038275 instance=ExtResource("13_hh0tp")]
@@ -7798,10 +7792,6 @@ collision_mask = 0
 
 [node name="Tree_209" type="StaticBody2D" parent="Entities" unique_id=311181808 instance=ExtResource("8_70nht")]
 position = Vector2(377, 350)
-collision_mask = 0
-
-[node name="TreeBig_570" type="StaticBody2D" parent="Entities" unique_id=513190079 instance=ExtResource("9_7mydo")]
-position = Vector2(682, 347)
 collision_mask = 0
 
 [node name="Bush_027" type="StaticBody2D" parent="Entities" unique_id=1818027233 instance=ExtResource("13_hh0tp")]

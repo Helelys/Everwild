@@ -41,8 +41,8 @@ static var _volcano_visited: bool = false
 static var _house_level: int = 0
 ## Coqueiros da praia (2026-12-22): palm_id -> dia em que o coco foi colhido.
 static var _coconut_days: Dictionary = {}
-## Produtos esperando em cada predio de criacao (ver Ranch).
-static var _ranch_stock: Dictionary = {}
+## Predios de criacao: id -> {stage, x, y, lumons, stock} (ver Ranch).
+static var _ranches: Dictionary = {}
 ## Etapa da missao do pescador (ThalassorQuest.Stage), 2026-12-22.
 static var _thalassor_stage: int = 0
 ## Dia guardado pela missao do Thalassor (o dia do 'me deixa em paz' e, depois,
@@ -142,7 +142,7 @@ static func reset_progress() -> void:
 	_volcano_visited = false
 	_house_level = 0
 	_coconut_days.clear()
-	_ranch_stock.clear()
+	_ranches.clear()
 	_thalassor_stage = 0
 	_thalassor_day = 0
 
@@ -160,13 +160,13 @@ static func set_house_level(value: int) -> void:
 
 # --------------------------------------------------------------- criacao
 
-## Produtos guardados no predio; -1 = ninguem mexeu ainda (use Ranch.stock()).
-static func get_ranch_stock(house: StringName) -> int:
-	return int(_ranch_stock.get(house, -1))
+## Copia do estado do predio ({} = nunca comprado). Regras em Ranch.
+static func get_ranch(house: StringName) -> Dictionary:
+	return (_ranches.get(house, {}) as Dictionary).duplicate()
 
 
-static func set_ranch_stock(house: StringName, value: int) -> void:
-	_ranch_stock[house] = maxi(0, value)
+static func set_ranch(house: StringName, data: Dictionary) -> void:
+	_ranches[house] = data.duplicate()
 
 
 # --------------------------------------------------------------- coqueiros
@@ -506,8 +506,8 @@ static func to_save() -> Dictionary:
 	for palm: StringName in _coconut_days:
 		coconuts[String(palm)] = int(_coconut_days[palm])
 	var ranch := {}
-	for house: StringName in _ranch_stock:
-		ranch[String(house)] = int(_ranch_stock[house])
+	for house: StringName in _ranches:
+		ranch[String(house)] = (_ranches[house] as Dictionary).duplicate()
 	return {
 		"parceiro": String(_selected_monster_id), "escolhido": _selection_confirmed,
 		"almas": Array(_soul_inventory.get_monster_ids()).map(func(id: StringName) -> String: return String(id)),
@@ -571,7 +571,9 @@ static func load_save(data: Dictionary) -> void:
 	var ranch: Variant = data.get("criacao", {})
 	if ranch is Dictionary:
 		for house: Variant in ranch:
-			_ranch_stock[StringName(str(house))] = int(ranch[house])
+			# So' numeros: um jogo salvo do teste, com os predios prontos, e' ignorado.
+			if ranch[house] is Dictionary:
+				_ranches[StringName(str(house))] = (ranch[house] as Dictionary).duplicate()
 	var coconuts: Variant = data.get("cocos", {})
 	if coconuts is Dictionary:
 		for palm: Variant in coconuts:

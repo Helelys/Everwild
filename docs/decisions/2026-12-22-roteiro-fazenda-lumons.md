@@ -24,10 +24,10 @@ roteiro (o usuário vai planejá-las à parte).
 4. **Fazenda:** caixa de venda na fazenda, qualidade da colheita (normal, prata, ouro) e adubo.
 5. **Pesca:** vara, peixes por estação, hora e lugar, minijogo simples.
 6. **Projetos da vila:** quadro de projetos na praça; o primeiro abre a loja do vendedor de Lumons de criação.
-7. **Criação:** o vendedor novo, galinheiro e estábulo, os Lumons de criação e seus produtos. Adiantado para teste em 2026-12-22: o galinheiro com 3 Haxes e um ovo por dia (`2026-12-22-galinheiro.md`) e o celeiro com 3 Terrabells e um leite por dia (`2026-12-22-celeiro-terrabell.md`).
+7. **Criação:** o vendedor novo, galinheiro e estábulo, os Lumons de criação e seus produtos. Adiantado para teste em 2026-12-22: o galinheiro com 3 Haxes e um ovo por dia (`2026-12-22-galinheiro.md`) e o celeiro com 3 Terrabells e um leite por dia (`2026-12-22-celeiro-terrabell.md`). Depois do teste, a Dalva passou a construir os prédios e o fazendeiro Tião, na floresta, a vender os animais (`2026-12-22-construir-e-comprar.md`); falta a ração.
 
 ## Em aberto / adiado
 - Batalhas de chefe: com o usuário, à parte.
-- Lumons de criação: quantos, desenhos (o usuário vai enviar) e quem é o vendedor.
+- Lumons de criação: quantos, desenhos (o usuário vai enviar).
 - Lista de peixes e de pratos: na fase de cada um.
 - **assumido:** o parceiro inicial é o 1º da equipe e conta no Lumonário.

@@ -151,7 +151,7 @@ func _ensure_instance(data: RegionData) -> Node2D:
 		instance.visible = false
 		instance.process_mode = Node.PROCESS_MODE_DISABLED
 	(instance as RegionBase).region_id = data.id
-	_connect_exits(instance)
+	connect_exits(instance)
 	_instances[data.id] = instance
 	instance_created.emit(data.id, instance)
 	return instance
@@ -168,7 +168,9 @@ func _find_preloaded(data: RegionData) -> Node2D:
 	return null
 
 
-func _connect_exits(instance: Node2D) -> void:
+## Liga as saidas da regiao (idempotente: main.gd repete quando um predio novo
+## aparece na fazenda).
+func connect_exits(instance: Node2D) -> void:
 	var callback := Callable(self, "_on_transition_requested")
 	for node in get_tree().get_nodes_in_group(REGION_EXIT_GROUP):
 		if not instance.is_ancestor_of(node):

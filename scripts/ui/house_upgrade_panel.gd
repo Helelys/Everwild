@@ -2,6 +2,8 @@ extends Control
 ## Painel da marceneira (2026-12-21): o nivel atual da casa, o proximo, o que
 ## a reforma traz, o preco e o botao Reformar. Abre depois da conversa com a
 ## Dalva (main.gd) e fecha com E/Esc ou no X. As regras ficam em HouseUpgrades.
+## Embaixo, os predios da fazenda (2026-12-22): Construir cobra moedas, madeira e
+## pedra e entrega a planta (regras em Ranch).
 
 ## O painel fechou (main.gd encerra a conversa com a marceneira).
 signal closed
@@ -9,11 +11,16 @@ signal closed
 const Palette := preload("res://scripts/art/palette.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const BackpackUi := preload("res://scripts/ui/backpack_ui.gd")
+const ItemData := preload("res://scripts/inventory/item_data.gd")
 
-const FRAME_SIZE := Vector2(300, 132)
+const FRAME_SIZE := Vector2(300, 216)
+const BUILD_TOP := 106.0
+const BUILD_ROW := Vector2(276, 28)
 const BUTTON_SIZE := Vector2(72, 18)
 
 var _economy: Economy
+var _inventory: Inventory
+var _build_rows: Dictionary = {}
 var _frame: Control
 var _coins: Label
 var _level: Label
@@ -31,8 +38,9 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-func bind(economy: Economy) -> void:
+func bind(economy: Economy, inventory: Inventory = null) -> void:
 	_economy = economy
+	_inventory = inventory
 	if _economy != null and not _economy.coins_changed.is_connected(_on_coins_changed):
 		_economy.coins_changed.connect(_on_coins_changed)
 
@@ -66,6 +74,39 @@ func upgrade() -> Dictionary:
 	if _message != null:
 		_message.text = String(result["message"])
 	return result
+
+
+## Compra a planta de um predio (botao Construir; usado tambem pelos testes).
+func buy_plan(house: StringName) -> Dictionary:
+	var result := Ranch.buy_plan(house, _inventory, _economy)
+	_refresh()
+	if _message != null:
+		_message.text = String(result["message"])
+	return result
+
+
+func get_build_row(house: StringName) -> OfferRow:
+	return _build_rows.get(house)
+
+
+func _build_ranch_rows() -> void:
+	_add_label("BuildTitle", "Construções na fazenda", Rect2(12, BUILD_TOP, 276, 11), UiTheme.FONT_SIZE_BODY, Palette.GOLD_SHADE)
+	_build_rows.clear()
+	for house: StringName in Ranch.HOUSES:
+		var row := OfferRow.create("Build_%s" % house, ItemData.icon(Ranch.plan_item(house)), Vector2(22, 22), BUILD_ROW,
+			"Construir", func() -> void: buy_plan(house))
+		row.position = Vector2(12, BUILD_TOP + 13 + BUILD_ROW.y * _build_rows.size())
+		_frame.add_child(row)
+		_build_rows[house] = row
+
+
+func _refresh_ranch_rows() -> void:
+	for house: StringName in _build_rows:
+		var data := Ranch.config(house)
+		var reason := Ranch.plan_blocker(house, _inventory, _economy) if _inventory != null else "Fechado."
+		var detail := reason if Ranch.stage(house) != Ranch.Stage.NONE \
+			else "%d moedas, %d madeiras, %d pedras" % [data.build_coins, data.build_wood, data.build_stone]
+		(_build_rows[house] as OfferRow).show_offer(data.house_name, detail, reason)
 
 
 func _build(title: String) -> void:
@@ -106,6 +147,7 @@ func _build(title: String) -> void:
 	_frame.add_child(_button)
 	_button.position = Vector2(FRAME_SIZE.x - BUTTON_SIZE.x - 12, 82)
 	_button.size = BUTTON_SIZE
+	_build_ranch_rows()
 	_message = _add_label("MessageLabel", "", Rect2(12, FRAME_SIZE.y - 30, 276, 10), UiTheme.FONT_SIZE_SMALL, Palette.WOOD_SHADE)
 	var footer := _add_label("FooterHint", "E / Esc: fechar", Rect2(12, FRAME_SIZE.y - 18, 276, 10),
 		UiTheme.FONT_SIZE_SMALL, Palette.WOOD_MID)
@@ -128,6 +170,7 @@ func _refresh() -> void:
 	if _frame == null or not visible:
 		return
 	_coins.text = "%d moedas" % (_economy.get_coins() if _economy != null else 0)
+	_refresh_ranch_rows()
 	var level := HouseUpgrades.level()
 	_level.text = "Sua casa: %s (nível %d de %d)" % [HouseUpgrades.level_name(level), level + 1, HouseUpgrades.max_level() + 1]
 	if HouseUpgrades.is_maxed():
