@@ -122,7 +122,7 @@ const BIG_WAVES: Array[Vector2] = [Vector2(250, 640), Vector2(640, 660), Vector2
 const FOREST_TRAIL := Rect2i(76, 36, 14, 2)
 const FOREST_CLEAR := Rect2(1196, 548, 248, 112)
 const FOREST_EXIT := Vector2(1432, 592)
-const FOREST_EXIT_TRIGGER := Vector2(16, 64)
+const FOREST_EXIT_TRIGGER := Vector2(16, 144)
 const FOREST_FROM_BEACH := Vector2(1400, 592)
 
 var _failures := 0

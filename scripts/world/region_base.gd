@@ -16,6 +16,15 @@ const GROUND_NODE: String = "Ground"
 const ENTITIES_NODE: String = "Entities"
 const SPAWNS_NODE: String = "Spawns"
 const DEFAULT_SPAWN: StringName = &"default"
+## Muro invisivel em volta do mapa (2026-12-22): ninguem sai andando pela borda.
+const EDGE_NODE: String = "MapEdge"
+## Camada fisica "World".
+const WORLD_LAYER: int = 1
+## Grossura (px) do muro, do limite do mapa para fora.
+const EDGE_THICKNESS: float = 32.0
+## Quanto (px) o muro entra no mapa: o jogador para com o corpo todo na tela.
+## Menor que as faixas das saidas de borda (16 px), que continuam funcionando.
+const EDGE_INSET: float = 2.0
 
 ## Identificador da regiao (preenchido pelo catalogo/gerador; util em debug).
 @export var region_id: StringName = &""
@@ -50,6 +59,37 @@ func apply_camera_limits(camera: Camera2D) -> void:
 	camera.limit_top = int(rect.position.y)
 	camera.limit_right = int(rect.end.x)
 	camera.limit_bottom = int(rect.end.y)
+
+
+## Monta (ou ajusta, se o mapa mudou de tamanho) o muro em volta do mapa. So'
+## com a regiao ativa: um corpo novo numa regiao parada colidiria nas outras.
+func refresh_edges() -> void:
+	var rect := get_map_rect()
+	if not rect.has_area():
+		return
+	var body := get_node_or_null(EDGE_NODE) as StaticBody2D
+	if body == null:
+		body = StaticBody2D.new()
+		body.name = EDGE_NODE
+		body.collision_layer = WORLD_LAYER
+		body.collision_mask = 0
+		for i in 4:
+			var side := CollisionShape2D.new()
+			side.shape = RectangleShape2D.new()
+			body.add_child(side)
+		add_child(body)
+	var inner := rect.grow(-EDGE_INSET)
+	var outer := rect.grow(EDGE_THICKNESS)
+	var walls: Array[Rect2] = [
+		Rect2(outer.position, Vector2(outer.size.x, inner.position.y - outer.position.y)),
+		Rect2(outer.position.x, inner.end.y, outer.size.x, outer.end.y - inner.end.y),
+		Rect2(outer.position, Vector2(inner.position.x - outer.position.x, outer.size.y)),
+		Rect2(inner.end.x, outer.position.y, outer.end.x - inner.end.x, outer.size.y),
+	]
+	for i in walls.size():
+		var wall := body.get_child(i) as CollisionShape2D
+		(wall.shape as RectangleShape2D).size = walls[i].size
+		wall.position = walls[i].get_center()
 
 
 ## True se a regiao possui um ponto de entrada com esse id.

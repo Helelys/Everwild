@@ -140,6 +140,7 @@ func _rebuild() -> void:
 		var camera := get_viewport().get_camera_2d()
 		if camera != null and is_visible_in_tree():
 			apply_camera_limits(camera)
+			refresh_edges()
 
 
 ## True se o comodo ("Bedroom", "Kitchen") ja' foi construido.

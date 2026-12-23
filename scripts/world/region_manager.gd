@@ -195,6 +195,7 @@ func _activate(region: RegionBase, spawn_id: StringName) -> bool:
 		push_error("RegionManager: jogador (grupo 'player') não encontrado.")
 		return false
 	_set_instance_active(region, true)
+	region.refresh_edges()
 	var entities := region.get_entities()
 	if entities != null and _player.get_parent() != entities:
 		_player.reparent(entities)
@@ -225,6 +226,9 @@ func _set_instance_active(instance: Node2D, active: bool) -> void:
 	# CollisionObject2D: desliga a colisao delas junto com a regiao.
 	for layer in instance.find_children("*", "TileMapLayer", true, false):
 		(layer as TileMapLayer).collision_enabled = active
+		# Vale ja': esperando o fim do quadro, os paredoes da regiao anterior
+		# ainda empurravam o jogador na chegada (2026-12-22).
+		(layer as TileMapLayer).update_internals()
 
 
 func _set_collisions_active(instance: Node, active: bool) -> void:

@@ -10647,6 +10647,7 @@ script = ExtResource("5_2wjmv")
 target_region = &"beach"
 target_spawn = &"from_forest"
 walk_through = true
+trigger_size = Vector2(16, 144)
 
 [node name="GrassEncounters" type="Node2D" parent="." unique_id=779096145]
 script = ExtResource("14_txbsx")
