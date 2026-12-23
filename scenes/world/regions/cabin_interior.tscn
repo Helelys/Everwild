@@ -9,7 +9,7 @@
 [ext_resource type="Script" path="res://scripts/furniture/furniture.gd" id="7_puk7y"]
 [ext_resource type="PackedScene" path="res://scenes/world/props/table.tscn" id="8_uh57d"]
 [ext_resource type="Script" path="res://scripts/objects/table_pickup.gd" id="9_ot4i8"]
-[ext_resource type="PackedScene" path="res://scenes/town/home_stove.tscn" id="10_m8wmg"]
+[ext_resource type="PackedScene" path="res://scenes/town/cooking_stove.tscn" id="10_m8wmg"]
 [ext_resource type="PackedScene" path="res://scenes/town/home_bookcase.tscn" id="11_hy3bh"]
 [ext_resource type="PackedScene" path="res://scenes/town/plant.tscn" id="12_pu3pk"]
 [ext_resource type="PackedScene" path="res://scenes/objects/chest.tscn" id="13_ghke7"]
@@ -74,7 +74,7 @@ collision_mask = 0
 position = Vector2(160, 113)
 script = ExtResource("9_ot4i8")
 
-[node name="Stove" type="StaticBody2D" parent="Entities" unique_id=1327694342 instance=ExtResource("10_m8wmg")]
+[node name="Stove" type="StaticBody2D" parent="Entities" unique_id=1327694343 instance=ExtResource("10_m8wmg")]
 position = Vector2(112, 62)
 collision_mask = 0
 

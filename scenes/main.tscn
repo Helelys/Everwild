@@ -13,6 +13,7 @@
 script = ExtResource("2_main")
 test_start_souls = Array[StringName]([&"myrthalis"])
 test_volcano_elevator = true
+test_chest_food = 20
 test_start_items = {
 &"farm_totem": 1
 }

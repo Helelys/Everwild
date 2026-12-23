@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/interact_spot.gd" id="1_spot"]
+[ext_resource type="Texture2D" path="res://assets/town/home_stove.png" id="2_art"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_base"]
+size = Vector2(28, 14)
+
+[node name="CookingStove" type="StaticBody2D"]
+collision_mask = 0
+script = ExtResource("1_spot")
+kind = &"stove"
+interact_range = 26.0
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("2_art")
+offset = Vector2(0, -24)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -7)
+shape = SubResource("RectangleShape2D_base")
+
+[node name="Prompt" type="Label" parent="."]
+visible = false
+z_index = 2
+offset_left = -30.0
+offset_top = -40.0
+offset_right = 30.0
+offset_bottom = -28.0
+theme_override_colors/font_color = Color(1, 0.9019608, 0.5019608, 1)
+theme_override_colors/font_outline_color = Color(0.16862746, 0.12156863, 0.101960786, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 8
+text = "E"
+horizontal_alignment = 1

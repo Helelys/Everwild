@@ -43,6 +43,9 @@ var _element_label: Label
 var _level_label: Label
 var _hp_label: Label
 var _xp_label: Label
+## Prato favorito ("???" ate' ser descoberto) e o bonus do prato do dia.
+var _favorite_label: Label
+var _meal_label: Label
 var _radar: RadarArt
 var _stat_labels: Array[Label] = []
 var _rows: Control
@@ -161,6 +164,11 @@ func refresh() -> void:
 	_hp_label.text = "Vida %d/%d" % [_member.get_hp(), _member.get_max_hp()]
 	_xp_label.text = "XP %d/%d" % [_member.xp, _member.xp_to_next()] \
 		if level < LumonProgression.max_level() else "XP no máximo"
+	var favorite := CookingConfig.shared().favorite_of(_member.species_id)
+	_favorite_label.text = "Adora: %s" % (String(CookingConfig.shared().dish(favorite).get("name", "???")) \
+		if GameState.knows_favorite(_member.species_id) else "???")
+	_meal_label.text = "%s +%d%% hoje" % [STAT_NAMES[_member.meal_stat], roundi(_member.meal_bonus * 100.0)] \
+		if _member.meal_stat != &"" else ""
 	var texture: Texture2D = MonsterSelectionScript.portrait_for(monster)
 	_portrait.texture = texture
 	var tex_size: Vector2 = texture.get_size() if texture != null else Vector2.ZERO
@@ -212,6 +220,8 @@ func _build() -> void:
 	_level_label = _info("LevelLabel", UiTheme.FONT_SIZE_BODY, 58)
 	_hp_label = _info("HpLabel", UiTheme.FONT_SIZE_SMALL, 72, Palette.WOOD_SHADE)
 	_xp_label = _info("XpLabel", UiTheme.FONT_SIZE_SMALL, 84, Palette.WOOD_SHADE)
+	_favorite_label = _info("FavoriteLabel", UiTheme.FONT_SIZE_SMALL, 96, Palette.WOOD_SHADE)
+	_meal_label = _info("MealLabel", UiTheme.FONT_SIZE_SMALL, 108, Palette.GOLD_SHADE)
 
 	_radar = RadarArt.new()
 	_radar.name = "Radar"
@@ -283,7 +293,7 @@ func _refresh_radar(monster: MonsterData, level: int) -> void:
 		for other: MonsterData in MonsterCatalog.get_all():
 			best = maxi(best, int(other.get("base_" + String(key))))
 		values.append(clampf(float(monster.get("base_" + String(key))) / best, 0.08, 1.0))
-		_stat_labels[i].text = "%s %d" % [STAT_NAMES[key], stat_value(monster, key, level)]
+		_stat_labels[i].text = "%s %d" % [STAT_NAMES[key], _member.with_meal(key, stat_value(monster, key, level))]
 	_radar.values = values
 	_radar.fill = MonsterSelectionScript.ELEMENT_COLORS.get(monster.element, Palette.ELEM_NORMAL)
 	_radar.queue_redraw()

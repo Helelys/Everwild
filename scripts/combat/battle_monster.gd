@@ -84,6 +84,15 @@ static func from_monster_data(data: MonsterData, at_level: int = 1,
 	return monster
 
 
+## Soma o bonus do prato do dia (um atributo) do Lumon da equipe.
+func apply_meal(member: LumonInstance) -> void:
+	match member.meal_stat:
+		&"hp":
+			max_hp = member.with_meal(&"hp", max_hp)
+		&"attack", &"sp_attack", &"defense", &"sp_defense", &"speed":
+			set(member.meal_stat, member.with_meal(member.meal_stat, int(get(member.meal_stat))))
+
+
 func is_dual_element() -> bool:
 	return has_secondary_element and secondary_element != element
 

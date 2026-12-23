@@ -72,8 +72,8 @@ func _check_items() -> void:
 		"pacote de sementes de cenoura no catálogo, com ícone")
 	_check(ItemData.icon(ItemData.FARM_TOTEM) != null and ItemData.is_usable(ItemData.FARM_TOTEM),
 		"totem de plantação no catálogo, usável pela mochila")
-	_check(not ItemData.is_usable(ItemData.CARROT) and not ItemData.is_usable(ItemData.CARROT_SEEDS),
-		"cenoura e sementes não tem 'Usar'")
+	_check(ItemData.is_usable(ItemData.CARROT) and not ItemData.is_usable(ItemData.CARROT_SEEDS),
+		"cenoura se come ('Usar'); semente não")
 
 
 func _check_abilities() -> void:

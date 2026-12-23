@@ -128,6 +128,11 @@ const SLEEP_FADE: float = 0.6
 ## da porta da cabana, que leva direto ao topo da montanha. Para tirar, apague
 ## "test_volcano_elevator" de scenes/main.tscn.
 @export var test_volcano_elevator: bool = false
+## TEMPORARIO (2026-12-23, para testar a comida): ao abrir o jogo, o bau da casa
+## e' completado ate' esta quantidade de cada ingrediente do fogao (tambem numa
+## partida salva). Para tirar, apague "test_chest_food" de scenes/main.tscn.
+@export var test_chest_food: int = 0
+var _test_chest_stocked := false
 const TEST_ELEVATOR_NODE := "TestVolcanoElevator"
 const TEST_ELEVATOR_POSITION := Vector2(432, 176)
 const TEST_ELEVATOR_TEXTURE := "res://assets/environment/cave/stairs_down.png"
@@ -201,6 +206,7 @@ func _ready() -> void:
 	_ui.get_smith_panel().bind(_inventory, _economy, _upgrades)
 	_ui.get_house_panel().bind(_economy, _inventory)
 	_ui.get_rancher_panel().bind(_economy)
+	_ui.get_feed_panel().call("bind_eating", eat_item, _energy)
 	_upgrades.upgraded.connect(_on_tool_upgraded)
 	_can_water = _gathering.watering_can_capacity
 	var hotbar := get_hotbar()
@@ -249,6 +255,7 @@ func _ready() -> void:
 	_clock.day_ended.connect(_on_day_ended)
 	Achievements.add_listener(_on_achievement_unlocked)
 	_apply_loaded_world()
+	_stock_test_chest()
 	_begin_new_game_if_needed()
 	_play_region_music()
 	_refresh_time_of_day()
@@ -715,7 +722,7 @@ func _pick_coconut(palm: CoconutPalm) -> Dictionary:
 	return {"performed": true, "message": COCONUT_NOTICE, "palm": palm, "coconut": true}
 
 
-## Come um item que devolve energia (o coco). Energia cheia: nao gasta o item.
+## Come um item que devolve energia (colheita crua, coco ou prato). Energia cheia: nao gasta o item.
 func eat_item(item_id: StringName) -> Dictionary:
 	var amount := ItemData.energy_amount(item_id)
 	if amount <= 0 or _inventory.get_count(item_id) < 1:
@@ -995,6 +1002,7 @@ func _end_day(passed_out: bool) -> void:
 	for sapling in get_tree().get_nodes_in_group(Sapling.GROUP):
 		(sapling as Sapling).advance_day()
 	Ranch.advance_day()
+	GameState.clear_meals()
 	if passed_out:
 		_energy.restore_after_pass_out()
 	else:
@@ -1137,6 +1145,22 @@ func _grant_test_start() -> void:
 		_inventory.add_item(item_id, int(test_start_items[item_id]))
 
 
+## TEMPORARIO: completa o bau da casa com os ingredientes, uma vez por sessao.
+func _stock_test_chest() -> void:
+	var cabin := _regions.get_current_instance() as CabinInterior
+	if test_chest_food <= 0 or _test_chest_stocked or cabin == null:
+		return
+	for node in get_tree().get_nodes_in_group(CHEST_GROUP):
+		if not cabin.is_ancestor_of(node) or not node is Chest:
+			continue
+		var storage := (node as Chest).storage
+		for id: StringName in ItemData.item_ids():
+			if CookingConfig.shared().is_ingredient(id) and storage.get_count(id) < test_chest_food:
+				storage.add_item(id, test_chest_food - storage.get_count(id))
+		_test_chest_stocked = true
+		return
+
+
 func _on_monster_selected(monster_id: StringName) -> void:
 	if not GameState.confirm_monster_selection(monster_id):
 		return
@@ -1177,6 +1201,7 @@ func _on_region_changed(_region_id: StringName, _spawn_id: StringName) -> void:
 	if _totem_aim != null:
 		_totem_aim.cancel()
 	_connect_region(_regions.get_current_instance())
+	_stock_test_chest()
 	var ranch := _regions.get_current_instance() as RanchInterior
 	if ranch != null:
 		ranch.refresh()
@@ -1260,6 +1285,9 @@ func _connect_region(region: Node2D) -> void:
 	for node in get_tree().get_nodes_in_group(NoticeSign.GROUP):
 		if region.is_ancestor_of(node) and not node.is_connected(&"message", on_cave):
 			node.connect(&"message", on_cave)
+	# A casa refeita (reforma) traz um fogao novo, ainda sem ligacao.
+	if region is CabinInterior and not (region as CabinInterior).rebuilt.is_connected(_connect_region):
+		(region as CabinInterior).rebuilt.connect(_connect_region.bind(region))
 	var on_spot := Callable(self, "_on_spot_used")
 	for node in get_tree().get_nodes_in_group(InteractSpot.GROUP):
 		if region.is_ancestor_of(node) and not node.is_connected(&"used", on_spot):
@@ -1547,8 +1575,8 @@ func _on_item_use_requested(item_id: StringName) -> void:
 	if item_id == ItemData.POTION:
 		_ui.show_notice(String(PartnerCare.use_potion(_inventory).get("message", "")))
 		return
-	if ItemData.energy_amount(item_id) > 0:
-		_ui.show_notice(String(eat_item(item_id).get("message", "")))
+	if CookingConfig.shared().is_food(item_id):
+		_ui.open_feed_panel(item_id)
 		return
 	if PlaceableCatalog.has_placeable(item_id):
 		_placer.hold(item_id)
@@ -2014,6 +2042,8 @@ func _on_spot_used(spot: InteractSpot) -> void:
 				sail_back(spot)
 		InteractSpot.KIND_COMPUTER:
 			_ui.open_computer_panel()
+		InteractSpot.KIND_STOVE, InteractSpot.KIND_KITCHEN:
+			_ui.open_cook_panel(spot.kind == InteractSpot.KIND_KITCHEN)
 		InteractSpot.KIND_PRODUCTS:
 			collect_products()
 		InteractSpot.KIND_TEST_ELEVATOR:

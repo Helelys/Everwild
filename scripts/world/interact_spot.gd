@@ -16,6 +16,9 @@ const KIND_BOAT: StringName = &"boat"
 const KIND_ALTAR: StringName = &"altar"
 ## Computador dos Lumons (guarda quem esta' fora da equipe).
 const KIND_COMPUTER: StringName = &"computer"
+## Fogao da sala (pratos simples) e o da cozinha do Casarao (todos).
+const KIND_STOVE: StringName = &"stove"
+const KIND_KITCHEN: StringName = &"kitchen"
 ## Ninhos do galinheiro e latoes do celeiro (pegar os produtos).
 const KIND_PRODUCTS: StringName = &"products"
 ## TEMPORARIO (2026-12-22): elevador de teste da fazenda direto ao vulcao.

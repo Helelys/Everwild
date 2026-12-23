@@ -333,6 +333,7 @@ func start_from_game_state() -> bool:
 		var copy := BattleMonster.from_monster_data(member.get_monster(), member.level, member.battle_moves())
 		if copy == null:
 			continue
+		copy.apply_meal(member)
 		copy.hp = member.get_hp()
 		_team_map[copy] = member
 		if i == first:

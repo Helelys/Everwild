@@ -13,6 +13,11 @@ var hp: int = -1
 ## Todos os ataques que sabe, na ordem da ficha: os max_moves primeiros vao
 ## para a batalha, o resto fica na reserva.
 var moves: Array[StringName] = []
+## Bonus do prato do dia (2026-12-23): atributo e fracao (0.1 = +10%). Vale ate'
+## dormir; um prato novo troca o anterior. Nao vai para o jogo salvo, que so'
+## e' gravado de manha.
+var meal_stat: StringName = &""
+var meal_bonus: float = 0.0
 
 
 ## Lumon novo da especie no nivel dado, com os ataques desse nivel.
@@ -37,7 +42,30 @@ func get_display_name() -> String:
 
 func get_max_hp() -> int:
 	var monster := get_monster()
-	return LumonProgression.max_hp_at(monster, level) if monster != null else 0
+	return with_meal(&"hp", LumonProgression.max_hp_at(monster, level)) if monster != null else 0
+
+
+## Valor de um atributo com o bonus do prato do dia.
+func with_meal(stat: StringName, value: int) -> int:
+	return value + maxi(1, roundi(value * meal_bonus)) if stat == meal_stat and meal_bonus > 0.0 else value
+
+
+## Bonus do prato do dia. No de HP, a vida atual sobe junto com a maxima.
+func set_meal(stat: StringName, bonus: float) -> void:
+	clear_meal()
+	var before := get_max_hp()
+	meal_stat = stat
+	meal_bonus = bonus
+	if hp > 0:
+		hp += get_max_hp() - before
+
+
+## Fim do bonus (ao dormir); a vida volta a caber no maximo.
+func clear_meal() -> void:
+	meal_stat = &""
+	meal_bonus = 0.0
+	if hp >= 0:
+		hp = get_hp()
 
 
 func get_hp() -> int:

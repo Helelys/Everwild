@@ -62,7 +62,7 @@ const CHEST_ITEMS := {&"axe": 1, &"pickaxe": 1, &"watering_can": 1, &"hoe": 1, &
 ## Itens em cima da mesa (um pouco a frente dela, para o desenho ficar por cima).
 const PICKUP_POSITION := Vector2(160, 113)
 ## Enfeites fixos: [nome, cena, posicao].
-const DECOR: Array = [["Stove", "res://scenes/town/home_stove.tscn", Vector2(112, 62)],
+const DECOR: Array = [["Stove", "res://scenes/town/cooking_stove.tscn", Vector2(112, 62)],
 	["Bookcase", "res://scenes/town/home_bookcase.tscn", Vector2(208, 60)],
 	["LumonComputer", "res://scenes/town/lumon_computer.tscn", Vector2(160, 60)],
 	["PlantRight", "res://scenes/town/plant.tscn", Vector2(248, 157)]]

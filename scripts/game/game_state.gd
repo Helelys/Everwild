@@ -43,6 +43,10 @@ static var _house_level: int = 0
 static var _coconut_days: Dictionary = {}
 ## Predios de criacao: id -> {stage, x, y, lumons, stock} (ver Ranch).
 static var _ranches: Dictionary = {}
+## Receitas descobertas no fogao e especies com o prato favorito ja' conhecido
+## (2026-12-23; usados como conjuntos).
+static var _recipes: Dictionary = {}
+static var _favorites: Dictionary = {}
 ## Etapa da missao do pescador (ThalassorQuest.Stage), 2026-12-22.
 static var _thalassor_stage: int = 0
 ## Dia guardado pela missao do Thalassor (o dia do 'me deixa em paz' e, depois,
@@ -143,6 +147,8 @@ static func reset_progress() -> void:
 	_house_level = 0
 	_coconut_days.clear()
 	_ranches.clear()
+	_recipes.clear()
+	_favorites.clear()
 	_thalassor_stage = 0
 	_thalassor_day = 0
 
@@ -156,6 +162,38 @@ static func get_house_level() -> int:
 
 static func set_house_level(value: int) -> void:
 	_house_level = maxi(0, value)
+
+
+# --------------------------------------------------------------- comida
+
+## Anota uma receita. True se ela era nova.
+static func learn_recipe(id: StringName) -> bool:
+	var fresh := not _recipes.has(id)
+	_recipes[id] = true
+	return fresh
+
+
+static func knows_recipe(id: StringName) -> bool:
+	return _recipes.has(id)
+
+
+static func recipe_count() -> int:
+	return _recipes.size()
+
+
+## O favorito da especie passa a aparecer na ficha do Lumon.
+static func learn_favorite(species: StringName) -> void:
+	_favorites[species] = true
+
+
+static func knows_favorite(species: StringName) -> bool:
+	return _favorites.has(species)
+
+
+## Fim do dia: os bonus dos pratos acabam.
+static func clear_meals() -> void:
+	for member in _team + _reserve:
+		member.clear_meal()
 
 
 # --------------------------------------------------------------- criacao
@@ -517,6 +555,8 @@ static func to_save() -> Dictionary:
 		"despertados": _awakened.keys().map(func(id: StringName) -> String: return String(id)),
 		"caverna_andar": _cave_floor, "caverna_recorde": _cave_best_floor, "vulcao": _volcano_visited,
 		"casa": _house_level, "cocos": coconuts, "criacao": ranch,
+		"receitas": _recipes.keys().map(func(id: StringName) -> String: return String(id)),
+		"favoritos": _favorites.keys().map(func(id: StringName) -> String: return String(id)),
 		"thalassor_etapa": _thalassor_stage, "thalassor_dia": _thalassor_day,
 	}
 
@@ -568,6 +608,11 @@ static func load_save(data: Dictionary) -> void:
 	_cave_best_floor = int(data.get("caverna_recorde", 0))
 	_volcano_visited = bool(data.get("vulcao", false))
 	_house_level = int(data.get("casa", 0))
+	for id: Variant in data.get("receitas", []):
+		if CookingConfig.shared().is_dish(StringName(str(id))):
+			learn_recipe(StringName(str(id)))
+	for id: Variant in data.get("favoritos", []):
+		learn_favorite(StringName(str(id)))
 	var ranch: Variant = data.get("criacao", {})
 	if ranch is Dictionary:
 		for house: Variant in ranch:

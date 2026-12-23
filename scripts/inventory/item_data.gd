@@ -11,7 +11,8 @@ extends RefCounted
 ##
 ## Os moveis tambem sao itens, mas vem do FurnitureCatalog; baus, bancadas e a
 ## semente de arvore vem do PlaceableCatalog; colheitas e sementes das culturas
-## novas (2026-12-22) vem do CropData (a cenoura continua aqui em ITEMS).
+## novas (2026-12-22) vem do CropData (a cenoura continua aqui em ITEMS); pratos
+## e o valor de comer cru vem do CookingConfig (2026-12-23).
 
 const CropData := preload("res://scripts/farming/crop_data.gd")
 
@@ -69,8 +70,6 @@ const ITEMS := {
 		"icon": "res://art/beach/coconut.png",
 		"sell_price": 8,
 		"usable": true,
-		## "energy": quanto de energia (estamina) o item devolve ao ser usado.
-		"energy": 25,
 	},
 	HAXE_EGG: {
 		"display_name": "Ovo de Haxe",
@@ -159,7 +158,7 @@ const DEFAULT_STACK := 99
 
 static func has_item(item_id: StringName) -> bool:
 	return ITEMS.has(item_id) or not CropData.item_entry(item_id).is_empty() or FurnitureCatalog.has_piece(item_id) \
-		or PlaceableCatalog.has_placeable(item_id)
+		or CookingConfig.shared().is_dish(item_id) or PlaceableCatalog.has_placeable(item_id)
 
 
 ## Ids na ordem de configuracao (usada pela interface).
@@ -169,7 +168,7 @@ static func item_ids() -> Array:
 		for id: StringName in [crop, CropData.seed_item(crop)]:
 			if not ITEMS.has(id):
 				crops.append(id)
-	return ITEMS.keys() + crops + PlaceableCatalog.ids() + FurnitureCatalog.ids()
+	return ITEMS.keys() + crops + CookingConfig.shared().dish_ids() + PlaceableCatalog.ids() + FurnitureCatalog.ids()
 
 
 static func display_name(item_id: StringName) -> String:
@@ -189,7 +188,7 @@ static func icon(item_id: StringName) -> Texture2D:
 
 ## True quando a mochila oferece "Usar" para o item (ex.: fincar o totem).
 static func is_usable(item_id: StringName) -> bool:
-	return bool(_item(item_id).get("usable", false))
+	return bool(_item(item_id).get("usable", false)) or CookingConfig.shared().is_food(item_id)
 
 
 ## Acao de ferramenta do item (&"" se nao for ferramenta).
@@ -213,7 +212,7 @@ static func buy_price(item_id: StringName) -> int:
 
 ## Energia que o item devolve ao jogador quando usado (0 = nenhuma).
 static func energy_amount(item_id: StringName) -> int:
-	return int(_item(item_id).get("energy", 0))
+	return CookingConfig.shared().energy_of(item_id)
 
 
 ## Vida que o item devolve ao parceiro (0 = nao cura).
@@ -227,6 +226,9 @@ static func _item(item_id: StringName) -> Dictionary:
 	var crop := CropData.item_entry(item_id)
 	if not crop.is_empty():
 		return crop
+	var dish := CookingConfig.shared().item_entry(item_id)
+	if not dish.is_empty():
+		return dish
 	if PlaceableCatalog.has_placeable(item_id):
 		return PlaceableCatalog.item(item_id)
 	return FurnitureCatalog.item(item_id)

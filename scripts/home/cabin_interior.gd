@@ -12,6 +12,9 @@ extends RegionBase
 ## fica livre (get_blocked_rects). Refaz-se quando a marceneira termina uma
 ## reforma (grupo HouseUpgrades.VIEWS_GROUP).
 
+## Os comodos foram refeitos (o fogao da cozinha e' novo: main.gd liga o "E").
+signal rebuilt
+
 const WING_NODE := "Wings"
 const WING_WALLS_NODE := "WingWalls"
 const DECOR_PREFIX := "Wing_"
@@ -40,7 +43,7 @@ const WINGS: Array[Dictionary] = [
 		"walls": [Rect2(32, 16, 32, 80), Rect2(32, 128, 32, 48), Rect2(-144, 16, 192, 32),
 			Rect2(-144, 16, 16, 160), Rect2(-144, 160, 192, 16)],
 		"keep_clear": [Rect2(64, 96, 24, 32), Rect2(8, 96, 24, 32)],
-		"decor": [["Stove", "res://scenes/town/home_stove.tscn", Vector2(-104, 62)],
+		"decor": [["Stove", "res://scenes/town/kitchen_stove.tscn", Vector2(-104, 62)],
 			["JarRack", "res://scenes/town/jar_rack.tscn", Vector2(-56, 62)],
 			["LowShelf", "res://scenes/town/low_shelf.tscn", Vector2(-12, 62)],
 			["Table", "res://scenes/town/home_table.tscn", Vector2(-48, 122)],
@@ -141,6 +144,7 @@ func _rebuild() -> void:
 		if camera != null and is_visible_in_tree():
 			apply_camera_limits(camera)
 			refresh_edges()
+	rebuilt.emit()
 
 
 ## True se o comodo ("Bedroom", "Kitchen") ja' foi construido.

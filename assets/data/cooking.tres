@@ -1,0 +1,218 @@
+[gd_resource type="Resource" script_class="CookingConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/cooking/cooking_config.gd" id="1_cfg"]
+
+[resource]
+script = ExtResource("1_cfg")
+raw = {
+&"carrot": Vector2i(10, 5),
+&"potato": Vector2i(12, 6),
+&"strawberry": Vector2i(12, 6),
+&"tomato": Vector2i(12, 6),
+&"corn": Vector2i(15, 8),
+&"melon": Vector2i(25, 12),
+&"pumpkin": Vector2i(25, 12),
+&"eggplant": Vector2i(10, 5),
+&"grape": Vector2i(12, 6),
+&"turnip": Vector2i(10, 5),
+&"kale": Vector2i(14, 7),
+&"red_cabbage": Vector2i(22, 11),
+&"coconut": Vector2i(25, 8),
+&"terrabell_milk": Vector2i(18, 9)
+}
+dishes = Array[Dictionary]([{
+"id": &"baked_potato",
+"name": "Batata assada",
+"mix": [&"potato", &"potato"],
+"kitchen": false,
+"energy": 35,
+"heal": 30,
+"xp": 0,
+"stat": &"",
+"sell": 95
+}, {
+"id": &"veggie_soup",
+"name": "Sopa de legumes",
+"mix": [&"carrot", &"potato", &"turnip"],
+"kitchen": false,
+"energy": 45,
+"heal": 40,
+"xp": 0,
+"stat": &"",
+"sell": 110
+}, {
+"id": &"omelet",
+"name": "Omelete",
+"mix": [&"haxe_egg", &"tomato"],
+"kitchen": false,
+"energy": 35,
+"heal": 30,
+"xp": 0,
+"stat": &"",
+"sell": 70
+}, {
+"id": &"grilled_corn",
+"name": "Milho na brasa",
+"mix": [&"corn", &"corn"],
+"kitchen": false,
+"energy": 40,
+"heal": 35,
+"xp": 0,
+"stat": &"",
+"sell": 140
+}, {
+"id": &"strawberry_shake",
+"name": "Vitamina de morango",
+"mix": [&"strawberry", &"terrabell_milk"],
+"kitchen": false,
+"energy": 40,
+"heal": 30,
+"xp": 0,
+"stat": &"",
+"sell": 90
+}, {
+"id": &"green_salad",
+"name": "Salada verde",
+"mix": [&"kale", &"tomato"],
+"kitchen": false,
+"energy": 35,
+"heal": 30,
+"xp": 0,
+"stat": &"",
+"sell": 100
+}, {
+"id": &"coconut_candy",
+"name": "Doce de coco",
+"mix": [&"coconut", &"terrabell_milk"],
+"kitchen": false,
+"energy": 45,
+"heal": 25,
+"xp": 0,
+"stat": &"",
+"sell": 65
+}, {
+"id": &"fruit_salad",
+"name": "Salada de frutas",
+"mix": [&"strawberry", &"grape"],
+"kitchen": false,
+"energy": 40,
+"heal": 30,
+"xp": 0,
+"stat": &"",
+"sell": 80
+}, {
+"id": &"carrot_cake",
+"name": "Bolo de cenoura",
+"mix": [&"carrot", &"haxe_egg", &"terrabell_milk"],
+"kitchen": true,
+"energy": 60,
+"heal": 40,
+"xp": 40,
+"stat": &"",
+"sell": 115
+}, {
+"id": &"pumpkin_pie",
+"name": "Torta de abóbora",
+"mix": [&"pumpkin", &"haxe_egg", &"terrabell_milk"],
+"kitchen": true,
+"energy": 70,
+"heal": 50,
+"xp": 90,
+"stat": &"",
+"sell": 270
+}, {
+"id": &"corn_chowder",
+"name": "Creme de milho",
+"mix": [&"corn", &"potato", &"terrabell_milk"],
+"kitchen": true,
+"energy": 60,
+"heal": 40,
+"xp": 0,
+"stat": &"hp",
+"sell": 180
+}, {
+"id": &"eggplant_lasagna",
+"name": "Lasanha de berinjela",
+"mix": [&"eggplant", &"tomato", &"terrabell_milk"],
+"kitchen": true,
+"energy": 60,
+"heal": 40,
+"xp": 0,
+"stat": &"attack",
+"sell": 125
+}, {
+"id": &"grape_tart",
+"name": "Torta de uva",
+"mix": [&"grape", &"haxe_egg", &"terrabell_milk"],
+"kitchen": true,
+"energy": 60,
+"heal": 40,
+"xp": 0,
+"stat": &"sp_attack",
+"sell": 130
+}, {
+"id": &"potato_gratin",
+"name": "Gratinado de batata",
+"mix": [&"potato", &"turnip", &"terrabell_milk"],
+"kitchen": true,
+"energy": 60,
+"heal": 40,
+"xp": 0,
+"stat": &"defense",
+"sell": 145
+}, {
+"id": &"cabbage_stew",
+"name": "Ensopado roxo",
+"mix": [&"red_cabbage", &"kale", &"carrot"],
+"kitchen": true,
+"energy": 60,
+"heal": 40,
+"xp": 0,
+"stat": &"sp_defense",
+"sell": 225
+}, {
+"id": &"melon_sorbet",
+"name": "Sorvete de melão",
+"mix": [&"melon", &"coconut", &"terrabell_milk"],
+"kitchen": true,
+"energy": 60,
+"heal": 40,
+"xp": 0,
+"stat": &"speed",
+"sell": 215
+}, {
+"id": &"mush",
+"name": "Gororoba",
+"mix": [],
+"kitchen": false,
+"energy": 8,
+"heal": 4,
+"xp": 0,
+"stat": &"",
+"sell": 5
+}])
+failed_dish = &"mush"
+favorites = {
+&"varkhan": &"grilled_corn",
+&"nerith": &"melon_sorbet",
+&"sylvarn": &"green_salad",
+&"kaedron": &"baked_potato",
+&"thalassor": &"coconut_candy",
+&"nymbryalis": &"fruit_salad",
+&"zarveth": &"grape_tart",
+&"caldrak": &"eggplant_lasagna",
+&"verdaryn": &"veggie_soup",
+&"elarion": &"strawberry_shake",
+&"morvane": &"cabbage_stew",
+&"ravok": &"omelet",
+&"myrthalis": &"pumpkin_pie",
+&"draeven": &"corn_chowder",
+&"rokthar": &"potato_gratin",
+&"veydrak": &"carrot_cake",
+&"draknid": &"omelet",
+&"haxe": &"grilled_corn",
+&"terrabell": &"green_salad"
+}
+favorite_multiplier = 1.5
+stat_bonus = 0.1
+pan_size = 3
