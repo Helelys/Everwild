@@ -287,11 +287,15 @@ static func _wall_tile(img: Image, column: int, with_window: bool) -> void:
 	_rect(img, ox, 15, TILE, 1, Palette.WOOD_DEEP)
 	if with_window:
 		_rect(img, ox + 2, 2, 12, 10, Palette.WOOD_DEEP)
-		_rect(img, ox + 3, 3, 10, 8, Palette.BLUEBELL_LIGHT)
-		_rect(img, ox + 3, 3, 4, 3, Palette.PETAL_WHITE)
+		if Base.night:
+			Base._night_view(img, Rect2i(ox + 3, 3, 10, 8))
+		else:
+			_rect(img, ox + 3, 3, 10, 8, Palette.BLUEBELL_LIGHT)
+			_rect(img, ox + 3, 3, 4, 3, Palette.PETAL_WHITE)
 		_rect(img, ox + 8, 3, 1, 8, Palette.WOOD_DEEP)
 		_rect(img, ox + 3, 7, 10, 1, Palette.WOOD_DEEP)
-		_rect(img, ox + 9, 8, 4, 3, Palette.BLUEBELL_MID)
+		if not Base.night:
+			_rect(img, ox + 9, 8, 4, 3, Palette.BLUEBELL_MID)
 		_rect(img, ox + 1, 12, 14, 1, Palette.WOOD_LIGHT)
 
 

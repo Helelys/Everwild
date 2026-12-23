@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://art/tavern/tavern_hearth.png" id="1_efmkr"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_2xvl5"]
+size = Vector2(54, 14)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6ilki"]
+atlas = ExtResource("1_efmkr")
+region = Rect2(0, 0, 56, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3bfyy"]
+atlas = ExtResource("1_efmkr")
+region = Rect2(56, 0, 56, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gaofx"]
+atlas = ExtResource("1_efmkr")
+region = Rect2(112, 0, 56, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jrnc5"]
+atlas = ExtResource("1_efmkr")
+region = Rect2(168, 0, 56, 64)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_s8tlu"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6ilki")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3bfyy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gaofx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jrnc5")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 7.0
+}]
+
+[node name="TavernHearth" type="StaticBody2D" unique_id=175440811]
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1127223294]
+position = Vector2(0, -7)
+shape = SubResource("RectangleShape2D_2xvl5")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1490806137]
+sprite_frames = SubResource("SpriteFrames_s8tlu")
+autoplay = "default"
+offset = Vector2(0, -32)

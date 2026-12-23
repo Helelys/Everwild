@@ -22,6 +22,7 @@ const TownArt := preload("res://tools/town_art.gd")
 const InteriorArt := preload("res://tools/interior_art.gd")
 const CivicArt := preload("res://tools/civic_art.gd")
 const FurnitureShopArt := preload("res://tools/furniture_shop_art.gd")
+const TavernArt := preload("res://tools/tavern_art.gd")
 const PlazaArt := preload("res://tools/plaza_art.gd")
 const CabinArt := preload("res://tools/cabin_art.gd")
 const CabinLayout := preload("res://tools/cabin_layout.gd")
@@ -37,6 +38,8 @@ const WEST_GAP_ROWS := Vector2i(20, 23)
 const SEED := 20261220
 
 const ART_DIR := "res://assets/town/"
+## Arte da taverna (tools/generate_tavern.gd), fora de assets/.
+const TAVERN_DIR := "res://art/tavern/"
 const NPC_DIR := "res://assets/characters/npc/"
 const POTION_PNG := "res://assets/items/potion.png"
 const PLAYER_SHEET := "res://assets/characters/player/player_sheet.png"
@@ -80,6 +83,9 @@ const BUILDINGS: Array = [
 	# Marcenaria (2026-12-21): a Dalva reforma a casa do jogador.
 	{"id": "Carpentry", "art": "carpentry", "base": Vector2(600, 576), "door_x": 0, "region": &"carpentry",
 		"sign": ["MARCENARIA", Rect2(-27, -43, 54, 9)]},
+	# Taverna (2026-12-23): receitas do dia e os moradores a noite.
+	{"id": "Tavern", "art": "tavern", "base": Vector2(400, 576), "door_x": 0, "region": &"tavern",
+		"sign": ["TAVERNA", Rect2(-22, -45, 44, 9)]},
 	{"id": "HouseA", "art": "house_a", "base": Vector2(144, 200), "door_x": 0, "region": &"house_a"},
 	{"id": "HouseB", "art": "house_b", "base": Vector2(240, 576), "door_x": 0, "region": &"house_b"},
 	# A antiga casa do Seu Bento virou o centro de pesquisa (2026-12-20); a
@@ -104,7 +110,7 @@ const PATHS: Array[Rect2i] = [
 	# Trilhas dos jardins, a oeste e a leste.
 	Rect2i(6, 23, 2, 5), Rect2i(54, 23, 2, 5),
 ]
-const WELL_POSITION := Vector2(400, 562)
+const WELL_POSITION := Vector2(400, 652)
 const FOUNTAIN_POSITION := Vector2(512, 378)
 ## Canto do calcamento (tools/plaza_art.gd) na cidade.
 const PLAZA_POSITION := Vector2(368, 240)
@@ -120,7 +126,7 @@ const BENCHES: Array = [
 ]
 ## Postes de luz (no maximo 14: cada desenho aceita 15 luzes no Compatibility).
 const LAMPS: Array[Vector2] = [
-	Vector2(400, 272), Vector2(624, 272), Vector2(416, 440), Vector2(608, 440),
+	Vector2(466, 584), Vector2(400, 272), Vector2(624, 272), Vector2(416, 440), Vector2(608, 440),
 	Vector2(80, 334), Vector2(216, 334), Vector2(704, 334), Vector2(824, 334),
 	Vector2(494, 520), Vector2(300, 574), Vector2(688, 574), Vector2(80, 470), Vector2(912, 470),
 ]
@@ -139,7 +145,7 @@ const SPOTS := {
 	&"lab_front": [Vector2(816, 548), Vector2.LEFT], &"lab_front_2": [Vector2(752, 548), Vector2.RIGHT],
 	&"gate": [Vector2(120, 332), Vector2.LEFT], &"gate_2": [Vector2(120, 380), Vector2.UP],
 	&"garden_west": [Vector2(144, 504), Vector2.LEFT], &"garden_east": [Vector2(848, 504), Vector2.RIGHT],
-	&"well": [Vector2(400, 578), Vector2.UP],
+	&"well": [Vector2(400, 668), Vector2.UP],
 }
 ## Jardins (tiles): flores bem mais fechadas que no resto da grama.
 const GARDENS: Array[Rect2i] = [Rect2i(3, 28, 11, 6), Rect2i(49, 27, 12, 6), Rect2i(24, 39, 16, 4)]
@@ -158,7 +164,7 @@ const TREES: Array = [
 	["Tree", Vector2(56, 276)], ["Tree", Vector2(972, 300)], ["Tree", Vector2(808, 268)], ["Tree", Vector2(200, 420)],
 	["TreeBig", Vector2(296, 452)], ["Tree", Vector2(56, 420)], ["Tree", Vector2(712, 420)], ["Tree", Vector2(968, 420)],
 	["Tree", Vector2(56, 640)], ["TreeBig", Vector2(152, 672)], ["Tree", Vector2(312, 676)], ["Tree", Vector2(680, 660)],
-	["TreeBig", Vector2(864, 668)], ["Tree", Vector2(960, 600)], ["Tree", Vector2(408, 496)],
+	["TreeBig", Vector2(864, 668)], ["Tree", Vector2(960, 600)],
 	["Bush", Vector2(208, 256)], ["Bush", Vector2(348, 252)], ["Bush", Vector2(448, 226)], ["Bush", Vector2(580, 226)],
 	["Bush", Vector2(676, 244)], ["Bush", Vector2(944, 312)], ["Bush", Vector2(60, 512)], ["Bush", Vector2(176, 512)],
 	["Bush", Vector2(824, 470)], ["Bush", Vector2(936, 512)], ["Bush", Vector2(456, 640)],
@@ -217,6 +223,27 @@ const NPCS: Array = [
 		"lines": ["De noite os postes da praça acendem sozinhos. Fica uma beleza!", "A venda é a do telhado verde.", "O ferreiro é o da chaminé soltando fumaça. E o hospital, o de telhado rosa. Não tem erro!"]},
 ]
 
+## Taverneiro (2026-12-23): so' existe dentro da taverna, sem rotina.
+const KEEPER := {"id": &"nilo", "name": "Taverneiro Nilo", "pos": Vector2(224, 84), "range": 46.0,
+	"service": &"tavern", "title": "Receitas do Nilo", "stock": [], "frames": "res://art/tavern/nilo_frames.tres",
+	"lines": ["Bem-vindo à taverna! Puxe uma cadeira.",
+		"Todo dia eu separo cinco receitas para vender. Amanhã já são outras!",
+		"E de noite a vila inteira aparece por aqui."]}
+
+## O que cada morador diz na taverna, no lugar das falas de sempre.
+const TAVERN_LINES := {
+	&"lauro": ["Ah, sentar depois de um dia inteiro no balcão...", "Mas se precisar de sementes, eu trouxe umas no bolso."],
+	&"bras": ["O calor da lareira não é nada perto da minha forja!", "Diga, quer que eu olhe alguma ferramenta?"],
+	&"clara": ["Até enfermeira precisa descansar.", "Trouxe a maleta comigo. O seu Lumon está bem?"],
+	&"lena": ["Essas cadeiras? Fui eu que fiz! Firmes, não é?", "Se quiser uma igual, a gente conversa aqui mesmo."],
+	&"dalva": ["O telhado daqui também é obra minha.", "Está pensando em alguma obra na fazenda?"],
+	&"iara": ["Estou contando para a Dalva sobre os Lumons da floresta.", "Trouxe algum rubi de alma para mim?"],
+	&"rosa": ["A torta de abóbora do Nilo é uma perdição.", "Colhi flores hoje cedo só para enfeitar as mesas."],
+	&"tito": ["Aposto que eu como mais omelete do que a Lia!", "Você viu o tamanho daquele caneco?"],
+	&"lia": ["O Tito já perdeu essa aposta três vezes.", "Fica com a gente! Tem lugar sobrando."],
+	&"joca": ["Na minha juventude, esta taverna já era assim, cheia de risada.", "A vida é boa quando a gente divide a mesa."],
+}
+
 ## Faixa do corredor da porta nas salas pintadas: pisar nela sai do predio.
 const PAINTED_EXIT_TRIGGER := Vector2(40, 8)
 
@@ -239,6 +266,8 @@ const ROOM_PROPS := {
 	"lab_terrarium": Vector2(44, 12), "lab_nests": Vector2(62, 10), "lab_telescope": Vector2(24, 8),
 	"lab_samples": Vector2(36, 10), "furniture_counter": Vector2(72, 12),
 	"workbench": Vector2(56, 12), "lumber_rack": Vector2(40, 10),
+	"tavern_counter": Vector2(120, 12), "tavern_hearth": Vector2(54, 14), "tavern_table_0": Vector2(30, 10),
+	"tavern_table_1": Vector2(30, 10), "tavern_table_2": Vector2(30, 10), "tavern_table_3": Vector2(30, 10),
 }
 ## Paredes do hospital e do Centro de Pesquisa (mesma planta).
 const CIVIC_WALLS: Array = [Rect2(16, 16, 320, 48), Rect2(8, 16, 16, 176), Rect2(328, 16, 16, 176),
@@ -296,6 +325,32 @@ const PAINTED_ROOMS := {
 			["furniture_counter", Vector2(176, 106)], ["workbench", Vector2(70, 120)], ["workbench", Vector2(282, 120)],
 			["barrels", Vector2(240, 166)], ["crate_flowers", Vector2(46, 166)],
 			["plant", Vector2(150, 166)], ["plant", Vector2(202, 166)]],
+	},
+	# Mesas com quatro lugares: tres para os moradores e um de costas para nos.
+	&"tavern": {
+		"art": "tavern_room", "size": Vector2i(28, 15), "exit": Vector2(224, 230), "spawn": Vector2(224, 204),
+		"script": "res://scripts/npc/tavern_interior.gd",
+		"walls": [Rect2(16, 16, 416, 48), Rect2(8, 16, 16, 224), Rect2(424, 16, 16, 224),
+			Rect2(8, 216, 200, 24), Rect2(240, 216, 200, 24)],
+		"props": [["tavern_counter", Vector2(224, 106)], ["tavern_hearth", Vector2(386, 76)],
+			["barrels", Vector2(36, 78)], ["barrels", Vector2(53, 78)], ["plant", Vector2(342, 72)],
+			["plant", Vector2(196, 212)], ["plant", Vector2(252, 212)],
+			["tavern_table_0", Vector2(86, 138)], ["tavern_table_1", Vector2(362, 138)],
+			["tavern_table_2", Vector2(86, 202)], ["tavern_table_3", Vector2(362, 202)]],
+		"furniture": [[&"chair_wood", Vector2(59, 138), 3], [&"chair_wood", Vector2(113, 138), 1],
+			[&"chair_wood", Vector2(86, 120), 0], [&"stool_red", Vector2(86, 152), 2],
+			[&"chair_wood", Vector2(335, 138), 3], [&"chair_wood", Vector2(389, 138), 1],
+			[&"chair_wood", Vector2(362, 120), 0], [&"stool_red", Vector2(362, 152), 2],
+			[&"chair_wood", Vector2(59, 202), 3], [&"chair_wood", Vector2(113, 202), 1],
+			[&"chair_wood", Vector2(86, 184), 0], [&"stool_red", Vector2(86, 214), 2],
+			[&"chair_wood", Vector2(335, 202), 3], [&"chair_wood", Vector2(389, 202), 1],
+			[&"chair_wood", Vector2(362, 184), 0], [&"stool_red", Vector2(362, 214), 2],
+			[&"stool_wood", Vector2(178, 124), 2], [&"stool_wood", Vector2(270, 124), 2]],
+		# Lugares da rotina: no chao, ao lado de cada cadeira.
+		"spots": {&"tavern_01": Vector2(59, 134), &"tavern_02": Vector2(113, 134), &"tavern_03": Vector2(86, 116),
+			&"tavern_04": Vector2(335, 134), &"tavern_05": Vector2(389, 134), &"tavern_06": Vector2(362, 116),
+			&"tavern_07": Vector2(59, 198), &"tavern_08": Vector2(113, 198),
+			&"tavern_09": Vector2(335, 198), &"tavern_10": Vector2(389, 198)},
 	},
 	&"house_c": {
 		"art": "lab_room", "size": Vector2i(22, 12), "exit": Vector2(176, 182), "spawn": Vector2(176, 156),
@@ -461,7 +516,7 @@ func _add_npc(parent: Node, npc: Dictionary) -> Node2D:
 	if npc.has("lines_after"):
 		node.set("lines_after", PackedStringArray(npc.lines_after))
 	node.set("routine_id", npc.id)
-	node.set("frames", load(NPC_DIR + "%s_frames.tres" % npc.id))
+	node.set("frames", load(String(npc.get("frames", NPC_DIR + "%s_frames.tres" % npc.id))))
 	parent.add_child(node)
 	return node
 
@@ -472,7 +527,7 @@ func _build_props() -> void:
 	for building: Dictionary in BUILDINGS:
 		if not _wants(String(building.art)):
 			continue
-		var tex := load(ART_DIR + "%s.png" % building.art) as Texture2D
+		var tex := load(_art(building.art)) as Texture2D
 		var root := _prop(building.id, tex, Vector2(tex.get_width() - 16, 36), Vector2(0, -18))
 		var door := (load(DOOR_SCENE) as PackedScene).instantiate() as Node2D
 		door.name = "Door"
@@ -484,6 +539,8 @@ func _build_props() -> void:
 			root.add_child(_sign(building.sign[0], building.sign[1]))
 		if building.art == "smithy":
 			root.add_child(_chimney_smoke(Vector2(-29, -90)))
+		if building.art == "tavern":
+			root.add_child(_chimney_smoke(Vector2(32, -103)))
 		for child in root.get_children():
 			child.owner = root
 		_save_scene(root, SCENE_DIR + "%s.tscn" % String(building.art))
@@ -549,7 +606,7 @@ func _build_room_props() -> void:
 	for prop_name: String in ROOM_PROPS:
 		if not _wants(prop_name) and not _wants("props"):
 			continue
-		var tex := load(ART_DIR + "%s.png" % prop_name) as Texture2D
+		var tex := load(_art(prop_name)) as Texture2D
 		var box: Vector2 = ROOM_PROPS[prop_name]
 		var root := _prop(prop_name.to_pascal_case(), tex, box, Vector2(0, -box.y * 0.5))
 		if prop_name == "forge":
@@ -557,6 +614,11 @@ func _build_room_props() -> void:
 			root.remove_child(old)
 			old.free()
 			root.add_child(_animated(tex, Vector2i(InteriorArt.FORGE_SIZE), InteriorArt.FORGE_FRAMES, 7.0))
+		if prop_name == "tavern_hearth":
+			var still := root.get_node("Sprite")
+			root.remove_child(still)
+			still.free()
+			root.add_child(_animated(tex, TavernArt.HEARTH_SIZE, TavernArt.HEARTH_FRAMES, 7.0))
 		_own(root, root)
 		_save_scene(root, SCENE_DIR + "%s.tscn" % prop_name)
 
@@ -675,7 +737,7 @@ func _build_town() -> void:
 		node.name = building.id
 		node.position = building.base
 		entities.add_child(node)
-		var tex_w: int = 112 if building.art in ["shop", "hospital", "smithy", "lab"] else 96
+		var tex_w: int = 112 if building.art in ["shop", "hospital", "smithy", "lab", "tavern"] else 96
 		_block(blocked, Rect2(building.base - Vector2(tex_w / 2.0, 100), Vector2(tex_w, 104)))
 		var door_spawn := Marker2D.new()
 		door_spawn.name = "from_%s" % String(building.region)
@@ -840,7 +902,7 @@ func _build_painted_room(building: Dictionary) -> void:
 	var room: Dictionary = PAINTED_ROOMS[region]
 	var root := Node2D.new()
 	root.name = "%sInterior" % String(building.id)
-	root.set_script(load(REGION_BASE_SCRIPT))
+	root.set_script(load(String(room.get("script", REGION_BASE_SCRIPT))))
 	root.set("region_id", region)
 	var ground := TileMapLayer.new()
 	ground.name = "Ground"
@@ -852,7 +914,7 @@ func _build_painted_room(building: Dictionary) -> void:
 	root.add_child(ground)
 	var art := Sprite2D.new()
 	art.name = "RoomArt"
-	art.texture = load(ART_DIR + "%s.png" % String(room.art))
+	art.texture = load(_art(String(room.art)))
 	art.centered = false
 	root.add_child(art)
 	var entities := Node2D.new()
@@ -870,6 +932,28 @@ func _build_painted_room(building: Dictionary) -> void:
 		var piece := _instance(entities, FURNITURE_SCENE, String(entry[0]).to_pascal_case(), entry[1])
 		piece.set("piece_id", entry[0])
 		piece.set("orientation", entry[2])
+	if region == &"tavern":
+		_add_npc(entities, KEEPER)
+		# Todos passam a noite aqui; TownLife mostra quem ja' chegou.
+		for npc: Dictionary in NPCS:
+			var guest := npc.duplicate()
+			# Na propria cadeira, longe da porta por onde o jogador chega.
+			for step: Array in NpcSchedule.DAYS[npc.id]:
+				if String(step[1]).begins_with(NpcSchedule.TAVERN_PREFIX):
+					guest["pos"] = room.spots[step[1]]
+			guest["lines"] = TAVERN_LINES[npc.id]
+			guest.erase("lines_after")
+			guest.erase("range")
+			_add_npc(entities, guest)
+	if room.has("spots"):
+		var spots := Node2D.new()
+		spots.name = "Spots"
+		root.add_child(spots)
+		for spot: StringName in room.spots:
+			var place := Marker2D.new()
+			place.name = String(spot)
+			place.position = room.spots[spot]
+			spots.add_child(place)
 	for npc: Dictionary in NPCS:
 		if npc.region == region:
 			_add_npc(entities, npc)
@@ -948,6 +1032,11 @@ func _walls() -> StaticBody2D:
 
 
 # ---------------------------------------------------------------- helpers
+
+## Caminho de uma arte da vila (a da taverna mora em TAVERN_DIR).
+func _art(art_name: String) -> String:
+	return (TAVERN_DIR if art_name.begins_with("tavern") else ART_DIR) + "%s.png" % art_name
+
 
 func _prop(prop_name: String, texture: Texture2D, shape_size: Vector2, shape_pos: Vector2) -> StaticBody2D:
 	var root := StaticBody2D.new()

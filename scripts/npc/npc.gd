@@ -32,6 +32,8 @@ const SERVICE_CARPENTER: StringName = &"carpenter"
 const SERVICE_FISHER: StringName = &"fisher"
 ## Fazendeiro da floresta (2026-12-22): vende os Lumons de criacao.
 const SERVICE_RANCHER: StringName = &"rancher"
+## Taverneiro (2026-12-23): vende as receitas do dia.
+const SERVICE_TAVERN: StringName = &"tavern"
 
 ## Nome mostrado na caixa de dialogo.
 @export var npc_name: String = "Morador"

@@ -216,3 +216,5 @@ favorites = {
 favorite_multiplier = 1.5
 stat_bonus = 0.1
 pan_size = 3
+recipes_per_day = 5
+recipe_price_factor = 4.0

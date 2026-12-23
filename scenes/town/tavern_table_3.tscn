@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://art/tavern/tavern_table_3.png" id="1_rdu4v"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_pp58o"]
+size = Vector2(30, 10)
+
+[node name="TavernTable3" type="StaticBody2D" unique_id=1546850735]
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=391702998]
+texture = ExtResource("1_rdu4v")
+offset = Vector2(0, -15)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=233845951]
+position = Vector2(0, -5)
+shape = SubResource("RectangleShape2D_pp58o")

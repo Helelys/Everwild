@@ -21,6 +21,10 @@ const WALL_TOP := 16
 const FORGE_SIZE := Vector2i(56, 64)
 const FORGE_FRAMES := 4
 
+## Desenha as salas de noite (2026-12-23): sem sol no piso e com o ceu escuro
+## nas janelas. So' tools/generate_night_rooms.gd liga.
+static var night := false
+
 
 # ---------------------------------------------------------------- salas
 
@@ -125,7 +129,7 @@ static func _floor(img: Image, area: Rect2i, sun: Array) -> void:
 				level = 1 if (shifted / 9) % 3 != 0 else 0
 			elif shifted % 34 == 0:
 				level = 0
-			for band: Array in sun:
+			for band: Array in ([] if night else sun):
 				if y < int(band[1]) or y >= int(band[1]) + int(band[3]):
 					continue
 				var in_band := x + (y - int(band[1])) / 5 - int(band[0])
@@ -248,11 +252,25 @@ static func _home_decor(img: Image) -> void:
 static func _window(img: Image, x: int, y: int, wood: Color) -> void:
 	_rect(img, x, y, 18, 17, Palette.SHOP_PLUM)
 	_rect(img, x + 1, y + 1, 16, 15, wood)
-	_rect(img, x + 2, y + 2, 14, 12, Palette.ELEM_WATER)
-	_rect(img, x + 2, y + 2, 5, 4, Palette.PETAL_WHITE)
-	_rect(img, x + 2, y + 10, 14, 4, Palette.LEAF_HIGHLIGHT)
+	if night:
+		_night_view(img, Rect2i(x + 2, y + 2, 14, 12))
+	else:
+		_rect(img, x + 2, y + 2, 14, 12, Palette.ELEM_WATER)
+		_rect(img, x + 2, y + 2, 5, 4, Palette.PETAL_WHITE)
+		_rect(img, x + 2, y + 10, 14, 4, Palette.LEAF_HIGHLIGHT)
 	_rect(img, x + 8, y + 2, 2, 12, wood)
 	_rect(img, x + 2, y + 7, 14, 1, wood)
+
+
+## Vista de uma janela de noite: ceu escuro, lua minguante, estrelas e o mato.
+static func _night_view(img: Image, r: Rect2i) -> void:
+	_rect(img, r.position.x, r.position.y, r.size.x, r.size.y, Palette.TITLE_SKY_HIGH)
+	_rect(img, r.position.x, r.end.y - 5, r.size.x, 2, Palette.TITLE_SKY_MID)
+	_rect(img, r.position.x, r.end.y - 3, r.size.x, 3, Palette.PINE_DEEP)
+	_rect(img, r.position.x + 1, r.position.y + 1, 3, 3, Palette.TITLE_SNOW)
+	_rect(img, r.position.x + 2, r.position.y + 1, 2, 2, Palette.TITLE_SKY_HIGH)
+	_rect(img, r.end.x - 2, r.position.y + 1, 1, 1, Palette.PETAL_WHITE)
+	_rect(img, r.end.x - 5, r.position.y + 3, 1, 1, Palette.BLUEBELL_LIGHT)
 
 
 # ---------------------------------------------------------------- moveis da venda

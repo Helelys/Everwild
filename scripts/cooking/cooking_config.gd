@@ -25,6 +25,10 @@ const ICON_DIR := "res://art/food/sprites/"
 @export var stat_bonus: float = 0.1
 ## Espacos da panela.
 @export var pan_size: int = 3
+## Taverna (2026-12-23): receitas a' venda por dia e o preco de cada uma (o preco
+## de venda do prato vezes este fator, arredondado para dezenas).
+@export var recipes_per_day: int = 5
+@export var recipe_price_factor: float = 4.0
 
 static var _shared: CookingConfig
 var _by_id: Dictionary = {}

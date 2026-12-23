@@ -47,6 +47,8 @@ static var _ranches: Dictionary = {}
 ## (2026-12-23; usados como conjuntos).
 static var _recipes: Dictionary = {}
 static var _favorites: Dictionary = {}
+## Semente do cardapio da taverna nesta partida (0 = ainda nao sorteada).
+static var _tavern_seed: int = 0
 ## Etapa da missao do pescador (ThalassorQuest.Stage), 2026-12-22.
 static var _thalassor_stage: int = 0
 ## Dia guardado pela missao do Thalassor (o dia do 'me deixa em paz' e, depois,
@@ -149,6 +151,7 @@ static func reset_progress() -> void:
 	_ranches.clear()
 	_recipes.clear()
 	_favorites.clear()
+	_tavern_seed = 0
 	_thalassor_stage = 0
 	_thalassor_day = 0
 
@@ -179,6 +182,17 @@ static func knows_recipe(id: StringName) -> bool:
 
 static func recipe_count() -> int:
 	return _recipes.size()
+
+
+## Semente que decide a ordem das receitas da taverna (sorteada no 1o uso).
+static func get_tavern_seed() -> int:
+	if _tavern_seed == 0:
+		_tavern_seed = randi_range(1, 0x7fffffff)
+	return _tavern_seed
+
+
+static func set_tavern_seed(value: int) -> void:
+	_tavern_seed = maxi(0, value)
 
 
 ## O favorito da especie passa a aparecer na ficha do Lumon.
@@ -557,6 +571,7 @@ static func to_save() -> Dictionary:
 		"casa": _house_level, "cocos": coconuts, "criacao": ranch,
 		"receitas": _recipes.keys().map(func(id: StringName) -> String: return String(id)),
 		"favoritos": _favorites.keys().map(func(id: StringName) -> String: return String(id)),
+		"taverna": get_tavern_seed(),
 		"thalassor_etapa": _thalassor_stage, "thalassor_dia": _thalassor_day,
 	}
 
@@ -608,6 +623,7 @@ static func load_save(data: Dictionary) -> void:
 	_cave_best_floor = int(data.get("caverna_recorde", 0))
 	_volcano_visited = bool(data.get("vulcao", false))
 	_house_level = int(data.get("casa", 0))
+	set_tavern_seed(int(data.get("taverna", 0)))
 	for id: Variant in data.get("receitas", []):
 		if CookingConfig.shared().is_dish(StringName(str(id))):
 			learn_recipe(StringName(str(id)))

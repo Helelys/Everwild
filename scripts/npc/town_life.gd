@@ -2,8 +2,8 @@ class_name TownLife
 extends Node
 ## Poe os moradores para seguir a rotina de NpcSchedule (2026-12-21).
 ##
-## Cada morador existe em duas cenas: dentro da casa dele e na cidade. Este no'
-## decide, pelo relogio, em qual das duas ele aparece, e o faz andar ate' o
+## Cada morador existe em tres cenas: na casa dele, na cidade e na taverna. Este
+## no' decide, pelo relogio, em qual delas ele aparece, e o faz andar ate' o
 ## proximo lugar pelos caminhos do WalkGrid. So' a regiao em que o jogador esta'
 ## se mexe; ao entrar numa regiao, todos sao postos onde ja' estariam.
 
@@ -70,9 +70,9 @@ func _in_town() -> bool:
 	return _regions.get_current_region_id() == RegionCatalog.TOWN_ID
 
 
-## True se o lugar fica na regiao atual (a cidade ou a casa do morador).
-func _is_here(spot: StringName) -> bool:
-	return (spot != NpcSchedule.HOME) == _in_town()
+## True se o lugar fica na regiao atual.
+func _is_here(npc: Npc, spot: StringName) -> bool:
+	return NpcSchedule.region_of(npc.routine_id, spot) == _regions.get_current_region_id()
 
 
 func _snap_one(npc: Npc) -> void:
@@ -91,7 +91,7 @@ func _snap_one(npc: Npc) -> void:
 			npc.global_position = rest[0]
 			_walk(npc, rest, spot)
 			return
-	if not _is_here(spot):
+	if not _is_here(npc, spot):
 		npc.set_present(false)
 		return
 	npc.set_present(true)
@@ -100,12 +100,15 @@ func _snap_one(npc: Npc) -> void:
 
 func _send(npc: Npc, spot: StringName) -> void:
 	var was_here := npc.is_present()
+	var before := npc.routine_spot
 	npc.routine_spot = spot
-	if not was_here and not _is_here(spot):
+	# De casa para a taverna (e a volta) se passa pela rua.
+	var crossing := _in_town() and NpcSchedule.region_of(npc.routine_id, before) != NpcSchedule.region_of(npc.routine_id, spot)
+	if not was_here and not _is_here(npc, spot) and not crossing:
 		return
 	npc.leave_seat()
 	if not was_here:
-		npc.global_position = _door_of(npc)
+		npc.global_position = _door_of(npc, before)
 		npc.set_present(true)
 	_walk(npc, _route(npc, npc.global_position, spot), spot)
 
@@ -116,14 +119,14 @@ func _walk(npc: Npc, route: PackedVector2Array, spot: StringName) -> void:
 
 ## Chegou: senta, vira para o lado certo ou some pela porta.
 func _arrive(npc: Npc, spot: StringName) -> void:
-	if not _is_here(spot):
+	if not _is_here(npc, spot):
 		npc.set_present(false)
 		return
 	if spot == NpcSchedule.HOME:
 		npc.global_position = npc.home_position
 		npc.face(&"down")
 		return
-	if NpcSchedule.is_bench(spot):
+	if NpcSchedule.is_seat(spot):
 		var seat := _free_seat(spot, npc)
 		if not seat.is_empty() and npc.take_seat(seat):
 			return
@@ -142,19 +145,19 @@ func _route(npc: Npc, from: Vector2, spot: StringName) -> PackedVector2Array:
 
 
 func _goal_of(npc: Npc, spot: StringName) -> Vector2:
-	if not _is_here(spot):
-		return _door_of(npc)
+	if not _is_here(npc, spot):
+		return _door_of(npc, spot)
 	if spot == NpcSchedule.HOME:
 		return npc.home_position
 	var marker := _marker(spot)
 	return marker.global_position if marker != null else npc.global_position
 
 
-## Na cidade, a porta da casa do morador; dentro de casa, a porta da rua.
-func _door_of(npc: Npc) -> Vector2:
+## Na cidade, a porta do predio onde fica `spot`; dentro de um predio, a da rua.
+func _door_of(npc: Npc, spot: StringName) -> Vector2:
 	var region := _regions.get_current_instance() as RegionBase
 	if _in_town():
-		return region.get_spawn_position(StringName("from_%s" % NpcSchedule.home_of(npc.routine_id)))
+		return region.get_spawn_position(StringName("from_%s" % NpcSchedule.region_of(npc.routine_id, spot)))
 	return region.get_spawn_position(StringName(TOWN_EXIT_SPAWN))
 
 

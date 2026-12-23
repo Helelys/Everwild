@@ -23,6 +23,8 @@ const HOUSE_B_ID: StringName = &"house_b"
 const HOUSE_C_ID: StringName = &"house_c"
 ## Marcenaria da Dalva (2026-12-21): reforma da casa do jogador.
 const CARPENTRY_ID: StringName = &"carpentry"
+## Taverna do Nilo (2026-12-23): receitas do dia e os moradores a noite.
+const TAVERN_ID: StringName = &"tavern"
 ## Cidade grande da abertura (2026-12-21): so' para a cutscene, sem saidas.
 const CITY_ID: StringName = &"city"
 ## Trilha da montanha ao norte da fazenda (2026-12-21), ate' a boca da caverna.
@@ -61,6 +63,7 @@ const TOWN_INTERIORS := {
 	HOUSE_B_ID: "Casa do Tito",
 	HOUSE_C_ID: "Centro de Pesquisa",
 	CARPENTRY_ID: "Marcenaria da Dalva",
+	TAVERN_ID: "Taverna do Nilo",
 }
 
 

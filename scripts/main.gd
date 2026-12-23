@@ -107,7 +107,7 @@ const BED_SLEEP := "Até amanhã"
 const BED_REST := "Até a noite"
 const BED_RESTED := "Você descansou até a noite (%s)."
 ## Regioes cobertas (luz de dentro de casa, sem o escuro da noite).
-const INDOOR_REGIONS: Array[StringName] = [&"cabin", &"shop", &"smithy", &"hospital", &"furniture_shop", &"house_a", &"house_b", &"house_c", &"carpentry", &"coop", &"barn"]
+const INDOOR_REGIONS: Array[StringName] = [&"cabin", &"shop", &"smithy", &"hospital", &"furniture_shop", &"house_a", &"house_b", &"house_c", &"carpentry", &"tavern", &"coop", &"barn"]
 ## Intervalo minimo (s) entre avisos de "parceiro sem forcas" no capim.
 const FAINTED_NOTICE_COOLDOWN: float = 6.0
 ## Primeira missao (2026-12-20): a partida comeca sem Lumon; a Professora
@@ -206,6 +206,7 @@ func _ready() -> void:
 	_ui.get_smith_panel().bind(_inventory, _economy, _upgrades)
 	_ui.get_house_panel().bind(_economy, _inventory)
 	_ui.get_rancher_panel().bind(_economy)
+	_ui.get_recipe_panel().bind(_economy)
 	_ui.get_feed_panel().call("bind_eating", eat_item, _energy)
 	_upgrades.upgraded.connect(_on_tool_upgraded)
 	_can_water = _gathering.watering_can_capacity
@@ -889,6 +890,7 @@ func _refresh_time_of_day() -> void:
 	_ui.show_clock(_clock.day, _clock.get_time_text(), night)
 	for lamp in get_tree().get_nodes_in_group(LampPost.GROUP):
 		(lamp as LampPost).set_lit(night)
+	NightRooms.apply(_regions.get_current_instance(), night)
 	var indoor := INDOOR_REGIONS.has(_regions.get_current_region_id())
 	_tint.color = _clock.config.indoor_tint if indoor else _clock.current_tint()
 	var cave := _regions.get_current_instance() as CaveFloor
@@ -1533,6 +1535,11 @@ func _on_dialog_finished() -> void:
 		if not rancher.is_connected(&"closed", _on_service_closed):
 			rancher.connect(&"closed", _on_service_closed)
 		_ui.open_rancher_panel(npc.service_title)
+	if npc != null and is_instance_valid(npc) and npc.service == Npc.SERVICE_TAVERN:
+		var recipes: Control = _ui.get_recipe_panel()
+		if not recipes.is_connected(&"closed", _on_service_closed):
+			recipes.connect(&"closed", _on_service_closed)
+		_ui.open_recipe_panel(npc.service_title, _clock.day)
 		return
 	if npc != null and is_instance_valid(npc) and npc.has_service():
 		var panel: Control = _ui.get_shop_panel()

@@ -78,6 +78,11 @@ const NPCS := {
 		"shirt": Palette.LEAF_LIGHT, "shirt_dark": Palette.LEAF_MID,
 		"overall": Palette.BLUEBELL_DARK, "overall_dark": Palette.TITLE_WATER_DARK, "overall_light": Palette.BLUEBELL_MID,
 		"skin": Palette.DIRT_LIGHT, "skin_dark": Palette.DIRT_BASE},
+	# Taverneiro (2026-12-23): bigodudo, colete vinho e avental claro.
+	&"nilo": {"hair": Palette.SHOP_WOOD_DEEP, "hair_dark": Palette.SHOP_PLUM, "beard": true,
+		"shirt": Palette.SHOP_WINE, "shirt_dark": Palette.SHOP_WINE_DARK,
+		"overall": Palette.HUD_PAPER, "overall_dark": Palette.HUD_PAPER_SHADE, "overall_light": Palette.HUD_PAPER_LIGHT,
+		"skin": Palette.C_SKIN, "skin_dark": Palette.C_SKIN_SHADE},
 	&"joca": {"hair": Palette.PETAL_WHITE, "hair_dark": Palette.ROCK_LIGHT,
 		"shirt": Palette.BLUEBELL_MID, "shirt_dark": Palette.BLUEBELL_DARK,
 		"overall": Palette.WOOD_SHADE, "overall_dark": Palette.WOOD_DEEP, "overall_light": Palette.WOOD_MID},
@@ -449,7 +454,7 @@ static func ore_icon(ore: StringName) -> Image:
 
 ## Quem mora na cidade (o pescador e o fazendeiro tem gerador proprio).
 static func town_npcs() -> Array:
-	return NPCS.keys().filter(func(id: StringName) -> bool: return id != &"anselmo" and id != &"tiao")
+	return NPCS.keys().filter(func(id: StringName) -> bool: return not id in [&"anselmo", &"tiao", &"nilo"])
 
 
 ## Folha de um morador: a do jogador com as cores trocadas (NPCS[id]).
@@ -504,7 +509,11 @@ static func _add_beard(img: Image, colors: Dictionary) -> void:
 		for left in range(0, img.get_width(), 16):
 			var face: Array[Vector2i] = []
 			var lowest := 0
-			for y in range(top, top + 13):
+			# A cabeca desce 1 px em alguns quadros: conta a partir do topo dela.
+			var head := top
+			while head < top + 4 and not range(left, left + 16).any(func(x: int) -> bool: return img.get_pixel(x, head).a > 0.0):
+				head += 1
+			for y in range(head, head + 12):
 				for x in range(left, left + 16):
 					var c := img.get_pixel(x, y)
 					if c.a > 0.0 and skin.has(c.to_html(false)):
