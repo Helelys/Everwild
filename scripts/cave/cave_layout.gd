@@ -43,11 +43,27 @@ const BOTTOM_OVERLAP := 10
 const SIDE_OVERLAP := 3
 ## Pedras de rochedo (linha >= 4) nunca guardam a chave nem fecham caminho.
 const UNBREAKABLE_ROW := 4
+## Sorteios por andar ate' sair um com saida, e o passo entre as sementes.
+const MAX_ATTEMPTS := 20
+const SEED_STEP := 104729
 
 static var _sizes: Dictionary = {}
 
 
+## Andar completo. Em cerca de 1 a cada 300 sementes nao sobra lugar para o arco
+## da saida: sorteia de novo com a semente seguinte (o mesmo pedido da' sempre o
+## mesmo andar; "seed" guarda a semente usada).
 static func generate(floor_number: int, seed_value: int, config: CaveConfig) -> Dictionary:
+	for attempt in MAX_ATTEMPTS:
+		var layout := _attempt(floor_number, seed_value + attempt * SEED_STEP, config)
+		if not layout.is_empty():
+			return layout
+	push_error("CaveLayout: nenhum andar com saida a partir da semente %d." % seed_value)
+	return {}
+
+
+## Um sorteio so'; vazio quando nao ha' lugar para a saida.
+static func _attempt(floor_number: int, seed_value: int, config: CaveConfig) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	var cw := rng.randi_range(config.min_size.x / 2, config.max_size.x / 2)
@@ -72,6 +88,8 @@ static func generate(floor_number: int, seed_value: int, config: CaveConfig) -> 
 			blocked[Vector2i(start.x * 2 + dx, start.y * 2 + dy)] = true
 	var spawn := down + Vector2(0, -22)
 	var exit := _pick_exit(open, size, spawn_cell, rng)
+	if exit.is_empty():
+		return {}
 	var layout := {
 		"floor": floor_number, "seed": seed_value, "size": size, "open": open,
 		"spawn": spawn, "down": down, "exit": exit["foot"], "blocked": blocked,

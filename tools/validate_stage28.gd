@@ -10,6 +10,9 @@ const Mountain := preload("res://tools/generate_mountain.gd")
 const GATHERING := preload("res://assets/data/gathering.tres")
 const ItemData := preload("res://scripts/inventory/item_data.gd")
 
+## Sementes em que nao sobrava lugar para o arco da saida.
+const NO_EXIT_SEEDS: Array[int] = [3325980, 14832287, 34012105, 43712880]
+
 var _failures := 0
 
 
@@ -116,6 +119,7 @@ func _check_layouts() -> void:
 	var sizes_ok := true
 	var reach_ok := true
 	var key_ok := true
+	var retried_ok := true
 	var ore_ok := true
 	var walls_ok := true
 	var big_ore_seen := false
@@ -129,7 +133,10 @@ func _check_layouts() -> void:
 	var count := 0
 	for f in range(1, CONFIG.floors + 1):
 		var a := CaveLayout.generate(f, 1000 + f, CONFIG)
-		var b := CaveLayout.generate(f, 5000 + f, CONFIG)
+		# Os primeiros andares usam sementes que nasciam sem saida (2026-12-22).
+		var second: int = NO_EXIT_SEEDS[f - 1] if f <= NO_EXIT_SEEDS.size() else 5000 + f
+		var b := CaveLayout.generate(f, second, CONFIG)
+		retried_ok = retried_ok and (f > NO_EXIT_SEEDS.size() or int(b["seed"]) != second)
 		count += 2
 		different = different and a["open"] != b["open"]
 		for layout: Dictionary in [a, b]:
@@ -210,6 +217,7 @@ func _check_layouts() -> void:
 				walls_ok = walls_ok and pos.y > 0.0 and pos.y <= size.y * 16 + 60 and pos.x >= -40.0 \
 					and pos.x <= size.x * 16 + 40
 	var ms := Time.get_ticks_msec() - start
+	_check(retried_ok, "semente sem lugar para a saída é sorteada de novo")
 	_check(sizes_ok, "andares no tamanho configurado (%d andares gerados)" % count)
 	_check(different, "mesmo andar com outra semente sai diferente")
 	_check(reach_ok, "todo o chão, a saída e a pedra da chave alcançáveis sem quebrar rochedos")
