@@ -7,9 +7,10 @@ extends SceneTree
 const ItemData := preload("res://scripts/inventory/item_data.gd")
 const CRAFTING := preload("res://assets/data/crafting.tres")
 const GATHERING := preload("res://assets/data/gathering.tres")
-const HAND: Array[StringName] = [&"chest_wood", &"chest_stone", &"workbench_wood"]
+const HAND: Array[StringName] = [&"chest_wood", &"chest_stone", &"workbench_wood", &"feed",
+	&"path_stone_1", &"path_stone_2", &"path_stone_3", &"path_stone_4", &"path_stone_5", &"path_stone_6"]
 const TABLE_ONLY: Array[StringName] = [&"chest_copper", &"chest_emerald", &"chest_obsidian",
-	&"sprinkler_copper", &"sprinkler_emerald", &"sprinkler_obsidian", &"farm_totem"]
+	&"fertilizer", &"sprinkler_copper", &"sprinkler_emerald", &"sprinkler_obsidian", &"farm_totem"]
 
 var _failures := 0
 var _main: Node2D
@@ -241,9 +242,15 @@ func _check_routine() -> void:
 		_clock.set_time(2, minute)
 		await _physics(12)
 		for npc in _all_npcs():
-			var home: bool = NpcSchedule.entry_at(npc.routine_id, minute)["spot"] == NpcSchedule.HOME
-			if not npc.is_walking() and npc.is_present() == home:
+			var spot: StringName = NpcSchedule.entry_at(npc.routine_id, minute)["spot"]
+			var inside := NpcSchedule.region_of(npc.routine_id, spot) != RegionCatalog.TOWN_ID
+			if not npc.is_walking() and npc.is_present() == inside:
 				lost.append("%s %d" % [npc.routine_id, minute])
+	# Os ultimos a sair da taverna ainda estao a caminho de casa.
+	for i in 400:
+		if _walkers().is_empty():
+			break
+		await _physics(1)
 	for npc in _all_npcs():
 		npc.walk_speed = 36.0
 	_check(lost.is_empty(), "um dia inteiro: cada um onde deveria estar %s" % [lost.slice(0, 5)])
@@ -388,14 +395,14 @@ func _check_placing() -> void:
 	for id: StringName in PlaceableCatalog.ids():
 		if PlaceableCatalog.texture(id) == null or ItemData.icon(id) == null or not ItemData.has_item(id):
 			broken.append(id)
-	_check(PlaceableCatalog.ids().size() == 16 and broken.is_empty(), "5 baús, 5 bancadas, a semente, 3 irrigadores e 2 plantas no catálogo %s" % [broken])
+	_check(PlaceableCatalog.ids().size() == 22 and broken.is_empty(), "5 baús, 5 bancadas, a semente, 3 irrigadores 2 plantas e 6 caminhos no catálogo %s" % [broken])
 
 
 func _check_sizes() -> void:
 	var wrong: Array[StringName] = []
 	for id: StringName in PlaceableCatalog.ids():
 		var kind := PlaceableCatalog.kind_of(id)
-		if kind in [PlaceableCatalog.KIND_SAPLING, PlaceableCatalog.KIND_SPRINKLER, PlaceableCatalog.KIND_BUILDING]:
+		if kind in [PlaceableCatalog.KIND_SAPLING, PlaceableCatalog.KIND_SPRINKLER, PlaceableCatalog.KIND_BUILDING, PlaceableCatalog.KIND_PATH]:
 			continue
 		var chest := kind == PlaceableCatalog.KIND_CHEST
 		var cells := PlaceableCatalog.cells(id)

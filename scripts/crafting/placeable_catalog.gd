@@ -11,6 +11,9 @@ const KIND_SAPLING: StringName = &"sapling"
 const KIND_SPRINKLER: StringName = &"sprinkler"
 ## Planta de predio (2026-12-22): vira obra na fazenda (Ranch, RanchYard).
 const KIND_BUILDING: StringName = &"building"
+## Caminho de pedra (2026-12-23): chao da fazenda, da' para andar por cima.
+const KIND_PATH: StringName = &"path"
+const PATH_DIR := "res://art/paths/"
 const PLAN_DIR := "res://art/ranch/sprites/"
 ## Desenho dos irrigadores (o mesmo serve de icone).
 const SPRINKLER_DIR := "res://art/sprinklers/sprites/"
@@ -22,10 +25,11 @@ const SCENES := {
 	KIND_WORKBENCH: "res://scenes/objects/workbench.tscn",
 	KIND_SAPLING: "res://scenes/world/props/sapling.tscn",
 	KIND_SPRINKLER: "res://scenes/objects/sprinkler.tscn",
+	KIND_PATH: "res://scenes/objects/stone_path.tscn",
 }
 ## Casas da grade ocupadas por tipo (largura x altura).
 const CELLS := {KIND_CHEST: Vector2i(1, 1), KIND_WORKBENCH: Vector2i(2, 1), KIND_SAPLING: Vector2i(1, 1),
-	KIND_SPRINKLER: Vector2i(1, 1)}
+	KIND_SPRINKLER: Vector2i(1, 1), KIND_PATH: Vector2i(1, 1)}
 ## Quadros lado a lado no desenho (bau fechado/aberto; muda em tres fases).
 const FRAMES := {KIND_CHEST: 2, KIND_WORKBENCH: 1, KIND_SAPLING: 3, KIND_SPRINKLER: 1}
 
@@ -38,6 +42,12 @@ const NAMES := {
 	&"sprinkler_copper": "Irrigador de cobre", &"sprinkler_emerald": "Irrigador de esmeralda",
 	&"sprinkler_obsidian": "Irrigador de obsidiana",
 	&"plan_coop": "Planta do galinheiro", &"plan_barn": "Planta do celeiro",
+	&"path_stone_1": "Caminho de pedra redonda",
+	&"path_stone_2": "Caminho de pedra miúda",
+	&"path_stone_3": "Caminho de lajes",
+	&"path_stone_4": "Caminho com musgo",
+	&"path_stone_5": "Caminho de seixos",
+	&"path_stone_6": "Caminho antigo",
 }
 
 
@@ -56,6 +66,8 @@ static func kind_of(id: StringName) -> StringName:
 		return KIND_SAPLING
 	if String(id).begins_with("sprinkler_"):
 		return KIND_SPRINKLER
+	if String(id).begins_with("path_"):
+		return KIND_PATH
 	if Ranch.house_of_plan(id) != &"":
 		return KIND_BUILDING
 	return KIND_CHEST if String(id).begins_with("chest_") else KIND_WORKBENCH
@@ -70,10 +82,14 @@ static func item(id: StringName) -> Dictionary:
 		icon = "%s%s.png" % [SPRINKLER_DIR, id]
 	if kind_of(id) == KIND_BUILDING:
 		icon = "%s%s.png" % [PLAN_DIR, id]
+	if kind_of(id) == KIND_PATH:
+		icon = "%s%s_icon.png" % [PATH_DIR, id]
 	return {"display_name": NAMES[id], "icon": icon, "sell_price": 0, "usable": true}
 
 
 static func texture(id: StringName) -> Texture2D:
+	if kind_of(id) == KIND_PATH:
+		return load("%s%s.png" % [PATH_DIR, id]) as Texture2D
 	if kind_of(id) == KIND_SPRINKLER:
 		return load("%s%s.png" % [SPRINKLER_DIR, id]) as Texture2D
 	if kind_of(id) == KIND_BUILDING:
@@ -95,7 +111,8 @@ static func footprint(id: StringName) -> Rect2:
 
 ## Veste um Sprite2D com o objeto (tambem usado pela previa).
 static func dress_sprite(sprite: Sprite2D, id: StringName) -> void:
-	sprite.texture = texture(id)
+	# O desenho do caminho tem 2x2 casas: a previa mostra o icone, de uma casa.
+	sprite.texture = load(item(id)["icon"]) as Texture2D if kind_of(id) == KIND_PATH else texture(id)
 	sprite.hframes = FRAMES.get(kind_of(id), 1)
 	sprite.frame = 0
 	sprite.offset = Vector2(0, -sprite.texture.get_height() * 0.5)

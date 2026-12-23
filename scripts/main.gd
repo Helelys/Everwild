@@ -1719,6 +1719,8 @@ func _totem_area_blocker(region: Node2D, field: Node2D, center: Vector2i) -> Str
 				return "Muito perto da borda da fazenda."
 			if field.call("get_plot_at", cell) != null:
 				return "Já existe plantação aqui."
+			if StonePathLayer.has_path(region, cell):
+				return "Tem um caminho de pedra aqui."
 			var query := PhysicsShapeQueryParameters2D.new()
 			query.shape = shape
 			query.transform = Transform2D(0.0, middle)

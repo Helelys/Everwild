@@ -31,6 +31,48 @@ recipes = Array[Dictionary]([{
 },
 "table": false
 }, {
+"item": &"path_stone_1",
+"amount": 2,
+"cost": {
+&"stone": 1
+},
+"table": false
+}, {
+"item": &"path_stone_2",
+"amount": 2,
+"cost": {
+&"stone": 1
+},
+"table": false
+}, {
+"item": &"path_stone_3",
+"amount": 2,
+"cost": {
+&"stone": 1
+},
+"table": false
+}, {
+"item": &"path_stone_4",
+"amount": 2,
+"cost": {
+&"stone": 1
+},
+"table": false
+}, {
+"item": &"path_stone_5",
+"amount": 2,
+"cost": {
+&"stone": 1
+},
+"table": false
+}, {
+"item": &"path_stone_6",
+"amount": 2,
+"cost": {
+&"stone": 1
+},
+"table": false
+}, {
 "item": &"chest_copper",
 "cost": {
 &"wood": 5,

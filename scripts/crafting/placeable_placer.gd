@@ -31,6 +31,7 @@ const GHOST_TINT := 0.2
 const PLACE_NOTICE := "Isso só pode ser colocado na sua casa ou na fazenda."
 const SEED_NOTICE := "A semente só pode ser plantada na fazenda."
 const SPRINKLER_NOTICE := "O irrigador só pode ser colocado na fazenda."
+const STONE_PATH_NOTICE := "O caminho só pode ser colocado na fazenda."
 const BUILDING_NOTICE := "O prédio só pode ser construído na sua fazenda."
 const PATH_NOTICE := "Assim o caminho da fazenda ficaria fechado."
 const BLOCKED_NOTICE := "Não cabe aqui."
@@ -46,6 +47,8 @@ var _notify: Callable
 var _config: GatheringConfig
 var _ghost: Sprite2D
 var _grid: PlacementGrid
+## Botao do mouse apertado com um caminho na mao: arrastar vai colocando.
+var _painting := false
 var _mouse := Vector2(-1000, -1000)
 ## Canteiro e borda da ultima regiao (procurar a cada quadrado pesa).
 var _seen_region: Node2D
@@ -74,6 +77,21 @@ func bind(inventory: Inventory, regions: RegionManager, hotbar: Hotbar, config: 
 
 func _physics_process(_delta: float) -> void:
 	_refresh_ghost()
+	_paint()
+
+
+## Continua o caminho enquanto o botao do mouse fica apertado.
+func _paint() -> void:
+	if not _painting:
+		return
+	var held := get_held_item()
+	if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or not _is_free() \
+			or PlaceableCatalog.kind_of(held) != PlaceableCatalog.KIND_PATH:
+		_painting = false
+		return
+	var base := base_for(held, get_canvas_transform().affine_inverse() * _mouse)
+	if get_blocker(_regions.get_current_instance(), held, base).is_empty():
+		place_at(held, base)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -82,6 +100,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_LEFT or not _is_free():
 		return
+	_painting = PlaceableCatalog.kind_of(get_held_item()) == PlaceableCatalog.KIND_PATH
 	if bool(click_at(get_canvas_transform().affine_inverse() * _mouse).get("used", false)):
 		get_viewport().set_input_as_handled()
 
@@ -216,12 +235,15 @@ func placed_at(point: Vector2) -> Node2D:
 		var node := child as Node2D
 		if node is RanchBuilding and (node as RanchBuilding).is_site() and (node as RanchBuilding).contains_point(point):
 			return node
-		if node == null or not node.has_meta(PLACED_META):
+		if node == null or not node.has_meta(PLACED_META) or node is StonePath:
 			continue
 		var size := (node.get_node("Sprite") as Sprite2D).get_rect().size
 		if Rect2(node.position - Vector2(size.x * 0.5, size.y), size).has_point(point) \
 				and (best == null or node.position.y > best.position.y):
 			best = node
+	# O caminho fica no chao: qualquer objeto em cima dele ganha.
+	if best == null:
+		best = StonePathLayer.paths_in(region).get(Vector2i((point / TILE).floor())) as Node2D
 	return best
 
 
@@ -240,6 +262,9 @@ func get_blocker(region: Node2D, id: StringName, base: Vector2) -> String:
 		return SEED_NOTICE
 	if PlaceableCatalog.kind_of(id) == PlaceableCatalog.KIND_SPRINKLER and field == null:
 		return SPRINKLER_NOTICE
+	var path := PlaceableCatalog.kind_of(id) == PlaceableCatalog.KIND_PATH
+	if path and field == null:
+		return STONE_PATH_NOTICE
 	var building := PlaceableCatalog.kind_of(id) == PlaceableCatalog.KIND_BUILDING
 	if building and field == null:
 		return BUILDING_NOTICE
@@ -248,7 +273,9 @@ func get_blocker(region: Node2D, id: StringName, base: Vector2) -> String:
 	if not _reaches(region, base, _reach_of(id)):
 		return FAR_NOTICE
 	for cell in _cells_for(id, base):
-		if not is_cell_free(region, cell):
+		if not is_cell_free(region, cell, path):
+			return BLOCKED_NOTICE
+		if PlaceableCatalog.kind_of(id) == PlaceableCatalog.KIND_SAPLING and StonePathLayer.has_path(region, cell):
 			return BLOCKED_NOTICE
 	return ""
 
@@ -271,6 +298,9 @@ func is_cell_free(region: Node2D, cell: Vector2i, walkable: bool = false) -> boo
 			return false
 	var field := _field_of(region)
 	if field != null and field.call("get_plot_at", cell) != null:
+		return false
+	# Caminho nao se empilha nem vira terra arada; objetos podem ficar em cima.
+	if walkable and StonePathLayer.has_path(region, cell):
 		return false
 	return not _hits_something(region, area.grow(-0.5), player)
 
