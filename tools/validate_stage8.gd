@@ -32,6 +32,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	CropQuality.fixed_roll = 1.0  # colheita sempre normal
 	print("=== Validação da Etapa 8 (fazenda V2, dia e noite) ===")
 	_check_config()
 	_check_clock_unit()

@@ -25,11 +25,12 @@ static func cook(inventory: Inventory, mix: Array[StringName], in_kitchen: bool)
 	if id != &"" and bool(config.dish(id).get("kitchen", false)) and not in_kitchen:
 		return _failure(NEEDS_KITCHEN)
 	var made := id if id != &"" else config.failed_dish
+	var used: Array[Dictionary] = []
 	for item: StringName in mix:
-		inventory.remove_item(item, 1)
+		used.append(CropQuality.take(inventory, item))
 	if inventory.add_item(made, 1) < 1:
-		for item: StringName in mix:
-			inventory.add_item(item, 1)
+		for taken in used:
+			CropQuality.give_back(inventory, taken)
 		return _failure("Mochila cheia! Libere um espaço.")
 	if id == &"":
 		return {"performed": true, "dish": made, "discovered": false,
@@ -39,10 +40,11 @@ static func cook(inventory: Inventory, mix: Array[StringName], in_kitchen: bool)
 		"message": ("Receita nova: %s!" if discovered else "%s na mochila!") % ItemData.display_name(id)}
 
 
-## True se a mochila tem todos os ingredientes (contando os repetidos).
+## True se a mochila tem todos os ingredientes (contando os repetidos). Na
+## panela qualquer qualidade serve: as mais baixas vao primeiro.
 static func has_ingredients(inventory: Inventory, mix: Array) -> bool:
 	for id: StringName in mix:
-		if inventory.get_count(id) < mix.count(id):
+		if CropQuality.count(inventory, id) < mix.count(id):
 			return false
 	return true
 

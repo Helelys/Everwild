@@ -65,6 +65,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	CropQuality.fixed_roll = 1.0  # colheita sempre normal
 	# Etapa 5: a selecao inicial de monstro antecede a fazenda. Este teste
 	# representa uma partida ja iniciada, entao a escolha e' confirmada antes.
 	GameState.confirm_monster_selection(MonsterCatalog.KAEDRON_ID)

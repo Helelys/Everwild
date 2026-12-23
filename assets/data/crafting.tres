@@ -24,6 +24,13 @@ recipes = Array[Dictionary]([{
 },
 "table": false
 }, {
+"item": &"feed",
+"amount": 3,
+"cost": {
+&"any_crop": 1
+},
+"table": false
+}, {
 "item": &"chest_copper",
 "cost": {
 &"wood": 5,
@@ -42,6 +49,14 @@ recipes = Array[Dictionary]([{
 "cost": {
 &"wood": 5,
 &"obsidian_ore": 5
+},
+"table": true
+}, {
+"item": &"fertilizer",
+"amount": 3,
+"cost": {
+&"tree_seed": 1,
+&"wood": 3
 },
 "table": true
 }, {

@@ -2,6 +2,7 @@ extends Control
 ## Venda do fazendeiro da floresta (2026-12-22): um Lumon de criacao por linha,
 ## com quantos ja' moram no predio. Precisa do predio pronto (Dalva). Abre
 ## depois da conversa (main.gd) e fecha com E/Esc ou no X. Regras em Ranch.
+## A ultima linha vende racao em pacotes (2026-12-23).
 
 signal closed
 
@@ -9,11 +10,15 @@ const Palette := preload("res://scripts/art/palette.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const BackpackUi := preload("res://scripts/ui/backpack_ui.gd")
 
+const ItemData := preload("res://scripts/inventory/item_data.gd")
+
 const FRAME_WIDTH := 300.0
 const ROW := Vector2(276, 40)
 const PICTURE := Vector2(46, 38)
 
 var _economy: Economy
+var _inventory: Inventory
+var _feed_row: OfferRow
 var _frame: Control
 var _coins: Label
 var _message: Label
@@ -27,7 +32,8 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-func bind(economy: Economy) -> void:
+func bind(economy: Economy, inventory: Inventory) -> void:
+	_inventory = inventory
 	_economy = economy
 	if _economy != null and not _economy.coins_changed.is_connected(_on_coins_changed):
 		_economy.coins_changed.connect(_on_coins_changed)
@@ -67,11 +73,24 @@ func buy(house: StringName) -> Dictionary:
 	return result
 
 
+func get_feed_row() -> OfferRow:
+	return _feed_row
+
+
+## Compra um pacote de racao (botao Comprar; usado tambem pelos testes).
+func buy_feed() -> Dictionary:
+	var result := Ranch.buy_feed(_inventory, _economy)
+	_refresh()
+	if _message != null:
+		_message.text = String(result["message"])
+	return result
+
+
 func _build(title: String) -> void:
 	if _frame != null:
 		remove_child(_frame)
 		_frame.queue_free()
-	var height := 28.0 + ROW.y * Ranch.HOUSES.size() + 36.0
+	var height := 28.0 + ROW.y * (Ranch.HOUSES.size() + 1) + 36.0
 	_frame = BackpackUi.FrameArt.new()
 	_frame.name = "Frame"
 	_frame.set_anchors_preset(Control.PRESET_CENTER)
@@ -99,6 +118,9 @@ func _build(title: String) -> void:
 		row.position = Vector2(12, 26 + ROW.y * _rows.size())
 		_frame.add_child(row)
 		_rows[house] = row
+	_feed_row = OfferRow.create("Row_feed", ItemData.icon(ItemData.FEED), PICTURE, ROW, "Comprar", func() -> void: buy_feed())
+	_feed_row.position = Vector2(12, 26 + ROW.y * _rows.size())
+	_frame.add_child(_feed_row)
 	_message = _add_label("MessageLabel", "", Rect2(12, height - 31, 276, 10), UiTheme.FONT_SIZE_SMALL, Palette.WOOD_SHADE)
 	var footer := _add_label("FooterHint", "E / Esc: fechar", Rect2(12, height - 18, 276, 10), UiTheme.FONT_SIZE_SMALL, Palette.WOOD_MID)
 	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -126,3 +148,6 @@ func _refresh() -> void:
 		var detail := reason if not Ranch.is_built(house) \
 			else "%s: %d de %d" % [data.house_name, Ranch.lumons(house), data.capacity]
 		(_rows[house] as OfferRow).show_offer("%s  %d moedas" % [data.lumon_name, data.lumon_price], detail, reason)
+	_feed_row.show_offer("%d rações  %d moedas" % [FarmingConfig.shared().feed_pack, Ranch.feed_pack_price()],
+		"Uma por animal por dia. Você tem: %d" % (_inventory.get_count(ItemData.FEED) if _inventory != null else 0),
+		Ranch.feed_blocker(_inventory, _economy))

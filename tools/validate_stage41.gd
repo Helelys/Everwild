@@ -21,6 +21,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	CropQuality.fixed_roll = 1.0  # colheita sempre normal
 	_config = CookingConfig.shared()
 	GameState.clear_selection()
 	GameState.reset_progress()

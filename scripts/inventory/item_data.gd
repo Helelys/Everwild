@@ -21,6 +21,12 @@ const CARROT: StringName = &"carrot"
 const CARROT_SEEDS: StringName = &"carrot_seeds"
 ## Totem de plantacao: feito na bancada; fincado no chao, cria um campo 5x5 (ver farm_totem.gd).
 const FARM_TOTEM: StringName = &"farm_totem"
+## Adubos (2026-12-23): na barra, F num lote arado e vazio. O simples sai da
+## bancada; o forte, da venda do Lauro. Efeito em FarmingConfig.
+const FERTILIZER: StringName = &"fertilizer"
+const FERTILIZER_RICH: StringName = &"fertilizer_rich"
+## Racao dos Lumons de criacao: vai nos cochos (Ranch).
+const FEED: StringName = &"feed"
 ## Pocao: devolve vida ao monstro parceiro (mochila, tela de monstros e batalha).
 const POTION: StringName = &"potion"
 ## Coco (2026-12-22): cai dos coqueiros da praia; usar na mochila devolve energia.
@@ -64,6 +70,25 @@ const ITEMS := {
 		"sell_price": 0,
 		## "usable": a mochila mostra o botao "Usar" para este item.
 		"usable": true,
+	},
+	FERTILIZER: {
+		"display_name": "Adubo simples",
+		"icon": "res://art/farming/sprites/fertilizer.png",
+		"sell_price": 0,
+		"usable": true,
+	},
+	FERTILIZER_RICH: {
+		"display_name": "Adubo forte",
+		"icon": "res://art/farming/sprites/fertilizer_rich.png",
+		"sell_price": 0,
+		"buy_price": 40,
+		"usable": true,
+	},
+	FEED: {
+		"display_name": "Ração",
+		"icon": "res://art/farming/sprites/feed.png",
+		"sell_price": 0,
+		"buy_price": 10,
 	},
 	COCONUT: {
 		"display_name": "Coco",
@@ -165,7 +190,8 @@ static func has_item(item_id: StringName) -> bool:
 static func item_ids() -> Array:
 	var crops: Array = []
 	for crop: StringName in CropData.ids():
-		for id: StringName in [crop, CropData.seed_item(crop)]:
+		for id: StringName in [crop, CropQuality.item_for(crop, CropQuality.SILVER),
+				CropQuality.item_for(crop, CropQuality.GOLD), CropData.seed_item(crop)]:
 			if not ITEMS.has(id):
 				crops.append(id)
 	return ITEMS.keys() + crops + CookingConfig.shared().dish_ids() + PlaceableCatalog.ids() + FurnitureCatalog.ids()

@@ -2538,7 +2538,7 @@ position = Vector2(610, 378)
 [node name="Npc_Tiao" parent="Entities" instance=ExtResource("21_npc")]
 position = Vector2(610, 400)
 npc_name = "Fazendeiro Tião"
-lines = PackedStringArray("Ô, {nome}! Eu sou o Tião. Crio Lumons mansos aqui na floresta desde menino.", "A Haxe bota ovo e a Terrabell dá leite, um por dia cada uma.", "Só vendo para quem tem onde guardar: a Dalva, na vila, constrói o galinheiro e o celeiro.")
+lines = PackedStringArray("Ô, {nome}! Eu sou o Tião. Crio Lumons mansos aqui na floresta desde menino.", "A Haxe bota ovo e a Terrabell dá leite, um por dia cada uma, se tiver ração no cocho.", "Só vendo para quem tem onde guardar: a Dalva, na vila, constrói o galinheiro e o celeiro.")
 service = &"rancher"
 service_title = "Sítio do Tião"
 talk_range = 32.0

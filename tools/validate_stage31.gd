@@ -19,6 +19,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	CropQuality.fixed_roll = 1.0  # colheita sempre normal
 	_check_catalog()
 	_check_maps()
 	_check_coconut_rules()

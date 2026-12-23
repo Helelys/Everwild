@@ -176,18 +176,23 @@ func take_seeds() -> int:
 func take_harvest() -> int:
 	if _totem == null or _inventory == null:
 		return 0
-	var amount := _totem.take_harvest()
+	var amount := _totem.get_harvest_count()
+	var crop_name := ItemData.display_name(_totem.get_harvest_item())
+	var harvest := _totem.take_harvest()
 	if amount <= 0:
 		_message.text = "Ainda não há colheita."
 		return 0
-	var added := _inventory.add_item(_totem.get_harvest_item(), amount)
-	_totem.restore_harvest(amount - added)
+	var added := 0
+	for item: StringName in harvest:
+		var fit := _inventory.add_item(item, int(harvest[item]))
+		_totem.restore_harvest(item, int(harvest[item]) - fit)
+		added += fit
 	if added > 0:
 		Achievements.unlock(&"first_harvest")
 	if added < amount:
 		_message.text = "Mochila cheia! Pegou %d." % added
 	else:
-		_message.text = "Pegou %d %s." % [added, ItemData.display_name(_totem.get_harvest_item())]
+		_message.text = "Pegou %d %s." % [added, crop_name]
 	return added
 
 

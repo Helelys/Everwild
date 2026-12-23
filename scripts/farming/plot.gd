@@ -10,6 +10,9 @@ extends StaticBody2D
 ## 2026-12-22: culturas que dao de novo (morango, tomate, berinjela, uva) voltam
 ## ao broto depois de colher; na troca de estacao, a planta fora de epoca
 ## murcha (WITHERED) e a tecla E limpa o lote.
+##
+## 2026-12-23: a colheita sai normal, prata ou ouro (CropQuality). O adubo vai no
+## lote arado e vazio e vale ate' a planta sair dele.
 
 const CropData = preload("res://scripts/farming/crop_data.gd")
 
@@ -26,6 +29,14 @@ var watered: bool = false
 var growth_stage: int = CropData.Stage.SEED
 var growth_elapsed: float = 0.0
 
+## Adubo na terra (&"" = nenhum).
+var fertilizer: StringName = &""
+
+## Graos do adubo por cima da terra (um quadro por adubo).
+const FERTILIZER_TEXTURE := "res://art/farming/sprites/soil_fertilizer.png"
+const FERTILIZER_FRAMES := {&"fertilizer": 0, &"fertilizer_rich": 1}
+
+var _grains: Sprite2D
 @onready var _soil: Sprite2D = $Soil
 @onready var _crop: Sprite2D = $Crop
 
@@ -105,11 +116,26 @@ func clear_withered() -> Dictionary:
 		return _fail("Não há planta seca aqui.")
 	state = State.PREPARED
 	watered = false
+	fertilizer = &""
 	growth_stage = CropData.Stage.SEED
 	growth_elapsed = 0.0
 	_refresh_visuals()
 	state_changed.emit(self)
 	return _ok(&"clear", "Planta seca removida.")
+
+
+## Poe adubo no lote arado e vazio, antes de plantar.
+func fertilize(item: StringName) -> Dictionary:
+	if not FarmingConfig.shared().fertilizers.has(item):
+		return _fail("Isso não é adubo.")
+	if state != State.PREPARED:
+		return _fail("O adubo vai na terra arada, antes de plantar.")
+	if fertilizer != &"":
+		return _fail("Esta terra já tem adubo.")
+	fertilizer = item
+	_refresh_visuals()
+	state_changed.emit(self)
+	return _ok(&"fertilize", "")
 
 
 ## Cultiva o solo (UNPREPARED -> PREPARED).
@@ -161,8 +187,9 @@ func harvest() -> Dictionary:
 	if state != State.MATURE:
 		return _fail("A cultura ainda não está madura.")
 	var amount: int = CropData.harvest_amount(crop_id)
-	var item_name: String = CropData.display_name(crop_id)
-	var item: StringName = CropData.harvest_item(crop_id)
+	var quality := CropQuality.roll(fertilizer)
+	var item := CropQuality.item_for(CropData.harvest_item(crop_id), quality)
+	var item_name: String = CropData.item_entry(item)["display_name"]
 	var regrow: int = CropData.regrow_days(crop_id)
 	watered = false
 	if regrow > 0:
@@ -173,6 +200,7 @@ func harvest() -> Dictionary:
 	else:
 		# Depois da colheita o lote volta a ficar preparado (pode ser reutilizado).
 		state = State.PREPARED
+		fertilizer = &""
 		growth_stage = CropData.Stage.SEED
 		growth_elapsed = 0.0
 	_refresh_visuals()
@@ -191,6 +219,7 @@ func _refresh_visuals() -> void:
 	if _soil == null:
 		return
 	_soil.frame = _soil_frame()
+	_refresh_grains()
 	var show_crop: bool = state == State.PLANTED or state == State.MATURE or state == State.WITHERED
 	_crop.visible = show_crop
 	if not show_crop:
@@ -201,6 +230,20 @@ func _refresh_visuals() -> void:
 		return
 	_set_crop_texture(CropData.stages_texture_path(crop_id), 3)
 	_crop.frame = CropData.stage_frame(crop_id, growth_stage)
+
+
+func _refresh_grains() -> void:
+	if _grains == null and fertilizer == &"":
+		return
+	if _grains == null:
+		_grains = Sprite2D.new()
+		_grains.name = "Fertilizer"
+		_grains.texture = load(FERTILIZER_TEXTURE) as Texture2D
+		_grains.hframes = FERTILIZER_FRAMES.size()
+		add_child(_grains)
+		move_child(_grains, _soil.get_index() + 1)
+	_grains.visible = fertilizer != &""
+	_grains.frame = FERTILIZER_FRAMES.get(fertilizer, 0)
 
 
 func _set_crop_texture(path: String, frames: int) -> void:

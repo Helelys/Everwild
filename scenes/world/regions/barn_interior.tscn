@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://scenes/barn/milk_bench.tscn" id="5_bench"]
 [ext_resource type="PackedScene" path="res://scenes/barn/trough.tscn" id="6_trough"]
 [ext_resource type="PackedScene" path="res://scenes/coop/hay_bale.tscn" id="7_hay"]
+[ext_resource type="PackedScene" path="res://scenes/barn/manger.tscn" id="11_manger"]
 [ext_resource type="PackedScene" path="res://scenes/world/door.tscn" id="8_door"]
 [ext_resource type="Script" path="res://scripts/world/region_exit.gd" id="9_exit"]
 
@@ -49,6 +50,9 @@ position = Vector2(176, 80)
 
 [node name="Trough" parent="Entities" instance=ExtResource("6_trough")]
 position = Vector2(83, 80)
+
+[node name="Feeder" parent="Entities" instance=ExtResource("11_manger")]
+position = Vector2(112, 168)
 
 [node name="HayBale" parent="Entities" instance=ExtResource("7_hay")]
 position = Vector2(308, 80)

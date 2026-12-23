@@ -29,6 +29,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	CropQuality.fixed_roll = 1.0  # colheita sempre normal
 	print("=== Validação da Etapa 17 (conquistas) ===")
 	_check_catalog()
 	_check_registry()
@@ -157,7 +158,8 @@ func _check_farm_events() -> void:
 	_check(Achievements.is_unlocked(&"totem_keeper"), "rubi no totem: Guardião da Roca")
 	_main.call("_on_harvested", ItemData.CARROT, 2)
 	_check(Achievements.is_unlocked(&"first_harvest"), "colher: Primeira Colheita")
-	var sold: Dictionary = _economy.sell(ItemData.CARROT, 1)
+	var sold: Dictionary = _economy.ship(ItemData.CARROT, 1)
+	_economy.settle()
 	_check(bool(sold.get("performed", false)) and Achievements.is_unlocked(&"first_sale"), "vender: Primeira Venda")
 
 

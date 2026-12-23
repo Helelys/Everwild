@@ -138,16 +138,17 @@ func _make_row(recipe: Dictionary) -> Control:
 	row.mouse_filter = Control.MOUSE_FILTER_PASS
 	row.set("highlighted", ready)
 	row.add_child(_icon(id, Vector2(6, 9)))
-	var name_label := BackpackUi.ink_label("Title", ItemData.display_name(id), UiTheme.FONT_SIZE_BODY)
+	var made := CraftingConfig.amount_of(recipe)
+	var name_label := BackpackUi.ink_label("Title", ItemData.display_name(id) + (" x%d" % made if made > 1 else ""), UiTheme.FONT_SIZE_BODY)
 	name_label.position = Vector2(28, 2)
 	name_label.size = Vector2(150, 12)
 	row.add_child(name_label)
 	var x := 28
 	var cost: Dictionary = recipe["cost"]
 	for material: StringName in cost:
-		var have := _inventory.get_count(material)
+		var have := CraftingConfig.owned(_inventory, material)
 		var enough := have >= int(cost[material])
-		row.add_child(_icon(material, Vector2(x, 15)))
+		row.add_child(_material_icon(material, Vector2(x, 15)))
 		var amount := BackpackUi.ink_label("Cost_%s" % material, "%d/%d" % [have, cost[material]],
 			UiTheme.FONT_SIZE_SMALL, Palette.HUD_INK if enough else Palette.BERRY)
 		amount.position = Vector2(x + 18, 18)
@@ -167,6 +168,17 @@ func _make_row(recipe: Dictionary) -> Control:
 	button.pressed.connect(func() -> void: craft.call_deferred(id))
 	row.add_child(button)
 	return row
+
+
+## "Qualquer colheita" mostra a que vai ser gasta (cenoura se nao houver nenhuma).
+func _material_icon(material: StringName, at: Vector2) -> TextureRect:
+	if material != CraftingConfig.ANY_CROP:
+		return _icon(material, at)
+	var crops := CraftingConfig.cheapest_crops(_inventory)
+	var icon := _icon(crops[0] if not crops.is_empty() else ItemData.CARROT, at)
+	icon.tooltip_text = "Qualquer colheita (a mais barata primeiro)"
+	icon.mouse_filter = Control.MOUSE_FILTER_PASS
+	return icon
 
 
 func _icon(id: StringName, at: Vector2) -> TextureRect:

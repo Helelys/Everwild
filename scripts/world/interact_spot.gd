@@ -21,6 +21,8 @@ const KIND_STOVE: StringName = &"stove"
 const KIND_KITCHEN: StringName = &"kitchen"
 ## Ninhos do galinheiro e latoes do celeiro (pegar os produtos).
 const KIND_PRODUCTS: StringName = &"products"
+## Cocho de racao dos predios de criacao.
+const KIND_TROUGH: StringName = &"trough"
 ## TEMPORARIO (2026-12-22): elevador de teste da fazenda direto ao vulcao.
 const KIND_TEST_ELEVATOR: StringName = &"test_elevator"
 

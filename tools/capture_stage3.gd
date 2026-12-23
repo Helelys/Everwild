@@ -68,7 +68,7 @@ func _run() -> void:
 
 	# 4) Venda de 2 cenouras: mensagem, HUD e lista atualizados.
 	_ui.get_node("SellPanel").set_quantity(ItemData.CARROT, 2)
-	_ui.get_node("SellPanel").confirm_sell(ItemData.CARROT)
+	_ui.get_node("SellPanel").confirm_ship(ItemData.CARROT)
 	await _wait_frames(3)
 	await _capture("stage3_05_after_sell.png")
 	print("Moedas após venda: ", _economy.get_coins(), " | cenouras restantes: ",

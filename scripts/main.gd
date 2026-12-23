@@ -10,7 +10,7 @@ extends Node2D
 ## - a colheita do canteiro chega pelo sinal "harvested" de farming_field.gd e
 ##   e' guardada no inventario (sem duplicar a logica de colheita);
 ## - a caixa de vendas apenas pede a abertura do painel de venda;
-## - a UI conversa com inventario/economia pelos sinais e por economy.sell;
+## - a UI conversa com inventario/economia pelos sinais e por economy.ship;
 ## - Etapa 7: o capim alto da regiao (no GrassEncounter) apenas avisa que um
 ##   encontro foi sorteado; main.gd instancia battle_scene.tscn por cima do
 ##   mapa (sem trocar de regiao), guarda a posicao do jogador e, ao voltar da
@@ -64,6 +64,8 @@ const ONLY_FARM_NOTICE := "A enxada só ara o chão da fazenda."
 const CAN_FULL_NOTICE := "Regador cheio!"
 ## Coqueiros da praia (2026-12-22).
 const COCONUT_NOTICE := "Você pegou um coco!"
+const FERTILIZER_NOTICE := "Escolha o adubo na barra e use F na terra arada, antes de plantar."
+const NO_FEED_NOTICE := "Você não tem ração. O Tião vende, ou faça no Craft com uma colheita."
 const EMPTY_HOUSE_NOTICE := "Ainda não mora ninguém aqui. O fazendeiro Tião, da floresta, vende Lumons."
 const FULL_BAG_NOTICE := "Mochila cheia!"
 const NO_COCONUT_NOTICE := "Nenhum coco maduro neste coqueiro hoje."
@@ -205,7 +207,7 @@ func _ready() -> void:
 	_ui.bind(_inventory, _economy, GameState.get_soul_inventory())
 	_ui.get_smith_panel().bind(_inventory, _economy, _upgrades)
 	_ui.get_house_panel().bind(_economy, _inventory)
-	_ui.get_rancher_panel().bind(_economy)
+	_ui.get_rancher_panel().bind(_economy, _inventory)
 	_ui.get_recipe_panel().bind(_economy)
 	_ui.get_feed_panel().call("bind_eating", eat_item, _energy)
 	_upgrades.upgraded.connect(_on_tool_upgraded)
@@ -480,6 +482,8 @@ func use_tool() -> Dictionary:
 		_tool_held = false
 		var placing := _placer.place_in_front(Vector2(_player_facing_cell(player)))
 		return {"performed": placing.get("action", "") == "placed", "message": "", "placed": placing.get("node")}
+	if _selected_fertilizer() != &"":
+		return _use_fertilizer(player)
 	var tool := get_selected_tool()
 	if tool == ToolSwing.TOOL_WATERING_CAN:
 		return _use_watering_can(player)
@@ -663,6 +667,30 @@ func _use_watering_can(player: Player) -> Dictionary:
 		if plot != null and is_instance_valid(plot) and plot.has_method("water"):
 			plot.call("water"))
 	return {"performed": true, "message": "", "tool": ToolSwing.TOOL_WATERING_CAN, "plot": plot}
+
+
+## Adubo escolhido na barra (&"" se for outra coisa).
+func _selected_fertilizer() -> StringName:
+	var hotbar := get_hotbar()
+	var item: StringName = hotbar.get_selected_item() if hotbar != null else &""
+	return item if FarmingConfig.shared().fertilizers.has(item) else &""
+
+
+## Adubo: vai no lote arado e vazio a' frente. Um por aperto.
+func _use_fertilizer(player: Player) -> Dictionary:
+	_tool_held = false
+	var field := _current_farming_field()
+	var plot: Node2D = field.call("refresh_target") as Node2D if field != null else null
+	if plot == null:
+		return {"performed": false, "message": FERTILIZER_NOTICE}
+	var item := _selected_fertilizer()
+	var result: Dictionary = plot.call("fertilize", item)
+	if bool(result["performed"]):
+		_inventory.remove_item(item, 1)
+		ToolFx.spawn(player.get_parent(), plot.global_position, ToolFx.KIND_DIRT)
+	return {"performed": result["performed"], "message": result["message"], "plot": plot}
+
+
 
 
 ## Poco ou fonte a frente do jogador (ou null).
@@ -986,6 +1014,8 @@ func _end_day(passed_out: bool) -> void:
 		lost = _clock.pass_out_penalty(_economy.get_coins())
 		if lost > 0:
 			_economy.remove_coins(lost)
+	# A caixa de vendas paga de manha, depois da conta do desmaio.
+	var sales := _economy.settle()
 	for plot in get_tree().get_nodes_in_group(PLOT_GROUP):
 		plot.call("advance_day")
 	# A estacao vira na manha seguinte: o que nao cresce nela murcha antes de
@@ -1003,7 +1033,7 @@ func _end_day(passed_out: bool) -> void:
 		totem.call("advance_day")
 	for sapling in get_tree().get_nodes_in_group(Sapling.GROUP):
 		(sapling as Sapling).advance_day()
-	Ranch.advance_day()
+	var hungry := Ranch.advance_day()
 	GameState.clear_meals()
 	if passed_out:
 		_energy.restore_after_pass_out()
@@ -1024,7 +1054,14 @@ func _end_day(passed_out: bool) -> void:
 		notice = "Você desmaiou de cansaço... %s (-%d moedas)" % [Season.label(_clock.day), lost]
 	if withered > 0:
 		notice += " - %d planta(s) secaram" % withered
+	if hungry > 0:
+		notice += " - %d animal(is) sem ração" % hungry
 	_deliver_thalassor_letter()
+	if int(sales["total"]) > 0:
+		if _ui.is_dialog_open():
+			notice += " - Vendas: +%d moedas" % sales["total"]
+		else:
+			_ui.open_sales_panel(sales)
 	if save_game() == OK:
 		notice += " - Jogo salvo"
 	_ui.show_notice(notice)
@@ -1535,6 +1572,7 @@ func _on_dialog_finished() -> void:
 		if not rancher.is_connected(&"closed", _on_service_closed):
 			rancher.connect(&"closed", _on_service_closed)
 		_ui.open_rancher_panel(npc.service_title)
+		return
 	if npc != null and is_instance_valid(npc) and npc.service == Npc.SERVICE_TAVERN:
 		var recipes: Control = _ui.get_recipe_panel()
 		if not recipes.is_connected(&"closed", _on_service_closed):
@@ -1581,6 +1619,9 @@ func _on_pickup_requested(pickup: TablePickup) -> void:
 func _on_item_use_requested(item_id: StringName) -> void:
 	if item_id == ItemData.POTION:
 		_ui.show_notice(String(PartnerCare.use_potion(_inventory).get("message", "")))
+		return
+	if FarmingConfig.shared().fertilizers.has(item_id):
+		_ui.show_notice(FERTILIZER_NOTICE)
 		return
 	if CookingConfig.shared().is_food(item_id):
 		_ui.open_feed_panel(item_id)
@@ -2053,6 +2094,8 @@ func _on_spot_used(spot: InteractSpot) -> void:
 			_ui.open_cook_panel(spot.kind == InteractSpot.KIND_KITCHEN)
 		InteractSpot.KIND_PRODUCTS:
 			collect_products()
+		InteractSpot.KIND_TROUGH:
+			fill_trough()
 		InteractSpot.KIND_TEST_ELEVATOR:
 			go_to_summit()
 		InteractSpot.KIND_ALTAR:
@@ -2060,6 +2103,21 @@ func _on_spot_used(spot: InteractSpot) -> void:
 				_ui.show_notice(ThalassorQuest.ALTAR_SILENT, 3.5)
 			elif _can_start_wild_battle(MonsterCatalog.THALASSOR_ID):
 				summon_thalassor(spot)
+
+
+## Poe a racao da mochila no cocho do predio em que o jogador esta'. Devolve quantas.
+func fill_trough() -> int:
+	var house := _regions.get_current_instance() as RanchInterior
+	if house == null:
+		return 0
+	var config := house.config
+	var added := Ranch.fill_trough(config.id, _inventory)
+	if added > 0:
+		house.refresh_trough()
+		_ui.show_notice("Ração no cocho: %d de %d." % [Ranch.feed(config.id), config.trough_size])
+	else:
+		_ui.show_notice("O cocho está cheio." if Ranch.feed(config.id) >= config.trough_size else NO_FEED_NOTICE)
+	return added
 
 
 ## Pega os produtos do predio de criacao em que o jogador esta' (ovos, leite).
@@ -2274,6 +2332,7 @@ func _apply_loaded_world() -> void:
 		_economy.add_coins(coins - _economy.get_coins())
 	elif coins < _economy.get_coins():
 		_economy.remove_coins(_economy.get_coins() - coins)
+	_economy.load_shipped(world.get("caixa", {}) as Dictionary)
 	_clock.set_time(int(world.get("dia", 1)), int(world.get("minuto", _clock.minute)))
 	_energy.set_energy(int(world.get("energia", _energy.get_max())))
 	_upgrades.load_save(world.get("ferramentas", {}) as Dictionary)
@@ -2310,8 +2369,8 @@ func build_save_world() -> Dictionary:
 		var data := _regions.get_region_data(region_id)
 		if instance != null and data != null:
 			regions[String(region_id)] = SaveGame.snapshot_region(instance, data.scene_path)
-	return {"mochila": _inventory.to_save(), "moedas": _economy.get_coins(), "dia": _clock.day,
-		"minuto": _clock.minute, "energia": _energy.get_energy(), "ferramentas": _upgrades.to_save(),
+	return {"mochila": _inventory.to_save(), "moedas": _economy.get_coins(), "caixa": _economy.get_shipped(),
+		"dia": _clock.day, "minuto": _clock.minute, "energia": _energy.get_energy(), "ferramentas": _upgrades.to_save(),
 		"regador": _can_water, "regioes": regions}
 
 

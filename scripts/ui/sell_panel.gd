@@ -1,17 +1,22 @@
 extends Control
-## Painel de venda da caixa de vendas.
+## Painel da caixa de vendas.
 ##
-## Lista os produtos vendaveis presentes no inventario (icone, nome, estoque e
-## valor unitario) e permite escolher a quantidade a vender (1..estoque) ou
-## vender tudo. Toda a venda e' solicitada ao sistema economico
-## (economy.sell); o painel nao altera saldo nem inventario diretamente.
+## Em cima, os produtos vendaveis da mochila (icone, nome, estoque e valor
+## unitario), com a quantidade a colocar (1..estoque) ou tudo. Embaixo, o que ja'
+## esta' na caixa: um clique devolve a' mochila. O pagamento vem de manha
+## (2026-12-23). Tudo e' pedido ao sistema economico (Economy.ship/take_back).
 
 const ItemData = preload("res://scripts/inventory/item_data.gd")
 const Palette := preload("res://scripts/art/palette.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
+const BackpackUi := preload("res://scripts/ui/backpack_ui.gd")
 const ROW_HEIGHT := 24
+const SLOT := Vector2(22, 22)
+const HINT := "Você recebe de manhã. Clique num item da caixa para tirar."
 
-@onready var _list: VBoxContainer = $Frame/ProductsList
+@onready var _list: VBoxContainer = $Frame/Scroll/ProductsList
+@onready var _box: GridContainer = $Frame/BoxScroll/Box
+@onready var _total: Label = $Frame/TotalLabel
 @onready var _message: Label = $Frame/MessageLabel
 @onready var _close_button: Button = $Frame/CloseButton
 
@@ -31,8 +36,12 @@ func _ready() -> void:
 func bind(inventory: Inventory, economy: Economy) -> void:
 	if _inventory != null and _inventory.changed.is_connected(_on_inventory_changed):
 		_inventory.changed.disconnect(_on_inventory_changed)
+	if _economy != null and _economy.shipped_changed.is_connected(_refresh_box):
+		_economy.shipped_changed.disconnect(_refresh_box)
 	_inventory = inventory
 	_economy = economy
+	if _economy != null:
+		_economy.shipped_changed.connect(_refresh_box)
 	if _inventory != null:
 		_inventory.changed.connect(_on_inventory_changed)
 	_rebuild()
@@ -40,8 +49,9 @@ func bind(inventory: Inventory, economy: Economy) -> void:
 
 func open() -> void:
 	visible = true
-	_message.text = ""
+	_show_message(HINT, false)
 	_rebuild()
+	_refresh_box()
 
 
 func close() -> void:
@@ -57,13 +67,13 @@ func get_row_count() -> int:
 	return _rows.size()
 
 
-## Quantidade selecionada para venda (0 se o item nao esta na lista).
+## Quantidade selecionada (0 se o item nao esta na lista).
 func get_quantity(item_id: StringName) -> int:
 	var row: Dictionary = _rows.get(item_id, {})
 	return int(row.get("quantity", 0))
 
 
-## Define a quantidade a vender, limitada entre 1 e o estoque disponivel.
+## Define a quantidade a colocar, limitada entre 1 e o estoque disponivel.
 func set_quantity(item_id: StringName, quantity: int) -> int:
 	if not _rows.has(item_id) or _inventory == null:
 		return 0
@@ -74,29 +84,92 @@ func set_quantity(item_id: StringName, quantity: int) -> int:
 	return clamped
 
 
-## Confirma a venda da quantidade selecionada (botao "Vender").
-func confirm_sell(item_id: StringName) -> Dictionary:
-	return sell_quantity(item_id, get_quantity(item_id))
+## Poe na caixa a quantidade selecionada (botao "Colocar").
+func confirm_ship(item_id: StringName) -> Dictionary:
+	return ship_quantity(item_id, get_quantity(item_id))
 
 
-## Vende todas as unidades disponiveis do item (botao "Vender tudo").
-func sell_all(item_id: StringName) -> Dictionary:
+## Poe na caixa todas as unidades do item (botao "Tudo").
+func ship_all(item_id: StringName) -> Dictionary:
 	var owned: int = _inventory.get_count(item_id) if _inventory != null else 0
-	return sell_quantity(item_id, owned)
+	return ship_quantity(item_id, owned)
 
 
-## Solicita a venda ao sistema economico e atualiza a mensagem do painel.
-func sell_quantity(item_id: StringName, quantity: int) -> Dictionary:
+## Tira da caixa e devolve a' mochila (clique no espaco).
+func take_back(item_id: StringName) -> int:
+	var added := _economy.take_back(item_id)
+	if added > 0:
+		_show_message("%s x%d de volta na mochila." % [ItemData.display_name(item_id), added], true)
+	else:
+		_show_message("Mochila cheia!", false)
+	return added
+
+
+func get_total_text() -> String:
+	return _total.text
+
+
+## Pede ao sistema economico e atualiza a mensagem do painel.
+func ship_quantity(item_id: StringName, quantity: int) -> Dictionary:
 	if _economy == null:
 		return {"performed": false, "message": "Sistema economico indisponível."}
-	var result: Dictionary = _economy.sell(item_id, quantity)
-	_message.text = String(result.get("message", ""))
-	_message.add_theme_color_override("font_color", Palette.TEXT_GOLD if result.get("performed", false) else Palette.TEXT_DIM)
+	var result: Dictionary = _economy.ship(item_id, quantity)
+	_show_message(String(result.get("message", "")), bool(result.get("performed", false)))
 	if _rows.has(item_id) and _inventory != null:
 		var owned: int = _inventory.get_count(item_id)
 		_rows[item_id]["quantity"] = clampi(int(_rows[item_id].get("quantity", 1)), 1, maxi(1, owned))
 		_update_row_controls(item_id)
 	return result
+
+
+func _show_message(text: String, good: bool) -> void:
+	_message.text = text
+	_message.add_theme_color_override("font_color", Palette.TEXT_GOLD if good else Palette.TEXT_DIM)
+
+
+## Espacos da caixa e o total de amanha.
+func _refresh_box() -> void:
+	if _box == null or _economy == null:
+		return
+	for child in _box.get_children():
+		_box.remove_child(child)
+		child.queue_free()
+	var shipped := _economy.get_shipped()
+	for id: StringName in shipped:
+		_box.add_child(_box_slot(id, int(shipped[id])))
+	_total.text = "Na caixa: vazia" if shipped.is_empty() else "Na caixa: +%d moedas de manhã" % _economy.shipped_total()
+
+
+func _box_slot(id: StringName, count: int) -> Control:
+	var slot := BackpackUi.make_slot("Box_%s" % id, SLOT)
+	slot.custom_minimum_size = SLOT
+	slot.mouse_filter = Control.MOUSE_FILTER_PASS
+	slot.tooltip_text = "%s: clique para tirar" % ItemData.display_name(id)
+	var icon := TextureRect.new()
+	icon.texture = ItemData.icon(id)
+	icon.position = Vector2(3, 3)
+	icon.size = Vector2(16, 16)
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	slot.add_child(icon)
+	if count > 1:
+		var label := Label.new()
+		label.name = "Count"
+		label.text = str(count)
+		label.position = Vector2(2, -1)
+		label.size = Vector2(SLOT.x - 3, SLOT.y)
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		UiTheme.style_slot_count(label)
+		slot.add_child(label)
+	slot.gui_input.connect(_on_box_click.bind(id))
+	return slot
+
+
+## Deferido: o clique refaz os espacos, inclusive o que foi clicado.
+func _on_box_click(event: InputEvent, id: StringName) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		take_back.call_deferred(id)
 
 
 func _on_inventory_changed() -> void:
@@ -153,7 +226,7 @@ func _create_row(item_id: StringName, owned: int, price: int) -> Control:
 
 	var info := VBoxContainer.new()
 	info.name = "Info"
-	info.custom_minimum_size = Vector2(58, 0)
+	info.custom_minimum_size = Vector2(112, 0)
 	info.add_theme_constant_override("separation", 0)
 	info.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var name_label := Label.new()
@@ -198,13 +271,13 @@ func _create_row(item_id: StringName, owned: int, price: int) -> Control:
 	plus_button.pressed.connect(_on_plus_pressed.bind(item_id))
 	row.add_child(plus_button)
 
-	var sell_button := _make_button("SellButton", "Vender", Vector2(42, 14))
-	sell_button.pressed.connect(_on_sell_pressed.bind(item_id))
-	row.add_child(sell_button)
+	var ship_button := _make_button("ShipButton", "Colocar", Vector2(46, 14))
+	ship_button.pressed.connect(confirm_ship.bind(item_id))
+	row.add_child(ship_button)
 
-	var sell_all_button := _make_button("SellAllButton", "Vender tudo", Vector2(58, 14))
-	sell_all_button.pressed.connect(_on_sell_all_pressed.bind(item_id))
-	row.add_child(sell_all_button)
+	var ship_all_button := _make_button("ShipAllButton", "Tudo", Vector2(34, 14))
+	ship_all_button.pressed.connect(ship_all.bind(item_id))
+	row.add_child(ship_all_button)
 
 	_update_row_controls(item_id)
 	return row
@@ -250,10 +323,3 @@ func _on_minus_pressed(item_id: StringName) -> void:
 func _on_plus_pressed(item_id: StringName) -> void:
 	set_quantity(item_id, get_quantity(item_id) + 1)
 
-
-func _on_sell_pressed(item_id: StringName) -> void:
-	confirm_sell(item_id)
-
-
-func _on_sell_all_pressed(item_id: StringName) -> void:
-	sell_all(item_id)

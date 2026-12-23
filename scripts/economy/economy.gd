@@ -1,11 +1,11 @@
 class_name Economy
 extends Node
-## Sistema economico do jogador: saldo em moedas e venda de produtos.
+## Sistema economico do jogador: saldo em moedas e caixa de vendas.
 ##
 ## A logica monetaria fica em wallet.gd e os dados/precos em item_data.gd.
-## A cena de venda (sell_box/sell_panel) apenas solicita sell(item_id, qtd);
-## este script confere estoque no inventario, remove os itens e credita o
-## saldo, mantendo as duas pontas sempre consistentes.
+## 2026-12-23: a caixa guarda o que o jogador poe (ship), deixa tirar de volta
+## (take_back) e so' paga na manha seguinte (settle, chamado por main.gd ao
+## dormir). O painel (sell_panel) so' pede; as contas ficam todas aqui.
 
 const WalletScript = preload("res://scripts/economy/wallet.gd")
 const ItemData = preload("res://scripts/inventory/item_data.gd")
@@ -17,12 +17,16 @@ const DEFAULT_STARTING_COINS: int = 0
 
 ## Emitido quando o saldo de moedas muda (HUD/UI escutam).
 signal coins_changed(coins: int)
+## Emitido quando o conteudo da caixa de vendas muda.
+signal shipped_changed
 
 ## Saldo inicial da carteira (configuravel).
 @export var starting_coins: int = DEFAULT_STARTING_COINS
 
 var _wallet: Wallet
 var _inventory: Inventory
+## Caixa de vendas: item -> quantidade, na ordem em que entraram.
+var _shipped: Dictionary = {}
 
 
 func _ready() -> void:
@@ -57,9 +61,9 @@ func can_sell(item_id: StringName, quantity: int) -> bool:
 	return _inventory.can_remove(item_id, quantity)
 
 
-## Vende "quantity" unidades do item: valida estoque, remove do inventario e
-## credita as moedas. Devolve {performed, action, item, quantity, total, message}.
-func sell(item_id: StringName, quantity: int = 1) -> Dictionary:
+## Poe "quantity" unidades na caixa de vendas: valida o estoque e tira da mochila.
+## As moedas so' vem de manha. Devolve {performed, action, item, quantity, total, message}.
+func ship(item_id: StringName, quantity: int = 1) -> Dictionary:
 	if _inventory == null:
 		return _fail("Inventário indisponível.")
 	var price: int = price_of(item_id)
@@ -72,16 +76,69 @@ func sell(item_id: StringName, quantity: int = 1) -> Dictionary:
 	if not _inventory.remove_item(item_id, quantity):
 		return _fail("Estoque insuficiente de %s." % ItemData.display_name(item_id))
 	var total: int = price * quantity
-	_ensure_wallet().add_coins(total)
-	Achievements.unlock(&"first_sale")
+	_shipped[item_id] = int(_shipped.get(item_id, 0)) + quantity
+	shipped_changed.emit()
 	return {
 		"performed": true,
-		"action": &"sell",
+		"action": &"ship",
 		"item": item_id,
 		"quantity": quantity,
 		"total": total,
-		"message": "Vendeu %s x%d (+%d moedas)." % [ItemData.display_name(item_id), quantity, total],
+		"message": "%s x%d na caixa: +%d moedas de manhã." % [ItemData.display_name(item_id), quantity, total],
 	}
+
+
+## O que esta' na caixa (copia): item -> quantidade.
+func get_shipped() -> Dictionary:
+	return _shipped.duplicate()
+
+
+## Quanto a caixa vai pagar de manha.
+func shipped_total() -> int:
+	var total := 0
+	for id: StringName in _shipped:
+		total += price_of(id) * int(_shipped[id])
+	return total
+
+
+## Tira da caixa e devolve a' mochila o que couber. Devolve quantos voltaram.
+func take_back(item_id: StringName) -> int:
+	if _inventory == null or not _shipped.has(item_id):
+		return 0
+	var waiting := int(_shipped[item_id])
+	var added := _inventory.add_item(item_id, waiting)
+	if added >= waiting:
+		_shipped.erase(item_id)
+	else:
+		_shipped[item_id] = waiting - added
+	if added > 0:
+		shipped_changed.emit()
+	return added
+
+
+## De manha: paga e esvazia a caixa. Devolve {total, lines: [{id, count, coins}]}.
+func settle() -> Dictionary:
+	var lines: Array[Dictionary] = []
+	for id: StringName in _shipped:
+		lines.append({"id": id, "count": int(_shipped[id]), "coins": price_of(id) * int(_shipped[id])})
+	var total := shipped_total()
+	if not _shipped.is_empty():
+		_shipped.clear()
+		shipped_changed.emit()
+	if total > 0:
+		_ensure_wallet().add_coins(total)
+		Achievements.unlock(&"first_sale")
+	return {"total": total, "lines": lines}
+
+
+## Conteudo vindo do jogo salvo (get_shipped() e' o que se salva).
+func load_shipped(data: Dictionary) -> void:
+	_shipped.clear()
+	for id: Variant in data:
+		var item := StringName(str(id))
+		if price_of(item) > 0 and int(data[id]) > 0:
+			_shipped[item] = int(data[id])
+	shipped_changed.emit()
 
 
 func _ensure_wallet() -> Wallet:

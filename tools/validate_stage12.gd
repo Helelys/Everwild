@@ -33,6 +33,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	CropQuality.fixed_roll = 1.0  # colheita sempre normal
 	print("=== Validação da Etapa 12 (totem de plantação) ===")
 	_check_items()
 	_check_abilities()

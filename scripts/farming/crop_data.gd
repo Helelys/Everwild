@@ -159,10 +159,16 @@ static func seed_icon_path(crop_id: StringName) -> String:
 	return _crop(crop_id).get("seed_icon", ART_DIR + String(crop_id) + "_seeds.png")
 
 
-## Entrada no formato de ItemData.ITEMS para a colheita ou as sementes ({} se nao for de cultura).
+## Entrada no formato de ItemData.ITEMS para a colheita (com a qualidade, CropQuality) ou as sementes ({} se nao for de cultura).
 static func item_entry(item_id: StringName) -> Dictionary:
-	if CROPS.has(item_id):
-		return {"display_name": display_name(item_id), "icon": icon_path(item_id), "sell_price": int(CROPS[item_id]["sell"])}
+	var base := CropQuality.base_of(item_id)
+	if CROPS.has(base):
+		var quality := CropQuality.quality_of(item_id)
+		if quality == CropQuality.NORMAL:
+			return {"display_name": display_name(base), "icon": icon_path(base), "sell_price": int(CROPS[base]["sell"])}
+		return {"display_name": "%s (%s)" % [display_name(base), CropQuality.NAMES[quality]],
+			"icon": "%s%s.png" % [CropQuality.ICON_DIR, item_id],
+			"sell_price": roundi(int(CROPS[base]["sell"]) * CropQuality.price_factor(quality))}
 	var crop := crop_for_seed(item_id)
 	if crop == &"":
 		return {}

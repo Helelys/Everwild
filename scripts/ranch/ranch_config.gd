@@ -4,8 +4,8 @@ extends Resource
 ## e celeiro (assets/data/barn.tres). Um predio novo = um .tres novo, a sala
 ## (RanchInterior) e uma linha em Ranch.HOUSES.
 ##
-## Produtos de cada manha = moradores * products_per_lumon, ate' encher (slots). O
-## que nao cabe nao e' produzido.
+## Produtos de cada manha = moradores que comeram * products_per_lumon, ate'
+## encher (slots). O que nao cabe nao e' produzido.
 
 ## Id do predio (o mesmo da regiao).
 @export var id: StringName = &""
@@ -42,6 +42,10 @@ extends Resource
 ## Com %d no lugar da quantidade.
 @export var notice_many: String = ""
 @export var notice_empty: String = ""
+
+@export_group("Ração")
+## Racoes que cabem no cocho (cada morador come uma por noite).
+@export var trough_size: int = 9
 
 @export_group("Sala")
 ## Piso livre de moveis, onde eles passeiam.

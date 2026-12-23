@@ -27,6 +27,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	CropQuality.fixed_roll = 1.0  # colheita sempre normal
 	print("=== Validação da Etapa 36 (irrigadores) ===")
 	_check_catalog()
 	await _check_game()

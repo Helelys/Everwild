@@ -68,7 +68,7 @@ func is_dish(id: StringName) -> bool:
 
 ## Da' para comer: colheita crua, coco ou prato.
 func is_food(id: StringName) -> bool:
-	return raw.has(id) or is_dish(id)
+	return is_raw(id) or is_dish(id)
 
 
 ## Vai na panela: tudo o que algum prato usa.
@@ -80,11 +80,21 @@ func is_ingredient(id: StringName) -> bool:
 
 
 func energy_of(id: StringName) -> int:
-	return (raw[id] as Vector2i).x if raw.has(id) else int(dish(id).get("energy", 0))
+	return roundi(_raw_value(id).x) if is_raw(id) else int(dish(id).get("energy", 0))
 
 
 func heal_of(id: StringName) -> int:
-	return (raw[id] as Vector2i).y if raw.has(id) else int(dish(id).get("heal", 0))
+	return roundi(_raw_value(id).y) if is_raw(id) else int(dish(id).get("heal", 0))
+
+
+## Comida crua, de qualquer qualidade.
+func is_raw(id: StringName) -> bool:
+	return raw.has(CropQuality.base_of(id))
+
+
+## (energia, vida) de comer cru; prata e ouro rendem mais.
+func _raw_value(id: StringName) -> Vector2:
+	return Vector2(raw[CropQuality.base_of(id)] as Vector2i) * CropQuality.food_factor(CropQuality.quality_of(id))
 
 
 func xp_of(id: StringName) -> int:

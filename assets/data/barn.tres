@@ -27,6 +27,7 @@ slots = 6
 notice_one = "Pegou 1 leite de Terrabell."
 notice_many = "Pegou %d leites de Terrabell."
 notice_empty = "Os latões estão vazios. Amanhã de manhã tem mais."
+trough_size = 9
 wander_area = Rect2(48, 96, 256, 58)
 beds = PackedVector2Array(76, 128, 258, 136, 120, 144)
 lumon_frames = ExtResource("2_frames")

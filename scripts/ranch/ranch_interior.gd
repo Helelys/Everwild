@@ -3,7 +3,8 @@ extends RegionBase
 ## Predio de criacao por dentro (2026-12-22): solta os Lumons, mostra os
 ## produtos e poe todo mundo para dormir de noite. main.gd avisa a hora
 ## (set_night) e chama refresh_products() quando a contagem muda. A cena precisa
-## de "RoomArt" (Sprite2D) e "Entities/Products" (ProductSpot).
+## de "RoomArt" (Sprite2D), "Entities/Products" (ProductSpot) e
+## "Entities/Feeder" (TroughSpot).
 
 const LUMON_SCENE := preload("res://scenes/ranch/ranch_lumon.tscn")
 
@@ -30,6 +31,7 @@ func refresh() -> void:
 		get_entities().add_child(lumon)
 		_lumons.append(lumon)
 	refresh_products()
+	refresh_trough()
 
 
 func get_lumons() -> Array[RanchLumon]:
@@ -38,6 +40,14 @@ func get_lumons() -> Array[RanchLumon]:
 
 func get_products() -> ProductSpot:
 	return get_entities().get_node("Products") as ProductSpot
+
+
+func get_trough() -> TroughSpot:
+	return get_entities().get_node("Feeder") as TroughSpot
+
+
+func refresh_trough() -> void:
+	get_trough().show_feed(Ranch.feed(config.id), config.trough_size)
 
 
 func refresh_products() -> void:

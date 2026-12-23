@@ -87,18 +87,19 @@ func get_recipe_row(id: StringName) -> Control:
 	return _book.get_node_or_null("Recipe_%s" % id) as Control if _book != null else null
 
 
-## Ingredientes que o jogador tem, na ordem do catalogo.
+## Ingredientes que o jogador tem, na ordem do catalogo (as qualidades juntas).
 func get_ingredients() -> Array[StringName]:
 	var out: Array[StringName] = []
 	for entry in _inventory.get_items():
-		if CookingConfig.shared().is_ingredient(entry["id"]):
-			out.append(entry["id"])
+		var id := CropQuality.base_of(entry["id"])
+		if CookingConfig.shared().is_ingredient(id) and not id in out:
+			out.append(id)
 	return out
 
 
 ## Poe 1 ingrediente na panela (sem tirar da mochila ainda).
 func add_to_pan(id: StringName) -> bool:
-	if _mix.size() >= CookingConfig.shared().pan_size or _inventory.get_count(id) <= _mix.count(id):
+	if _mix.size() >= CookingConfig.shared().pan_size or CropQuality.count(_inventory, id) <= _mix.count(id):
 		return false
 	_mix.append(id)
 	_message.text = ""
@@ -197,7 +198,7 @@ func _refresh() -> void:
 	var items := get_ingredients()
 	for i in COLUMNS * ROWS:
 		var id: StringName = items[i] if i < items.size() else &""
-		var slot := _slot("Bag_%d" % i, id, _inventory.get_count(id) - _mix.count(id) if id != &"" else 0,
+		var slot := _slot("Bag_%d" % i, id, CropQuality.count(_inventory, id) - _mix.count(id) if id != &"" else 0,
 			func() -> void: add_to_pan(id))
 		slot.position = Vector2(i % COLUMNS, i / COLUMNS) * (SLOT + Vector2(GAP, GAP))
 		_grid.add_child(slot)

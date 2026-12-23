@@ -50,6 +50,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	CropQuality.fixed_roll = 1.0  # colheita sempre normal
 	# Etapa 5: a selecao inicial de monstro antecede a fazenda. Este teste
 	# representa uma partida ja iniciada, entao a escolha e' confirmada antes.
 	GameState.confirm_monster_selection(MonsterCatalog.KAEDRON_ID)
@@ -470,32 +471,38 @@ func _check_economy_unit() -> void:
 	_check(ItemData.sell_price(ItemData.CARROT) == 20 and eco.price_of(ItemData.CARROT) == 20,
 		"preço unitário da cenoura configurável = 20 moedas")
 	inv.add_item(ItemData.CARROT, 5)
-	var result: Dictionary = eco.sell(ItemData.CARROT, 1)
+	var result: Dictionary = eco.ship(ItemData.CARROT, 1)
 	_check(result["performed"] and result["total"] == 20
-		and inv.get_count(ItemData.CARROT) == 4 and eco.get_coins() == 50,
-		"vender 1 cenoura: -1 estoque e +20 moedas")
-	result = eco.sell(ItemData.CARROT, 3)
+		and inv.get_count(ItemData.CARROT) == 4 and eco.get_coins() == 30 and eco.shipped_total() == 20,
+		"1 cenoura na caixa: -1 estoque, 20 moedas a receber e saldo igual")
+	result = eco.ship(ItemData.CARROT, 3)
 	_check(result["performed"] and result["total"] == 60
-		and inv.get_count(ItemData.CARROT) == 1 and eco.get_coins() == 110,
-		"vender várias cenouras (3): -3 estoque e +60 moedas")
+		and inv.get_count(ItemData.CARROT) == 1 and eco.shipped_total() == 80,
+		"várias cenouras (3): -3 estoque e mais 60 a receber")
 	var coins_before: int = eco.get_coins()
-	result = eco.sell(ItemData.CARROT, 2)
+	result = eco.ship(ItemData.CARROT, 2)
 	_check(not result["performed"] and inv.get_count(ItemData.CARROT) == 1
 		and eco.get_coins() == coins_before,
 		"venda sem estoque suficiente é bloqueada sem alterar nada")
-	result = eco.sell(ItemData.CARROT, 0)
+	result = eco.ship(ItemData.CARROT, 0)
 	_check(not result["performed"] and result["message"] != "", "quantidade zero rejeitada")
-	result = eco.sell(ItemData.CARROT, -2)
+	result = eco.ship(ItemData.CARROT, -2)
 	_check(not result["performed"], "quantidade negativa rejeitada")
-	result = eco.sell(&"ruby", 1)
+	result = eco.ship(&"ruby", 1)
 	_check(not result["performed"] and eco.price_of(&"ruby") == 0,
 		"item sem preço não pode ser vendido")
-	result = eco.sell(ItemData.CARROT, 1)
-	_check(result["performed"] and inv.get_count(ItemData.CARROT) == 0 and eco.get_coins() == 130,
-		"vender todas as cenouras restantes")
-	result = eco.sell(ItemData.CARROT, 1)
-	_check(not result["performed"] and eco.get_coins() == 130,
-		"vender sem estoque é bloqueado (saldo intacto)")
+	result = eco.ship(ItemData.CARROT, 1)
+	_check(result["performed"] and inv.get_count(ItemData.CARROT) == 0 and eco.shipped_total() == 100,
+		"todas as cenouras restantes na caixa")
+	result = eco.ship(ItemData.CARROT, 1)
+	_check(not result["performed"] and eco.shipped_total() == 100, "sem estoque é bloqueado")
+	_check(eco.take_back(ItemData.CARROT) == 5 and inv.get_count(ItemData.CARROT) == 5 and eco.shipped_total() == 0,
+		"dá para tirar tudo de volta antes de dormir")
+	eco.ship(ItemData.CARROT, 5)
+	var report: Dictionary = eco.settle()
+	_check(report["total"] == 100 and eco.get_coins() == 130 and eco.get_shipped().is_empty(),
+		"de manhã a caixa paga 100 moedas e esvazia")
+	_check(eco.settle()["total"] == 0 and eco.get_coins() == 130, "caixa vazia não paga de novo")
 	root.remove_child(inv)
 	inv.queue_free()
 	root.remove_child(eco)
@@ -542,23 +549,24 @@ func _check_full_integration_flow() -> void:
 	_check(_ui.is_sell_panel_open(), "fluxo 7/9: E na caixa abre a interface de venda")
 	_check(_sell_panel.get_row_count() == 1 and _sell_panel.get_quantity(ItemData.CARROT) >= 1,
 		"interface lista a cenoura")
-	var price_label := _sell_panel.get_node_or_null("Frame/ProductsList/Row_carrot/Info/PriceLabel") as Label
+	var price_label := _sell_panel.get_node_or_null("Frame/Scroll/ProductsList/Row_carrot/Info/PriceLabel") as Label
 	_check(price_label != null and price_label.text == "20 moedas cada",
 		"valor unitário exibido no painel (20 moedas cada)")
-	var owned_label := _sell_panel.get_node_or_null("Frame/ProductsList/Row_carrot/OwnedLabel") as Label
+	var owned_label := _sell_panel.get_node_or_null("Frame/Scroll/ProductsList/Row_carrot/OwnedLabel") as Label
 	_check(owned_label != null and owned_label.text == "x%d" % (before_count + 1),
 		"quantidade disponível exibida no painel")
-	var icon := _sell_panel.get_node_or_null("Frame/ProductsList/Row_carrot/Icon") as TextureRect
+	var icon := _sell_panel.get_node_or_null("Frame/Scroll/ProductsList/Row_carrot/Icon") as TextureRect
 	_check(icon != null and icon.texture != null, "ícone do produto exibido no painel")
 	_sell_panel.set_quantity(ItemData.CARROT, 1)
 	var coins_before: int = _economy.get_coins()
-	var sale: Dictionary = _sell_panel.confirm_sell(ItemData.CARROT)
-	_check(sale["performed"] and sale["total"] == 20, "fluxo 8/9: venda confirmada (+20 moedas)")
+	var sale: Dictionary = _sell_panel.confirm_ship(ItemData.CARROT)
+	_check(sale["performed"] and sale["total"] == 20, "fluxo 8/9: cenoura na caixa (20 moedas a receber)")
 	_check(_inventory.get_count(ItemData.CARROT) == before_count, "fluxo 9/9: inventário atualizado (-1)")
-	_check(_economy.get_coins() == coins_before + 20, "fluxo 10/10: saldo aumentou exatamente 20 moedas")
+	_check(_economy.get_coins() == coins_before and _economy.shipped_total() == 20, "fluxo 10/10: o saldo só muda de manhã")
 	var message := _sell_panel.get_node_or_null("Frame/MessageLabel") as Label
 	_check(message != null and message.text.contains("+20"), "mensagem de venda exibida no painel")
-	_check(_hud.get_displayed_coins() == str(coins_before + 20), "HUD mostra o saldo atualizado")
+	_economy.settle()
+	_check(_hud.get_displayed_coins() == str(coins_before + 20), "HUD mostra o saldo depois do pagamento")
 	# E com a venda aberta e' consumido pela UI (nao interage com o mundo).
 	await _press_interact()
 	_check(_ui.is_sell_panel_open(), "E com a venda aberta não fecha nem reabre o painel")
@@ -574,11 +582,11 @@ func _check_sell_panel_ui() -> void:
 	_check(_ui.is_sell_panel_open(), "painel de venda reabre com E")
 	_check(_sell_panel.get_row_count() == 1 and _sell_panel.get_quantity(ItemData.CARROT) == 1,
 		"quantidade selecionada começa em 1")
-	var name_label := _sell_panel.get_node_or_null("Frame/ProductsList/Row_carrot/Info/NameLabel") as Label
+	var name_label := _sell_panel.get_node_or_null("Frame/Scroll/ProductsList/Row_carrot/Info/NameLabel") as Label
 	_check(name_label != null and name_label.text == "Cenoura", "nome do produto exibido no painel")
-	var qty_label := _sell_panel.get_node_or_null("Frame/ProductsList/Row_carrot/QuantityLabel") as Label
-	var minus_button := _sell_panel.get_node_or_null("Frame/ProductsList/Row_carrot/MinusButton") as Button
-	var plus_button := _sell_panel.get_node_or_null("Frame/ProductsList/Row_carrot/PlusButton") as Button
+	var qty_label := _sell_panel.get_node_or_null("Frame/Scroll/ProductsList/Row_carrot/QuantityLabel") as Label
+	var minus_button := _sell_panel.get_node_or_null("Frame/Scroll/ProductsList/Row_carrot/MinusButton") as Button
+	var plus_button := _sell_panel.get_node_or_null("Frame/Scroll/ProductsList/Row_carrot/PlusButton") as Button
 	_check(qty_label != null and qty_label.text == "1", "seletor exibe quantidade 1")
 	_check(minus_button != null and minus_button.disabled, "botão - desabilitado na quantidade mínima")
 	_check(plus_button != null and not plus_button.disabled, "botão + habilitado com estoque")
@@ -597,23 +605,23 @@ func _check_sell_panel_ui() -> void:
 		"quantidade mínima = 1")
 	_sell_panel.set_quantity(ItemData.CARROT, 2)
 	var coins_before: int = _economy.get_coins()
-	var sell_button := _sell_panel.get_node_or_null("Frame/ProductsList/Row_carrot/SellButton") as Button
-	_check(sell_button != null, "botão Vender presente")
-	sell_button.pressed.emit()
-	_check(_inventory.get_count(ItemData.CARROT) == 1 and _economy.get_coins() == coins_before + 40,
-		"botão Vender vende a quantidade escolhida (2 -> +40 moedas)")
+	var ship_button := _sell_panel.get_node_or_null("Frame/Scroll/ProductsList/Row_carrot/ShipButton") as Button
+	_check(ship_button != null, "botão Colocar presente")
+	ship_button.pressed.emit()
+	_check(_inventory.get_count(ItemData.CARROT) == 1 and _economy.get_coins() == coins_before and _economy.shipped_total() == 40,
+		"botão Colocar põe a quantidade escolhida (2 -> 40 a receber)")
 	_check(_sell_panel.get_quantity(ItemData.CARROT) == 1,
 		"quantidade reiniciada para 1 após a venda")
 	_inventory.add_item(ItemData.CARROT, 2)
 	var coins_before_all: int = _economy.get_coins()
-	var sell_all_button := _sell_panel.get_node_or_null("Frame/ProductsList/Row_carrot/SellAllButton") as Button
-	_check(sell_all_button != null, "botão Vender tudo presente")
-	sell_all_button.pressed.emit()
+	var ship_all_button := _sell_panel.get_node_or_null("Frame/Scroll/ProductsList/Row_carrot/ShipAllButton") as Button
+	_check(ship_all_button != null, "botão Tudo presente")
+	ship_all_button.pressed.emit()
 	_check(_inventory.get_count(ItemData.CARROT) == 0
-		and _economy.get_coins() == coins_before_all + 60,
-		"Vender tudo vende todas as unidades (+60 moedas)")
+		and _economy.get_coins() == coins_before_all and _economy.shipped_total() == 100,
+		"Tudo põe todas as unidades na caixa")
 	_check(_sell_panel.get_row_count() == 0, "sem estoque: produto sai da lista")
-	var empty_label := _sell_panel.get_node_or_null("Frame/ProductsList/EmptyLabel") as Label
+	var empty_label := _sell_panel.get_node_or_null("Frame/Scroll/ProductsList/EmptyLabel") as Label
 	_check(empty_label != null and empty_label.text.contains("Nenhum produto"),
 		"lista vazia mostra aviso")
 	_check(_hud.get_displayed_coins() == str(_economy.get_coins()),

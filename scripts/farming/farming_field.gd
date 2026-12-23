@@ -147,14 +147,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		result = _target_plot.interact()
 	if result.get("performed", false):
 		if result.get("action", &"") == &"harvest":
-			_spawn_harvest_feedback(_target_plot)
+			_spawn_harvest_feedback(_target_plot, result["item"])
 			harvested.emit(result.get("item", &""), int(result.get("amount", 0)))
 		get_viewport().set_input_as_handled()
 
 
 ## Mostra o item colhido subindo e desaparecendo sobre o lote.
-func _spawn_harvest_feedback(plot: Node2D) -> void:
-	var texture: Texture2D = load(CropData.icon_path(StringName(plot.get("crop_id"))))
+func _spawn_harvest_feedback(plot: Node2D, item_id: StringName) -> void:
+	var texture: Texture2D = ItemData.icon(item_id)
 	if texture == null:
 		return
 	var feedback := Sprite2D.new()
@@ -228,7 +228,7 @@ func harvest_cells(cells: Array[Vector2i]) -> Array[Node2D]:
 	var done: Array[Node2D] = []
 	for plot in get_mature_plots(cells):
 		var result: Dictionary = plot.call("harvest")
-		_spawn_harvest_feedback(plot)
+		_spawn_harvest_feedback(plot, result["item"])
 		harvested.emit(result["item"], int(result["amount"]))
 		done.append(plot)
 	return done
@@ -347,7 +347,7 @@ func save_plots() -> Array:
 			continue
 		out.append({"x": cell.x, "y": cell.y, "estado": int(plot.get("state")), "regado": bool(plot.get("watered")),
 			"estagio": int(plot.get("growth_stage")), "tempo": float(plot.get("growth_elapsed")),
-			"cultura": String(plot.get("crop_id"))})
+			"cultura": String(plot.get("crop_id")), "adubo": String(plot.get("fertilizer"))})
 	return out
 
 
@@ -365,5 +365,6 @@ func load_plots(saved: Array) -> void:
 		plot.set("watered", bool(data.get("regado", false)))
 		plot.set("growth_stage", int(data.get("estagio", 0)))
 		plot.set("growth_elapsed", float(data.get("tempo", 0.0)))
+		plot.set("fertilizer", StringName(str(data.get("adubo", ""))))
 		plot.call("_refresh_visuals")
 	_update_selection()

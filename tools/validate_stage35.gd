@@ -30,6 +30,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	CropQuality.fixed_roll = 1.0  # colheita sempre normal
 	print("=== Validação da Etapa 35 (culturas e estações) ===")
 	_check_calendar()
 	_check_catalog()

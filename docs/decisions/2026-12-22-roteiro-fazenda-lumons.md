@@ -21,10 +21,10 @@ roteiro (o usuário vai planejá-las à parte).
 1. **Base dos Lumons:** equipe de até 6 (trocar na batalha, ficha de cada um), rubi → Lumon na Iara, Lumonário (visto / despertado, % completo), tudo no jogo salvo.
 2. **Computador dos Lumons:** guarda quem está fora da equipe e é o único lugar para trocar (`2026-12-22-computador-haxe.md`).
 3. **Comida e cozinha:** comer cru, pratos na cozinha do Casarão, prato favorito.
-4. **Fazenda:** caixa de venda na fazenda, qualidade da colheita (normal, prata, ouro) e adubo.
+4. **Fazenda (feita em 2026-12-23, com a ração da fase 7):** caixa de venda na fazenda, qualidade da colheita (normal, prata, ouro) e adubo.
 5. **Pesca:** vara, peixes por estação, hora e lugar, minijogo simples.
 6. **Projetos da vila:** quadro de projetos na praça; o primeiro abre a loja do vendedor de Lumons de criação.
-7. **Criação:** o vendedor novo, galinheiro e estábulo, os Lumons de criação e seus produtos. Adiantado para teste em 2026-12-22: o galinheiro com 3 Haxes e um ovo por dia (`2026-12-22-galinheiro.md`) e o celeiro com 3 Terrabells e um leite por dia (`2026-12-22-celeiro-terrabell.md`). Depois do teste, a Dalva passou a construir os prédios e o fazendeiro Tião, na floresta, a vender os animais (`2026-12-22-construir-e-comprar.md`); falta a ração.
+7. **Criação:** o vendedor novo, galinheiro e estábulo, os Lumons de criação e seus produtos. Adiantado para teste em 2026-12-22: o galinheiro com 3 Haxes e um ovo por dia (`2026-12-22-galinheiro.md`) e o celeiro com 3 Terrabells e um leite por dia (`2026-12-22-celeiro-terrabell.md`). Depois do teste, a Dalva passou a construir os prédios e o fazendeiro Tião, na floresta, a vender os animais (`2026-12-22-construir-e-comprar.md`). A ração veio com a fase 4 (`2026-12-23-fazenda-fase4.md`).
 
 ## Em aberto / adiado
 - Batalhas de chefe: com o usuário, à parte.

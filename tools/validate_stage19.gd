@@ -25,6 +25,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	CropQuality.fixed_roll = 1.0  # colheita sempre normal
 	print("=== Validação da Etapa 19 (barra, ferramentas e regador) ===")
 	_check_catalog()
 	_check_animations()

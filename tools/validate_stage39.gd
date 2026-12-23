@@ -204,8 +204,17 @@ func _check_rancher() -> void:
 	GameState.set_ranch(&"coop", {})
 	_check(Ranch.lumon_blocker(&"coop", _economy).contains("galinheiro"), "sem galinheiro ele não vende o Haxe")
 	GameState.set_ranch(&"coop", saved)
+	_fill_troughs()
 	await _main.call("_end_day", false)
 	_clock.paused = true
+
+
+## Racao para todos (a fome e' testada na Etapa 43).
+func _fill_troughs() -> void:
+	for house: StringName in Ranch.HOUSES:
+		_inventory.add_item(ItemData.FEED, 9)
+		Ranch.fill_trough(house, _inventory)
+		_inventory.remove_item(ItemData.FEED, _inventory.get_count(ItemData.FEED))
 
 
 func _check_house(house: StringName) -> void:
@@ -299,6 +308,7 @@ func _check_house(house: StringName) -> void:
 
 func _check_days() -> void:
 	print("--- Dias ---")
+	_fill_troughs()
 	await _main.call("_end_day", false)
 	_check(Ranch.HOUSES.keys().all(func(house: StringName) -> bool: return Ranch.stock(house) == 3),
 		"dormir traz três produtos novos em cada prédio")

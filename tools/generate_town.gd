@@ -175,8 +175,8 @@ const TREES: Array = [
 ## servico e estoque. Todos tambem existem na cidade, para a rotina.
 const NPCS: Array = [
 	{"id": &"lauro", "name": "Seu Lauro", "region": &"shop", "pos": Vector2(72, 80), "range": 46.0,
-		"service": &"shop", "title": "Venda do Lauro", "stock": [&"carrot_seeds"],
-		"lines": ["Bem-vindo a Venda do Lauro!", "Sementes fresquinhas, direto da roca. Plante, regue e colha!",
+		"service": &"shop", "title": "Venda do Lauro", "stock": [&"carrot_seeds", &"fertilizer_rich"],
+		"lines": ["Bem-vindo a Venda do Lauro!", "Sementes fresquinhas, direto da roca. E adubo forte, para colher mais prata e ouro!",
 			"Eu moro ali do lado, passando a porta. Fique a vontade!"]},
 	# Ferreiro (2026-12-21): melhora as ferramentas (servico "smith").
 	{"id": &"bras", "name": "Mestre Bras", "region": &"smithy", "pos": Vector2(206, 82), "range": 46.0,

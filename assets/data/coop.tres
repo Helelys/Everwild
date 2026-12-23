@@ -27,6 +27,7 @@ slots = 6
 notice_one = "Pegou 1 ovo de Haxe."
 notice_many = "Pegou %d ovos de Haxe."
 notice_empty = "Os ninhos estão vazios. Amanhã de manhã tem mais."
+trough_size = 9
 wander_area = Rect2(78, 84, 164, 50)
 beds = PackedVector2Array(100, 114, 198, 128, 126, 126, 224, 134)
 lumon_frames = ExtResource("2_frames")

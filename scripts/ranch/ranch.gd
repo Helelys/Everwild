@@ -2,7 +2,7 @@ class_name Ranch
 extends RefCounted
 ## Regras dos predios de criacao (2026-12-22), sem estado de cena: comprar a
 ## planta com a Dalva, erguer o predio na fazenda (pronto na manha seguinte),
-## comprar os Lumons com o fazendeiro e a producao de cada manha. O estado fica
+## comprar os Lumons com o fazendeiro, a racao e a producao de cada manha. O estado fica
 ## em GameState (vai para o jogo salvo); a fazenda (RanchYard) e a sala
 ## (RanchInterior) so' mostram.
 
@@ -121,7 +121,7 @@ static func lumon_blocker(house: StringName, economy: Economy) -> String:
 	return ""
 
 
-## Compra um Lumon: ele vai direto para o predio e produz na manha seguinte.
+## Compra um Lumon: ele vai direto para o predio e produz de manha se comer.
 static func buy_lumon(house: StringName, economy: Economy) -> Dictionary:
 	var reason := lumon_blocker(house, economy)
 	var data := config(house)
@@ -135,9 +135,43 @@ static func buy_lumon(house: StringName, economy: Economy) -> Dictionary:
 
 # ---------------------------------------------------------------- producao
 
-## Produtos de uma manha, com os moradores de agora.
-static func daily(house: StringName) -> int:
-	return lumons(house) * config(house).products_per_lumon
+## Racoes no cocho.
+static func feed(house: StringName) -> int:
+	return int(GameState.get_ranch(house).get("feed", 0))
+
+
+## Passa a racao da mochila para o cocho, ate' encher. Devolve quantas foram.
+static func fill_trough(house: StringName, inventory: Inventory) -> int:
+	var amount := mini(config(house).trough_size - feed(house), inventory.get_count(ItemData.FEED))
+	if amount <= 0 or not inventory.remove_item(ItemData.FEED, amount):
+		return 0
+	_change(house, "feed", feed(house) + amount)
+	return amount
+
+
+## Compra um pacote de racao do fazendeiro. Devolve {performed, message}.
+static func buy_feed(inventory: Inventory, economy: Economy) -> Dictionary:
+	var reason := feed_blocker(inventory, economy)
+	var pack := FarmingConfig.shared().feed_pack
+	if reason.is_empty() and not economy.remove_coins(feed_pack_price()):
+		reason = "Faltam moedas."
+	if not reason.is_empty():
+		return {"performed": false, "message": reason}
+	inventory.add_item(ItemData.FEED, pack)
+	return {"performed": true, "message": "%d rações na mochila. Ponha no cocho!" % pack}
+
+
+static func feed_pack_price() -> int:
+	return ItemData.buy_price(ItemData.FEED) * FarmingConfig.shared().feed_pack
+
+
+## Motivo para nao comprar racao agora ("" = pode).
+static func feed_blocker(inventory: Inventory, economy: Economy) -> String:
+	if economy == null or economy.get_coins() < feed_pack_price():
+		return "Faltam moedas."
+	if inventory == null or inventory.space_for(ItemData.FEED) < FarmingConfig.shared().feed_pack:
+		return "Mochila cheia!"
+	return ""
 
 
 ## Produtos esperando.
@@ -145,15 +179,23 @@ static func stock(house: StringName) -> int:
 	return int(GameState.get_ranch(house).get("stock", 0))
 
 
-## Uma manha nova: as obras ficam prontas e os moradores produzem, ate' encher.
-static func advance_day() -> void:
+## Uma manha nova: as obras ficam prontas e cada morador que achou racao no cocho
+## come uma e produz, ate' encher. Sem racao ele so' nao produz naquele dia.
+## Devolve quantos ficaram sem comer.
+static func advance_day() -> int:
+	var hungry := 0
 	for house: StringName in HOUSES:
 		match stage(house):
 			Stage.SITE:
 				_change(house, "stage", Stage.BUILT)
 			Stage.BUILT:
+				var fed := mini(lumons(house), feed(house))
+				hungry += lumons(house) - fed
+				_change(house, "feed", feed(house) - fed)
 				var before := stock(house)
-				_change(house, "stock", maxi(before, mini(before + daily(house), config(house).slots)))
+				var made := fed * config(house).products_per_lumon
+				_change(house, "stock", maxi(before, mini(before + made, config(house).slots)))
+	return hungry
 
 
 ## Poe os produtos na mochila; os que nao cabem ficam. Devolve quantos foram.

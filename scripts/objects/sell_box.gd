@@ -4,7 +4,7 @@ extends StaticBody2D
 ## O jogador caminha ate ela e pressiona E (acao "interact") quando estiver
 ## dentro do alcance e olhando na direcao da caixa. A caixa apenas anuncia o
 ## pedido pelo sinal "interaction_requested"; a interface de venda e' quem
-## conversa com o sistema economico (economy.sell). Nao ha regra de venda ou
+## conversa com o sistema economico (economy.ship). Nao ha regra de venda ou
 ## de preco neste script.
 
 ## Emitido quando o jogador pede para abrir a venda (tecla E olhando para ela).

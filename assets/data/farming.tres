@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FarmingConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/farming/farming_config.gd" id="1_cfg"]
+
+[resource]
+script = ExtResource("1_cfg")
+base_chance = Vector2(0.15, 0.05)
+fertilizers = {
+&"fertilizer": Vector2(0.35, 0.15),
+&"fertilizer_rich": Vector2(0.4, 0.4)
+}
+silver_price = 1.25
+gold_price = 1.5
+silver_food = 1.25
+gold_food = 1.5
+feed_pack = 5

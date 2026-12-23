@@ -66,9 +66,8 @@ var _field: Node2D
 var _souls: SoulInventory
 var _soul_id: StringName = &""
 var _seeds: int = 0
-var _harvest: int = 0
-## Item da colheita guardada (so' um tipo por vez).
-var _harvest_item: StringName = &""
+## Colheita guardada: item -> quantidade (uma cultura por vez, todas as qualidades).
+var _harvest: Dictionary = {}
 var _sprite: Sprite2D
 var _gem: ColorRect
 var _prompt: Label
@@ -128,7 +127,7 @@ func setup(field: Node2D, cell: Vector2i, souls: SoulInventory = null) -> void:
 ## Estado do totem para o jogo salvo (a posicao vem de center_cell).
 func save_state() -> Dictionary:
 	return {"x": center_cell.x, "y": center_cell.y, "cultura": String(crop_id), "rubi": String(_soul_id),
-		"sementes": _seeds, "colheita": _harvest, "item_colheita": String(get_harvest_item())}
+		"sementes": _seeds, "colheitas": _harvest.duplicate()}
 
 
 ## Restaura depois de setup(): o rubi volta direto (ja' saiu da lista ao ser posto).
@@ -138,8 +137,13 @@ func load_state(data: Dictionary) -> void:
 	if _soul_id != &"" and MonsterCatalog.get_monster(_soul_id) == null:
 		_soul_id = &""
 	_seeds = int(data.get("sementes", 0))
-	_harvest = int(data.get("colheita", 0))
-	_harvest_item = StringName(str(data.get("item_colheita", String(CropData.harvest_item(crop_id)))))
+	_harvest.clear()
+	var saved: Dictionary = data.get("colheitas", {})
+	if int(data.get("colheita", 0)) > 0:
+		# Jogo salvo antes das qualidades: uma quantidade so'.
+		saved = {data.get("item_colheita", String(crop_id)): data["colheita"]}
+	for id: Variant in saved:
+		_harvest[StringName(str(id))] = int(saved[id])
 	_refresh_gem()
 	changed.emit()
 
@@ -264,27 +268,30 @@ func take_seeds() -> int:
 
 
 func get_harvest_count() -> int:
-	return _harvest
+	var total := 0
+	for id: StringName in _harvest:
+		total += int(_harvest[id])
+	return total
 
 
-## Item guardado como colheita (o da cultura do totem enquanto nada foi colhido).
+## Colheita guardada, sem a qualidade (a da cultura do totem enquanto nada foi colhido).
 func get_harvest_item() -> StringName:
-	return _harvest_item if _harvest > 0 and _harvest_item != &"" else CropData.harvest_item(crop_id)
+	return CropData.harvest_item(crop_id) if _harvest.is_empty() else CropQuality.base_of(_harvest.keys()[0])
 
 
-## Tira a colheita guardada e devolve a quantidade.
-func take_harvest() -> int:
+## Tira a colheita guardada: {item: quantidade}.
+func take_harvest() -> Dictionary:
 	var taken := _harvest
-	_harvest = 0
-	if taken > 0:
+	_harvest = {}
+	if not taken.is_empty():
 		changed.emit()
 	return taken
 
 
 ## Devolve ao totem a colheita que nao coube na mochila.
-func restore_harvest(amount: int) -> void:
+func restore_harvest(item: StringName, amount: int) -> void:
 	if amount > 0:
-		_harvest += amount
+		_harvest[item] = int(_harvest.get(item, 0)) + amount
 		changed.emit()
 
 
@@ -297,7 +304,7 @@ func restore_seeds(amount: int) -> void:
 
 ## Totem vazio (sem rubi, sementes ou colheita) pode ser arrancado.
 func can_pull() -> bool:
-	return not has_soul() and _seeds == 0 and _harvest == 0
+	return not has_soul() and _seeds == 0 and _harvest.is_empty()
 
 
 ## Arranca o totem: os 8 lotes somem (o chao volta ao normal). Quem devolve o
@@ -328,11 +335,11 @@ func work() -> Dictionary:
 			state = int(plot.get("state"))
 		# So' guarda um tipo de colheita por vez: outra cultura madura fica para o jogador.
 		var item: StringName = CropData.harvest_item(StringName(plot.get("crop_id")))
-		if a["harvest"] and state == Plot.State.MATURE and (_harvest == 0 or item == _harvest_item):
+		if a["harvest"] and state == Plot.State.MATURE and (_harvest.is_empty() or item == get_harvest_item()):
 			var result: Dictionary = plot.call("harvest")
 			if result.get("performed", false):
-				_harvest_item = item
-				_harvest += int(result.get("amount", 0))
+				var made: StringName = result["item"]
+				_harvest[made] = int(_harvest.get(made, 0)) + int(result["amount"])
 				done["harvested"] += int(result.get("amount", 0))
 				state = int(plot.get("state"))
 		if state == Plot.State.PREPARED and _seeds > 0 and in_season:

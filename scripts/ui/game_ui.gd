@@ -29,6 +29,7 @@ const RecipePanelScript := preload("res://scripts/ui/recipe_panel.gd")
 const RancherPanelScript := preload("res://scripts/ui/rancher_panel.gd")
 const HousePanelScript := preload("res://scripts/ui/house_upgrade_panel.gd")
 const CookPanelScript := preload("res://scripts/ui/cook_panel.gd")
+const SalesPanelScript := preload("res://scripts/ui/sales_panel.gd")
 const FeedPanelScript := preload("res://scripts/ui/feed_panel.gd")
 const ComputerPanelScript := preload("res://scripts/ui/lumon_computer_panel.gd")
 const AwakenPanelScript := preload("res://scripts/ui/awaken_panel.gd")
@@ -74,6 +75,7 @@ var _awaken_panel: Control
 var _computer_panel: Control
 ## Fogao e "quem come?" (2026-12-23).
 var _cook_panel: Control
+var _sales_panel: Control
 var _feed_panel: Control
 var _elevator_panel: Control
 ## Pergunta de sim ou nao (alerta de missao).
@@ -130,6 +132,9 @@ func _ready() -> void:
 	_cook_panel = CookPanelScript.new()
 	_cook_panel.name = "CookPanel"
 	add_child(_cook_panel)
+	_sales_panel = SalesPanelScript.new()
+	_sales_panel.name = "SalesPanel"
+	add_child(_sales_panel)
 	_feed_panel = FeedPanelScript.new()
 	_feed_panel.name = "FeedPanel"
 	add_child(_feed_panel)
@@ -417,6 +422,16 @@ func get_cook_panel() -> Control:
 	return _cook_panel
 
 
+## Vendas de ontem, de manha (`report` = Economy.settle()).
+func open_sales_panel(report: Dictionary) -> void:
+	close_panels()
+	_sales_panel.open(report)
+
+
+func get_sales_panel() -> Control:
+	return _sales_panel
+
+
 ## "Quem come?": voce ou um Lumon da equipe.
 func open_feed_panel(item_id: StringName) -> void:
 	close_panels()
@@ -532,7 +547,7 @@ func get_monster_selection() -> Control:
 ## True quando algum painel sobreposto (inventario/venda/almas) esta aberto.
 func is_panel_open() -> bool:
 	return is_inventory_open() or is_sell_panel_open() or is_soul_panel_open() or is_chest_panel_open() \
-		or is_totem_panel_open() or is_dialog_open() or is_shop_panel_open() or _smith_panel.is_open() or _house_panel.is_open() or _rancher_panel.is_open() or _recipe_panel.is_open() or _awaken_panel.is_open() or _computer_panel.is_open() or _cook_panel.is_open() or _feed_panel.is_open() or is_achievements_panel_open() or is_lumonario_panel_open() \
+		or is_totem_panel_open() or is_dialog_open() or is_shop_panel_open() or _smith_panel.is_open() or _house_panel.is_open() or _rancher_panel.is_open() or _recipe_panel.is_open() or _awaken_panel.is_open() or _computer_panel.is_open() or _cook_panel.is_open() or _feed_panel.is_open() or _sales_panel.is_open() or is_achievements_panel_open() or is_lumonario_panel_open() \
 		or is_craft_panel_open() or is_system_panel_open() or is_elevator_panel_open() or is_confirm_open()
 
 
@@ -697,6 +712,8 @@ func close_panels() -> void:
 		_computer_panel.close()
 	if _cook_panel != null:
 		_cook_panel.close()
+	if _sales_panel != null:
+		_sales_panel.close()
 	if _feed_panel != null:
 		_feed_panel.close()
 	if _elevator_panel != null:
@@ -795,6 +812,13 @@ func _input(event: InputEvent) -> void:
 	if _house_panel.is_open():
 		if event.is_action_pressed(CANCEL_ACTION) or event.is_action_pressed(INTERACT_ACTION):
 			_house_panel.close()
+			get_viewport().set_input_as_handled()
+		elif event.is_action_pressed(TOGGLE_INVENTORY_ACTION) or event.is_action_pressed(TOGGLE_SOULS_ACTION):
+			get_viewport().set_input_as_handled()
+		return
+	if _sales_panel.is_open():
+		if event.is_action_pressed(CANCEL_ACTION) or event.is_action_pressed(INTERACT_ACTION):
+			_sales_panel.close()
 			get_viewport().set_input_as_handled()
 		elif event.is_action_pressed(TOGGLE_INVENTORY_ACTION) or event.is_action_pressed(TOGGLE_SOULS_ACTION):
 			get_viewport().set_input_as_handled()
