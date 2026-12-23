@@ -1,0 +1,110 @@
+[gd_resource type="Resource" script_class="FishingConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/fishing/fishing_config.gd" id="1_cfg"]
+
+[resource]
+script = ExtResource("1_cfg")
+fish = Array[Dictionary]([{
+"id": &"sardine",
+"name": "Sardinha",
+"place": &"beach",
+"seasons": [],
+"time": &"any",
+"weight": 50,
+"sell": 18
+}, {
+"id": &"flounder",
+"name": "Linguado",
+"place": &"beach",
+"seasons": [&"spring", &"autumn"],
+"time": &"day",
+"weight": 30,
+"sell": 45
+}, {
+"id": &"squid",
+"name": "Lula",
+"place": &"beach",
+"seasons": [],
+"time": &"night",
+"weight": 35,
+"sell": 55
+}, {
+"id": &"swordfish",
+"name": "Peixe-espada",
+"place": &"beach",
+"seasons": [&"summer", &"winter"],
+"time": &"any",
+"weight": 8,
+"sell": 160
+}, {
+"id": &"carp",
+"name": "Carpa",
+"place": &"farm",
+"seasons": [],
+"time": &"any",
+"weight": 50,
+"sell": 20
+}, {
+"id": &"tilapia",
+"name": "Tilápia",
+"place": &"farm",
+"seasons": [&"spring", &"summer"],
+"time": &"day",
+"weight": 35,
+"sell": 38
+}, {
+"id": &"catfish",
+"name": "Bagre",
+"place": &"farm",
+"seasons": [],
+"time": &"night",
+"weight": 35,
+"sell": 50
+}, {
+"id": &"golden_koi",
+"name": "Carpa dourada",
+"place": &"farm",
+"seasons": [],
+"time": &"day",
+"weight": 6,
+"sell": 140
+}, {
+"id": &"trout",
+"name": "Truta",
+"place": &"forest",
+"seasons": [],
+"time": &"any",
+"weight": 50,
+"sell": 25
+}, {
+"id": &"peacock_bass",
+"name": "Tucunaré",
+"place": &"forest",
+"seasons": [&"summer", &"autumn"],
+"time": &"day",
+"weight": 30,
+"sell": 52
+}, {
+"id": &"eel",
+"name": "Enguia",
+"place": &"forest",
+"seasons": [],
+"time": &"night",
+"weight": 35,
+"sell": 58
+}, {
+"id": &"moonfish",
+"name": "Peixe-lua",
+"place": &"forest",
+"seasons": [],
+"time": &"night",
+"weight": 7,
+"sell": 170
+}])
+rod_quality = Array[Vector2]([Vector2(0.2, 0), Vector2(0.5, 0.1), Vector2(0.6, 0.4)])
+energy = 2
+wait_min = 2.0
+wait_max = 6.0
+bite_time = 1.2
+cast_min = 20
+cast_max = 52

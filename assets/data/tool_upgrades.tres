@@ -109,5 +109,26 @@ tools = {
 &"copper_ore": 4,
 &"obsidian_ore": 4
 }
+}],
+&"fishing_rod": [{
+"changes": {
+&"rod_level": 1
+},
+"coins": 200,
+"effect": "Pesca mais prata e já pega ouro",
+"materials": {
+&"copper_ore": 5,
+&"wood": 10
+}
+}, {
+"changes": {
+&"rod_level": 2
+},
+"coins": 600,
+"effect": "Só pesca peixe de prata e ouro",
+"materials": {
+&"emerald_ore": 5,
+&"obsidian_ore": 5
+}
 }]
 }

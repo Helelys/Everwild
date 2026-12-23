@@ -6,7 +6,7 @@ extends SceneTree
 
 const ItemData := preload("res://scripts/inventory/item_data.gd")
 ## Lugar livre na fazenda (base da planta) para cada predio, nos testes.
-const SPOTS := {&"coop": Vector2(616, 480), &"barn": Vector2(504, 400)}
+const SPOTS := {&"coop": Vector2(344, 360), &"barn": Vector2(504, 400)}
 
 var _failures := 0
 var _main: Node

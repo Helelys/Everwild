@@ -51,6 +51,8 @@ const PICKAXE: StringName = &"pickaxe"
 const WATERING_CAN: StringName = &"watering_can"
 const HOE: StringName = &"hoe"
 const SICKLE: StringName = &"sickle"
+## Vara de pesca (2026-12-23): presente do Anselmo; F de frente para a agua.
+const FISHING_ROD: StringName = &"fishing_rod"
 
 const ITEMS := {
 	CARROT: {
@@ -175,6 +177,13 @@ const ITEMS := {
 		"tool": &"sickle",
 		"stack": 1,
 	},
+	FISHING_ROD: {
+		"display_name": "Vara de pesca",
+		"icon": "res://art/fishing/sprites/fishing_rod.png",
+		"sell_price": 0,
+		"tool": &"fishing_rod",
+		"stack": 1,
+	},
 }
 
 ## Pilha maxima padrao (itens sem "stack").
@@ -183,7 +192,7 @@ const DEFAULT_STACK := 99
 
 static func has_item(item_id: StringName) -> bool:
 	return ITEMS.has(item_id) or not CropData.item_entry(item_id).is_empty() or FurnitureCatalog.has_piece(item_id) \
-		or CookingConfig.shared().is_dish(item_id) or PlaceableCatalog.has_placeable(item_id)
+		or not FishingConfig.shared().item_entry(item_id).is_empty() or CookingConfig.shared().is_dish(item_id) or PlaceableCatalog.has_placeable(item_id)
 
 
 ## Ids na ordem de configuracao (usada pela interface).
@@ -194,6 +203,9 @@ static func item_ids() -> Array:
 				CropQuality.item_for(crop, CropQuality.GOLD), CropData.seed_item(crop)]:
 			if not ITEMS.has(id):
 				crops.append(id)
+	for fish in FishingConfig.shared().ids():
+		for quality in CropQuality.ALL:
+			crops.append(CropQuality.item_for(fish, quality))
 	return ITEMS.keys() + crops + CookingConfig.shared().dish_ids() + PlaceableCatalog.ids() + FurnitureCatalog.ids()
 
 
@@ -252,6 +264,9 @@ static func _item(item_id: StringName) -> Dictionary:
 	var crop := CropData.item_entry(item_id)
 	if not crop.is_empty():
 		return crop
+	var fish := FishingConfig.shared().item_entry(item_id)
+	if not fish.is_empty():
+		return fish
 	var dish := CookingConfig.shared().item_entry(item_id)
 	if not dish.is_empty():
 		return dish

@@ -70,6 +70,9 @@ const EMPTY_HOUSE_NOTICE := "Ainda não mora ninguém aqui. O fazendeiro Tião, 
 const FULL_BAG_NOTICE := "Mochila cheia!"
 const NO_COCONUT_NOTICE := "Nenhum coco maduro neste coqueiro hoje."
 const BARE_PALM_NOTICE := "Esse coqueiro não dá coco."
+const NO_WATER_NOTICE := "Fique de frente para a água para pescar."
+const REELED_IN_NOTICE := "Cedo demais: espere o peixe morder."
+const FISH_ESCAPED_NOTICE := "O peixe escapou..."
 const BAG_FULL_NOTICE := "A mochila está cheia."
 const ENERGY_FULL_NOTICE := "Sua energia já está cheia."
 const ATE_NOTICE := "%s: +%d de energia."
@@ -164,6 +167,7 @@ var _talking_npc: Npc
 var _gather_rng := RandomNumberGenerator.new()
 ## F segurado: o golpe se repete sozinho.
 var _tool_held: bool = false
+var _fishing: Fishing
 ## Sorteio do nivel dos Lumons selvagens (LumonProgression.roll_wild_level).
 var _wild_rng := RandomNumberGenerator.new()
 var _fade: ColorRect
@@ -230,6 +234,14 @@ func _ready() -> void:
 		# O irrigador rega assim que e' colocado.
 		if node is Sprinkler:
 			(node as Sprinkler).water())
+	_fishing = Fishing.new()
+	_fishing.name = "Fishing"
+	add_child(_fishing)
+	var bite_mark := _world_label("!", 16)
+	bite_mark.size = Vector2(16, 18)
+	_fishing.bind(FishingConfig.shared(), _can_keep_fishing, bite_mark)
+	_fishing.caught.connect(_on_fish_caught)
+	_fishing.escaped.connect(func() -> void: _ui.show_notice(FISH_ESCAPED_NOTICE))
 	_totem_aim = TotemAim.new()
 	_totem_aim.name = "TotemAim"
 	_totem_aim.blocker = _totem_blocker_here
@@ -473,6 +485,8 @@ func use_tool() -> Dictionary:
 		return {"performed": false, "message": ""}
 	if not player.is_control_enabled() or player.is_swinging() or player.is_sitting():
 		return {"performed": false, "message": ""}
+	if _fishing.is_active():
+		return _pull_line()
 	var target := get_gather_target()
 	var palm := get_palm_in_front()
 	if palm != null:
@@ -485,6 +499,8 @@ func use_tool() -> Dictionary:
 	if _selected_fertilizer() != &"":
 		return _use_fertilizer(player)
 	var tool := get_selected_tool()
+	if tool == ItemData.FISHING_ROD:
+		return _use_rod(player)
 	if tool == ToolSwing.TOOL_WATERING_CAN:
 		return _use_watering_can(player)
 	if tool == &"":
@@ -691,6 +707,68 @@ func _use_fertilizer(player: Player) -> Dictionary:
 	return {"performed": result["performed"], "message": result["message"], "plot": plot}
 
 
+## Vara de pesca (2026-12-23): joga a linha na agua a' frente. Quais peixes
+## mordem depende do lugar, da estacao e da hora (FishingConfig).
+func _use_rod(player: Player) -> Dictionary:
+	_tool_held = false
+	var config := FishingConfig.shared()
+	var facing := Vector2(_player_facing_cell(player))
+	var spot := FishingWater.cast_from(get_tree(), player.global_position, facing, config)
+	if spot.is_empty():
+		return {"performed": false, "message": NO_WATER_NOTICE, "tool": ItemData.FISHING_ROD}
+	if not _energy.spend(config.energy):
+		return {"performed": false, "message": TIRED_NOTICE}
+	_fishing.cast(player, facing, spot["at"], config.available(spot["place"], Season.of_day(_clock.day), _clock.minute),
+		_gathering.rod_level)
+	return {"performed": true, "message": "", "tool": ItemData.FISHING_ROD}
+
+
+## F com a linha na agua: pega o peixe que mordeu, ou recolhe.
+func _pull_line() -> Dictionary:
+	_tool_held = false
+	var item := _fishing.pull()
+	return {"performed": item != &"", "message": REELED_IN_NOTICE if item == &"" else "", "fish": item}
+
+
+## O jogador continua livre, com a vara escolhida na barra.
+func _can_keep_fishing() -> bool:
+	return get_selected_tool() == ItemData.FISHING_ROD and _can_use_furniture()
+
+
+func get_fishing() -> Fishing:
+	return _fishing
+
+
+## O peixe salta da agua ate' o jogador e entra na mochila.
+func _on_fish_caught(item: StringName) -> void:
+	if _inventory.add_item(item, 1) < 1:
+		_ui.show_notice(BAG_FULL_NOTICE)
+		return
+	_ui.show_notice("%s!" % ItemData.display_name(item))
+	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Node2D
+	var icon := Sprite2D.new()
+	icon.texture = ItemData.icon(item)
+	icon.z_index = 5
+	add_child(icon)
+	icon.global_position = _fishing.get_bobber_position()
+	var tween := icon.create_tween()
+	tween.tween_property(icon, "global_position", player.global_position + Vector2(0, -38), 0.35) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_interval(0.6)
+	tween.tween_property(icon, "modulate:a", 0.0, 0.2)
+	tween.tween_callback(icon.queue_free)
+
+
+## Texto dourado solto no mapa (o "!" da pesca).
+func _world_label(text: String, font_size: int) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", Palette.TEXT_GOLD)
+	label.add_theme_color_override("font_outline_color", Palette.TEXT_OUTLINE)
+	label.add_theme_constant_override("outline_size", 3)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	return label
 
 
 ## Poco ou fonte a frente do jogador (ou null).
@@ -1383,6 +1461,8 @@ func _on_npc_talk_requested(npc: Npc) -> void:
 			play_boat_repair()
 			return
 		lines = ThalassorQuest.lines_for(GameState.get_thalassor_stage(), _clock.day, GameState.get_thalassor_day())
+		if not GameState.is_rod_given():
+			lines = lines + PackedStringArray(ThalassorQuest.LINES_ROD)
 	_ui.open_dialog(npc.npc_name, PlayerProfile.fmt_lines(lines))
 
 
@@ -1541,6 +1621,7 @@ func _on_dialog_finished() -> void:
 	var npc := _talking_npc
 	if npc != null and is_instance_valid(npc) and npc.service == Npc.SERVICE_FISHER:
 		_advance_thalassor_quest()
+		_give_rod()
 		_on_service_closed()
 		return
 	if npc != null and is_instance_valid(npc) and npc.service == Npc.SERVICE_RESEARCH:
@@ -1967,6 +2048,17 @@ func _resolve_wild_victory(monster_id: StringName) -> void:
 # (2026-12-22) Pescador Anselmo na praia -> fica forte -> barco -> Gruta das
 # Mares -> pedestal -> chefe Thalassor. Etapas em GameState, textos e regras
 # em ThalassorQuest; aqui so' a ligacao com a HUD, a cutscene e a batalha.
+
+## O Anselmo da' a vara uma vez so' (mochila cheia: fica para a proxima conversa).
+func _give_rod() -> void:
+	if GameState.is_rod_given():
+		return
+	if _inventory.add_item(ItemData.FISHING_ROD, 1) < 1:
+		_ui.show_notice(ThalassorQuest.NOTICE_ROD_FULL, 4.5)
+		return
+	GameState.set_rod_given(true)
+	_ui.show_notice(ThalassorQuest.NOTICE_ROD, 6.0)
+
 
 ## Fim da conversa com o pescador: avanca a etapa e avisa.
 func _advance_thalassor_quest() -> void:

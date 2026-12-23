@@ -546,6 +546,16 @@ func _build_beach() -> void:
 		surf.add_child(wave)
 	var dock := Sprite2D.new()
 	dock.name = "Pier"
+	# Onde da' para pescar: o mar todo, menos o pier (2026-12-23).
+	var fishing := FishingWater.new()
+	fishing.name = "FishingWater"
+	var side := FisherArt.PIER_SIZE.x / 2.0
+	var top := SEA_TOP_Y + 12.0
+	var end := PIER_TOP + FisherArt.PIER_SIZE.y
+	fishing.shore = PackedVector2Array([Vector2(0, top), Vector2(PIER_X - side, top), Vector2(PIER_X - side, end),
+		Vector2(PIER_X + side, end), Vector2(PIER_X + side, top), Vector2(SIZE.x * TILE, top),
+		Vector2(SIZE) * TILE, Vector2(0, SIZE.y * TILE)])
+	root.add_child(fishing)
 	dock.texture = load(PIER_PNG)
 	dock.centered = false
 	dock.position = Vector2(PIER_X - FisherArt.PIER_SIZE.x / 2.0, PIER_TOP)

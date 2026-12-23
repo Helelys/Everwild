@@ -57,6 +57,12 @@ const LINES_LEAVE_ME := [
 const LINES_STILL_ANNOYED := [
 	"Hmpf. Já falei: me deixe em paz.",
 ]
+## Fim da primeira conversa: a vara de pesca (2026-12-23).
+const LINES_ROD := [
+	"...Toma. Uma vara velha minha. Quem pesca fala menos.",
+]
+const NOTICE_ROD := "Você ganhou uma vara de pesca! Com ela na barra, use F de frente para a água."
+const NOTICE_ROD_FULL := "Mochila cheia! Libere um espaço e volte a falar com o Anselmo."
 const LINES_SILENT := ["..."]
 const LINES_BOAT_READY := [
 	"O barco tá pronto, no fim do pier. Vai quando tiver coragem.",

@@ -20,6 +20,7 @@
 [ext_resource type="PackedScene" path="res://scenes/world/props/bush.tscn" id="13_hh0tp"]
 [ext_resource type="Script" path="res://scripts/world/world_rock.gd" id="13_ns54e"]
 [ext_resource type="Script" path="res://scripts/world/grass_encounter.gd" id="14_txbsx"]
+[ext_resource type="PackedScene" path="res://scenes/world/props/pond_forest.tscn" id="15_pond"]
 
 [node name="Forest" type="Node2D" unique_id=1566733983]
 script = ExtResource("1_8dty7")
@@ -43,6 +44,9 @@ tile_set = ExtResource("2_718ol")
 [node name="TallGrass" type="Sprite2D" parent="." unique_id=764595434]
 texture = ExtResource("4_2wjmv")
 centered = false
+
+[node name="Pond" parent="." instance=ExtResource("15_pond")]
+position = Vector2(536, 608)
 
 [node name="Shadows" type="Node2D" parent="." unique_id=645502881]
 

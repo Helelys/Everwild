@@ -43,6 +43,7 @@
 [ext_resource type="PackedScene" path="res://scenes/world/region_exit.tscn" id="41_ruqow"]
 [ext_resource type="Script" path="res://scripts/world/region_exit.gd" id="42_t5th1"]
 [ext_resource type="Script" path="res://scripts/world/grass_encounter.gd" id="43_ndwg2"]
+[ext_resource type="Script" path="res://scripts/fishing/fishing_water.gd" id="44_water"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_oyyqb"]
 animations = [{
@@ -355,6 +356,10 @@ position = Vector2(930, 630)
 sprite_frames = SubResource("SpriteFrames_3ge4n")
 autoplay = "default"
 frame = 4
+
+[node name="FishingWater" type="Node2D" parent="."]
+script = ExtResource("44_water")
+shore = PackedVector2Array(0, 556, 154, 556, 154, 640, 182, 640, 182, 556, 1120, 556, 1120, 704, 0, 704)
 
 [node name="Pier" type="Sprite2D" parent="." unique_id=1124979037]
 position = Vector2(154, 520)

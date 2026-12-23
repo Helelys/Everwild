@@ -66,7 +66,7 @@ func _check_data() -> void:
 		if mixes.has(str(mix)):
 			bad.append("%s repete a mistura" % id)
 		mixes[str(mix)] = true
-	_check(bad.is_empty() and _config.recipe_ids().size() == 16,
+	_check(bad.is_empty() and _config.recipe_ids().size() == 20,
 		"16 receitas diferentes, com ícone, e cada prato vale mais que os ingredientes %s" % [bad])
 	_check(STATS.all(func(stat: StringName) -> bool: return _config.recipe_ids().any(
 		func(id: StringName) -> bool: return _config.stat_of(id) == stat)), "há um prato para cada um dos 6 atributos")
@@ -174,7 +174,7 @@ func _check_stoves() -> void:
 	var storage := (cabin.get_node("Entities/Chest") as Chest).storage
 	var stock := int(_main.get("test_chest_food"))
 	var foods := ItemData.item_ids().filter(func(id: StringName) -> bool: return _config.is_ingredient(id))
-	_check(stock == 0 or (foods.size() == 15 and foods.all(func(id: StringName) -> bool: return storage.get_count(id) == stock)
+	_check(stock == 0 or (foods.size() == 19 and foods.all(func(id: StringName) -> bool: return storage.get_count(id) == stock)
 		and storage.get_count(ItemData.AXE) == 1), "teste: o baú da casa traz %d de cada um dos %d ingredientes, e as ferramentas" % [stock, foods.size()])
 	await _stand(cabin.get_node("Entities/Stove") as Node2D)
 	await _press(&"interact")

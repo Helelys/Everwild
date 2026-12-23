@@ -18,7 +18,19 @@ raw = {
 &"kale": Vector2i(14, 7),
 &"red_cabbage": Vector2i(22, 11),
 &"coconut": Vector2i(25, 8),
-&"terrabell_milk": Vector2i(18, 9)
+&"terrabell_milk": Vector2i(18, 9),
+&"sardine": Vector2i(8, 6),
+&"flounder": Vector2i(12, 9),
+&"squid": Vector2i(12, 9),
+&"swordfish": Vector2i(25, 18),
+&"carp": Vector2i(8, 6),
+&"tilapia": Vector2i(12, 8),
+&"catfish": Vector2i(12, 9),
+&"golden_koi": Vector2i(25, 18),
+&"trout": Vector2i(10, 7),
+&"peacock_bass": Vector2i(14, 9),
+&"eel": Vector2i(14, 10),
+&"moonfish": Vector2i(25, 18)
 }
 dishes = Array[Dictionary]([{
 "id": &"baked_potato",
@@ -180,6 +192,46 @@ dishes = Array[Dictionary]([{
 "xp": 0,
 "stat": &"speed",
 "sell": 215
+}, {
+"id": &"grilled_sardine",
+"name": "Sardinha na brasa",
+"mix": [&"sardine", &"sardine"],
+"kitchen": false,
+"energy": 35,
+"heal": 30,
+"xp": 0,
+"stat": &"",
+"sell": 70
+}, {
+"id": &"trout_potatoes",
+"name": "Truta com batatas",
+"mix": [&"trout", &"potato", &"potato"],
+"kitchen": false,
+"energy": 50,
+"heal": 45,
+"xp": 0,
+"stat": &"",
+"sell": 135
+}, {
+"id": &"catfish_broth",
+"name": "Caldo de bagre",
+"mix": [&"catfish", &"corn", &"carrot"],
+"kitchen": true,
+"energy": 60,
+"heal": 40,
+"xp": 0,
+"stat": &"attack",
+"sell": 190
+}, {
+"id": &"fish_stew",
+"name": "Moqueca",
+"mix": [&"flounder", &"tomato", &"coconut"],
+"kitchen": true,
+"energy": 60,
+"heal": 40,
+"xp": 0,
+"stat": &"speed",
+"sell": 150
 }, {
 "id": &"mush",
 "name": "Gororoba",

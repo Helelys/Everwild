@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/fishing/fishing_water.gd" id="1_ii7ld"]
+[ext_resource type="Texture2D" path="res://art/fishing/ponds/farm_0.png" id="2_uk602"]
+[ext_resource type="Texture2D" path="res://art/fishing/ponds/farm_1.png" id="3_27sbb"]
+[ext_resource type="Texture2D" path="res://art/fishing/ponds/farm_2.png" id="4_yvjk5"]
+[ext_resource type="Texture2D" path="res://art/fishing/ponds/farm_3.png" id="5_xg0m4"]
+[ext_resource type="Texture2D" path="res://art/fishing/ponds/farm_4.png" id="6_47esb"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_4srdr"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_uk602")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_27sbb")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_yvjk5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_xg0m4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_47esb")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 3.0
+}]
+
+[node name="Pond" type="Node2D" unique_id=1096028471]
+script = ExtResource("1_ii7ld")
+place = &"farm"
+shore = PackedVector2Array(40.5, 0, 41.3, 3.9, 39.4, 7.6, 35.100002, 10.7, 29.7, 12.8, 24.300001, 14.5, 19.7, 16.1, 15.5, 18.1, 11.1, 20.2, 5.9, 22, 0, 22.9, -6, 22.6, -11.7, 21.5, -17.1, 19.9, -22.300001, 18.300001, -27.5, 16.4, -32.2, 13.900001, -35.5, 10.8, -36.8, 7.1, -36, 3.4, -34.2, 0, -32.5, -3.1000001, -31.7, -6.1, -31.5, -9.5, -30.800001, -13.3, -28.5, -17, -24.300001, -19.9, -18.4, -21.5, -12.1, -22.1, -5.8, -21.9, 0, -21.6, 5.7000003, -21.4, 11.400001, -20.9, 16.9, -19.7, 21.6, -17.7, 25.4, -15.1, 28.300001, -12.2, 31.1, -9.400001, 34.3, -6.6, 37.8, -3.6000001)
+
+[node name="Water" type="AnimatedSprite2D" parent="." unique_id=723620827]
+sprite_frames = SubResource("SpriteFrames_4srdr")
+autoplay = "default"
+
+[node name="Body" type="StaticBody2D" parent="." unique_id=1679195102]
+collision_mask = 0
+
+[node name="Shape" type="CollisionPolygon2D" parent="Body" unique_id=1650986364]
+polygon = PackedVector2Array(43.4, 0, 44.3, 4.4, 42.2, 8.5, 37.7, 11.900001, 31.800001, 14.400001, 26.1, 16.2, 21.1, 18.1, 16.6, 20.300001, 11.8, 22.7, 6.3, 24.7, 0, 25.6, -6.4, 25.300001, -12.6, 24, -18.300001, 22.300001, -23.9, 20.5, -29.5, 18.300001, -34.5, 15.6, -38.100002, 12.1, -39.4, 8, -38.600002, 3.8, -36.7, 0, -34.8, -3.4, -34, -6.9, -33.7, -10.7, -33, -14.900001, -30.6, -19, -26, -22.300001, -19.800001, -24.1, -12.900001, -24.7, -6.3, -24.6, 0, -24.2, 6.1, -23.9, 12.2, -23.4, 18.1, -22.1, 23.2, -19.800001, 27.2, -16.9, 30.300001, -13.7, 33.3, -10.6, 36.8, -7.4, 40.5, -4)

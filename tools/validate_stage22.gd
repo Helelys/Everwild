@@ -55,8 +55,8 @@ func _check_rules() -> void:
 		_check(ItemData.has_item(id) and ItemData.icon(id) != null, "minério %s é um item, com ícone" % id)
 	var upgrades := ToolUpgrades.new(UPGRADES)
 	_check(upgrades.tools() == ([ItemData.AXE, ItemData.PICKAXE, ItemData.WATERING_CAN, ItemData.HOE,
-		ItemData.SICKLE] as Array[StringName]),
-		"as cinco ferramentas podem ser melhorados")
+		ItemData.SICKLE, ItemData.FISHING_ROD] as Array[StringName]),
+		"as cinco ferramentas e a vara podem ser melhoradas")
 	var valid := true
 	var ores_needed := true
 	for tool_id in upgrades.tools():
@@ -101,6 +101,7 @@ func _check_rules() -> void:
 	inventory.add_item(ItemData.WATERING_CAN)
 	inventory.add_item(ItemData.HOE)
 	inventory.add_item(ItemData.SICKLE)
+	inventory.add_item(ItemData.FISHING_ROD)
 	economy.add_coins(5000)
 	for tool_id in upgrades.tools():
 		while not upgrades.is_maxed(tool_id):
@@ -254,10 +255,10 @@ func _check_smith(main: Node, regions: RegionManager) -> void:
 	_check(button.disabled, "sem minério o botão fica apagado")
 	var frame := panel.get_node("Frame") as Control
 	_check(frame.get_global_rect().encloses(button.get_global_rect()), "os botões cabem na moldura do painel")
-	var last := (panel.find_child("Row_sickle", true, false).get_node("UpgradeButton") as Button).get_global_rect()
+	var last := (panel.find_child("Row_fishing_rod", true, false).get_node("UpgradeButton") as Button).get_global_rect()
 	var hotbar := main.call("get_hotbar") as Control
 	_check(frame.get_global_rect().encloses(last) and not frame.get_global_rect().intersects(hotbar.get_global_rect()),
-		"as cinco linhas cabem no painel, sem cobrir a barra")
+		"as seis linhas cabem no painel, sem cobrir a barra")
 	inventory.add_item(ItemData.WATERING_CAN)
 	inventory.add_item(ItemData.COPPER_ORE, 4)
 	economy.add_coins(500)

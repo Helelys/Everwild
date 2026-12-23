@@ -49,6 +49,8 @@ static var _recipes: Dictionary = {}
 static var _favorites: Dictionary = {}
 ## Semente do cardapio da taverna nesta partida (0 = ainda nao sorteada).
 static var _tavern_seed: int = 0
+## O Anselmo ja' deu a vara de pesca (2026-12-23).
+static var _rod_given: bool = false
 ## Etapa da missao do pescador (ThalassorQuest.Stage), 2026-12-22.
 static var _thalassor_stage: int = 0
 ## Dia guardado pela missao do Thalassor (o dia do 'me deixa em paz' e, depois,
@@ -152,6 +154,7 @@ static func reset_progress() -> void:
 	_recipes.clear()
 	_favorites.clear()
 	_tavern_seed = 0
+	_rod_given = false
 	_thalassor_stage = 0
 	_thalassor_day = 0
 
@@ -182,6 +185,15 @@ static func knows_recipe(id: StringName) -> bool:
 
 static func recipe_count() -> int:
 	return _recipes.size()
+
+
+## True se o Anselmo ja' deu a vara de pesca.
+static func is_rod_given() -> bool:
+	return _rod_given
+
+
+static func set_rod_given(value: bool) -> void:
+	_rod_given = value
 
 
 ## Semente que decide a ordem das receitas da taverna (sorteada no 1o uso).
@@ -572,6 +584,7 @@ static func to_save() -> Dictionary:
 		"receitas": _recipes.keys().map(func(id: StringName) -> String: return String(id)),
 		"favoritos": _favorites.keys().map(func(id: StringName) -> String: return String(id)),
 		"taverna": get_tavern_seed(),
+		"vara": _rod_given,
 		"thalassor_etapa": _thalassor_stage, "thalassor_dia": _thalassor_day,
 	}
 
@@ -624,6 +637,7 @@ static func load_save(data: Dictionary) -> void:
 	_volcano_visited = bool(data.get("vulcao", false))
 	_house_level = int(data.get("casa", 0))
 	set_tavern_seed(int(data.get("taverna", 0)))
+	_rod_given = bool(data.get("vara", false))
 	for id: Variant in data.get("receitas", []):
 		if CookingConfig.shared().is_dish(StringName(str(id))):
 			learn_recipe(StringName(str(id)))

@@ -13,8 +13,8 @@ const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const BackpackUi := preload("res://scripts/ui/backpack_ui.gd")
 
 const FRAME_WIDTH := 330.0
-## As cinco ferramentas cabem entre a HUD de cima e a barra de equipamentos.
-const ROW_HEIGHT := 44.0
+## As cinco ferramentas e a vara cabem entre a HUD de cima e a barra de equipamentos.
+const ROW_HEIGHT := 39.0
 const TOP := 28.0
 const ICON_SIZE := Vector2(16, 16)
 const COST_WIDTH := 50.0

@@ -63,3 +63,5 @@ extends Resource
 ## fileiras para a frente que a foice alcanca.
 @export var hoe_length: int = 1
 @export var sickle_rows: int = 1
+## Vara de pesca (2026-12-23): nivel dela em FishingConfig.rod_quality.
+@export var rod_level: int = 0

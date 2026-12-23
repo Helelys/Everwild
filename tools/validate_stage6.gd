@@ -702,7 +702,9 @@ func _check_battle_scene_ui() -> void:
 	GameState.confirm_monster_selection(MonsterCatalog.SYLVARN_ID)
 	var slow_battle = packed.instantiate()
 	slow_battle.set("opponent_id", MonsterCatalog.NERITH_ID)
-	slow_battle.set_action_delay(0.05)
+	# Folga para a maquina ocupada: com 0.05 s o adversario ja' tinha agido antes
+	# das verificacoes quando a suite roda em paralelo.
+	slow_battle.set_action_delay(0.5)
 	root.add_child(slow_battle)
 	await _wait_frames(2)
 	var slow_manager: BattleManager = slow_battle.get_manager()
