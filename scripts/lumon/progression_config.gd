@@ -5,7 +5,7 @@ extends Resource
 ## Formulas em LumonProgression (scripts/lumon/lumon_progression.gd).
 
 ## Nivel maximo de um Lumon.
-@export_range(1, 99) var max_level: int = 20
+@export_range(1, 99) var max_level: int = 50
 ## XP para sair do nivel N: xp_base + xp_per_level * N (nivel 1 -> 2: 20).
 @export var xp_base: int = 10
 @export var xp_per_level: int = 10
@@ -20,8 +20,11 @@ extends Resource
 @export var not_effective: float = 0.5
 ## TEMPORARIO (2026-12-21, para testar as batalhas): o Lumon inicial ja'
 ## comeca no nivel maximo, com todos os ataques aprendidos. Desligue
-## (false) para o jogo normal, em que ele comeca no nivel 1.
-@export var starter_max_level: bool = true
+## (false) para o jogo normal, em que ele comeca em `starter_level`.
+@export var starter_max_level: bool = false
+## Nivel do Lumon inicial (2026-12-24). Jogos salvos com Lumons abaixo dele, de
+## quando se comecava no 1, sobem ate' aqui ao carregar.
+@export_range(1, 50) var starter_level: int = 5
 ## Ataques que um Lumon carrega na batalha.
 @export_range(1, 8) var max_moves: int = 4
 ## Fracao da vida maxima curada por um ataque de cura.
@@ -36,6 +39,9 @@ extends Resource
 @export_range(0.0, 1.0) var flee_min_chance: float = 0.25
 ## Multiplicador de ataque/defesa por estagio (-2..+2) dos ataques de status.
 @export var stage_multipliers: PackedFloat32Array = PackedFloat32Array([0.5, 0.75, 1.0, 1.5, 2.0])
-## Nivel dos Lumons selvagens: de dia e de noite (minimo, maximo).
-@export var wild_day_levels: Vector2i = Vector2i(1, 6)
-@export var wild_night_levels: Vector2i = Vector2i(3, 8)
+## Nivel dos Lumons selvagens da floresta: de dia e de noite (minimo, maximo).
+@export var wild_day_levels: Vector2i = Vector2i(2, 4)
+@export var wild_night_levels: Vector2i = Vector2i(4, 6)
+## Regioes com faixa propria, dia e noite (2026-12-24): floresta ate' 6, praia
+## 6-10, caverna 11-20 (CaveConfig) e vulcao 20-30.
+@export var region_levels: Dictionary[StringName, Vector2i] = {&"beach": Vector2i(6, 10), &"volcano": Vector2i(20, 30)}

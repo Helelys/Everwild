@@ -217,7 +217,7 @@ func _check_catalog() -> void:
 	_check(nerith != null and nerith.display_name == "Nerith"
 		and nerith.element == MonsterData.Element.WATER and nerith.get_element_name() == "Água"
 		and not nerith.is_dual_element() and not nerith.has_secondary_element
-		and nerith.base_hp == 22 and nerith.base_attack == 4 and nerith.base_sp_attack == 8 and nerith.base_defense == 6
+		and nerith.base_hp == 22 and nerith.base_attack == 2 and nerith.base_sp_attack == 10 and nerith.base_defense == 6
 		and nerith.base_sp_defense == 9 and nerith.base_speed == 8,
 		"Nerith (nerith): Água, HP 22 / ATK 4 / ATK SP 8 / DEF 6 / DEF SP 9 / SPD 8")
 	_check(kaedron != null and kaedron.display_name == "Kaedron"

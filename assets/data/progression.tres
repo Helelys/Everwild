@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_cfg")
-max_level = 20
+max_level = 50
 xp_base = 10
 xp_per_level = 10
 reward_base = 8
@@ -13,11 +13,16 @@ stat_growth = 0.1
 super_effective = 2.0
 not_effective = 0.5
 max_moves = 4
-starter_max_level = true
+starter_max_level = false
+starter_level = 5
 heal_ratio = 0.3
 fortify_multiplier = 1.5
 fortify_turns = 5
 flee_min_chance = 0.25
 stage_multipliers = PackedFloat32Array(0.5, 0.75, 1, 1.5, 2)
-wild_day_levels = Vector2i(1, 6)
-wild_night_levels = Vector2i(3, 8)
+wild_day_levels = Vector2i(2, 4)
+wild_night_levels = Vector2i(4, 6)
+region_levels = Dictionary[StringName, Vector2i]({
+&"beach": Vector2i(6, 10),
+&"volcano": Vector2i(20, 30)
+})

@@ -183,7 +183,12 @@ static func learn(moves: Array[StringName], move_id: StringName) -> StringName:
 
 # ---------------------------------------------------------------- selvagens
 
-## Nivel de um Lumon selvagem (faixa de dia ou de noite).
-static func roll_wild_level(rng: RandomNumberGenerator, night: bool) -> int:
-	var span: Vector2i = config().wild_night_levels if night else config().wild_day_levels
+## Faixa de nivel dos selvagens: a da regiao ou, sem uma, a da floresta.
+static func wild_levels(region: StringName, night: bool) -> Vector2i:
+	return config().region_levels.get(region, config().wild_night_levels if night else config().wild_day_levels)
+
+
+## Nivel de um Lumon selvagem da regiao, de dia ou de noite.
+static func roll_wild_level(rng: RandomNumberGenerator, night: bool, region: StringName = &"") -> int:
+	var span := wild_levels(region, night)
 	return clamp_level(rng.randi_range(mini(span.x, span.y), maxi(span.x, span.y)))

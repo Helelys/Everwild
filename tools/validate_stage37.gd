@@ -1,7 +1,7 @@
 extends SceneTree
 ## Validacao da fase 1 do roteiro (2026-12-22): equipe de ate' 6 Lumons,
 ## reserva, despertar de rubis com a Iara, troca na batalha (gasta o turno;
-## depois de um desmaio, escolha gratis), XP dividida por quem lutou,
+## depois de um desmaio, escolha gratis), XP cheia para a equipe toda,
 ## salvamento da equipe e o Lumonario (silhueta / visto / despertado).
 ## Uso: godot --headless --path . --script res://tools/validate_stage37.gd
 
@@ -17,6 +17,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	LumonProgression.config().starter_max_level = false
+	LumonProgression.config().starter_level = 1
 	_check_team_rules()
 	_check_awaken_rules()
 	_check_save()

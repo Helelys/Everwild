@@ -22,6 +22,9 @@ static func apply() -> void:
 	# O jogo antigo comeca com o parceiro no nivel 1 (a opcao temporaria de
 	# comecar no maximo, de 2026-12-21, fica desligada aqui).
 	LumonProgression.config().starter_max_level = false
+	LumonProgression.config().starter_level = 1
+	LumonProgression.config().wild_day_levels = Vector2i(1, 6)
+	LumonProgression.config().wild_night_levels = Vector2i(3, 8)
 	for id: StringName in LEGACY_STATS:
 		var monster: MonsterData = MonsterCatalog.get_monster(id)
 		if monster == null:

@@ -110,6 +110,10 @@ const BED_TITLE := "Cama"
 const BED_TEXT := "Ainda são %s. Dormir até amanhã ou só descansar até a noite?"
 const BED_SLEEP := "Até amanhã"
 const BED_REST := "Até a noite"
+## Onde acorda no hospital depois de perder uma batalha (2026-12-23).
+const FAINT_SPAWN: StringName = &"from_faint"
+const FAINT_NOTICE := "Você desmaiou e acordou no hospital. Seus Lumons foram curados."
+const FAINT_FALL := 0.45
 const BED_RESTED := "Você descansou até a noite (%s)."
 ## Regioes cobertas (luz de dentro de casa, sem o escuro da noite).
 const INDOOR_REGIONS: Array[StringName] = [&"cabin", &"shop", &"smithy", &"hospital", &"furniture_shop", &"house_a", &"house_b", &"house_c", &"carpentry", &"tavern", &"coop", &"barn"]
@@ -1147,6 +1151,7 @@ func _end_day(passed_out: bool) -> void:
 		(sapling as Sapling).advance_day()
 	var hungry := Ranch.advance_day()
 	GameState.clear_meals()
+	GameState.heal_monster_full()
 	if passed_out:
 		_energy.restore_after_pass_out()
 	else:
@@ -1179,6 +1184,34 @@ func _end_day(passed_out: bool) -> void:
 	if save_game() == OK:
 		notice += " - Jogo salvo"
 	_ui.show_notice(notice)
+
+
+## Derrota com a equipe toda sem forcas: o jogador cai, a tela escurece e ele
+## acorda no hospital com todos os Lumons curados. Nao passa o tempo nem custa
+## moedas.
+func faint_to_hospital(extra_notice: String = "") -> void:
+	if _sleeping:
+		return
+	_sleeping = true
+	_leave_seat()
+	_set_player_control(false)
+	_ui.close_panels()
+	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Player
+	var body: Node2D = player.get_animator() if player != null else null
+	SfxPlayer.play(&"faint")
+	if body != null:
+		var fall := create_tween()
+		fall.tween_property(body, "rotation", PI / 2.0, FAINT_FALL).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		await fall.finished
+	await _fade_to(1.0)
+	if body != null:
+		body.rotation = 0.0
+	GameState.heal_monster_full()
+	_regions.change_region(RegionCatalog.HOSPITAL_ID, FAINT_SPAWN)
+	await _fade_to(0.0)
+	_sleeping = false
+	_set_player_control(true)
+	_ui.show_notice(FAINT_NOTICE + extra_notice, 5.0)
 
 
 ## Acorda ao lado da cama, mesmo que ela tenha mudado de lugar.
@@ -1979,11 +2012,8 @@ func _on_wild_encounter_requested(monster_id: StringName, level: int = 0) -> voi
 	_battle = battle
 	battle.name = WILD_BATTLE_NODE_NAME
 	battle.set("opponent_id", monster_id)
-	if level <= 0 and _regions.get_current_region_id() == RegionCatalog.VOLCANO_ID:
-		# Vulcao: Lumons mais fortes (depois do ultimo andar da caverna).
-		level = _wild_rng.randi_range(RegionCatalog.VOLCANO_LEVELS.x, RegionCatalog.VOLCANO_LEVELS.y)
 	battle.set("opponent_level", LumonProgression.clamp_level(level) if level > 0
-		else LumonProgression.roll_wild_level(_wild_rng, _clock.is_night()))
+		else LumonProgression.roll_wild_level(_wild_rng, _clock.is_night(), _regions.get_current_region_id()))
 	battle.set("action_delay", BATTLE_ACTION_DELAY)
 	var region_id := _regions.get_current_region_id()
 	if region_id in [CAVE_REGION, RegionCatalog.TIDAL_GROTTO_ID, RegionCatalog.VOLCANO_ID]:
@@ -2023,9 +2053,9 @@ func _notify_fainted() -> void:
 		return
 	_last_fainted_notice = now
 	if GameState.get_team_size() > 1:
-		_ui.show_notice("Sua equipe está sem forças! Cure-a no hospital da cidade.")
+		_ui.show_notice("Sua equipe está sem forças! Durma ou cure-a no hospital da cidade.")
 	else:
-		_ui.show_notice("%s está sem forças! Cure-o no hospital da cidade." % GameState.get_selected_monster().display_name)
+		_ui.show_notice("%s está sem forças! Durma ou cure-o no hospital da cidade." % GameState.get_selected_monster().display_name)
 
 
 ## Aviso (com o mesmo intervalo do de "sem forcas") de que, sem Lumon, o
@@ -2052,6 +2082,7 @@ func _on_wild_battle_return_requested(outcome: int) -> void:
 	var monster_id := _active_opponent_id
 	_active_opponent_id = &""
 	var was_boss := not _active_boss.is_empty()
+	var retry: String = _active_boss.get("retry", ThalassorQuest.BOSS_RETRY)
 	_active_boss = {}
 	var battle := _battle
 	_battle = null
@@ -2075,14 +2106,11 @@ func _on_wild_battle_return_requested(outcome: int) -> void:
 			_resolve_wild_victory(monster_id)
 	elif outcome == BattleManager.Outcome.FLED:
 		Achievements.unlock(&"first_flee")
-	elif outcome == BattleManager.Outcome.PLAYER_DEFEAT and GameState.get_selected_monster() != null:
-		_last_fainted_notice = Time.get_ticks_msec() / 1000.0
-		var lost := "Sua equipe desmaiou! Leve-a ao hospital da cidade." if GameState.get_team_size() > 1 \
-			else "%s desmaiou! Leve-o ao hospital da cidade." % GameState.get_selected_monster().display_name
-		_ui.show_notice(lost + (" " + ThalassorQuest.BOSS_RETRY if was_boss else ""), 5.0 if was_boss else 3.5)
 	var node := _current_encounter_node()
 	if node != null and node.has_method("notify_battle_finished"):
 		node.call("notify_battle_finished")
+	if outcome == BattleManager.Outcome.PLAYER_DEFEAT and GameState.is_team_fainted():
+		faint_to_hospital(" " + retry if was_boss else "")
 
 
 ## Vitoria: XP entra em GameState (aumenta a chance de alma do proximo

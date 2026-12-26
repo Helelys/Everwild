@@ -15,6 +15,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	LumonProgression.config().starter_max_level = false
+	LumonProgression.config().starter_level = 1
 	_check_haxe()
 	await _check_computer()
 	LumonProgression.config().starter_max_level = true

@@ -451,7 +451,7 @@ static func heal_monster(amount: int) -> int:
 	return lead.heal(amount) if lead != null else 0
 
 
-## Cura completa (hospital): a equipe toda e a reserva. Devolve quanto curou.
+## Cura completa (hospital e dormir): a equipe toda e a reserva. Devolve quanto curou.
 static func heal_monster_full() -> int:
 	var healed := 0
 	for member in _team + _reserve:
@@ -461,7 +461,7 @@ static func heal_monster_full() -> int:
 
 # ------------------------------------------------------------ nivel do parceiro
 
-## Parceiro novo: nivel 1 (ou o maximo, com ProgressionConfig.starter_max_level
+## Parceiro novo: ProgressionConfig.starter_level (ou o maximo, com ProgressionConfig.starter_max_level
 ## ligado) e os ataques desse nivel.
 static func _reset_partner() -> void:
 	_team.clear()
@@ -470,11 +470,12 @@ static func _reset_partner() -> void:
 	_awakened.clear()
 	if not _selection_confirmed or not MonsterCatalog.has_monster(_selected_monster_id):
 		return
-	var level := LumonProgression.max_level() if LumonProgression.config().starter_max_level else 1
+	var level := LumonProgression.max_level() if LumonProgression.config().starter_max_level \
+		else LumonProgression.config().starter_level
 	add_lumon(LumonInstance.create(_selected_monster_id, level))
 
 
-## Nivel do parceiro (1..20).
+## Nivel do parceiro (1 ate' LumonProgression.max_level()).
 static func get_monster_level() -> int:
 	var lead := get_lead()
 	return lead.level if lead != null else 1
@@ -632,6 +633,9 @@ static func load_save(data: Dictionary) -> void:
 		mark_awakened(StringName(str(id)))
 	for member in _team + _reserve:
 		mark_awakened(member.species_id)
+		# Jogo salvo de quando se comecava no nivel 1.
+		if member.level < LumonProgression.config().starter_level:
+			member.set_level(LumonProgression.config().starter_level)
 	_cave_floor = int(data.get("caverna_andar", 1))
 	_cave_best_floor = int(data.get("caverna_recorde", 0))
 	_volcano_visited = bool(data.get("vulcao", false))

@@ -3,7 +3,7 @@
 | Decision | Choice | Why | Revisit when |
 |---|---|---|---|
 | "Habilidades" | Sao os proprios ataques | Resposta do usuario | surgir um sistema de passivas |
-| Ataques por Lumon | 8 (niveis 1, 1, 3, 5, 8, 10, 15, 20), 4 na batalha | Recomendado e aceito | balanceamento |
+| Ataques por Lumon | 8 (niveis 1, 1, 3, 5, 8, 10, 15, 20; trocados em 2026-12-23, ver nivel-50-e-desmaio), 4 na batalha | Recomendado e aceito | balanceamento |
 | Escolha dos 4 | Ordem da ficha: os 4 de cima vao para a batalha | Pedido do usuario (mudar a ordem) | — |
 | Inicial no maximo | Temporario, opcao `starter_max_level` em assets/data/progression.tres | Recomendado e aceito | desligar para o jogo normal |
 | Grafico | Hexagono (radar) dos 6 atributos | Recomendado e aceito | — |

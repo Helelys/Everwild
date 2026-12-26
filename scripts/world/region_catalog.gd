@@ -243,8 +243,6 @@ static func _beach_encounters() -> EncounterConfig:
 ## Elemento da grama cinzenta do vulcao (2026-12-22): os Lumons de Fogo (o
 ## Draeven, de Fogo + Normal, tambem: tem Fogo).
 const VOLCANO_ELEMENT: int = MonsterData.Element.FIRE
-## Nivel dos Lumons do vulcao (fica depois do andar 50 da caverna).
-const VOLCANO_LEVELS := Vector2i(14, 20)
 
 
 ## Encontros do vulcao: Lumons de Fogo, de dia e de noite (pesos somam 100).

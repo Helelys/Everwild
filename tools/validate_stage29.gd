@@ -34,8 +34,8 @@ func _run() -> void:
 		and bool(panel.call("is_partner_selected")), "clicar no parceiro seleciona ele")
 	var element := panel.find_child("ElementLabel", true, false) as Label
 	var sheet_button := panel.find_child("SheetButton", true, false) as Button
-	_check(String(panel.call("get_selected_name")) == "Varkhan" and element.text.contains("Nv. 20")
-		and sheet_button.visible, "ficha curta: nome, nível 20 e o botão Ficha técnica")
+	_check(String(panel.call("get_selected_name")) == "Varkhan" and element.text.contains("Nv. 50")
+		and sheet_button.visible, "ficha curta: nome, nível 50 e o botão Ficha técnica")
 
 	sheet_button.pressed.emit()
 	await process_frame
@@ -48,7 +48,7 @@ func _run() -> void:
 		in_range = in_range and v > 0.0 and v <= 1.0
 	_check(in_range, "hexágono com os 6 atributos (0 a 1)")
 	var texts: Array = sheet.call("get_stat_texts")
-	var hp := LumonProgression.max_hp_at(GameState.get_selected_monster(), 20)
+	var hp := LumonProgression.max_hp_at(GameState.get_selected_monster(), 50)
 	_check(texts.size() == 6 and String(texts[0]) == "HP %d" % hp, "atributos do nível ao redor do hexágono (HP %d)" % hp)
 	var names: Array = sheet.call("get_move_names")
 	_check(names.size() == 8 and int(sheet.call("get_battle_slots")) == 4, "8 ataques na ficha, 4 vão para a batalha")

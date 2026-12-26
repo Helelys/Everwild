@@ -33,6 +33,9 @@ extends Resource
 ## Celulas livres em volta da chegada e da saida.
 @export var clear_radius: int = 3
 
+## Nivel dos Lumons da caverna (2026-12-24): nenhum fica fora desta faixa.
+@export var wild_levels: Vector2i = Vector2i(11, 20)
+
 ## Rokthar disfarcado de pedra (2026-12-21): do andar 1 ate' este, cada andar
 ## tem de rokthar_min a rokthar_max pedras comuns que sao um Rokthar dormindo.
 @export var rokthar_until: int = 20
@@ -40,8 +43,8 @@ extends Resource
 @export var rokthar_max: int = 2
 ## Nivel do Rokthar no andar 1 e no andar rokthar_until (entre eles, em linha
 ## reta), com rokthar_level_spread para mais ou para menos.
-@export var rokthar_level_bottom: int = 2
-@export var rokthar_level_top: int = 12
+@export var rokthar_level_bottom: int = 11
+@export var rokthar_level_top: int = 15
 @export var rokthar_level_spread: int = 1
 ## Draknid (2026-12-21): so' nos andares altos, de draknid_from ao topo, de
 ## draknid_min a draknid_max por andar; nivel de draknid_level_bottom (no
@@ -49,12 +52,12 @@ extends Resource
 @export var draknid_from: int = 31
 @export var draknid_min: int = 1
 @export var draknid_max: int = 2
-@export var draknid_level_bottom: int = 12
+@export var draknid_level_bottom: int = 17
 @export var draknid_level_top: int = 20
 ## Veydrak (2026-12-21): raro, em qualquer andar; chance de um por andar.
 ## Nivel do andar 1 ate' o ultimo em linha reta (mesmo spread do Rokthar).
 @export_range(0.0, 1.0) var veydrak_chance: float = 0.12
-@export var veydrak_level_bottom: int = 6
+@export var veydrak_level_bottom: int = 11
 @export var veydrak_level_top: int = 20
 
 ## Luz do mundo no andar 1 (bem escuro) e no ultimo (quase dia, no topo).

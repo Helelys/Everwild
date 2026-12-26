@@ -41,8 +41,8 @@ func _check_rules() -> void:
 			all_fire = all_fire and monster != null and monster.has_element(MonsterData.Element.FIRE)
 	_check(all_fire and ids.has(MonsterCatalog.ZARVETH_ID) and ids.has(MonsterCatalog.CALDRAK_ID) and ids.has(MonsterCatalog.DRAEVEN_ID),
 		"grama cinzenta: Zarveth, Caldrak e Draeven, todos de Fogo")
-	_check(RegionCatalog.VOLCANO_LEVELS.x >= 14 and RegionCatalog.VOLCANO_LEVELS.y <= LumonProgression.max_level(),
-		"Lumons do vulcão em níveis altos (%s)" % RegionCatalog.VOLCANO_LEVELS)
+	_check(LumonProgression.wild_levels(RegionCatalog.VOLCANO_ID, false).x >= CaveConfig.new().draknid_level_top and LumonProgression.wild_levels(RegionCatalog.VOLCANO_ID, false).y <= LumonProgression.max_level(),
+		"Lumons do vulcão a partir do nível do topo da caverna (%s)" % LumonProgression.wild_levels(RegionCatalog.VOLCANO_ID, false))
 	_check(CaveRules.summit_stop(CAVE_CONFIG) == CAVE_CONFIG.floors + 1, "parada do topo depois do último andar")
 	var scene := (load(RegionCatalog.VOLCANO_SCENE_PATH) as PackedScene).instantiate()
 	_check(scene is VolcanoRegion, "a cena do vulcão é uma VolcanoRegion")
@@ -124,7 +124,7 @@ func _check_in_game() -> void:
 	await _physics(3)
 	var battle: Node = main.get("_battle")
 	var level := int(battle.get("opponent_level")) if battle != null else 0
-	_check(battle != null and level >= RegionCatalog.VOLCANO_LEVELS.x and level <= RegionCatalog.VOLCANO_LEVELS.y,
+	_check(battle != null and level >= LumonProgression.wild_levels(RegionCatalog.VOLCANO_ID, false).x and level <= LumonProgression.wild_levels(RegionCatalog.VOLCANO_ID, false).y,
 		"Caldrak do vulcão no nível %d" % level)
 	var field: Node = battle.get_node_or_null("Field") if battle != null else null
 	_check(field != null and StringName(field.get("style")) == &"cave", "batalha no vulcão usa o cenário de rocha")

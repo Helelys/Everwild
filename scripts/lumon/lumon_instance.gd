@@ -161,7 +161,8 @@ func add_xp(amount: int) -> Dictionary:
 		var old_hp := get_hp()
 		level += 1
 		result["levels"] = int(result["levels"]) + 1
-		if hp >= 0:
+		# Desmaiado (0) continua desmaiado ao subir de nivel.
+		if hp > 0:
 			hp = clampi(old_hp + get_max_hp() - old_max, 0, get_max_hp())
 		for move_id: StringName in LumonProgression.moves_learned_between(monster, level - 1, level):
 			if known.has(move_id):
@@ -196,4 +197,10 @@ static func from_save(data: Dictionary) -> LumonInstance:
 	inst.hp = int(data.get("vida", -1))
 	for move: Variant in data.get("ataques", []):
 		inst.moves.append(StringName(str(move)))
+	# Se a lista da especie mudou desde o jogo salvo, os ataques que o nivel ja'
+	# alcancou entram no fim da ficha (os da batalha ficam como estavam).
+	if not inst.moves.is_empty():
+		for move_id in LumonProgression.known_moves_at(inst.get_monster(), inst.level):
+			if not inst.moves.has(move_id):
+				inst.moves.append(move_id)
 	return inst

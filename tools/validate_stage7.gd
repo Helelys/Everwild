@@ -1164,8 +1164,16 @@ func _check_wild_defeat() -> void:
 		"jogador perde a segunda batalha apenas defendendo (%d turnos)" % defend_rounds)
 	return_button.pressed.emit()
 	await _wait_frames(3)
-	_check(not _main.has_active_battle() and _player.is_control_enabled(),
-		"voltar depois da derrota fecha a WildBattle e libera o jogador")
+	_check(not _main.has_active_battle() and _main.call("is_sleeping"),
+		"voltar depois da derrota fecha a WildBattle e o jogador desmaia")
+	_check(_grass.is_battle_pending() == false and _grass.get_protection_remaining() > 0.0,
+		"fim da batalha (derrota) devolve o capim com proteção pós-batalha")
+	for i in 600:
+		if not _main.call("is_sleeping"):
+			break
+		await process_frame
+	_check(_player.is_control_enabled() and _regions.get_current_region_id() == RegionCatalog.HOSPITAL_ID
+		and not GameState.is_team_fainted(), "acorda no hospital, livre e com os Lumons curados")
 	_check(GameState.get_player_level() == level_before and GameState.get_player_xp() == xp_before
 		and bag.count() == souls_before,
 		"derrota não rende XP nem rubi de alma")

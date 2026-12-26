@@ -131,7 +131,7 @@ func _check_feeding() -> void:
 	member.set_level(5)
 	fed = Cooking.feed(_inventory, member, &"carrot_cake")
 	_check(int(fed["xp"]) == _config.xp_of(&"carrot_cake"), "bolo dá %d de XP" % _config.xp_of(&"carrot_cake"))
-	member.set_level(20)
+	member.set_level(LumonProgression.max_level())
 	_check(not Cooking.feed(_inventory, member, &"carrot_cake")["performed"], "no nível máximo e de vida cheia, o bolo não é gasto")
 	member.set_hp(member.get_max_hp())
 	var base := member.get_max_hp()

@@ -164,3 +164,7 @@ rotation = -1.5707964
 [node name="from_town" type="Marker2D" parent="Spawns" unique_id=947953133]
 position = Vector2(176, 156)
 rotation = -1.5707964
+
+[node name="from_faint" type="Marker2D" parent="Spawns"]
+position = Vector2(274, 122)
+rotation = 1.5707964

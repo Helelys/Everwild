@@ -983,6 +983,13 @@ func _build_painted_room(building: Dictionary) -> void:
 		marker.position = room.spawn
 		marker.rotation = CabinLayout.INTERIOR_SPAWN_FACING
 		spawns.add_child(marker)
+	if region == &"hospital":
+		# Onde o jogador acorda depois de perder uma batalha: ao pe' das camas, entre o biombo e o carrinho.
+		var bedside := Marker2D.new()
+		bedside.name = "from_faint"
+		bedside.position = Vector2(274, 122)
+		bedside.rotation = PI / 2.0
+		spawns.add_child(bedside)
 	for child in root.get_children():
 		_own_local(child, root)
 	_save_scene(root, "res://scenes/world/regions/%s_interior.tscn" % String(region))

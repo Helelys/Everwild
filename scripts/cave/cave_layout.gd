@@ -448,7 +448,7 @@ static func _rocks(layout: Dictionary, spawn_cell: Vector2i, exit_cell: Vector2i
 		for n in mini(want, sleepers.size()):
 			var pick: int = sleepers.pop_at(rng.randi_range(0, sleepers.size() - 1))
 			rocks[pick]["sleeper"] = MonsterCatalog.ROKTHAR_ID
-			rocks[pick]["level"] = maxi(1, base + rng.randi_range(-spread, spread))
+			rocks[pick]["level"] = _wild_level(base, spread, config, rng)
 	if CaveRules.has_draknid(floor_number, config):
 		var want := rng.randi_range(config.draknid_min, config.draknid_max)
 		guard = 0
@@ -463,13 +463,16 @@ static func _rocks(layout: Dictionary, spawn_cell: Vector2i, exit_cell: Vector2i
 		for n in mini(want, sleepers.size()):
 			var pick: int = sleepers.pop_at(rng.randi_range(0, sleepers.size() - 1))
 			rocks[pick]["sleeper"] = MonsterCatalog.DRAKNID_ID
-			rocks[pick]["level"] = clampi(base + rng.randi_range(-spread, spread), 1, LumonProgression.max_level())
+			rocks[pick]["level"] = _wild_level(base, spread, config, rng)
 	if rng.randf() < config.veydrak_chance and not sleepers.is_empty():
 		var pick: int = sleepers.pop_at(rng.randi_range(0, sleepers.size() - 1))
 		rocks[pick]["sleeper"] = MonsterCatalog.VEYDRAK_ID
-		rocks[pick]["level"] = clampi(CaveRules.veydrak_level(floor_number, config) + rng.randi_range(-spread, spread),
-			1, LumonProgression.max_level())
+		rocks[pick]["level"] = _wild_level(CaveRules.veydrak_level(floor_number, config), spread, config, rng)
 	return rocks
+
+
+static func _wild_level(base: int, spread: int, config: CaveConfig, rng: RandomNumberGenerator) -> int:
+	return clampi(base + rng.randi_range(-spread, spread), config.wild_levels.x, config.wild_levels.y)
 
 
 static func _near(a: Vector2i, b: Vector2i, radius: int) -> bool:
