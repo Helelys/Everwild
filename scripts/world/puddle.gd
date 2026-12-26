@@ -54,6 +54,9 @@ func _process(_delta: float) -> void:
 	_reflection.texture = sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
 	_reflection.flip_h = sprite.flip_h
 	_copy_look(sprite.material as ShaderMaterial)
+	# Pixel fino: o reflexo tem a mesma escala, e a onda conta em pixels do mundo.
+	_reflection.scale = sprite.scale
+	(_reflection.material as ShaderMaterial).set_shader_parameter(&"grain", 1.0 / sprite.scale.y)
 	# Espelho na linha dos pes: o sprite sobe `-offset.y` a partir dos pes,
 	# o reflexo desce o mesmo tanto.
 	_reflection.position = (to_local(_player.global_position)).round()

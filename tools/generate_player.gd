@@ -27,6 +27,9 @@ func _initialize() -> void:
 
 
 func _add_sitting() -> Error:
+	if FineSprite.is_fine(load(FRAMES_PATH) as SpriteFrames):
+		print("player_frames.tres em pixel fino: use generate_fine_characters.gd")
+		return OK
 	var frames := load(FRAMES_PATH) as SpriteFrames
 	var sheet := load(SHEET_PATH) as Texture2D
 	for i in DIRECTIONS.size():

@@ -23,7 +23,8 @@ func _initialize() -> void:
 		images["tavern_table_%d" % i] = Art.table(i)
 	for image: String in images:
 		(images[image] as Image).save_png(ProjectSettings.globalize_path(OUT + image + ".png"))
-	if ResourceLoader.exists(SHEET):
+	# Pixel fino: o desenho atual vem de generate_fine_characters.gd.
+	if ResourceLoader.exists(SHEET) and not FineSprite.is_fine(load(FRAMES) as SpriteFrames):
 		var frames := (load(TEMPLATE) as SpriteFrames).duplicate(true) as SpriteFrames
 		for anim in frames.get_animation_names():
 			for i in frames.get_frame_count(anim):

@@ -2,8 +2,8 @@ class_name PlayerLook
 extends RefCounted
 ## Aparencia do protagonista escolhida na criacao de personagem (2026-12-21).
 ##
-## Penteado e corpo escolhem a folha (tools/generate_player_styles.gd gera uma
-## por combinacao); pele, cabelo, camiseta e calca/saia sao cores trocadas por
+## Desde 2026-12-26 em pixel fino (art_src/characters/protagonista.mjs desenha
+## uma folha por combinacao). Penteado e corpo escolhem a folha; pele, cabelo, camiseta e calca/saia sao cores trocadas por
 ## shader (assets/shaders/palette_swap.gdshader), sem gerar PNGs novos. Todas as
 ## cores a escolher sao tokens da paleta que ja' existem nas artes do jogo.
 
@@ -14,19 +14,19 @@ const HAIR_IDS: Array[StringName] = [&"spiky", &"long", &"bun", &"ponytail"]
 const HAIR_NAMES: Array[String] = ["Espetado", "Longo", "Coque", "Rabo de cavalo"]
 const BODY_IDS: Array[StringName] = [&"overall", &"skirt"]
 const BODY_NAMES: Array[String] = ["Macacão", "Jardineira"]
-const PLAYER_DIR := "res://assets/characters/player/"
-const SHEET_PATH := PLAYER_DIR + "player_sheet.png"
-const SWING_SHEET_PATH := PLAYER_DIR + "player_swing_sheet.png"
+const PLAYER_DIR := "res://art/characters/player/"
+## Quadro das folhas de andar e o recorte com o personagem (sem as sobras).
+const CELL := Vector2i(52, 68)
+const BODY_RECT := Rect2(6, 3, 40, 64)
+## Da cabeca a cintura, para os retratinhos das telas.
+const BUST_RECT := Rect2(10, 5, 32, 44)
+const FACE_RECT := Rect2(13, 3, 26, 26)
+## Quanto o tom mais escuro puxa para a tinta e o mais claro para o branco.
+const DEEP_MIX := 0.45
+const GLOW_MIX := 0.4
 
-## Cores originais das folhas, por grupo (a ordem casa com as opcoes).
-const SOURCE := {
-	&"skin": [Palette.C_SKIN, Palette.C_SKIN_SHADE],
-	&"hair": [Palette.C_HAIR, Palette.C_HAIR_DARK, Palette.WOOD_LIGHT],
-	&"shirt": [Palette.BERRY, Palette.C_BAND, Palette.SHOP_ROSE],
-	&"pants": [Palette.C_OVERALL, Palette.C_OVERALL_SHADE, Palette.C_OVERALL_LIGHT],
-}
-## Opcoes de cada grupo: [nome, cores na ordem de SOURCE]. A primeira e' a
-## original da folha.
+## Opcoes de cada grupo: [nome, [base, sombra, luz (opcional)]]. A primeira e'
+## a original da folha. Os 4 tons da arte saem daqui (`ramp`).
 const OPTIONS := {
 	&"skin": [
 		["Clara", [Palette.C_SKIN, Palette.C_SKIN_SHADE]],
@@ -46,7 +46,7 @@ const OPTIONS := {
 		["Roxo", [Palette.TITLE_HORIZON, Palette.CLOTH_PURPLE, Palette.ROCK_VIOLET_LIGHT]],
 	],
 	&"shirt": [
-		["Vermelha", [Palette.BERRY, Palette.C_BAND, Palette.SHOP_ROSE]],
+		["Vermelha", [Palette.BERRY, Palette.C_BAND]],
 		["Verde", [Palette.LEAF_MID, Palette.LEAF_DARK, Palette.LEAF_LIGHT]],
 		["Amarela", [Palette.GOLD, Palette.GOLD_SHADE, Palette.GOLD_BRIGHT]],
 		["Azul", [Palette.BLUEBELL_MID, Palette.BLUEBELL_DARK, Palette.BLUEBELL_LIGHT]],
@@ -75,9 +75,27 @@ var colors: Dictionary = {&"skin": 0, &"hair": 0, &"shirt": 0, &"pants": 0}
 
 ## Folha de andar (swing = false) ou de golpes de um estilo.
 static func sheet_path(hair_index: int, body_index: int, swing: bool = false) -> String:
-	if hair_index == 0 and body_index == 0:
-		return SWING_SHEET_PATH if swing else SHEET_PATH
-	return PLAYER_DIR + "styles/%s_%s%s.png" % [BODY_IDS[body_index], HAIR_IDS[hair_index], "_swing" if swing else ""]
+	return PLAYER_DIR + "%s_%s%s.png" % [BODY_IDS[body_index], HAIR_IDS[hair_index], "_swing" if swing else ""]
+
+
+## Recorte `rect` do quadro (coluna, linha) da folha de andar.
+static func cell_region(rect: Rect2, column: int = 0, row: int = 0) -> Rect2:
+	return Rect2(rect.position + Vector2(CELL * Vector2i(column, row)), rect.size)
+
+
+## Os 4 tons (do escuro ao claro) de [base, sombra, luz?]. A mesma conta, em 8
+## bits, esta' em art_src/characters/protagonista.mjs: a troca exige cor exata.
+static func ramp(tones: Array) -> Array[Color]:
+	var glow: Color = tones[2] if tones.size() > 2 else _mix(tones[0], Palette.PETAL_WHITE, GLOW_MIX)
+	return [_mix(tones[1], Palette.INK_DARK, DEEP_MIX), tones[1], tones[0], glow]
+
+
+static func _mix(from: Color, to: Color, weight: float) -> Color:
+	return Color8(_mix8(from.r8, to.r8, weight), _mix8(from.g8, to.g8, weight), _mix8(from.b8, to.b8, weight))
+
+
+static func _mix8(from: int, to: int, weight: float) -> int:
+	return floori(from + (to - from) * weight + 0.5)
 
 
 static func option_count(group: StringName) -> int:
@@ -119,10 +137,10 @@ func cycle(group: StringName, step: int) -> void:
 func swap_pairs() -> Array[Array]:
 	var pairs: Array[Array] = []
 	for group: StringName in COLOR_GROUPS:
-		var from: Array = SOURCE[group]
-		var to: Array = (OPTIONS[group] as Array)[int(colors.get(group, 0))][1]
+		var from := ramp((OPTIONS[group] as Array)[0][1])
+		var to := ramp((OPTIONS[group] as Array)[int(colors.get(group, 0))][1])
 		for i in from.size():
-			if not (from[i] as Color).is_equal_approx(to[i]):
+			if not from[i].is_equal_approx(to[i]):
 				pairs.append([from[i], to[i]])
 	return pairs
 
@@ -154,6 +172,8 @@ func build_frames(base: SpriteFrames) -> SpriteFrames:
 	var swing := load(sheet_path(hair, body, true)) as Texture2D
 	var frames := SpriteFrames.new()
 	frames.remove_animation(&"default")
+	if FineSprite.is_fine(base):
+		frames.set_meta(FineSprite.META_OFFSET, base.get_meta(FineSprite.META_OFFSET))
 	for anim: StringName in base.get_animation_names():
 		frames.add_animation(anim)
 		frames.set_animation_speed(anim, base.get_animation_speed(anim))
@@ -165,7 +185,7 @@ func build_frames(base: SpriteFrames) -> SpriteFrames:
 				var copy := AtlasTexture.new()
 				copy.region = atlas.region
 				var source_path := atlas.atlas.resource_path
-				copy.atlas = swing if source_path == SWING_SHEET_PATH else (walk if source_path == SHEET_PATH else atlas.atlas)
+				copy.atlas = swing if source_path == sheet_path(0, 0, true) else (walk if source_path == sheet_path(0, 0) else atlas.atlas)
 				texture = copy
 			frames.add_frame(anim, texture, base.get_frame_duration(anim, i))
 	return frames
@@ -175,7 +195,7 @@ func build_frames(base: SpriteFrames) -> SpriteFrames:
 ## (as do player_frames.tres).
 func apply(sprite: AnimatedSprite2D, base: SpriteFrames) -> void:
 	var animation := sprite.animation
-	sprite.sprite_frames = build_frames(base)
+	FineSprite.dress(sprite, build_frames(base))
 	sprite.material = make_material()
 	if sprite.sprite_frames.has_animation(animation):
 		sprite.animation = animation

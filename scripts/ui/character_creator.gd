@@ -16,7 +16,7 @@ const MENU_SCENE_PATH := "res://scenes/ui/main_menu.tscn"
 
 const FRAME_SIZE := Vector2(560, 316)
 const PREVIEW_BOX := Rect2(20, 40, 150, 200)
-const PREVIEW_SCALE := 6.0
+const PREVIEW_SCALE := 3.0
 const ROW_TOP := 40.0
 const ROW_HEIGHT := 26.0
 ## Altura dos campos e botoes das linhas.
@@ -25,11 +25,11 @@ const LABEL_X := 188.0
 const FIELD_X := 300.0
 const FIELD_WIDTH := 236.0
 ## Passo da previa: um quadro de caminhada a cada WALK_STEP; vira de lado a cada TURN_TIME.
-const WALK_STEP := 0.16
+const WALK_STEP := 0.125
 const TURN_TIME := 2.4
 ## Linhas da folha na ordem do giro: baixo, esquerda, cima, direita.
 const TURN_ROWS: Array[int] = [0, 1, 3, 2]
-const WALK_COLUMNS: Array[int] = [2, 3, 4, 5]
+const WALK_COLUMNS: Array[int] = [2, 3, 4, 5, 6, 7]
 const FADE_TIME := 0.25
 
 ## Seletores "< valor >": [id do grupo em PlayerLook.cycle, rotulo].
@@ -71,7 +71,7 @@ func _process(delta: float) -> void:
 	_time += delta
 	var row: int = TURN_ROWS[int(_time / TURN_TIME) % TURN_ROWS.size()]
 	var col: int = WALK_COLUMNS[int(_time / WALK_STEP) % WALK_COLUMNS.size()]
-	_preview_atlas.region = Rect2(col * 16, row * 24, 16, 24)
+	_preview_atlas.region = PlayerLook.cell_region(PlayerLook.BODY_RECT, col, row)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -208,14 +208,14 @@ func _build_preview() -> void:
 	lawn.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_frame.add_child(lawn)
 	_preview_atlas = AtlasTexture.new()
-	_preview_atlas.region = Rect2(0, 0, 16, 24)
+	_preview_atlas.region = PlayerLook.cell_region(PlayerLook.BODY_RECT)
 	_preview = TextureRect.new()
 	_preview.name = "Preview"
 	_preview.texture = _preview_atlas
 	_preview.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	var preview_size := Vector2(16, 24) * PREVIEW_SCALE
+	var preview_size := PlayerLook.BODY_RECT.size * PREVIEW_SCALE
 	_preview.position = PREVIEW_BOX.get_center() - preview_size / 2.0
 	_preview.size = preview_size
 	_preview.mouse_filter = Control.MOUSE_FILTER_IGNORE

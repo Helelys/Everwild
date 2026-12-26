@@ -435,6 +435,8 @@ func _initialize() -> void:
 # ---------------------------------------------------------------- recursos
 
 func _build_sprite_frames() -> void:
+	if ResourceLoader.exists(PLAYER_FRAMES_PATH) and FineSprite.is_fine(load(PLAYER_FRAMES_PATH) as SpriteFrames):
+		return # pixel fino: o desenho atual vem de generate_fine_characters.gd
 	var sheet: Texture2D = load(PLAYER_SHEET_PATH)
 	var frames := SpriteFrames.new()
 	frames.remove_animation("default")

@@ -27,6 +27,10 @@ func _initialize() -> void:
 		print("Folha de golpe gerada: ", SwingArt.SHEET_PATH)
 	else:
 		var frames := load(FRAMES_PATH) as SpriteFrames
+		if FineSprite.is_fine(frames):
+			print("player_frames.tres em pixel fino: use generate_fine_characters.gd")
+			quit()
+			return
 		SwingArt.add_animations(frames, load(SwingArt.SHEET_PATH) as Texture2D)
 		var err := ResourceSaver.save(frames, FRAMES_PATH)
 		print("Animações de golpe no player_frames.tres: ", error_string(err))

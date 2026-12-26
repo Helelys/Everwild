@@ -16,7 +16,9 @@ func _initialize() -> void:
 	var target := "res://art/%s/%s_frames.tres" % [folder, id]
 	var player := Image.load_from_file(ProjectSettings.globalize_path(PLAYER_SHEET))
 	TownArt.npc_sheet(player, id).save_png(ProjectSettings.globalize_path(sheet))
-	if ResourceLoader.exists(sheet):
+	# Pixel fino: o desenho atual vem de generate_fine_characters.gd.
+	var fine := ResourceLoader.exists(target) and FineSprite.is_fine(load(target) as SpriteFrames)
+	if ResourceLoader.exists(sheet) and not fine:
 		var frames := (load(TEMPLATE) as SpriteFrames).duplicate(true) as SpriteFrames
 		for anim in frames.get_animation_names():
 			for i in frames.get_frame_count(anim):

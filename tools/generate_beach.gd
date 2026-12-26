@@ -22,7 +22,6 @@ extends SceneTree
 
 const BeachArt := preload("res://tools/beach_art.gd")
 const FisherArt := preload("res://tools/fisher_art.gd")
-const TownArt := preload("res://tools/town_art.gd")
 const CliffArt := preload("res://tools/cliff_art.gd")
 const GrassOverlay := preload("res://tools/grass_overlay.gd")
 const FarmLayout := preload("res://tools/farm_layout_v2.gd")
@@ -41,9 +40,6 @@ const PALM_SCRIPT := "res://scripts/world/coconut_palm.gd"
 const SIGN_SCRIPT := "res://scripts/world/notice_sign.gd"
 const SPOT_SCRIPT := "res://scripts/world/interact_spot.gd"
 const NPC_SCENE := "res://scenes/characters/npc.tscn"
-const PLAYER_SHEET := "res://assets/characters/player/player_sheet.png"
-## Folha de animacao de um morador, so' para copiar as regioes dos quadros.
-const NPC_FRAMES_TEMPLATE := "res://assets/characters/npc/dalva_frames.tres"
 const ENCOUNTER_SCRIPT := "res://scripts/world/grass_encounter.gd"
 const PUDDLE_SCRIPT := "res://scripts/world/puddle.gd"
 const GATE_SCENE := "res://scenes/world/region_exit.tscn"
@@ -64,7 +60,8 @@ const PIER_PNG := OUT + "pier.png"
 const BOAT_PNG := OUT + "boat.png"
 const ROD_PNG := OUT + "fishing_rod_%d.png"
 const PEDESTAL_PNG := OUT + "tide_pedestal.png"
-const FISHER_SHEET := OUT + "anselmo_sheet.png"
+## Folha e vara em pixel fino: art_src/characters/anselmo.px.js e
+## tools/generate_fine_characters.gd.
 const FISHER_FRAMES := OUT + "anselmo_frames.tres"
 
 ## Linha (tile) onde a grama vira areia, e a beira do mar (px).
@@ -220,27 +217,7 @@ func _art() -> void:
 	_save(FisherArt.shack(), SHACK_PNG)
 	_save(FisherArt.pier(), PIER_PNG)
 	_save(FisherArt.boat(), BOAT_PNG)
-	var rods := FisherArt.rod_frames()
-	for i in rods.size():
-		_save(rods[i], ROD_PNG % i)
 	_save(FisherArt.pedestal(), PEDESTAL_PNG)
-	var sheet := Image.load_from_file(ProjectSettings.globalize_path(PLAYER_SHEET))
-	_save(TownArt.npc_sheet(sheet, &"anselmo"), FISHER_SHEET)
-
-
-## Animacoes do pescador: as mesmas regioes da folha de um morador, na folha
-## dele (roda na fase "scenes", depois do import da folha).
-func _fisher_frames() -> void:
-	var frames := (load(NPC_FRAMES_TEMPLATE) as SpriteFrames).duplicate(true) as SpriteFrames
-	var sheet := load(FISHER_SHEET) as Texture2D
-	for anim in frames.get_animation_names():
-		for i in frames.get_frame_count(anim):
-			var atlas := frames.get_frame_texture(anim, i) as AtlasTexture
-			if atlas != null:
-				atlas.atlas = sheet
-	var err := ResourceSaver.save(frames, FISHER_FRAMES)
-	print("%s: %s" % [FISHER_FRAMES, error_string(err)])
-	_failures += int(err != OK)
 
 
 ## Mar de um quadro: agua (faixas da arte de ondas em fileiras desencontradas)
@@ -464,7 +441,6 @@ static func _dirt() -> Dictionary:
 # ---------------------------------------------------------------- cenas
 
 func _scenes() -> void:
-	_fisher_frames()
 	var err := CliffArt.build_tileset(&"town")
 	print("%s: %s" % [CliffArt.tileset_path(&"town"), error_string(err)])
 	_failures += int(err != OK)
@@ -707,12 +683,15 @@ func _build_beach() -> void:
 	fisher.set("service", &"fisher")
 	fisher.set("talk_range", 30.0)
 	fisher.set("frames", load(FISHER_FRAMES))
+	fisher.set("work_animation", &"fish_down")
+	fisher.set("work_prop", NodePath("../FishingRod"))
 	entities.add_child(fisher)
 	var rod := AnimatedSprite2D.new()
 	rod.name = "FishingRod"
 	rod.position = FISHER_POS + Vector2(0, 1)
 	rod.centered = false
-	rod.offset = Vector2(3, -14)
+	rod.scale = FineSprite.SCALE
+	rod.offset = Vector2(1, -47)
 	var rod_frames := SpriteFrames.new()
 	rod_frames.set_animation_speed(&"default", 1.6)
 	for i in 2:

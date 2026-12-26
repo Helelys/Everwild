@@ -53,6 +53,12 @@ const SERVICE_TAVERN: StringName = &"tavern"
 ## Aparencia (folha do morador); vazio = a da cena base.
 @export var frames: SpriteFrames
 
+## Animacao de trabalho enquanto ninguem conversa com ele, parado no lugar
+## (ex.: &"fish_down", o Anselmo pescando); vazio = so' fica parado.
+@export var work_animation: StringName = &""
+## O que aparece so' durante o trabalho (ex.: a vara lancada na agua).
+@export var work_prop: NodePath
+
 ## Morador de NpcSchedule que este no representa ("" = fica sempre parado aqui).
 @export var routine_id: StringName = &""
 ## Velocidade da caminhada (px/s).
@@ -61,6 +67,8 @@ const SERVICE_TAVERN: StringName = &"tavern"
 ## Distancia (px) em que ele espera o jogador sair da frente, e por quanto tempo.
 const WAIT_DISTANCE := 15.0
 const WAIT_TIME := 2.0
+## Quanto o aviso "E" sobe nos personagens de pixel fino, que sao mais altos.
+const FINE_PROMPT_RISE := 6.0
 
 ## Lugar da rotina para onde ele foi mandado (TownLife).
 var routine_spot: StringName = NpcSchedule.HOME
@@ -86,7 +94,9 @@ func _ready() -> void:
 	home_position = global_position
 	_player = get_tree().get_first_node_in_group(PLAYER_GROUP) as Node2D
 	if frames != null:
-		_sprite.sprite_frames = frames
+		FineSprite.dress(_sprite, frames)
+		if FineSprite.is_fine(frames):
+			_prompt.position.y -= FINE_PROMPT_RISE
 	face(&"down")
 
 
@@ -96,6 +106,7 @@ func _physics_process(delta: float) -> void:
 	_prompt.visible = not _talking and can_talk()
 	if not _talking and is_walking():
 		_step(delta)
+	_refresh_work()
 	_refresh_solid()
 
 
@@ -133,6 +144,23 @@ func end_talk() -> void:
 
 func is_talking() -> bool:
 	return _talking
+
+
+## True se esta' trabalhando: tem animacao de trabalho, esta' na regiao, parado
+## no lugar e sem conversar.
+func is_working() -> bool:
+	return work_animation != &"" and _present and not _talking and not is_walking() and _seat.is_empty()
+
+
+func _refresh_work() -> void:
+	if work_animation == &"":
+		return
+	var working := is_working()
+	if working and _sprite.animation != work_animation:
+		_sprite.play(work_animation)
+	var prop := get_node_or_null(work_prop) as CanvasItem
+	if prop != null and prop.visible != working:
+		prop.visible = working
 
 
 func has_service() -> bool:

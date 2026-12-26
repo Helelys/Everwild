@@ -66,12 +66,6 @@ const NPCS := {
 		"shirt": Palette.PETAL_WHITE, "shirt_dark": Palette.MUSHROOM_STEM_SHADE,
 		"overall": Palette.CARROT_ORANGE, "overall_dark": Palette.CARROT_DARK, "overall_light": Palette.CARROT_LIGHT,
 		"skin": Palette.DIRT_LIGHT, "skin_dark": Palette.DIRT_BASE},
-	# Pescador da praia (2026-12-22): velho, cabelo e barba brancos, camisa azul
-	# desbotada e macacao de lona.
-	&"anselmo": {"hair": Palette.PETAL_WHITE, "hair_dark": Palette.ROCK_LIGHT, "beard": true,
-		"shirt": Palette.BLUEBELL_DARK, "shirt_dark": Palette.TITLE_WATER_DARK,
-		"overall": Palette.ROCK_WARM_MID, "overall_dark": Palette.SHOP_WOOD_DARK, "overall_light": Palette.ROCK_WARM_LIGHT,
-		"skin": Palette.DIRT_LIGHT, "skin_dark": Palette.DIRT_BASE},
 	# Fazendeiro da floresta (2026-12-22): chapeu de palha,
 	# camisa verde e macacao de brim. Folha em art/ranch (tools/generate_rancher.gd).
 	&"tiao": {"hair": Palette.ROCK_LIGHT, "hair_dark": Palette.ROCK_MID, "hat": true, "beard": true,
@@ -462,9 +456,9 @@ static func ore_icon(ore: StringName) -> Image:
 
 # ---------------------------------------------------------------- moradores
 
-## Quem mora na cidade (o pescador e o fazendeiro tem gerador proprio).
+## Quem mora na cidade (os outros tem gerador proprio).
 static func town_npcs() -> Array:
-	return NPCS.keys().filter(func(id: StringName) -> bool: return not id in [&"anselmo", &"tiao", &"nilo", &"mascate", &"aurora"])
+	return NPCS.keys().filter(func(id: StringName) -> bool: return not id in [&"tiao", &"nilo", &"mascate", &"aurora"])
 
 
 ## Folha de um morador: a do jogador com as cores trocadas (NPCS[id]).

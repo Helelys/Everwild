@@ -12,9 +12,7 @@ var _walking: bool = false
 func setup(frames: SpriteFrames, facing: Vector2 = Vector2.DOWN) -> void:
 	sprite = AnimatedSprite2D.new()
 	sprite.name = "Sprite"
-	sprite.sprite_frames = frames
-	sprite.centered = true
-	sprite.offset = Vector2(0, -12)
+	FineSprite.dress(sprite, frames)
 	add_child(sprite)
 	face(facing)
 

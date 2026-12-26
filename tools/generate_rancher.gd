@@ -13,7 +13,8 @@ const FRAMES := "res://art/ranch/tiao_frames.tres"
 func _initialize() -> void:
 	var player := Image.load_from_file(ProjectSettings.globalize_path(PLAYER_SHEET))
 	TownArt.npc_sheet(player, &"tiao").save_png(ProjectSettings.globalize_path(SHEET))
-	if ResourceLoader.exists(SHEET):
+	# Pixel fino: o desenho atual vem de generate_fine_characters.gd.
+	if ResourceLoader.exists(SHEET) and not FineSprite.is_fine(load(FRAMES) as SpriteFrames):
 		var frames := (load(TEMPLATE) as SpriteFrames).duplicate(true) as SpriteFrames
 		for anim in frames.get_animation_names():
 			for i in frames.get_frame_count(anim):

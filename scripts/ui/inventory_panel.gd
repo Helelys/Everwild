@@ -20,8 +20,6 @@ const SLOT_SIZE := Vector2(22, 22)
 const SLOT_GAP := 2
 const ICON_OFFSET := Vector2(3, 3)
 const GRID_TOP := 14
-const PLAYER_SHEET := "res://assets/characters/player/player_sheet.png"
-const PLAYER_FRAME := Rect2(0, 0, 16, 24)
 const COIN_ICON := "res://assets/ui/coin.png"
 ## Margem do numero da pilha dentro do espaco (mesma regra dos espacos V1).
 const COUNT_MARGIN := UiTheme.SLOT_MARGIN - 3
@@ -140,13 +138,15 @@ func _build() -> void:
 	portrait.position = Vector2(16, DIVIDER_Y + 10)
 	_frame.add_child(portrait)
 	var atlas := AtlasTexture.new()
-	atlas.atlas = load(PLAYER_SHEET) as Texture2D
-	atlas.region = PLAYER_FRAME
+	var look := PlayerProfile.look
+	atlas.atlas = load(PlayerLook.sheet_path(look.hair, look.body)) as Texture2D
+	atlas.region = PlayerLook.BUST_RECT
 	var player := TextureRect.new()
 	player.name = "Player"
 	player.texture = atlas
-	player.position = Vector2(12, 52 - 24 - 6)
-	player.size = PLAYER_FRAME.size
+	player.material = look.make_material()
+	player.position = Vector2(4, 52 - 44 - 3)
+	player.size = PlayerLook.BUST_RECT.size
 	player.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	portrait.add_child(player)
 	var you := BackpackUi.ink_label("PlayerName", "Você", UiTheme.FONT_SIZE_SMALL)

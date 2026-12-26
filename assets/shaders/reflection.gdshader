@@ -13,6 +13,8 @@ uniform int swap_count = 0;
 uniform float height = 26.0;
 uniform float far_alpha = 0.45;
 uniform float wave_speed = 2.6;
+// Pixels da arte por pixel do mundo (2 no pixel fino).
+uniform float grain = 1.0;
 
 varying vec4 tint;
 varying float depth;
@@ -23,10 +25,10 @@ void vertex() {
 }
 
 void fragment() {
-	float row = floor(depth);
+	float row = floor(depth / grain);
 	// Perto dos pes a agua quase nao mexe.
 	float wave = round(sin(row * 0.8 + TIME * wave_speed) * smoothstep(2.0, 12.0, row) * 0.9);
-	vec4 c = texture(TEXTURE, UV + vec2(wave * TEXTURE_PIXEL_SIZE.x, 0.0));
+	vec4 c = texture(TEXTURE, UV + vec2(wave * grain * TEXTURE_PIXEL_SIZE.x, 0.0));
 	for (int i = 0; i < swap_count && i < MAX_SWAPS; i++) {
 		vec3 d = abs(c.rgb - from_colors[i].rgb);
 		if (max(d.r, max(d.g, d.b)) < TOLERANCE) {

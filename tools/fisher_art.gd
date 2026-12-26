@@ -9,7 +9,6 @@ const Palette := preload("res://scripts/art/palette.gd")
 const SHACK_SIZE := Vector2i(76, 66)
 const PIER_SIZE := Vector2i(28, 120)
 const BOAT_SIZE := Vector2i(26, 42)
-const ROD_SIZE := Vector2i(26, 34)
 const PEDESTAL_SIZE := Vector2i(24, 36)
 
 
@@ -190,26 +189,6 @@ static func boat() -> Image:
 	_line(img, Vector2i(BOAT_SIZE.x - 3, 9), Vector2i(BOAT_SIZE.x - 1, 22), Palette.WOOD_LIGHT)
 	_outline(img, Palette.INK_DARK)
 	return img
-
-
-## Vara de pesca com a linha e a boia: 2 quadros (a boia sobe e desce).
-static func rod_frames() -> Array[Image]:
-	var out: Array[Image] = []
-	for f in 2:
-		var img := Image.create(ROD_SIZE.x, ROD_SIZE.y, false, Image.FORMAT_RGBA8)
-		_line(img, Vector2i(1, 1), Vector2i(18, 12), Palette.BARK_BROWN)
-		_line(img, Vector2i(1, 2), Vector2i(6, 5), Palette.WOOD_DEEP)
-		var bob := Vector2i(21, 27 + f)
-		_line(img, Vector2i(18, 12), bob + Vector2i(0, -2), Palette.ROCK_LIGHT)
-		_px(img, bob.x, bob.y - 1, Palette.RUBY_BODY)
-		_px(img, bob.x + 1, bob.y - 1, Palette.RUBY_SHADE)
-		_px(img, bob.x, bob.y, Palette.PETAL_WHITE)
-		_px(img, bob.x + 1, bob.y, Palette.PETAL_WHITE)
-		if f == 1:
-			for x in range(bob.x - 3, bob.x + 5):
-				_px(img, x, bob.y + 2, Palette.WET_GLINT)
-		out.append(img)
-	return out
 
 
 ## Pedestal de pedra da gruta com a esfera das mares no alto.

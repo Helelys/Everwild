@@ -465,6 +465,10 @@ func _build_npc_frames() -> void:
 	for npc_id: StringName in TownArt.town_npcs():
 		if not _wants(String(npc_id)):
 			continue
+		# Pixel fino: o desenho atual vem de generate_fine_characters.gd.
+		var current := NPC_DIR + "%s_frames.tres" % npc_id
+		if ResourceLoader.exists(current) and FineSprite.is_fine(load(current) as SpriteFrames):
+			continue
 		var sheet := load(NPC_DIR + "%s_sheet.png" % npc_id) as Texture2D
 		var frames := SpriteFrames.new()
 		frames.remove_animation(&"default")

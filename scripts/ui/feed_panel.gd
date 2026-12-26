@@ -8,7 +8,6 @@ const Palette := preload("res://scripts/art/palette.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const BackpackUi := preload("res://scripts/ui/backpack_ui.gd")
 const MonsterSelectionScript := preload("res://scripts/ui/monster_selection.gd")
-const PLAYER_SHEET := "res://assets/characters/player/player_sheet.png"
 
 const FRAME_WIDTH := 300.0
 const ROW := Vector2(276, 32)
@@ -121,9 +120,11 @@ func _build() -> void:
 	effect.text = "Você: energia +%d   Lumon: %s" % [ItemData.energy_amount(_item), Cooking.effect_text(_item)]
 	_rows.clear()
 	var face := AtlasTexture.new()
-	face.atlas = load(PLAYER_SHEET) as Texture2D
-	face.region = Rect2(0, 0, 16, 24)
+	var look := PlayerProfile.look
+	face.atlas = load(PlayerLook.sheet_path(look.hair, look.body)) as Texture2D
+	face.region = PlayerLook.FACE_RECT
 	_add_row(PLAYER_ROW, face, "Comer", eat)
+	((_rows[PLAYER_ROW] as Control).get_node("Slot/Icon") as TextureRect).material = look.make_material()
 	var team := GameState.get_team()
 	for i in team.size():
 		_add_row(i, MonsterSelectionScript.portrait_for(team[i].get_monster()), "Dar", feed.bind(i))
