@@ -199,14 +199,16 @@ const FOREST_ELEMENTS: Array[int] = [MonsterData.Element.GRASS, MonsterData.Elem
 
 ## Encontros da floresta: Lumons de Grama e Normais, divididos entre dia e
 ## noite como antes (Etapa 7), com pesos que somam 100 em cada periodo. Os de
-## Fogo e Agua sairam (2026-12-22); vao aparecer em outros lugares.
+## Fogo e Agua sairam (2026-12-22); vao aparecer em outros lugares. O Sylvanin
+## (2026-12-23) so' anda de dia.
 static func _forest_encounters() -> EncounterConfig:
 	var config := EncounterConfig.new()
 	config.region_id = FOREST_ID
 	var daytime: Array[Dictionary] = [
-		EncounterConfig.make_entry(MonsterCatalog.VERDARYN_ID, 40),
-		EncounterConfig.make_entry(MonsterCatalog.ELARION_ID, 34),
-		EncounterConfig.make_entry(MonsterCatalog.RAVOK_ID, 26),
+		EncounterConfig.make_entry(MonsterCatalog.VERDARYN_ID, 32),
+		EncounterConfig.make_entry(MonsterCatalog.ELARION_ID, 27),
+		EncounterConfig.make_entry(MonsterCatalog.RAVOK_ID, 21),
+		EncounterConfig.make_entry(MonsterCatalog.SYLVANIN_ID, 20),
 	]
 	var nighttime: Array[Dictionary] = [
 		EncounterConfig.make_entry(MonsterCatalog.MORVANE_ID, 55),
@@ -224,16 +226,24 @@ const BEACH_ELEMENT: int = MonsterData.Element.WATER
 
 ## Encontros da praia: Lumons de Agua, de dia e de noite (pesos somam 100).
 ## O Thalassor nao aparece aqui (2026-12-22): so' como chefe da Gruta das Mares.
+## Desde 2026-12-23 o Tidepuff e' o comum do dia, a Marinix a comum da noite e o
+## Aquarion o raro dos dois.
 static func _beach_encounters() -> EncounterConfig:
 	var config := EncounterConfig.new()
 	config.region_id = BEACH_ID
 	var daytime: Array[Dictionary] = [
-		EncounterConfig.make_entry(MonsterCatalog.MYRTHALIS_ID, 60),
-		EncounterConfig.make_entry(MonsterCatalog.NYMBRYALIS_ID, 40),
+		EncounterConfig.make_entry(MonsterCatalog.TIDEPUFF_ID, 30),
+		EncounterConfig.make_entry(MonsterCatalog.MYRTHALIS_ID, 25),
+		EncounterConfig.make_entry(MonsterCatalog.NYMBRYALIS_ID, 20),
+		EncounterConfig.make_entry(MonsterCatalog.MARINIX_ID, 15),
+		EncounterConfig.make_entry(MonsterCatalog.AQUARION_ID, 10),
 	]
 	var nighttime: Array[Dictionary] = [
-		EncounterConfig.make_entry(MonsterCatalog.NYMBRYALIS_ID, 65),
-		EncounterConfig.make_entry(MonsterCatalog.MYRTHALIS_ID, 35),
+		EncounterConfig.make_entry(MonsterCatalog.MARINIX_ID, 35),
+		EncounterConfig.make_entry(MonsterCatalog.NYMBRYALIS_ID, 25),
+		EncounterConfig.make_entry(MonsterCatalog.MYRTHALIS_ID, 15),
+		EncounterConfig.make_entry(MonsterCatalog.TIDEPUFF_ID, 15),
+		EncounterConfig.make_entry(MonsterCatalog.AQUARION_ID, 10),
 	]
 	config.daytime_entries = daytime
 	config.nighttime_entries = nighttime

@@ -28,6 +28,12 @@ const DRAEVEN_ID: StringName = &"draeven"
 const ROKTHAR_ID: StringName = &"rokthar"
 const VEYDRAK_ID: StringName = &"veydrak"
 const DRAKNID_ID: StringName = &"draknid"
+## Lumons de Agua das pocas da praia (2026-12-23).
+const MARINIX_ID: StringName = &"marinix"
+const AQUARION_ID: StringName = &"aquarion"
+const TIDEPUFF_ID: StringName = &"tidepuff"
+## Cervo de Grama da floresta (2026-12-23).
+const SYLVANIN_ID: StringName = &"sylvanin"
 
 ## Recursos gerados (um arquivo por monstro, na ordem do catalogo).
 const MONSTER_PATHS := {
@@ -48,6 +54,10 @@ const MONSTER_PATHS := {
 	ROKTHAR_ID: "res://assets/monsters/rokthar.tres",
 	VEYDRAK_ID: "res://assets/monsters/veydrak.tres",
 	DRAKNID_ID: "res://assets/monsters/draknid.tres",
+	MARINIX_ID: "res://assets/monsters/marinix.tres",
+	AQUARION_ID: "res://assets/monsters/aquarion.tres",
+	TIDEPUFF_ID: "res://assets/monsters/tidepuff.tres",
+	SYLVANIN_ID: "res://assets/monsters/sylvanin.tres",
 }
 
 ## Monstros oferecidos na selecao inicial de uma nova partida.
@@ -55,9 +65,11 @@ const STARTER_IDS := [VARKHAN_ID, NERITH_ID, SYLVARN_ID, KAEDRON_ID]
 
 ## Criaturas selvagens (fora da selecao inicial), na ordem do catalogo.
 const WILD_IDS := [THALASSOR_ID, NYMBRYALIS_ID, ZARVETH_ID, CALDRAK_ID, VERDARYN_ID,
-	ELARION_ID, MORVANE_ID, RAVOK_ID, MYRTHALIS_ID, DRAEVEN_ID]
+	ELARION_ID, MORVANE_ID, RAVOK_ID, MYRTHALIS_ID, DRAEVEN_ID, SYLVANIN_ID]
 ## Criaturas da caverna (fora do capim alto).
 const CAVE_IDS := [ROKTHAR_ID, VEYDRAK_ID, DRAKNID_ID]
+## Criaturas que so' vivem na praia (fora do capim alto).
+const BEACH_IDS := [MARINIX_ID, AQUARION_ID, TIDEPUFF_ID]
 
 static var _cache: Dictionary = {}   # StringName -> MonsterData
 

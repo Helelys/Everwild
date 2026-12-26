@@ -60,6 +60,16 @@ const CREATURES := {
 		"frame": 128, "feet": 120, "attack_dx": -4},
 	&"draknid": {"poses": "res://art_src/pxl/out_draknid/sprites/", "prefix": "dk_",
 		"frame": 128, "feet": 120, "attack_dx": -4},
+	# Os tres Lumons de Agua da praia (2026-12-23), tirados da mesma folha.
+	&"marinix": {"poses": "res://art_src/pxl/out_marinix/sprites/", "prefix": "mx_",
+		"frame": 128, "feet": 120, "attack_dx": -2},
+	&"aquarion": {"poses": "res://art_src/pxl/out_aquarion/sprites/", "prefix": "aq_",
+		"frame": 128, "feet": 120, "attack_dx": -2},
+	&"tidepuff": {"poses": "res://art_src/pxl/out_tidepuff/sprites/", "prefix": "tp_",
+		"frame": 128, "feet": 120, "attack_dx": -4},
+	# Sylvanin, cervo de Grama da floresta (2026-12-23).
+	&"sylvanin": {"poses": "res://art_src/pxl/out_sylvanin/sprites/", "prefix": "sv_",
+		"frame": 128, "feet": 120, "attack_dx": -4},
 	# Lumon de criacao (galinheiro, fase 7 do roteiro); fora do MonsterCatalog por enquanto.
 	&"haxe": {"poses": "res://art_src/pxl/out_haxe/sprites/", "prefix": "hx_",
 		"frame": 128, "feet": 120, "attack_dx": -4},

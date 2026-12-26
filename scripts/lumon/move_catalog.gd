@@ -66,6 +66,12 @@ const MOVES := {
 	&"tidal": {"name": "Maremoto", "element": MonsterData.Element.WATER, "kind": Kind.DAMAGE, "category": Category.SPECIAL, "power": 200, "rank": 200},
 	&"mist": {"name": "Névoa", "element": MonsterData.Element.WATER, "kind": Kind.HEAL, "category": Category.STATUS, "power": 0, "rank": 115},
 	&"shell": {"name": "Carapaça", "element": MonsterData.Element.WATER, "kind": Kind.FORTIFY, "category": Category.STATUS, "power": 0, "rank": 999},
+	# Agua, dos Lumons da praia (2026-12-23)
+	&"splash_tackle": {"name": "Investida d'Água", "element": MonsterData.Element.WATER, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 120, "rank": 120},
+	&"bubble_burst": {"name": "Explosão de Bolhas", "element": MonsterData.Element.WATER, "kind": Kind.DAMAGE, "category": Category.SPECIAL, "power": 190, "rank": 190},
+	&"spike_burst": {"name": "Rajada de Espinhos", "element": MonsterData.Element.WATER, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 190, "rank": 190},
+	&"serpent_tide": {"name": "Maré da Serpente", "element": MonsterData.Element.WATER, "kind": Kind.DAMAGE, "category": Category.SPECIAL, "power": 200, "rank": 200},
+	&"inflate": {"name": "Inflar", "element": MonsterData.Element.WATER, "kind": Kind.FORTIFY, "category": Category.STATUS, "power": 0, "rank": 999},
 	# Grama
 	&"razor_leaf": {"name": "Folha Navalha", "element": MonsterData.Element.GRASS, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 120, "rank": 120},
 	&"leaf_cut": {"name": "Corte de Folha", "element": MonsterData.Element.GRASS, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 120, "rank": 120},
@@ -76,6 +82,7 @@ const MOVES := {
 	&"green_beam": {"name": "Raio Verde", "element": MonsterData.Element.GRASS, "kind": Kind.DAMAGE, "category": Category.SPECIAL, "power": 160, "rank": 160},
 	&"razor_storm": {"name": "Tempestade Cortante", "element": MonsterData.Element.GRASS, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 200, "rank": 200},
 	&"leaf_storm": {"name": "Tempestade de Folhas", "element": MonsterData.Element.GRASS, "kind": Kind.DAMAGE, "category": Category.SPECIAL, "power": 200, "rank": 200},
+	&"flower_antlers": {"name": "Galhada Florida", "element": MonsterData.Element.GRASS, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 190, "rank": 190},
 	&"bark": {"name": "Casca Dura", "element": MonsterData.Element.GRASS, "kind": Kind.GUARD, "category": Category.STATUS, "power": 0, "rank": 115},
 	&"photosynthesis": {"name": "Fotossíntese", "element": MonsterData.Element.GRASS, "kind": Kind.HEAL, "category": Category.STATUS, "power": 0, "rank": 115},
 	# Pedra (2026-12-21)
@@ -119,6 +126,10 @@ const LUMON_LEARNSETS := {
 	&"rokthar": [[1, &"tackle"], [1, &"rock_throw"], [4, &"headbutt"], [9, &"stone_skin"], [16, &"rock_fangs"], [25, &"rockslide"], [35, &"avalanche"], [45, &"mega_impact"]],
 	&"draknid": [[1, &"bite"], [1, &"rock_fangs"], [4, &"claw"], [9, &"stone_web"], [16, &"pick_strike"], [25, &"rockslide"], [35, &"avalanche"], [45, &"crystal_fury"]],
 	&"veydrak": [[1, &"quick_strike"], [1, &"pick_strike"], [4, &"rock_throw"], [9, &"roar"], [16, &"stone_skin"], [25, &"crystal_slash"], [35, &"avalanche"], [45, &"crystal_fury"]],
+	&"marinix": [[1, &"sting"], [1, &"whirlpool"], [4, &"water_jet"], [9, &"mist"], [16, &"surge"], [25, &"wave"], [35, &"bubble_burst"], [45, &"tidal"]],
+	&"aquarion": [[1, &"bite"], [1, &"water_jet"], [4, &"surge"], [9, &"roar"], [16, &"slam"], [25, &"wave"], [35, &"tidal"], [45, &"serpent_tide"]],
+	&"tidepuff": [[1, &"tackle"], [1, &"splash_tackle"], [4, &"sting"], [9, &"inflate"], [16, &"roll"], [25, &"slam"], [35, &"spike_burst"], [45, &"mega_impact"]],
+	&"sylvanin": [[1, &"tackle"], [1, &"petal_rain"], [4, &"leaf_gust"], [9, &"photosynthesis"], [16, &"vine_whip"], [25, &"green_beam"], [35, &"flower_antlers"], [45, &"leaf_storm"]],
 }
 
 ## Elemento -> [[nivel, ataque], ...]: lista antiga, para Lumons fora de

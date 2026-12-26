@@ -859,7 +859,7 @@ func _check_encounters() -> void:
 	var night_ids: Array[StringName] = forest_enc.get_monster_ids(true)
 	# 2026-12-22: so' Lumons de Grama e Normais na floresta.
 	var expected_day: Array[StringName] = [MonsterCatalog.VERDARYN_ID, MonsterCatalog.ELARION_ID,
-		MonsterCatalog.RAVOK_ID]
+		MonsterCatalog.RAVOK_ID, MonsterCatalog.SYLVANIN_ID]
 	var expected_night: Array[StringName] = [MonsterCatalog.MORVANE_ID, MonsterCatalog.RAVOK_ID]
 	_check(day_ids == expected_day, "monstros de dia da floresta: Verdaryn, Elarion e Ravok")
 	_check(night_ids == expected_night, "monstros de noite da floresta: Morvane e Ravok")

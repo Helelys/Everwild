@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/monsters/monster_data.gd" id="1_mdata"]
+[ext_resource type="Texture2D" path="res://art/sylvanin/sylvanin_portrait.png" id="2_vypor"]
+
+[resource]
+script = ExtResource("1_mdata")
+id = &"sylvanin"
+display_name = "Sylvanin"
+element = 1
+secondary_element = 1
+description = "Cervo jovem das clareiras, com musgo e flores crescendo no dorso e na galhada. Por onde ele galopa de manhã, brotam mudas novas."
+sprite = ExtResource("2_vypor")
+base_hp = 23
+base_attack = 7
+base_sp_attack = 8
+base_defense = 5
+base_sp_defense = 6
+base_speed = 9
+soul_chance = 40

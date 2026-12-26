@@ -164,7 +164,7 @@ func _on_ui_monster_selected(monster_id: StringName) -> void:
 func _check_catalog() -> void:
 	var ids: Array[StringName] = MonsterCatalog.monster_ids()
 	var starter_ids: Array[StringName] = MonsterCatalog.starter_ids()
-	_check(ids.size() == 17, "catálogo com 17 monstros cadastrados (Rokthar, Veydrak e Draknid da caverna inclusos)")
+	_check(ids.size() == 21, "catálogo com 21 monstros cadastrados (3 da caverna e 3 da praia inclusos)")
 	_check(starter_ids.size() == 4, "seleção inicial oferece 4 monstros")
 	var unique := {}
 	for id in ids:
@@ -173,8 +173,8 @@ func _check_catalog() -> void:
 	_check(starter_ids == ids.slice(0, 4), "os 4 iniciais abrem a ordem do catálogo")
 	var starter_monsters: Array[MonsterData] = MonsterCatalog.starter_monsters()
 	_check(starter_monsters.size() == 4, "starter_monsters devolve os 4 recursos")
-	_check(MonsterCatalog.wild_ids().size() == 10 and MonsterCatalog.wild_monsters().size() == 10,
-		"wild_ids/wild_monsters devolvem as 10 criaturas selvagens")
+	_check(MonsterCatalog.wild_ids().size() == 11 and MonsterCatalog.wild_monsters().size() == 11,
+		"wild_ids/wild_monsters devolvem as 11 criaturas selvagens")
 	_check(not MonsterCatalog.has_monster(&"inexistente"), "id desconhecido não existe no catálogo")
 	_check(MonsterCatalog.get_monster(&"inexistente") == null, "get_monster desconhecido devolve null")
 
@@ -196,7 +196,7 @@ func _check_catalog() -> void:
 		if monster.base_hp <= 0 or monster.base_attack <= 0 or monster.base_defense <= 0 or monster.base_speed <= 0:
 			all_ok = false
 	_check(all_ok, "monstros com id válido, nome único, descrição, sprite e atributos positivos")
-	_check(MonsterCatalog.get_all().size() == 17, "get_all devolve os 17 monstros")
+	_check(MonsterCatalog.get_all().size() == 21, "get_all devolve os 21 monstros")
 
 	var varkhan := MonsterCatalog.get_monster(MonsterCatalog.VARKHAN_ID)
 	var sylvarn := MonsterCatalog.get_monster(MonsterCatalog.SYLVARN_ID)
@@ -475,11 +475,11 @@ func _check_regions_and_encounters() -> void:
 		if forest_enc != null:
 			# 2026-12-22: so' Lumons de Grama e Normais na floresta.
 			var expected_day: Array[StringName] = [MonsterCatalog.VERDARYN_ID, MonsterCatalog.ELARION_ID,
-				MonsterCatalog.RAVOK_ID]
+				MonsterCatalog.RAVOK_ID, MonsterCatalog.SYLVANIN_ID]
 			var expected_night: Array[StringName] = [MonsterCatalog.MORVANE_ID, MonsterCatalog.RAVOK_ID]
 			var day_ids: Array[StringName] = forest_enc.get_monster_ids(false)
 			var night_ids: Array[StringName] = forest_enc.get_monster_ids(true)
-			_check(day_ids == expected_day, "floresta de dia: Verdaryn, Elarion e Ravok")
+			_check(day_ids == expected_day, "floresta de dia: Verdaryn, Elarion, Ravok e Sylvanin")
 			_check(night_ids == expected_night, "floresta de noite: Morvane e Ravok")
 			_check(forest_enc.has_monster(MonsterCatalog.VERDARYN_ID, false)
 				and forest_enc.has_monster(MonsterCatalog.RAVOK_ID, false)

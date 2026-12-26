@@ -66,6 +66,10 @@ const ANIM_SETS := {
 	MonsterCatalog.ROKTHAR_ID: "res://art/rokthar/rokthar_frames.tres",
 	MonsterCatalog.VEYDRAK_ID: "res://art/veydrak/veydrak_frames.tres",
 	MonsterCatalog.DRAKNID_ID: "res://art/draknid/draknid_frames.tres",
+	MonsterCatalog.MARINIX_ID: "res://art/marinix/marinix_frames.tres",
+	MonsterCatalog.AQUARION_ID: "res://art/aquarion/aquarion_frames.tres",
+	MonsterCatalog.TIDEPUFF_ID: "res://art/tidepuff/tidepuff_frames.tres",
+	MonsterCatalog.SYLVANIN_ID: "res://art/sylvanin/sylvanin_frames.tres",
 	MonsterCatalog.CALDRAK_ID: "res://art/caldrak/caldrak_frames.tres",
 	MonsterCatalog.VERDARYN_ID: "res://art/verdaryn/verdaryn_frames.tres",
 	MonsterCatalog.ELARION_ID: "res://art/elarion/elarion_frames.tres",
@@ -131,6 +135,12 @@ const ANIM_LAYOUT := {
 	MonsterCatalog.VEYDRAK_ID: {"scale": 1.0, "position": Vector2(120.0, 6.0)},
 	# Draknid (arte de referencia, 2026-12-21): quadro 128x128 como Rokthar.
 	MonsterCatalog.DRAKNID_ID: {"scale": 1.0, "position": Vector2(120.0, 6.0)},
+	# Marinix, Aquarion e Tidepuff (folha do usuario, 2026-12-23): quadro 128x128.
+	MonsterCatalog.MARINIX_ID: {"scale": 1.0, "position": Vector2(120.0, 6.0)},
+	MonsterCatalog.AQUARION_ID: {"scale": 1.0, "position": Vector2(120.0, 6.0)},
+	MonsterCatalog.TIDEPUFF_ID: {"scale": 1.0, "position": Vector2(120.0, 6.0)},
+	# Sylvanin (folha do usuario, 2026-12-23): quadro 128x128.
+	MonsterCatalog.SYLVANIN_ID: {"scale": 1.0, "position": Vector2(120.0, 6.0)},
 	# Caldrak (arte de referencia, 2026-12-20): quadro 128x128 como Nerith.
 	MonsterCatalog.CALDRAK_ID: {"scale": 1.0, "position": Vector2(120.0, 6.0)},
 	# Morvane (arte de referencia, 2026-12-20): quadro 128x128 como Caldrak.
@@ -166,6 +176,10 @@ const PORTRAIT_FOCUS := {
 	MonsterCatalog.NERITH_ID: Vector2i(64, 82),
 	MonsterCatalog.SYLVARN_ID: Vector2i(48, 86),
 	MonsterCatalog.KAEDRON_ID: Vector2i(47, 36),
+	MonsterCatalog.MARINIX_ID: Vector2i(60, 66),
+	MonsterCatalog.AQUARION_ID: Vector2i(42, 56),
+	MonsterCatalog.TIDEPUFF_ID: Vector2i(56, 72),
+	MonsterCatalog.SYLVANIN_ID: Vector2i(54, 52),
 }
 ## Altura de cada opcao do painel de comandos.
 const COMMAND_ROW := 26

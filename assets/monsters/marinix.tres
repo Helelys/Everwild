@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/monsters/monster_data.gd" id="1_mdata"]
+[ext_resource type="Texture2D" path="res://art/marinix/marinix_portrait.png" id="2_vypor"]
+
+[resource]
+script = ExtResource("1_mdata")
+id = &"marinix"
+display_name = "Marinix"
+element = 2
+secondary_element = 0
+description = "Água-viva de cúpula brilhante que flutua com as marés da noite. Tímida, se esconde embaixo do próprio chapéu e solta bolhas quando se assusta."
+sprite = ExtResource("2_vypor")
+base_hp = 20
+base_attack = 3
+base_sp_attack = 9
+base_defense = 5
+base_sp_defense = 9
+base_speed = 9
+soul_chance = 45

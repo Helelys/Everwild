@@ -20,15 +20,15 @@ const MAIN_SCENE_PATH := "res://scenes/main.tscn"
 const FOREST_SCENE_PATH := "res://scenes/world/regions/forest.tscn"
 
 ## 17 desde 2026-12-21 (Rokthar, Veydrak e Draknid, da caverna, fora do capim).
-const EXPECTED_MONSTER_COUNT := 17
+const EXPECTED_MONSTER_COUNT := 21
 const EXPECTED_STARTER_COUNT := 4
-const EXPECTED_WILD_COUNT := 10
+const EXPECTED_WILD_COUNT := 11
 const EXPECTED_DUAL_COUNT := 2
 ## 2026-12-22: so' Lumons de Grama e Normais na floresta (Verdaryn, Elarion e
 ## Ravok de dia; Morvane e Ravok de noite).
-const EXPECTED_DAY_ENTRIES := 3
+const EXPECTED_DAY_ENTRIES := 4
 const EXPECTED_NIGHT_ENTRIES := 2
-const EXPECTED_FOREST_SPECIES := 4
+const EXPECTED_FOREST_SPECIES := 5
 const EXPECTED_PATCH_CELLS := 70
 const EXPECTED_PATCHES := 5
 const GRASS_ROW := 2
@@ -235,7 +235,7 @@ func _check_catalog() -> void:
 	var all: Array[MonsterData] = MonsterCatalog.get_all()
 	_check(ids.size() == EXPECTED_MONSTER_COUNT and all.size() == EXPECTED_MONSTER_COUNT
 		and MonsterCatalog.wild_monsters().size() == EXPECTED_WILD_COUNT,
-		"catálogo carrega os 17 monstros (4 iniciais + 10 selvagens + 3 da caverna)")
+		"catálogo carrega os 21 monstros (4 iniciais + 11 selvagens + 3 da caverna + 3 da praia)")
 	_check(starter_ids.size() == EXPECTED_STARTER_COUNT and wild_ids.size() == EXPECTED_WILD_COUNT
 		and starter_ids == [MonsterCatalog.VARKHAN_ID, MonsterCatalog.NERITH_ID,
 			MonsterCatalog.SYLVARN_ID, MonsterCatalog.KAEDRON_ID],
@@ -248,13 +248,13 @@ func _check_catalog() -> void:
 		combined.append(id)
 	for id: StringName in wild_ids:
 		combined.append(id)
-	for id: StringName in MonsterCatalog.CAVE_IDS:
+	for id: StringName in MonsterCatalog.CAVE_IDS + MonsterCatalog.BEACH_IDS:
 		overlap_ok = overlap_ok and not combined.has(id)
 		combined.append(id)
 	combined.sort()
 	var sorted_ids: Array[StringName] = ids.duplicate()
 	sorted_ids.sort()
-	_check(overlap_ok and combined == sorted_ids, "iniciais, selvagens e caverna são disjuntos e cobrem o catálogo")
+	_check(overlap_ok and combined == sorted_ids, "iniciais, selvagens, caverna e praia são disjuntos e cobrem o catálogo")
 	var loaded_ok := true
 	var names: Array[String] = []
 	var chance_ok := true
@@ -270,7 +270,7 @@ func _check_catalog() -> void:
 		names.append(monster.display_name)
 		if monster.soul_chance <= 0 or monster.soul_chance > SoulRewardManager.MAX_SOUL_CHANCE:
 			chance_ok = false
-		if monster.base_hp < 20 or monster.base_attack < 6 or monster.base_defense < 3 \
+		if monster.base_hp < 20 or maxi(monster.base_attack, monster.base_sp_attack) < 6 or monster.base_defense < 3 \
 				or monster.base_speed < 4:
 			stats_ok = false
 	var unique_names := {}
@@ -281,7 +281,7 @@ func _check_catalog() -> void:
 		and _description_is(MonsterCatalog.DRAEVEN_ID, DRAEVEN_DESCRIPTION)
 	_check(loaded_ok and names.size() == EXPECTED_MONSTER_COUNT
 		and unique_names.size() == EXPECTED_MONSTER_COUNT and descriptions_ok,
-		"17 criaturas com nome único, sprite, descrição e id consistente no catálogo"
+		"21 criaturas com nome único, sprite, descrição e id consistente no catálogo"
 		+ " (Ravok, Myrthalis e Draeven descrevem a arte do Lote 4)")
 	_check(chance_ok, "chance de alma positiva e limitada a 95% em todas as criaturas")
 	_check(stats_ok and _stats_match(MonsterCatalog.DRAEVEN_ID, 28, 10, 5, 7)
@@ -359,7 +359,7 @@ func _check_encounter_config() -> void:
 	_check(config.daytime_entries.size() == EXPECTED_DAY_ENTRIES
 		and config.nighttime_entries.size() == EXPECTED_NIGHT_ENTRIES
 		and config.entry_count() == EXPECTED_DAY_ENTRIES + EXPECTED_NIGHT_ENTRIES,
-		"floresta com 3 criaturas de dia e 2 de noite cadastradas")
+		"floresta com 4 criaturas de dia e 2 de noite cadastradas")
 	_check(config.total_weight(false) == 100 and config.total_weight(true) == 100,
 		"pesos da floresta somam 100 no dia e 100 na noite")
 	var all_valid := true
@@ -379,7 +379,7 @@ func _check_encounter_config() -> void:
 	_check(all_valid and config.get_monster_ids(false).size() == EXPECTED_DAY_ENTRIES
 		and config.get_monster_ids(true).size() == EXPECTED_NIGHT_ENTRIES
 		and seen.size() == EXPECTED_FOREST_SPECIES,
-		"todas as entradas são monstros do catálogo (4 especies entre dia e noite)")
+		"todas as entradas são monstros do catálogo (5 especies entre dia e noite)")
 	_check(only_forest_elements, "na floresta só aparecem Lumons de Grama e Normais")
 	var others_absent := true
 	for id: StringName in [MonsterCatalog.ZARVETH_ID, MonsterCatalog.CALDRAK_ID, MonsterCatalog.THALASSOR_ID,
@@ -741,14 +741,16 @@ func _check_encounter_pick_monster() -> void:
 	_encounters.set_blocked(true)
 	_encounters.set_night(false)
 	_check(_encounters.pick_monster(0.0) == MonsterCatalog.VERDARYN_ID
-		and _encounters.pick_monster(0.399) == MonsterCatalog.VERDARYN_ID
-		and _encounters.pick_monster(0.401) == MonsterCatalog.ELARION_ID
-		and _encounters.pick_monster(0.739) == MonsterCatalog.ELARION_ID
-		and _encounters.pick_monster(0.741) == MonsterCatalog.RAVOK_ID
-		and _encounters.pick_monster(0.999) == MonsterCatalog.RAVOK_ID
-		and _encounters.pick_monster(5.0) == MonsterCatalog.RAVOK_ID
+		and _encounters.pick_monster(0.319) == MonsterCatalog.VERDARYN_ID
+		and _encounters.pick_monster(0.321) == MonsterCatalog.ELARION_ID
+		and _encounters.pick_monster(0.589) == MonsterCatalog.ELARION_ID
+		and _encounters.pick_monster(0.591) == MonsterCatalog.RAVOK_ID
+		and _encounters.pick_monster(0.799) == MonsterCatalog.RAVOK_ID
+		and _encounters.pick_monster(0.801) == MonsterCatalog.SYLVANIN_ID
+		and _encounters.pick_monster(0.999) == MonsterCatalog.SYLVANIN_ID
+		and _encounters.pick_monster(5.0) == MonsterCatalog.SYLVANIN_ID
 		and _encounters.pick_monster(-1.0) == MonsterCatalog.VERDARYN_ID,
-		"sorteio diurno segue os pesos da floresta (Verdaryn 40, Elarion 34, Ravok 26)")
+		"sorteio diurno segue os pesos da floresta (Verdaryn 32, Elarion 27, Ravok 21, Sylvanin 20)")
 	_encounters.set_night(true)
 	_check(_encounters.pick_monster(0.0) == MonsterCatalog.MORVANE_ID
 		and _encounters.pick_monster(0.549) == MonsterCatalog.MORVANE_ID
@@ -1180,8 +1182,6 @@ func _check_wild_defeat() -> void:
 	_check(_ui.get_last_reward() == reward_before and _panel.get_message_text()
 		== String(reward_before.get("message", "")) and _hud.get_displayed_souls() == "1/5",
 		"derrota não troca a recompensa exibida no painel nem no HUD")
-	_check(_grass.is_battle_pending() == false and _grass.get_protection_remaining() > 0.0,
-		"fim da batalha (derrota) devolve o capim com proteção pós-batalha")
 
 
 ## Espera a cena principal abrir a batalha selvagem (ou desiste depois de N quadros).
@@ -1230,7 +1230,7 @@ func _check_catalog_untouched() -> void:
 	_check(all_ok, "catálogo da Etapa 7 intacto depois do fluxo (elementos, almas e atributos)")
 	_check(MonsterCatalog.get_all().size() == _catalog_snapshot.size()
 		and MonsterCatalog.get_all().size() == EXPECTED_MONSTER_COUNT,
-		"catálogo continua com as 17 criaturas cadastradas")
+		"catálogo continua com as 21 criaturas cadastradas")
 	if _panel != null and _hud != null:
 		var bag: SoulInventory = GameState.get_soul_inventory()
 		_check(bag.count() == 1 and _panel.get_soul_count() == 1

@@ -1,5 +1,5 @@
 extends Control
-## Aba "Lumonário" (2026-12-22): os 17 Lumons do catalogo no caderno de
+## Aba "Lumonário" (2026-12-22): os 21 Lumons do catalogo no caderno de
 ## madeira (scripts/ui/backpack_ui.gd).
 ## - nunca visto: silhueta escura e "???";
 ## - visto (enfrentado em batalha): nome e elemento;
