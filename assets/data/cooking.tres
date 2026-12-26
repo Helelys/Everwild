@@ -30,7 +30,10 @@ raw = {
 &"trout": Vector2i(10, 7),
 &"peacock_bass": Vector2i(14, 9),
 &"eel": Vector2i(14, 10),
-&"moonfish": Vector2i(25, 18)
+&"moonfish": Vector2i(25, 18),
+&"tuna": Vector2i(18, 13),
+&"lionfish": Vector2i(22, 16),
+&"moon_ray": Vector2i(30, 22)
 }
 dishes = Array[Dictionary]([{
 "id": &"baked_potato",

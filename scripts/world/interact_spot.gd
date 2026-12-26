@@ -23,6 +23,8 @@ const KIND_KITCHEN: StringName = &"kitchen"
 const KIND_PRODUCTS: StringName = &"products"
 ## Cocho de racao dos predios de criacao.
 const KIND_TROUGH: StringName = &"trough"
+## Quadro dos projetos da vila (2026-12-23).
+const KIND_PROJECTS: StringName = &"projects"
 ## TEMPORARIO (2026-12-22): elevador de teste da fazenda direto ao vulcao.
 const KIND_TEST_ELEVATOR: StringName = &"test_elevator"
 

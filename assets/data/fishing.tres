@@ -100,6 +100,30 @@ fish = Array[Dictionary]([{
 "time": &"night",
 "weight": 7,
 "sell": 170
+}, {
+"id": &"tuna",
+"name": "Atum",
+"place": &"pier",
+"seasons": [],
+"time": &"any",
+"weight": 25,
+"sell": 95
+}, {
+"id": &"lionfish",
+"name": "Peixe-leão",
+"place": &"pier",
+"seasons": [],
+"time": &"day",
+"weight": 14,
+"sell": 150
+}, {
+"id": &"moon_ray",
+"name": "Arraia-lua",
+"place": &"pier",
+"seasons": [],
+"time": &"night",
+"weight": 8,
+"sell": 220
 }])
 rod_quality = Array[Vector2]([Vector2(0.2, 0), Vector2(0.5, 0.1), Vector2(0.6, 0.4)])
 energy = 2

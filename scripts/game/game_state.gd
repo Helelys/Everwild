@@ -43,6 +43,8 @@ static var _house_level: int = 0
 static var _coconut_days: Dictionary = {}
 ## Predios de criacao: id -> {stage, x, y, lumons, stock} (ver Ranch).
 static var _ranches: Dictionary = {}
+## Projetos da vila: id -> {stage, given} (ver VillageProjects), 2026-12-23.
+static var _village: Dictionary = {}
 ## Receitas descobertas no fogao e especies com o prato favorito ja' conhecido
 ## (2026-12-23; usados como conjuntos).
 static var _recipes: Dictionary = {}
@@ -151,6 +153,7 @@ static func reset_progress() -> void:
 	_house_level = 0
 	_coconut_days.clear()
 	_ranches.clear()
+	_village.clear()
 	_recipes.clear()
 	_favorites.clear()
 	_tavern_seed = 0
@@ -231,6 +234,18 @@ static func get_ranch(house: StringName) -> Dictionary:
 
 static func set_ranch(house: StringName, data: Dictionary) -> void:
 	_ranches[house] = data.duplicate()
+
+
+# --------------------------------------------------------------- vila
+
+## Copia do progresso de um projeto da vila ({} = nada entregue). Regras em
+## VillageProjects.
+static func get_village_project(id: StringName) -> Dictionary:
+	return (_village.get(id, {}) as Dictionary).duplicate(true)
+
+
+static func set_village_project(id: StringName, data: Dictionary) -> void:
+	_village[id] = data.duplicate(true)
 
 
 # --------------------------------------------------------------- coqueiros
@@ -368,15 +383,15 @@ static func add_lumon(inst: LumonInstance) -> bool:
 
 
 ## A Iara desperta o rubi do espaco `soul_index`: o rubi e' gasto e o Lumon
-## entra no nivel 1. Devolve {performed, message, lumon, in_team}.
-static func awaken_soul(soul_index: int) -> Dictionary:
+## entra no `level` (VillageProjects.awaken_level). Devolve {performed, message, lumon, in_team}.
+static func awaken_soul(soul_index: int, level: int = 1) -> Dictionary:
 	var souls := _soul_inventory.get_souls()
 	if soul_index < 0 or soul_index >= souls.size():
 		return {"performed": false, "message": "Escolha um rubi."}
 	var soul: SoulData = souls[soul_index]
 	if not MonsterCatalog.has_monster(soul.monster_id) or not _soul_inventory.remove_soul(soul.monster_id):
 		return {"performed": false, "message": "Esse rubi não pode ser despertado."}
-	var inst := LumonInstance.create(soul.monster_id, 1)
+	var inst := LumonInstance.create(soul.monster_id, level)
 	var in_team := add_lumon(inst)
 	var where := "entrou na sua equipe" if in_team else "foi para o computador (equipe cheia)"
 	return {"performed": true, "lumon": inst, "in_team": in_team,
@@ -573,6 +588,9 @@ static func to_save() -> Dictionary:
 	var ranch := {}
 	for house: StringName in _ranches:
 		ranch[String(house)] = (_ranches[house] as Dictionary).duplicate()
+	var village := {}
+	for project: StringName in _village:
+		village[String(project)] = (_village[project] as Dictionary).duplicate(true)
 	return {
 		"parceiro": String(_selected_monster_id), "escolhido": _selection_confirmed,
 		"almas": Array(_soul_inventory.get_monster_ids()).map(func(id: StringName) -> String: return String(id)),
@@ -581,7 +599,7 @@ static func to_save() -> Dictionary:
 		"vistos": _seen.keys().map(func(id: StringName) -> String: return String(id)),
 		"despertados": _awakened.keys().map(func(id: StringName) -> String: return String(id)),
 		"caverna_andar": _cave_floor, "caverna_recorde": _cave_best_floor, "vulcao": _volcano_visited,
-		"casa": _house_level, "cocos": coconuts, "criacao": ranch,
+		"casa": _house_level, "cocos": coconuts, "criacao": ranch, "vila": village,
 		"receitas": _recipes.keys().map(func(id: StringName) -> String: return String(id)),
 		"favoritos": _favorites.keys().map(func(id: StringName) -> String: return String(id)),
 		"taverna": get_tavern_seed(),
@@ -653,6 +671,11 @@ static func load_save(data: Dictionary) -> void:
 			# So' numeros: um jogo salvo do teste, com os predios prontos, e' ignorado.
 			if ranch[house] is Dictionary:
 				_ranches[StringName(str(house))] = (ranch[house] as Dictionary).duplicate()
+	var village: Variant = data.get("vila", {})
+	if village is Dictionary:
+		for project: Variant in village:
+			if village[project] is Dictionary:
+				_village[StringName(str(project))] = (village[project] as Dictionary).duplicate(true)
 	var coconuts: Variant = data.get("cocos", {})
 	if coconuts is Dictionary:
 		for palm: Variant in coconuts:

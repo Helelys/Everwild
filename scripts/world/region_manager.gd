@@ -131,6 +131,12 @@ func change_region(region_id: StringName, spawn_id: StringName = &"") -> bool:
 	return true
 
 
+## Cria a regiao, se ainda nao existe, sem entrar nela.
+func ensure_region(id: StringName) -> Node2D:
+	var data := get_region_data(id)
+	return _ensure_instance(data) if data != null else null
+
+
 func _ensure_instance(data: RegionData) -> Node2D:
 	if _instances.has(data.id):
 		return _instances[data.id]

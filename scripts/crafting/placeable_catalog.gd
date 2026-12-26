@@ -50,6 +50,9 @@ const NAMES := {
 	&"path_stone_6": "Caminho antigo",
 }
 
+## So' o mascate da praca vende (VillageConfig.vendor_stock).
+const BUY_PRICES := {&"sprinkler_obsidian": 1500}
+
 
 static func ids() -> Array:
 	return NAMES.keys()
@@ -84,7 +87,7 @@ static func item(id: StringName) -> Dictionary:
 		icon = "%s%s.png" % [PLAN_DIR, id]
 	if kind_of(id) == KIND_PATH:
 		icon = "%s%s_icon.png" % [PATH_DIR, id]
-	return {"display_name": NAMES[id], "icon": icon, "sell_price": 0, "usable": true}
+	return {"display_name": NAMES[id], "icon": icon, "sell_price": 0, "buy_price": int(BUY_PRICES.get(id, 0)), "usable": true}
 
 
 static func texture(id: StringName) -> Texture2D:

@@ -11,6 +11,8 @@ extends Resource
 const PATH := "res://assets/data/fishing.tres"
 const ICON_DIR := "res://art/fishing/sprites/"
 const QUALITY_DIR := "res://art/fishing/quality/"
+## Lugares que tambem tem os peixes de outro (o pier novo entra no mar da praia).
+const ALSO := {&"pier": &"beach"}
 ## A noite comeca as 20:00, como nas janelas e na taverna.
 const NIGHT_START := 1200
 
@@ -60,7 +62,7 @@ func available(place: StringName, season: StringName, minute: int) -> Array[Dict
 	var out: Array[Dictionary] = []
 	for entry in fish:
 		var seasons: Array = entry["seasons"]
-		if entry["place"] == place and (seasons.is_empty() or season in seasons) and entry["time"] in [&"any", now]:
+		if entry["place"] in [place, ALSO.get(place, place)] and (seasons.is_empty() or season in seasons) and entry["time"] in [&"any", now]:
 			out.append(entry)
 	return out
 

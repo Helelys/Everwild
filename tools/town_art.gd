@@ -78,6 +78,9 @@ const NPCS := {
 		"shirt": Palette.LEAF_LIGHT, "shirt_dark": Palette.LEAF_MID,
 		"overall": Palette.BLUEBELL_DARK, "overall_dark": Palette.TITLE_WATER_DARK, "overall_light": Palette.BLUEBELL_MID,
 		"skin": Palette.DIRT_LIGHT, "skin_dark": Palette.DIRT_BASE},
+	&"mascate": {"hair": Palette.SHOP_WOOD_DEEP, "hair_dark": Palette.SHOP_PLUM, "hat": true,
+		"shirt": Palette.TEXT_GOLD, "shirt_dark": Palette.GOLD_SHADE,
+		"overall": Palette.SHOP_WINE, "overall_dark": Palette.SHOP_WINE_DARK, "overall_light": Palette.SHOP_WINE},
 	# Taverneiro (2026-12-23): bigodudo, colete vinho e avental claro.
 	&"nilo": {"hair": Palette.SHOP_WOOD_DEEP, "hair_dark": Palette.SHOP_PLUM, "beard": true,
 		"shirt": Palette.SHOP_WINE, "shirt_dark": Palette.SHOP_WINE_DARK,

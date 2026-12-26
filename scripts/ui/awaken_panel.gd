@@ -1,6 +1,6 @@
 extends Control
 ## Painel da Iara (2026-12-22): os rubis de alma do jogador; escolher um e
-## "Despertar" gasta o rubi e traz o Lumon no nivel 1 (para a equipe, ou para a
+## "Despertar" gasta o rubi e traz o Lumon no nivel da pesquisa, 1 ou mais (para a equipe, ou para a
 ## reserva com a equipe cheia). Abre depois da conversa com a Iara (main.gd) e
 ## fecha com E/Esc ou no X. A regra fica em GameState.awaken_soul.
 
@@ -74,7 +74,7 @@ func get_selected() -> int:
 
 ## Desperta o rubi escolhido (botao "Despertar"; usado tambem pelos testes).
 func awaken() -> Dictionary:
-	var result := GameState.awaken_soul(_selected)
+	var result := GameState.awaken_soul(_selected, VillageProjects.awaken_level())
 	if bool(result.get("performed", false)):
 		_selected = 0
 		SfxPlayer.play(&"soul")
@@ -181,5 +181,5 @@ func _refresh() -> void:
 	var chosen: SoulData = souls[_selected]
 	var where := "Ele entra na sua equipe." if GameState.get_team_size() < GameState.TEAM_SIZE \
 		else "A equipe está cheia: ele vai para o computador."
-	_info.text = "Rubi de %s: desperta no nível 1. O rubi é gasto. %s" % [chosen.display_name, where]
+	_info.text = "Rubi de %s: desperta no nível %d. O rubi é gasto. %s" % [chosen.display_name, VillageProjects.awaken_level(), where]
 	_button.disabled = false

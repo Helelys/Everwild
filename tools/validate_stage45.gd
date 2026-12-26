@@ -47,7 +47,7 @@ func _run() -> void:
 
 func _check_data() -> void:
 	print("--- Peixes ---")
-	_check(_config.ids().size() == 12, "são 12 peixes")
+	_check(_config.ids().size() == 15, "são 15 peixes (3 só no píer novo)")
 	var bad: Array = []
 	for id in _config.ids():
 		for quality in CropQuality.ALL:

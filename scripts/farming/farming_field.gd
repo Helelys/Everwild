@@ -42,6 +42,10 @@ const HARVEST_FEEDBACK_DURATION: float = 0.7
 const HARVEST_FEEDBACK_RISE: float = 10.0
 const HARVEST_FEEDBACK_OFFSET := Vector2(0, -6)
 
+## Estufa (2026-12-23): qualquer cultura em qualquer estacao, sem murchar na
+## virada, e so' os lotes que ja' vem prontos.
+@export var any_season: bool = false
+
 @onready var _cursor: Sprite2D = $Cursor
 
 var _player: Node2D
@@ -182,7 +186,7 @@ func pick_seed() -> StringName:
 	for slot in _inventory.get_slots():
 		if slot == null or not CropData.is_seed(slot["id"]):
 			continue
-		if CropData.grows_in(CropData.crop_for_seed(slot["id"]), Season.current()):
+		if can_grow(CropData.crop_for_seed(slot["id"])):
 			return slot["id"]
 		if first == &"":
 			first = slot["id"]
@@ -195,12 +199,17 @@ func plant_from_bag(plot: Node2D) -> Dictionary:
 	if seed == &"":
 		return {"performed": false, "message": "Você precisa de sementes para plantar."}
 	var crop := CropData.crop_for_seed(seed)
-	if not CropData.grows_in(crop, Season.current()):
+	if not can_grow(crop):
 		return {"performed": false, "message": "%s não cresce %s." % [CropData.display_name(crop), Season.IN_NAMES[Season.current()]]}
 	var result: Dictionary = plot.call("plant", crop)
 	if result.get("performed", false):
 		_inventory.remove_item(seed, 1)
 	return result
+
+
+## True se a cultura cresce aqui hoje.
+func can_grow(crop: StringName) -> bool:
+	return any_season or CropData.grows_in(crop, Season.current())
 
 
 ## Lote atualmente selecionado (a frente do jogador, ou sob os pes) ou null.

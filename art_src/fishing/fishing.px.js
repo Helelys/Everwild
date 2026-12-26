@@ -42,3 +42,8 @@ sprite("grilled_sardine", I, line(0, 13, 13, 0, "P"), line(3, 10, 10, 3, "i", 4)
 sprite("trout_potatoes", I, ...plate, ellipse(6, 6, 5, 2, "g"), hline(2, 7, 8, "w"), poly([10, 6, 13, 3, 13, 8], "G"), hline(4, 6, 4, "q"), px(3, 5, "k"), rect(4, 9, 2, 2, "y"), rect(7, 9, 2, 2, "y"), rect(10, 9, 2, 1, "Y"))
 sprite("catfish_broth", I, ...bowl("p", "y"), poly([8, 6, 10, 2, 12, 4, 10, 7], "n"), px(4, 7, "o"), px(6, 8, "y"), px(3, 6, "o"))
 sprite("fish_stew", I, rect(1, 6, 12, 6, "R"), rect(2, 11, 10, 2, "t"), rect(0, 7, 14, 1, "r"), ellipse(7, 6, 6, 2, "o"), ellipse(5, 5, 2, 1, "w"), ellipse(9, 6, 2, 1, "w"), px(7, 5, "g"), px(3, 6, "r"), px(11, 5, "g"), px(7, 7, "r"))
+// Pier novo da praia (projetos da vila)
+sprite("tuna", I, ...fish("B", "b", "a", { h: 4 }), poly([5, 3, 8, 0, 8, 4], "B"), px(9, 4, "y"), px(9, 10, "y"), px(10, 5, "y"), hline(3, 6, 5, "c"))
+sprite("lionfish", I, line(3, 4, 1, 0, "r"), line(5, 4, 4, 0, "r"), line(7, 4, 8, 0, "r"), line(8, 5, 11, 1, "r"), line(4, 10, 2, 13, "r"), line(7, 10, 8, 13, "r"),
+  poly([9, 7, 13, 4, 12, 7, 13, 11], "o"), ellipse(5, 7, 5, 3, "r"), vline(3, 5, 5, "w"), vline(5, 4, 7, "w"), vline(7, 5, 5, "w"), px(1, 6, "k"), px(9, 7, "w"))
+sprite("moon_ray", I, poly([6, 1, 13, 6, 6, 11, 0, 6], "V"), poly([6, 2, 11, 6, 6, 9, 2, 6], "v"), circ(6, 6, 2, "y"), px(7, 5, "v"), px(7, 6, "v"), line(6, 11, 9, 13, "V"), px(4, 3, "w"), px(8, 3, "w"), px(3, 7, "q"), px(9, 7, "q"))

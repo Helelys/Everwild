@@ -18,6 +18,7 @@ signal taken(id: StringName)
 const Palette := preload("res://scripts/art/palette.gd")
 const PLACED_META: StringName = &"placed_item"
 const PLAYER_GROUP: StringName = &"player"
+const GREENHOUSE_NOTICE := "Isso não cabe na estufa."
 const FARM_FIELD_NODE := "FarmingField"
 const TILE := PlacementGrid.CELL
 ## Alcance do jogador na fazenda (px). Em casa vale o piso todo.
@@ -270,6 +271,10 @@ func get_blocker(region: Node2D, id: StringName, base: Vector2) -> String:
 	if path and field == null:
 		return STONE_PATH_NOTICE
 	var building := PlaceableCatalog.kind_of(id) == PlaceableCatalog.KIND_BUILDING
+	# Na estufa so' cabem baus, bancadas e irrigadores.
+	if field != null and field.get("any_season") == true:
+		if building or path or PlaceableCatalog.kind_of(id) == PlaceableCatalog.KIND_SAPLING:
+			return GREENHOUSE_NOTICE
 	if building and field == null:
 		return BUILDING_NOTICE
 	if field == null and not home:

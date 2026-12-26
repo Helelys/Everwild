@@ -1,0 +1,93 @@
+[gd_resource type="Resource" script_class="VillageConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/village/village_config.gd" id="1_cfg"]
+
+[resource]
+script = ExtResource("1_cfg")
+projects = Array[Dictionary]([{
+"id": &"pier",
+"name": "Reformar a ponte da praia",
+"text": "A ponte velha da praia caiu. Com madeira nova ela volta a entrar no mar.",
+"reward": "Um píer com peixes raros.",
+"ready": "O píer da praia está pronto!",
+"requires": [],
+"needs": [{
+"kind": &"item",
+"item": &"wood",
+"amount": 60,
+"step": 10
+}, {
+"kind": &"item",
+"item": &"stone",
+"amount": 40,
+"step": 10
+}, {
+"kind": &"coins",
+"amount": 500,
+"step": 100
+}]
+}, {
+"id": &"greenhouse",
+"name": "Estufa da vila",
+"text": "Um telhado de vidro para a vila plantar o ano inteiro.",
+"reward": "Plante qualquer cultura em qualquer estação.",
+"ready": "A estufa da vila está pronta!",
+"requires": [],
+"needs": [{
+"kind": &"crop",
+"amount": 20,
+"step": 5,
+"quality": &"silver"
+}, {
+"kind": &"crop",
+"amount": 5,
+"step": 1,
+"quality": &"gold"
+}]
+}, {
+"id": &"research",
+"name": "Ampliar o centro de pesquisa",
+"text": "A Professora Iara quer cristais para um aparelho novo.",
+"reward": "A Iara desperta Lumons no nível 10.",
+"ready": "O aparelho novo da Iara está pronto!",
+"requires": [&"pier", &"greenhouse"],
+"needs": [{
+"kind": &"item",
+"item": &"emerald_ore",
+"amount": 10,
+"step": 5
+}, {
+"kind": &"item",
+"item": &"obsidian_ore",
+"amount": 10,
+"step": 5
+}, {
+"kind": &"ruby",
+"amount": 3,
+"step": 1
+}]
+}, {
+"id": &"festival",
+"name": "Festival na praça",
+"text": "Comida boa para a vila toda e uma praça enfeitada.",
+"reward": "A praça em festa e uma mascate de itens raros.",
+"ready": "A praça está em festa, e chegou uma mascate!",
+"requires": [&"pier", &"greenhouse"],
+"needs": [{
+"kind": &"dish",
+"amount": 5,
+"step": 1
+}, {
+"kind": &"fish",
+"amount": 8,
+"step": 1
+}, {
+"kind": &"crop",
+"amount": 20,
+"step": 5,
+"quality": &""
+}]
+}])
+awaken_level = 5
+awaken_level_upgraded = 10
+vendor_stock = Array[StringName]([&"copper_ore", &"emerald_ore", &"obsidian_ore", &"farm_totem", &"sprinkler_obsidian"])

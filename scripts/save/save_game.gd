@@ -16,10 +16,10 @@ const SLOTS := 3
 const VERSION := 1
 const DEFAULT_DIR := "user://saves"
 ## Regioes cujo conteudo muda e precisa ir para o arquivo.
-const PERSISTENT_REGIONS: Array[StringName] = [&"farm", &"cabin"]
+const PERSISTENT_REGIONS: Array[StringName] = [&"farm", &"cabin", &"greenhouse"]
 const ENTITIES := "Entities"
 ## Propriedades copiadas dos objetos do mapa (quando o objeto as tem).
-const PROPS: Array[String] = ["piece_id", "orientation", "item_id", "days", "days_to_grow", "ore", "crop_id"]
+const PROPS: Array[String] = ["piece_id", "orientation", "item_id", "days", "days_to_grow", "ore", "variant", "row", "col", "crop_id"]
 const PLAYER_GROUP: StringName = &"player"
 ## Filhos que a reforma da casa recria sozinha (cabin_interior.gd).
 const SKIP_PREFIX := "Wing_"

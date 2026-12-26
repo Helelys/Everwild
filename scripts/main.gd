@@ -116,7 +116,7 @@ const FAINT_NOTICE := "Você desmaiou e acordou no hospital. Seus Lumons foram c
 const FAINT_FALL := 0.45
 const BED_RESTED := "Você descansou até a noite (%s)."
 ## Regioes cobertas (luz de dentro de casa, sem o escuro da noite).
-const INDOOR_REGIONS: Array[StringName] = [&"cabin", &"shop", &"smithy", &"hospital", &"furniture_shop", &"house_a", &"house_b", &"house_c", &"carpentry", &"tavern", &"coop", &"barn"]
+const INDOOR_REGIONS: Array[StringName] = [&"cabin", &"shop", &"smithy", &"hospital", &"furniture_shop", &"house_a", &"house_b", &"house_c", &"carpentry", &"tavern", &"coop", &"barn", &"greenhouse"]
 ## Intervalo minimo (s) entre avisos de "parceiro sem forcas" no capim.
 const FAINTED_NOTICE_COOLDOWN: float = 6.0
 ## Entre a ultima pancada e a arvore cair (ou a pedra se partir), em segundos.
@@ -573,6 +573,8 @@ func can_till(cell: Vector2i) -> bool:
 	var plot: Node2D = field.call("get_plot_at", cell)
 	if plot != null:
 		return int(plot.get("state")) == PlotScript.State.UNPREPARED
+	if field.get("any_season") == true:
+		return false
 	return _placer.is_cell_free(_regions.get_current_instance(), cell, true)
 
 
@@ -1001,12 +1003,15 @@ func _sync_season() -> void:
 func _wither_out_of_season() -> int:
 	var count := 0
 	for plot in get_tree().get_nodes_in_group(PLOT_GROUP):
+		if plot.get_parent().get("any_season") == true:
+			continue
 		if not CropData.grows_in(StringName(plot.get("crop_id")), Season.current()) and bool(plot.call("wither")):
 			count += 1
 	return count
 
 
-## Loja de sementes: no lugar das sementes do estoque, as da estacao atual.
+## Loja de sementes: no lugar das sementes do estoque, as da estacao atual
+## (e as outras, depois da estufa da vila).
 func _season_stock(stock: Array[StringName]) -> Array[StringName]:
 	var out: Array[StringName] = []
 	var has_seeds := false
@@ -1019,6 +1024,11 @@ func _season_stock(stock: Array[StringName]) -> Array[StringName]:
 		var seeds: Array[StringName] = []
 		for crop: StringName in CropData.for_season(Season.current()):
 			seeds.append(CropData.seed_item(crop))
+		# Com a estufa pronta, as sementes das outras estacoes vem depois.
+		if VillageProjects.is_done(VillageProjects.GREENHOUSE):
+			for crop: StringName in CropData.ids():
+				if not CropData.seed_item(crop) in seeds:
+					seeds.append(CropData.seed_item(crop))
 		out = seeds + out
 	return out
 
@@ -1132,6 +1142,9 @@ func _end_day(passed_out: bool) -> void:
 			_economy.remove_coins(lost)
 	# A caixa de vendas paga de manha, depois da conta do desmaio.
 	var sales := _economy.settle()
+	# A estufa cresce mesmo sem o jogador ter entrado nela nesta partida aberta.
+	if VillageProjects.is_done(VillageProjects.GREENHOUSE):
+		_regions.ensure_region(RegionCatalog.GREENHOUSE_ID)
 	for plot in get_tree().get_nodes_in_group(PLOT_GROUP):
 		plot.call("advance_day")
 	# A estacao vira na manha seguinte: o que nao cresce nela murcha antes de
@@ -1150,6 +1163,7 @@ func _end_day(passed_out: bool) -> void:
 	for sapling in get_tree().get_nodes_in_group(Sapling.GROUP):
 		(sapling as Sapling).advance_day()
 	var hungry := Ranch.advance_day()
+	var projects := VillageProjects.advance_day()
 	GameState.clear_meals()
 	GameState.heal_monster_full()
 	if passed_out:
@@ -1175,6 +1189,8 @@ func _end_day(passed_out: bool) -> void:
 		notice += " - %d planta(s) secaram" % withered
 	if hungry > 0:
 		notice += " - %d animal(is) sem ração" % hungry
+	for project in projects:
+		notice += " - %s" % VillageConfig.shared().project(project)["ready"]
 	_deliver_thalassor_letter()
 	if int(sales["total"]) > 0:
 		if _ui.is_dialog_open():
@@ -1438,11 +1454,17 @@ func _connect_region(region: Node2D) -> void:
 	if region is RegionBase and _regions.get_current_region_id() == RegionCatalog.FARM_ID:
 		RanchYard.refresh(region as RegionBase)
 		_regions.connect_exits(region)
+	if region is RegionBase and VillageYard.refresh(region as RegionBase, _regions.get_current_region_id()):
+		_regions.connect_exits(region)
+		# Obra nova no caminho dos moradores: eles refazem a rota.
+		_town_life.snap.call_deferred()
 	var field := region.find_child(FARM_FIELD_NODE, true, false)
 	if field != null and field.has_signal("harvested"):
 		var on_harvested := Callable(self, "_on_harvested")
 		if not field.is_connected(&"harvested", on_harvested):
 			field.connect(&"harvested", on_harvested)
+		if field.has_method("bind_player"):
+			field.call("bind_player", get_tree().get_first_node_in_group(PLAYER_GROUP))
 		if field.has_method("bind_inventory"):
 			field.call("bind_inventory", _inventory)
 		field.set("selected_item", func() -> StringName:
@@ -1809,10 +1831,10 @@ func get_totem_aim() -> TotemAim:
 	return _totem_aim
 
 
-## Campo da fazenda da regiao atual (null fora da fazenda).
+## Campo da fazenda da regiao atual (null fora da fazenda e na estufa).
 func _farm_field() -> Node2D:
-	var region := _regions.get_current_instance()
-	return region.find_child(FARM_FIELD_NODE, true, false) as Node2D if region != null else null
+	var field := _current_farming_field() as Node2D
+	return null if field == null or field.get("any_season") == true else field
 
 
 func _totem_blocker_here(center: Vector2i) -> String:
@@ -1836,9 +1858,7 @@ func get_totem_target_cell() -> Vector2i:
 func place_totem() -> Dictionary:
 	if not _inventory.has_item(ItemData.FARM_TOTEM):
 		return {"performed": false, "message": "Você não tem um totem."}
-	var region := _regions.get_current_instance()
-	var field := region.find_child(FARM_FIELD_NODE, true, false) as Node2D if region != null else null
-	if field == null:
+	if _farm_field() == null:
 		return {"performed": false, "message": "O totem só pode ser fincado na fazenda."}
 	return place_totem_at(get_totem_target_cell())
 
@@ -2270,6 +2290,8 @@ func _on_spot_used(spot: InteractSpot) -> void:
 				sail_back(spot)
 		InteractSpot.KIND_COMPUTER:
 			_ui.open_computer_panel()
+		InteractSpot.KIND_PROJECTS:
+			open_projects_board()
 		InteractSpot.KIND_STOVE, InteractSpot.KIND_KITCHEN:
 			_ui.open_cook_panel(spot.kind == InteractSpot.KIND_KITCHEN)
 		InteractSpot.KIND_PRODUCTS:
@@ -2283,6 +2305,19 @@ func _on_spot_used(spot: InteractSpot) -> void:
 				_ui.show_notice(ThalassorQuest.ALTAR_SILENT, 3.5)
 			elif _can_start_wild_battle(MonsterCatalog.THALASSOR_ID):
 				summon_thalassor(spot)
+
+
+## Abre o quadro dos projetos da vila.
+func open_projects_board() -> void:
+	var panel: Control = _ui.get_projects_panel()
+	if not panel.is_connected(&"project_started", _on_project_started):
+		panel.connect(&"project_started", _on_project_started)
+	_ui.open_projects_panel()
+
+
+## Tudo entregue: o canteiro de obra aparece na hora.
+func _on_project_started(_id: StringName) -> void:
+	_connect_region(_regions.get_current_instance())
 
 
 ## Poe a racao da mochila no cocho do predio em que o jogador esta'. Devolve quantas.

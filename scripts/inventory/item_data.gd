@@ -70,6 +70,7 @@ const ITEMS := {
 		"display_name": "Totem de plantação",
 		"icon": "res://assets/farming/farm_totem_icon.png",
 		"sell_price": 0,
+		"buy_price": 600,
 		## "usable": a mochila mostra o botao "Usar" para este item.
 		"usable": true,
 	},
@@ -130,16 +131,19 @@ const ITEMS := {
 		"display_name": "Cobre",
 		"icon": "res://assets/items/copper_ore.png",
 		"sell_price": 8,
+		"buy_price": 40,
 	},
 	EMERALD_ORE: {
 		"display_name": "Esmeralda",
 		"icon": "res://assets/items/emerald_ore.png",
 		"sell_price": 25,
+		"buy_price": 120,
 	},
 	OBSIDIAN_ORE: {
 		"display_name": "Obsidiana",
 		"icon": "res://assets/items/obsidian_ore.png",
 		"sell_price": 25,
+		"buy_price": 120,
 	},
 	## "tool": acao da ferramenta (ver ToolSwing); "stack": maximo por espaco.
 	AXE: {

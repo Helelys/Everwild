@@ -221,7 +221,7 @@ func _check_registry() -> void:
 	# 2 -> 3 em 2026-12-19: o interior da cabana da fazenda virou regiao.
 	# 12 desde 2026-12-21: + a cidade grande da abertura (so' de cutscene);
 	# 13 no mesmo dia: + a trilha da montanha.
-	_check(regions.size() == 21, "catálogo com 21 regiões: fazenda, floresta, cabana, vila, cidade grande, montanha, caverna, praia, gruta das marés, vulcão, galinheiro, celeiro e 9 interiores (encontradas: %d)" % regions.size())
+	_check(regions.size() == 22, "catálogo com 22 regiões: fazenda, floresta, cabana, vila, cidade grande, montanha, caverna, praia, gruta das marés, vulcão, galinheiro, celeiro, estufa da vila e 9 interiores (encontradas: %d)" % regions.size())
 	var farm_data: RegionData = _regions.get_region_data(&"farm")
 	var forest_data: RegionData = _regions.get_region_data(&"forest")
 	_check(farm_data != null and farm_data.display_name == "Fazenda"
@@ -853,15 +853,15 @@ func _check_encounters() -> void:
 		"fazenda sem monstros configurados")
 	_check(farm_enc.get_entries(false).is_empty() and farm_enc.get_entries(true).is_empty(),
 		"listas de dia/noite vazias na fazenda")
-	_check(not forest_enc.is_empty() and forest_enc.entry_count() == 5,
-		"floresta com listas de monstros de dia (3) e de noite (2)")
+	_check(not forest_enc.is_empty() and forest_enc.entry_count() == 6,
+		"floresta com listas de monstros de dia (4) e de noite (2)")
 	var day_ids: Array[StringName] = forest_enc.get_monster_ids(false)
 	var night_ids: Array[StringName] = forest_enc.get_monster_ids(true)
 	# 2026-12-22: so' Lumons de Grama e Normais na floresta.
 	var expected_day: Array[StringName] = [MonsterCatalog.VERDARYN_ID, MonsterCatalog.ELARION_ID,
 		MonsterCatalog.RAVOK_ID, MonsterCatalog.SYLVANIN_ID]
 	var expected_night: Array[StringName] = [MonsterCatalog.MORVANE_ID, MonsterCatalog.RAVOK_ID]
-	_check(day_ids == expected_day, "monstros de dia da floresta: Verdaryn, Elarion e Ravok")
+	_check(day_ids == expected_day, "monstros de dia da floresta: Verdaryn, Elarion, Ravok e Sylvanin")
 	_check(night_ids == expected_night, "monstros de noite da floresta: Morvane e Ravok")
 	var all_valid := true
 	for is_night: bool in [false, true]:
@@ -874,7 +874,7 @@ func _check_encounters() -> void:
 		"pesos de dia/noite somam 100 na floresta")
 	var copy_entries: Array[Dictionary] = forest_enc.get_entries(false)
 	copy_entries.clear()
-	_check(forest_enc.get_monster_ids(false).size() == 3,
+	_check(forest_enc.get_monster_ids(false).size() == 4,
 		"get_entries devolve copia (lista original preservada)")
 	_check(_count_encounter_nodes(_farm) == 0 and _count_encounter_nodes(_forest) == 0,
 		"nenhum encontro/combate instanciado nas regiões (somente dados nesta etapa)")
