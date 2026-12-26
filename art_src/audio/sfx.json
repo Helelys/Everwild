@@ -1,0 +1,8149 @@
+{
+ "palette": "cozy",
+ "out": "out/_preview/sfx",
+ "seed": 7,
+ "sample_rate": 32000,
+ "sounds": [
+  {
+   "id": "step_grass_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 2594.667816004802,
+       "q": 0.7,
+       "cutoff_end": 1466.5513742635835
+      },
+      "env": {
+       "attack": 0.006,
+       "hold": 0.0,
+       "decay": 0.061608655873646334,
+       "curve": 2.5
+      },
+      "gain": 1.0,
+      "start": 0.0
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 4061.2191902683853,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.004,
+       "hold": 0.0,
+       "decay": 0.03960556449020121,
+       "curve": 2.5
+      },
+      "gain": 0.45,
+      "start": 0.035
+     },
+     {
+      "wave": "sine",
+      "freq": 98.35281835251966,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.03520494621351219,
+       "curve": 2.5
+      },
+      "gain": 0.35,
+      "start": 0.0,
+      "freq_end": 67.29403360961871
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.04,
+      "damp": 0.55
+     }
+    },
+    "loudness": -26
+   }
+  },
+  {
+   "id": "step_grass_2",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 2147.153626836514,
+       "q": 0.7,
+       "cutoff_end": 1213.6085716902035
+      },
+      "env": {
+       "attack": 0.006,
+       "hold": 0.0,
+       "decay": 0.07670407445183039,
+       "curve": 2.5
+      },
+      "gain": 1.0,
+      "start": 0.0
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 3360.7621985267174,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.004,
+       "hold": 0.0,
+       "decay": 0.04930976214760525,
+       "curve": 2.5
+      },
+      "gain": 0.45,
+      "start": 0.035
+     },
+     {
+      "wave": "sine",
+      "freq": 95.19510731375355,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.043830899686760225,
+       "curve": 2.5
+      },
+      "gain": 0.35,
+      "start": 0.0,
+      "freq_end": 65.13349447783138
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.04,
+      "damp": 0.55
+     }
+    },
+    "loudness": -26
+   }
+  },
+  {
+   "id": "step_grass_3",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 2433.571859540812,
+       "q": 0.7,
+       "cutoff_end": 1375.4971380013285
+      },
+      "env": {
+       "attack": 0.006,
+       "hold": 0.0,
+       "decay": 0.06468308153636411,
+       "curve": 2.5
+      },
+      "gain": 1.0,
+      "start": 0.0
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 3809.0689975421406,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.004,
+       "hold": 0.0,
+       "decay": 0.04158198098766264,
+       "curve": 2.5
+      },
+      "gain": 0.45,
+      "start": 0.035
+     },
+     {
+      "wave": "sine",
+      "freq": 96.43143543072499,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.03696176087792235,
+       "curve": 2.5
+      },
+      "gain": 0.35,
+      "start": 0.0,
+      "freq_end": 65.97940318944342
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.04,
+      "damp": 0.55
+     }
+    },
+    "loudness": -26
+   }
+  },
+  {
+   "id": "step_grass_4",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1948.0162586709778,
+       "q": 0.7,
+       "cutoff_end": 1101.0526679444656
+      },
+      "env": {
+       "attack": 0.006,
+       "hold": 0.0,
+       "decay": 0.0758113197667857,
+       "curve": 2.5
+      },
+      "gain": 1.0,
+      "start": 0.0
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 3049.0689266154436,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.004,
+       "hold": 0.0,
+       "decay": 0.048735848421505086,
+       "curve": 2.5
+      },
+      "gain": 0.45,
+      "start": 0.035
+     },
+     {
+      "wave": "sine",
+      "freq": 92.43261886420187,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.043320754152448966,
+       "curve": 2.5
+      },
+      "gain": 0.35,
+      "start": 0.0,
+      "freq_end": 63.24337080182233
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.04,
+      "damp": 0.55
+     }
+    },
+    "loudness": -26
+   }
+  },
+  {
+   "id": "step_dirt_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "lp",
+       "cutoff": 992.1726854876443,
+       "q": 0.8,
+       "cutoff_end": 385.844933245195
+      },
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.053211454075533585,
+       "curve": 2.5
+      },
+      "gain": 1.0,
+      "start": 0.0
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 2425.3110089697975,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.003,
+       "hold": 0.0,
+       "decay": 0.031040014877394596,
+       "curve": 2.5
+      },
+      "gain": 0.35,
+      "start": 0.03
+     },
+     {
+      "wave": "sine",
+      "freq": 99.9332191944771,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.04434287839627799,
+       "curve": 2.5
+      },
+      "gain": 0.7,
+      "start": 0.0,
+      "freq_end": 59.008186571976964
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.05,
+      "damp": 0.55
+     }
+    },
+    "loudness": -24
+   }
+  },
+  {
+   "id": "step_dirt_2",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "lp",
+       "cutoff": 976.4242197592466,
+       "q": 0.8,
+       "cutoff_end": 379.7205299063737
+      },
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.0599636204988606,
+       "curve": 2.5
+      },
+      "gain": 1.0,
+      "start": 0.0
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 2386.8147594114917,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.003,
+       "hold": 0.0,
+       "decay": 0.034978778624335356,
+       "curve": 2.5
+      },
+      "gain": 0.35,
+      "start": 0.03
+     },
+     {
+      "wave": "sine",
+      "freq": 105.20893034771639,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.0499696837490505,
+       "curve": 2.5
+      },
+      "gain": 0.7,
+      "start": 0.0,
+      "freq_end": 62.12336839579444
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.05,
+      "damp": 0.55
+     }
+    },
+    "loudness": -24
+   }
+  },
+  {
+   "id": "step_dirt_3",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "lp",
+       "cutoff": 863.8442261582439,
+       "q": 0.8,
+       "cutoff_end": 335.93942128376153
+      },
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.05394003066404877,
+       "curve": 2.5
+      },
+      "gain": 1.0,
+      "start": 0.0
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 2111.61921949793,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.003,
+       "hold": 0.0,
+       "decay": 0.031465017887361786,
+       "curve": 2.5
+      },
+      "gain": 0.35,
+      "start": 0.03
+     },
+     {
+      "wave": "sine",
+      "freq": 101.8808501058214,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.044950025553373976,
+       "curve": 2.5
+      },
+      "gain": 0.7,
+      "start": 0.0,
+      "freq_end": 60.1582162529612
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.05,
+      "damp": 0.55
+     }
+    },
+    "loudness": -24
+   }
+  },
+  {
+   "id": "step_dirt_4",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "lp",
+       "cutoff": 1067.4307696394412,
+       "q": 0.8,
+       "cutoff_end": 415.11196597089383
+      },
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.06317708502734573,
+       "curve": 2.5
+      },
+      "gain": 1.0,
+      "start": 0.0
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 2609.27521467419,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.003,
+       "hold": 0.0,
+       "decay": 0.03685329959928501,
+       "curve": 2.5
+      },
+      "gain": 0.35,
+      "start": 0.03
+     },
+     {
+      "wave": "sine",
+      "freq": 107.98338341352724,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.05264757085612144,
+       "curve": 2.5
+      },
+      "gain": 0.7,
+      "start": 0.0,
+      "freq_end": 63.76161687274942
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.05,
+      "damp": 0.55
+     }
+    },
+    "loudness": -24
+   }
+  },
+  {
+   "id": "step_wood_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "sine",
+      "freq": 189.31786166469448,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.05507769362832312,
+       "curve": 2.5
+      },
+      "gain": 0.9,
+      "start": 0.0,
+      "freq_end": 134.51532276175658
+     },
+     {
+      "wave": "triangle",
+      "freq": 408.52801727644595,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.0300423783427217,
+       "curve": 2.5
+      },
+      "gain": 0.35,
+      "start": 0.0
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1214.959268268133,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.0300423783427217,
+       "curve": 2.5
+      },
+      "gain": 0.6,
+      "start": 0.0
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.12,
+      "damp": 0.55
+     }
+    },
+    "loudness": -24
+   }
+  },
+  {
+   "id": "step_wood_2",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "sine",
+      "freq": 188.5161010578681,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.04866806748933281,
+       "curve": 2.5
+      },
+      "gain": 0.9,
+      "start": 0.0,
+      "freq_end": 133.94565075164311
+     },
+     {
+      "wave": "triangle",
+      "freq": 406.797902282768,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.02654621863054517,
+       "curve": 2.5
+      },
+      "gain": 0.35,
+      "start": 0.0
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1169.2042201416693,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.02654621863054517,
+       "curve": 2.5
+      },
+      "gain": 0.6,
+      "start": 0.0
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.12,
+      "damp": 0.55
+     }
+    },
+    "loudness": -24
+   }
+  },
+  {
+   "id": "step_wood_3",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "sine",
+      "freq": 182.2680637870555,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.0557844390896163,
+       "curve": 2.5
+      },
+      "gain": 0.9,
+      "start": 0.0,
+      "freq_end": 129.50625584869732
+     },
+     {
+      "wave": "triangle",
+      "freq": 393.3152955404882,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.030427875867063435,
+       "curve": 2.5
+      },
+      "gain": 0.35,
+      "start": 0.0
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1151.9355452382586,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.030427875867063435,
+       "curve": 2.5
+      },
+      "gain": 0.6,
+      "start": 0.0
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.12,
+      "damp": 0.55
+     }
+    },
+    "loudness": -24
+   }
+  },
+  {
+   "id": "step_wood_4",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "sine",
+      "freq": 185.62587077027342,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.058014790057509286,
+       "curve": 2.5
+      },
+      "gain": 0.9,
+      "start": 0.0,
+      "freq_end": 131.89206607361533
+     },
+     {
+      "wave": "triangle",
+      "freq": 400.5610895569058,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.03164443094045961,
+       "curve": 2.5
+      },
+      "gain": 0.35,
+      "start": 0.0
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1045.2145483590812,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.03164443094045961,
+       "curve": 2.5
+      },
+      "gain": 0.6,
+      "start": 0.0
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.12,
+      "damp": 0.55
+     }
+    },
+    "loudness": -24
+   }
+  },
+  {
+   "id": "step_stone_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 2460.6690545726906,
+       "q": 1.4
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.029444559649323396,
+       "curve": 2.5
+      },
+      "gain": 0.9,
+      "start": 0.0
+     },
+     {
+      "wave": "triangle",
+      "freq": 305.85570304336295,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.03154774248141792,
+       "curve": 2.5
+      },
+      "gain": 0.45,
+      "start": 0.0,
+      "freq_end": 217.0588860307737
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "hp",
+       "cutoff": 4258.850286760427,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.021031828320945283,
+       "curve": 2.5
+      },
+      "gain": 0.25,
+      "start": 0.025
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.14,
+      "damp": 0.55
+     }
+    },
+    "loudness": -25
+   }
+  },
+  {
+   "id": "step_stone_2",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 2805.4085056303734,
+       "q": 1.4
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.0303338932750006,
+       "curve": 2.5
+      },
+      "gain": 0.9,
+      "start": 0.0
+     },
+     {
+      "wave": "triangle",
+      "freq": 327.74183052264783,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.032500599937500645,
+       "curve": 2.5
+      },
+      "gain": 0.45,
+      "start": 0.0,
+      "freq_end": 232.5909764999436
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "hp",
+       "cutoff": 4855.514721283338,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.02166706662500043,
+       "curve": 2.5
+      },
+      "gain": 0.25,
+      "start": 0.025
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.14,
+      "damp": 0.55
+     }
+    },
+    "loudness": -25
+   }
+  },
+  {
+   "id": "step_stone_3",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 2931.173334023248,
+       "q": 1.4
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.025579409591754417,
+       "curve": 2.5
+      },
+      "gain": 0.9,
+      "start": 0.0
+     },
+     {
+      "wave": "triangle",
+      "freq": 306.43534502380885,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.027406510276879733,
+       "curve": 2.5
+      },
+      "gain": 0.45,
+      "start": 0.0,
+      "freq_end": 217.4702448556063
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "hp",
+       "cutoff": 5073.184616578698,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.018271006851253154,
+       "curve": 2.5
+      },
+      "gain": 0.25,
+      "start": 0.025
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.14,
+      "damp": 0.55
+     }
+    },
+    "loudness": -25
+   }
+  },
+  {
+   "id": "step_stone_4",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 2946.8601586229893,
+       "q": 1.4
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.02895403132231814,
+       "curve": 2.5
+      },
+      "gain": 0.9,
+      "start": 0.0
+     },
+     {
+      "wave": "triangle",
+      "freq": 306.43082630104067,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.031022176416769433,
+       "curve": 2.5
+      },
+      "gain": 0.45,
+      "start": 0.0,
+      "freq_end": 217.46703802009338
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "hp",
+       "cutoff": 5100.334889924405,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.020681450944512954,
+       "curve": 2.5
+      },
+      "gain": 0.25,
+      "start": 0.025
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.14,
+      "damp": 0.55
+     }
+    },
+    "loudness": -25
+   }
+  },
+  {
+   "id": "step_sand_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1310.2114516283966,
+       "q": 0.6,
+       "cutoff_end": 698.7794408684782
+      },
+      "env": {
+       "attack": 0.012,
+       "hold": 0.0,
+       "decay": 0.09762671348238416,
+       "curve": 2.5
+      },
+      "gain": 1.0,
+      "start": 0.0
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "hp",
+       "cutoff": 3668.5920645595106,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.015,
+       "hold": 0.0,
+       "decay": 0.05857602808943049,
+       "curve": 2.5
+      },
+      "gain": 0.25,
+      "start": 0.02
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.02,
+      "damp": 0.55
+     }
+    },
+    "loudness": -25
+   }
+  },
+  {
+   "id": "step_sand_2",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1822.9875643982548,
+       "q": 0.6,
+       "cutoff_end": 972.2600343457359
+      },
+      "env": {
+       "attack": 0.012,
+       "hold": 0.0,
+       "decay": 0.10324410261738337,
+       "curve": 2.5
+      },
+      "gain": 1.0,
+      "start": 0.0
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "hp",
+       "cutoff": 5104.365180315113,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.015,
+       "hold": 0.0,
+       "decay": 0.06194646157043002,
+       "curve": 2.5
+      },
+      "gain": 0.25,
+      "start": 0.02
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.02,
+      "damp": 0.55
+     }
+    },
+    "loudness": -25
+   }
+  },
+  {
+   "id": "step_sand_3",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1503.7434324453282,
+       "q": 0.6,
+       "cutoff_end": 801.996497304175
+      },
+      "env": {
+       "attack": 0.012,
+       "hold": 0.0,
+       "decay": 0.09746797126998197,
+       "curve": 2.5
+      },
+      "gain": 1.0,
+      "start": 0.0
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "hp",
+       "cutoff": 4210.481610846919,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.015,
+       "hold": 0.0,
+       "decay": 0.058480782761989175,
+       "curve": 2.5
+      },
+      "gain": 0.25,
+      "start": 0.02
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.02,
+      "damp": 0.55
+     }
+    },
+    "loudness": -25
+   }
+  },
+  {
+   "id": "step_sand_4",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1682.2523415177066,
+       "q": 0.6,
+       "cutoff_end": 897.2012488094435
+      },
+      "env": {
+       "attack": 0.012,
+       "hold": 0.0,
+       "decay": 0.10799006472488773,
+       "curve": 2.5
+      },
+      "gain": 1.0,
+      "start": 0.0
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "hp",
+       "cutoff": 4710.3065562495785,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.015,
+       "hold": 0.0,
+       "decay": 0.06479403883493264,
+       "curve": 2.5
+      },
+      "gain": 0.25,
+      "start": 0.02
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.02,
+      "damp": 0.55
+     }
+    },
+    "loudness": -25
+   }
+  },
+  {
+   "id": "step_water_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1116.6761592470143,
+       "q": 1.0,
+       "cutoff_end": 558.3380796235072
+      },
+      "env": {
+       "attack": 0.004,
+       "hold": 0.0,
+       "decay": 0.09452316756991136,
+       "curve": 2.5
+      },
+      "gain": 1.0,
+      "start": 0.0
+     },
+     {
+      "wave": "sine",
+      "freq": 436.9170835124719,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.06616621729893794,
+       "curve": 2.5
+      },
+      "gain": 0.4,
+      "start": 0.03,
+      "freq_end": 853.028591619588
+     },
+     {
+      "wave": "sine",
+      "freq": 644.97283756603,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.04726158378495568,
+       "curve": 2.5
+      },
+      "gain": 0.25,
+      "start": 0.07,
+      "freq_end": 1144.3066472945693
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.08,
+      "damp": 0.55
+     }
+    },
+    "loudness": -24
+   }
+  },
+  {
+   "id": "step_water_2",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1386.6775194545594,
+       "q": 1.0,
+       "cutoff_end": 693.3387597272797
+      },
+      "env": {
+       "attack": 0.004,
+       "hold": 0.0,
+       "decay": 0.1091388113305249,
+       "curve": 2.5
+      },
+      "gain": 1.0,
+      "start": 0.0
+     },
+     {
+      "wave": "sine",
+      "freq": 443.21346452624897,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.07639716793136743,
+       "curve": 2.5
+      },
+      "gain": 0.4,
+      "start": 0.03,
+      "freq_end": 865.3215259798195
+     },
+     {
+      "wave": "sine",
+      "freq": 654.2674952530342,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.05456940566526245,
+       "curve": 2.5
+      },
+      "gain": 0.25,
+      "start": 0.07,
+      "freq_end": 1160.7971689973187
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.08,
+      "damp": 0.55
+     }
+    },
+    "loudness": -24
+   }
+  },
+  {
+   "id": "step_water_3",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 987.4881729342362,
+       "q": 1.0,
+       "cutoff_end": 493.7440864671181
+      },
+      "env": {
+       "attack": 0.004,
+       "hold": 0.0,
+       "decay": 0.09357460274624825,
+       "curve": 2.5
+      },
+      "gain": 1.0,
+      "start": 0.0
+     },
+     {
+      "wave": "sine",
+      "freq": 398.64400505799335,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.06550222192237377,
+       "curve": 2.5
+      },
+      "gain": 0.4,
+      "start": 0.03,
+      "freq_end": 778.3049622560823
+     },
+     {
+      "wave": "sine",
+      "freq": 588.4744836570378,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.046787301373124125,
+       "curve": 2.5
+      },
+      "gain": 0.25,
+      "start": 0.07,
+      "freq_end": 1044.0676322947445
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.08,
+      "damp": 0.55
+     }
+    },
+    "loudness": -24
+   }
+  },
+  {
+   "id": "swing_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 756.6205920182122,
+       "q": 1.6,
+       "cutoff_end": 2594.1277440624417
+      },
+      "env": {
+       "attack": 0.06,
+       "hold": 0.0,
+       "decay": 0.10558892402222164,
+       "curve": 1.8
+      },
+      "gain": 1.0,
+      "start": 0.0
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.04,
+      "damp": 0.55
+     }
+    },
+    "loudness": -27
+   }
+  },
+  {
+   "id": "swing_2",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 755.6225847875506,
+       "q": 1.6,
+       "cutoff_end": 2590.706004985888
+      },
+      "env": {
+       "attack": 0.06,
+       "hold": 0.0,
+       "decay": 0.0883465752718488,
+       "curve": 1.8
+      },
+      "gain": 1.0,
+      "start": 0.0
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.04,
+      "damp": 0.55
+     }
+    },
+    "loudness": -27
+   }
+  },
+  {
+   "id": "swing_3",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 741.0482400336125,
+       "q": 1.6,
+       "cutoff_end": 2540.7368229723857
+      },
+      "env": {
+       "attack": 0.06,
+       "hold": 0.0,
+       "decay": 0.1034982866071311,
+       "curve": 1.8
+      },
+      "gain": 1.0,
+      "start": 0.0
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.04,
+      "damp": 0.55
+     }
+    },
+    "loudness": -27
+   }
+  },
+  {
+   "id": "axe_hit_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "sine",
+      "freq": 166.7555549883134,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.10852240745729297,
+       "curve": 2.5
+      },
+      "gain": 1.0,
+      "start": 0.0,
+      "freq_end": 88.93629599376715
+     },
+     {
+      "wave": "triangle",
+      "freq": 525.5326581449877,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.04883508335578183,
+       "curve": 2.5
+      },
+      "gain": 0.5,
+      "start": 0.0,
+      "freq_end": 394.1494936087408
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1694.116502858897,
+       "q": 1.0
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.054261203728646484,
+       "curve": 2.5
+      },
+      "gain": 0.9,
+      "start": 0.0
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "hp",
+       "cutoff": 3786.848653449299,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.02170448149145859,
+       "curve": 2.5
+      },
+      "gain": 0.35,
+      "start": 0.0
+     }
+    ],
+    "fx": {
+     "drive": 0.15,
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.12,
+      "damp": 0.55
+     }
+    },
+    "loudness": -18
+   }
+  },
+  {
+   "id": "axe_hit_2",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "sine",
+      "freq": 159.68885910925133,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.10718732837716952,
+       "curve": 2.5
+      },
+      "gain": 1.0,
+      "start": 0.0,
+      "freq_end": 85.16739152493405
+     },
+     {
+      "wave": "triangle",
+      "freq": 503.2618590109739,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.04823429776972628,
+       "curve": 2.5
+      },
+      "gain": 0.5,
+      "start": 0.0,
+      "freq_end": 377.44639425823044
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1542.2100253447775,
+       "q": 1.0
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.05359366418858476,
+       "curve": 2.5
+      },
+      "gain": 0.9,
+      "start": 0.0
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "hp",
+       "cutoff": 3447.292997829503,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.021437465675433903,
+       "curve": 2.5
+      },
+      "gain": 0.35,
+      "start": 0.0
+     }
+    ],
+    "fx": {
+     "drive": 0.15,
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.12,
+      "damp": 0.55
+     }
+    },
+    "loudness": -18
+   }
+  },
+  {
+   "id": "axe_hit_3",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "sine",
+      "freq": 171.02763583884033,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.09373789675178698,
+       "curve": 2.5
+      },
+      "gain": 1.0,
+      "start": 0.0,
+      "freq_end": 91.21473911404817
+     },
+     {
+      "wave": "triangle",
+      "freq": 538.996185673921,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.042182053538304135,
+       "curve": 2.5
+      },
+      "gain": 0.5,
+      "start": 0.0,
+      "freq_end": 404.24713925544074
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1608.9198992540073,
+       "q": 1.0
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.04686894837589349,
+       "curve": 2.5
+      },
+      "gain": 0.9,
+      "start": 0.0
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "hp",
+       "cutoff": 3596.409186567781,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.018747579350357396,
+       "curve": 2.5
+      },
+      "gain": 0.35,
+      "start": 0.0
+     }
+    ],
+    "fx": {
+     "drive": 0.15,
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.12,
+      "damp": 0.55
+     }
+    },
+    "loudness": -18
+   }
+  },
+  {
+   "id": "axe_hit_4",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "sine",
+      "freq": 156.02812168160062,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.09124301830163746,
+       "curve": 2.5
+      },
+      "gain": 1.0,
+      "start": 0.0,
+      "freq_end": 83.21499823018699
+     },
+     {
+      "wave": "triangle",
+      "freq": 491.72498954201404,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.04105935823573686,
+       "curve": 2.5
+      },
+      "gain": 0.5,
+      "start": 0.0,
+      "freq_end": 368.7937421565106
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1715.7885130418165,
+       "q": 1.0
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.04562150915081873,
+       "curve": 2.5
+      },
+      "gain": 0.9,
+      "start": 0.0
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "hp",
+       "cutoff": 3835.291970328766,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.018248603660327493,
+       "curve": 2.5
+      },
+      "gain": 0.35,
+      "start": 0.0
+     }
+    ],
+    "fx": {
+     "drive": 0.15,
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.12,
+      "damp": 0.55
+     }
+    },
+    "loudness": -18
+   }
+  },
+  {
+   "id": "tree_fall_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1446.4158944400194,
+       "q": 1.5,
+       "cutoff_end": 482.13863148000644
+      },
+      "env": {
+       "attack": 0.01,
+       "hold": 0.0,
+       "decay": 0.34370909870529404,
+       "curve": 2.5
+      },
+      "gain": 0.6,
+      "start": 0.0
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 867.8495366640117,
+       "q": 2
+      },
+      "env": {
+       "attack": 0.004,
+       "hold": 0.0,
+       "decay": 0.08838233966707562,
+       "curve": 2.5
+      },
+      "gain": 0.9,
+      "start": 0.12
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 2892.831788880039,
+       "q": 0.8,
+       "cutoff_end": 1446.4158944400194
+      },
+      "env": {
+       "attack": 0.12,
+       "hold": 0.0,
+       "decay": 0.4910129981504201,
+       "curve": 2.5
+      },
+      "gain": 0.45,
+      "start": 0.25
+     },
+     {
+      "wave": "sine",
+      "freq": 116.46684239099966,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.29460779889025207,
+       "curve": 2.5
+      },
+      "gain": 1.0,
+      "start": 0.55,
+      "freq_end": 46.58673695639987
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "lp",
+       "cutoff": 674.9940840720091,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.2749672789642353,
+       "curve": 2.5
+      },
+      "gain": 0.9,
+      "start": 0.55
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.18,
+      "damp": 0.55
+     }
+    },
+    "loudness": -17
+   }
+  },
+  {
+   "id": "tree_fall_2",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1507.453923460328,
+       "q": 1.5,
+       "cutoff_end": 502.48464115344274
+      },
+      "env": {
+       "attack": 0.01,
+       "hold": 0.0,
+       "decay": 0.32789956840341966,
+       "curve": 2.5
+      },
+      "gain": 0.6,
+      "start": 0.0
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 904.4723540761969,
+       "q": 2
+      },
+      "env": {
+       "attack": 0.004,
+       "hold": 0.0,
+       "decay": 0.08431703187516507,
+       "curve": 2.5
+      },
+      "gain": 0.9,
+      "start": 0.12
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 3014.907846920656,
+       "q": 0.8,
+       "cutoff_end": 1507.453923460328
+      },
+      "env": {
+       "attack": 0.12,
+       "hold": 0.0,
+       "decay": 0.46842795486202815,
+       "curve": 2.5
+      },
+      "gain": 0.45,
+      "start": 0.25
+     },
+     {
+      "wave": "sine",
+      "freq": 117.29796438632926,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.28105677291721687,
+       "curve": 2.5
+      },
+      "gain": 1.0,
+      "start": 0.55,
+      "freq_end": 46.9191857545317
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "lp",
+       "cutoff": 703.4784976148198,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.2623196547227358,
+       "curve": 2.5
+      },
+      "gain": 0.9,
+      "start": 0.55
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.18,
+      "damp": 0.55
+     }
+    },
+    "loudness": -17
+   }
+  },
+  {
+   "id": "pick_hit_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "fm",
+      "freq": 1530.048939406486,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.09238530291229519,
+       "curve": 2.5
+      },
+      "gain": 0.35,
+      "start": 0.0,
+      "fm": {
+       "ratio": 2.76,
+       "index": 2.0,
+       "index_end": 0.1
+      }
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 2745.69468399299,
+       "q": 1.1
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.04106013462768675,
+       "curve": 2.5
+      },
+      "gain": 0.9,
+      "start": 0.0
+     },
+     {
+      "wave": "sine",
+      "freq": 237.7778757185755,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.07185523559845182,
+       "curve": 2.5
+      },
+      "gain": 0.8,
+      "start": 0.0,
+      "freq_end": 124.05802211403939
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.13,
+      "damp": 0.55
+     }
+    },
+    "loudness": -18
+   }
+  },
+  {
+   "id": "pick_hit_2",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "fm",
+      "freq": 1481.3587801295487,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.08399526172700365,
+       "curve": 2.5
+      },
+      "gain": 0.35,
+      "start": 0.0,
+      "fm": {
+       "ratio": 2.76,
+       "index": 2.0,
+       "index_end": 0.1
+      }
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 3283.8422482043197,
+       "q": 1.1
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.037331227434223846,
+       "curve": 2.5
+      },
+      "gain": 0.9,
+      "start": 0.0
+     },
+     {
+      "wave": "sine",
+      "freq": 230.2111617768893,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.06532964800989174,
+       "curve": 2.5
+      },
+      "gain": 0.8,
+      "start": 0.0,
+      "freq_end": 120.1101713618553
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.13,
+      "damp": 0.55
+     }
+    },
+    "loudness": -18
+   }
+  },
+  {
+   "id": "pick_hit_3",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "fm",
+      "freq": 1546.9942974296043,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.08139719324044505,
+       "curve": 2.5
+      },
+      "gain": 0.35,
+      "start": 0.0,
+      "fm": {
+       "ratio": 2.76,
+       "index": 2.0,
+       "index_end": 0.1
+      }
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 2593.955490547906,
+       "q": 1.1
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.03617653032908669,
+       "curve": 2.5
+      },
+      "gain": 0.9,
+      "start": 0.0
+     },
+     {
+      "wave": "sine",
+      "freq": 240.41127595189798,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.06330892807590172,
+       "curve": 2.5
+      },
+      "gain": 0.8,
+      "start": 0.0,
+      "freq_end": 125.4319700618598
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.13,
+      "damp": 0.55
+     }
+    },
+    "loudness": -18
+   }
+  },
+  {
+   "id": "pick_hit_4",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "fm",
+      "freq": 1459.9628676254351,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.10026843113540247,
+       "curve": 2.5
+      },
+      "gain": 0.35,
+      "start": 0.0,
+      "fm": {
+       "ratio": 2.76,
+       "index": 2.0,
+       "index_end": 0.1
+      }
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 2804.414180179893,
+       "q": 1.1
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.04456374717128999,
+       "curve": 2.5
+      },
+      "gain": 0.9,
+      "start": 0.0
+     },
+     {
+      "wave": "sine",
+      "freq": 226.886121320169,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.07798655754975749,
+       "curve": 2.5
+      },
+      "gain": 0.8,
+      "start": 0.0,
+      "freq_end": 118.37536764530556
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.13,
+      "damp": 0.55
+     }
+    },
+    "loudness": -18
+   }
+  },
+  {
+   "id": "pick_clank_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "fm",
+      "freq": 1157.238262095005,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.2926239512771858,
+       "curve": 2.5
+      },
+      "gain": 0.6,
+      "start": 0.0,
+      "fm": {
+       "ratio": 2.76,
+       "index": 3.2,
+       "index_end": 0.1
+      }
+     },
+     {
+      "wave": "fm",
+      "freq": 1833.928432303101,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.18288996954824116,
+       "curve": 2.5
+      },
+      "gain": 0.3,
+      "start": 0.0,
+      "fm": {
+       "ratio": 1.41,
+       "index": 2,
+       "index_end": 0.1
+      }
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "hp",
+       "cutoff": 3296.085712696585,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.027433495432236173,
+       "curve": 2.5
+      },
+      "gain": 0.5,
+      "start": 0.0
+     },
+     {
+      "wave": "sine",
+      "freq": 147.10655874089048,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.07315598781929646,
+       "curve": 2.5
+      },
+      "gain": 0.7,
+      "start": 0.0,
+      "freq_end": 88.26393524453428
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.2,
+      "damp": 0.55
+     }
+    },
+    "loudness": -17
+   }
+  },
+  {
+   "id": "pick_clank_2",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "fm",
+      "freq": 1221.6919936506354,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.3128684466332801,
+       "curve": 2.5
+      },
+      "gain": 0.6,
+      "start": 0.0,
+      "fm": {
+       "ratio": 2.76,
+       "index": 3.2,
+       "index_end": 0.1
+      }
+     },
+     {
+      "wave": "fm",
+      "freq": 1936.0712102768546,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.1955427791458001,
+       "curve": 2.5
+      },
+      "gain": 0.3,
+      "start": 0.0,
+      "fm": {
+       "ratio": 1.41,
+       "index": 2,
+       "index_end": 0.1
+      }
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "hp",
+       "cutoff": 3637.1943303957232,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.02933141687187001,
+       "curve": 2.5
+      },
+      "gain": 0.5,
+      "start": 0.0
+     },
+     {
+      "wave": "sine",
+      "freq": 155.29982970135197,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.07821711165832003,
+       "curve": 2.5
+      },
+      "gain": 0.7,
+      "start": 0.0,
+      "freq_end": 93.17989782081118
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.2,
+      "damp": 0.55
+     }
+    },
+    "loudness": -17
+   }
+  },
+  {
+   "id": "pick_clank_3",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "fm",
+      "freq": 1231.2290715274594,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.28373493088358714,
+       "curve": 2.5
+      },
+      "gain": 0.6,
+      "start": 0.0,
+      "fm": {
+       "ratio": 2.76,
+       "index": 3.2,
+       "index_end": 0.1
+      }
+     },
+     {
+      "wave": "fm",
+      "freq": 1951.1850540308044,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.17733433180224198,
+       "curve": 2.5
+      },
+      "gain": 0.3,
+      "start": 0.0,
+      "fm": {
+       "ratio": 1.41,
+       "index": 2,
+       "index_end": 0.1
+      }
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "hp",
+       "cutoff": 3798.7267163212127,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.026600149770336295,
+       "curve": 2.5
+      },
+      "gain": 0.5,
+      "start": 0.0
+     },
+     {
+      "wave": "sine",
+      "freq": 156.5121701094228,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.07093373272089679,
+       "curve": 2.5
+      },
+      "gain": 0.7,
+      "start": 0.0,
+      "freq_end": 93.90730206565368
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.2,
+      "damp": 0.55
+     }
+    },
+    "loudness": -17
+   }
+  },
+  {
+   "id": "rock_break_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "lp",
+       "cutoff": 2481.124789112049,
+       "q": 0.8,
+       "cutoff_end": 477.1393825215478
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.18709542163352863,
+       "curve": 2.5
+      },
+      "gain": 1.0,
+      "start": 0.0
+     },
+     {
+      "wave": "sine",
+      "freq": 148.02090623664307,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.1496763373068229,
+       "curve": 2.5
+      },
+      "gain": 0.9,
+      "start": 0.0,
+      "freq_end": 58.15107030725263
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 2003.9854065905008,
+       "q": 2
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.03741908432670572,
+       "curve": 2.5
+      },
+      "gain": 0.6,
+      "start": 0.09
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1431.4181475646435,
+       "q": 2
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.04677385540838216,
+       "curve": 2.5
+      },
+      "gain": 0.5,
+      "start": 0.17
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 2385.6969126077393,
+       "q": 2
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.028064313245029292,
+       "curve": 2.5
+      },
+      "gain": 0.35,
+      "start": 0.26
+     }
+    ],
+    "fx": {
+     "drive": 0.15,
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.14,
+      "damp": 0.55
+     }
+    },
+    "loudness": -16
+   }
+  },
+  {
+   "id": "rock_break_2",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "lp",
+       "cutoff": 2166.652333210761,
+       "q": 0.8,
+       "cutoff_end": 416.66391023283865
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.21403493257784315,
+       "curve": 2.5
+      },
+      "gain": 1.0,
+      "start": 0.0
+     },
+     {
+      "wave": "sine",
+      "freq": 135.61873343703016,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.1712279460622745,
+       "curve": 2.5
+      },
+      "gain": 0.9,
+      "start": 0.0,
+      "freq_end": 53.278788135976136
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1749.9884229779225,
+       "q": 2
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.04280698651556863,
+       "curve": 2.5
+      },
+      "gain": 0.6,
+      "start": 0.09
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1249.991730698516,
+       "q": 2
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.053508733144460786,
+       "curve": 2.5
+      },
+      "gain": 0.5,
+      "start": 0.17
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 2083.3195511641934,
+       "q": 2
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.03210523988667647,
+       "curve": 2.5
+      },
+      "gain": 0.35,
+      "start": 0.26
+     }
+    ],
+    "fx": {
+     "drive": 0.15,
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.14,
+      "damp": 0.55
+     }
+    },
+    "loudness": -16
+   }
+  },
+  {
+   "id": "rock_break_3",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "lp",
+       "cutoff": 2430.6187655260296,
+       "q": 0.8,
+       "cutoff_end": 467.4266856780826
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.21298419044730804,
+       "curve": 2.5
+      },
+      "gain": 1.0,
+      "start": 0.0
+     },
+     {
+      "wave": "sine",
+      "freq": 138.7424472876886,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.17038735235784644,
+       "curve": 2.5
+      },
+      "gain": 0.9,
+      "start": 0.0,
+      "freq_end": 54.5059614344491
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1963.1920798479468,
+       "q": 2
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.04259683808946161,
+       "curve": 2.5
+      },
+      "gain": 0.6,
+      "start": 0.09
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1402.2800570342479,
+       "q": 2
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.05324604761182701,
+       "curve": 2.5
+      },
+      "gain": 0.5,
+      "start": 0.17
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 2337.133428390413,
+       "q": 2
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.0319476285670962,
+       "curve": 2.5
+      },
+      "gain": 0.35,
+      "start": 0.26
+     }
+    ],
+    "fx": {
+     "drive": 0.15,
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.14,
+      "damp": 0.55
+     }
+    },
+    "loudness": -16
+   }
+  },
+  {
+   "id": "hoe_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "lp",
+       "cutoff": 1413.5685736631115,
+       "q": 0.8,
+       "cutoff_end": 380.57615444776076
+      },
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.09969644443816678,
+       "curve": 2.5
+      },
+      "gain": 1.0,
+      "start": 0.0
+     },
+     {
+      "wave": "sine",
+      "freq": 127.39536100675538,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.07754167900746306,
+       "curve": 2.5
+      },
+      "gain": 0.8,
+      "start": 0.0,
+      "freq_end": 68.59750208056059
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 2609.66505907036,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.01,
+       "hold": 0.0,
+       "decay": 0.09969644443816678,
+       "curve": 2.5
+      },
+      "gain": 0.4,
+      "start": 0.05
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.05,
+      "damp": 0.55
+     }
+    },
+    "loudness": -20
+   }
+  },
+  {
+   "id": "hoe_2",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "lp",
+       "cutoff": 1196.9959690319934,
+       "q": 0.8,
+       "cutoff_end": 322.2681455086136
+      },
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.0914993663744954,
+       "curve": 2.5
+      },
+      "gain": 1.0,
+      "start": 0.0
+     },
+     {
+      "wave": "sine",
+      "freq": 126.41759212096638,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.07116617384682977,
+       "curve": 2.5
+      },
+      "gain": 0.8,
+      "start": 0.0,
+      "freq_end": 68.07101114205882
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 2209.8387120590646,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.01,
+       "hold": 0.0,
+       "decay": 0.0914993663744954,
+       "curve": 2.5
+      },
+      "gain": 0.4,
+      "start": 0.05
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.05,
+      "damp": 0.55
+     }
+    },
+    "loudness": -20
+   }
+  },
+  {
+   "id": "hoe_3",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "lp",
+       "cutoff": 1431.8873418586788,
+       "q": 0.8,
+       "cutoff_end": 385.50813050041353
+      },
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.09190784399849929,
+       "curve": 2.5
+      },
+      "gain": 1.0,
+      "start": 0.0
+     },
+     {
+      "wave": "sine",
+      "freq": 130.91893562331333,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.07148387866549946,
+       "curve": 2.5
+      },
+      "gain": 0.8,
+      "start": 0.0,
+      "freq_end": 70.4948114894764
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 2643.484323431407,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.01,
+       "hold": 0.0,
+       "decay": 0.09190784399849929,
+       "curve": 2.5
+      },
+      "gain": 0.4,
+      "start": 0.05
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.05,
+      "damp": 0.55
+     }
+    },
+    "loudness": -20
+   }
+  },
+  {
+   "id": "sickle_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1818.9352301426336,
+       "q": 1.8,
+       "cutoff_end": 4978.138524600892
+      },
+      "env": {
+       "attack": 0.03,
+       "hold": 0.0,
+       "decay": 0.08028599177187483,
+       "curve": 1.8
+      },
+      "gain": 1.0,
+      "start": 0.0
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 3637.870460285267,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.004,
+       "hold": 0.0,
+       "decay": 0.053523994514583215,
+       "curve": 2.5
+      },
+      "gain": 0.6,
+      "start": 0.08
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.05,
+      "damp": 0.55
+     }
+    },
+    "loudness": -23
+   }
+  },
+  {
+   "id": "sickle_2",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 2103.5642065217194,
+       "q": 1.8,
+       "cutoff_end": 5757.123091533127
+      },
+      "env": {
+       "attack": 0.03,
+       "hold": 0.0,
+       "decay": 0.0817483825417709,
+       "curve": 1.8
+      },
+      "gain": 1.0,
+      "start": 0.0
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 4207.128413043439,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.004,
+       "hold": 0.0,
+       "decay": 0.05449892169451393,
+       "curve": 2.5
+      },
+      "gain": 0.6,
+      "start": 0.08
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.05,
+      "damp": 0.55
+     }
+    },
+    "loudness": -23
+   }
+  },
+  {
+   "id": "sickle_3",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 2053.663845137929,
+       "q": 1.8,
+       "cutoff_end": 5620.553681430121
+      },
+      "env": {
+       "attack": 0.03,
+       "hold": 0.0,
+       "decay": 0.09764337195570996,
+       "curve": 1.8
+      },
+      "gain": 1.0,
+      "start": 0.0
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 4107.327690275858,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.004,
+       "hold": 0.0,
+       "decay": 0.06509558130380665,
+       "curve": 2.5
+      },
+      "gain": 0.6,
+      "start": 0.08
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.05,
+      "damp": 0.55
+     }
+    },
+    "loudness": -23
+   }
+  },
+  {
+   "id": "water_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1689.6155128230241,
+       "q": 0.8,
+       "cutoff_end": 1067.1255870461205
+      },
+      "env": {
+       "attack": 0.05,
+       "hold": 0.0,
+       "decay": 0.39871652856124096,
+       "curve": 1.5
+      },
+      "gain": 0.8,
+      "start": 0.0
+     },
+     {
+      "wave": "sine",
+      "freq": 612.5416958522085,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.04983956607015512,
+       "curve": 2.5
+      },
+      "gain": 0.22,
+      "start": 0.06,
+      "freq_end": 1100.660859734437
+     },
+     {
+      "wave": "sine",
+      "freq": 497.69012787991943,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.04983956607015512,
+       "curve": 2.5
+      },
+      "gain": 0.2,
+      "start": 0.17,
+      "freq_end": 937.9544717736943
+     },
+     {
+      "wave": "sine",
+      "freq": 689.1094078337346,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.04983956607015512,
+       "curve": 2.5
+      },
+      "gain": 0.18,
+      "start": 0.29,
+      "freq_end": 1225.083391704417
+     },
+     {
+      "wave": "sine",
+      "freq": 555.1159118660639,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.04983956607015512,
+       "curve": 2.5
+      },
+      "gain": 0.14,
+      "start": 0.4,
+      "freq_end": 1004.9512197575295
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.1,
+      "damp": 0.55
+     }
+    },
+    "loudness": -23
+   }
+  },
+  {
+   "id": "water_2",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1626.7647581599192,
+       "q": 0.8,
+       "cutoff_end": 1027.430373574686
+      },
+      "env": {
+       "attack": 0.05,
+       "hold": 0.0,
+       "decay": 0.42164782987774213,
+       "curve": 1.5
+      },
+      "gain": 0.8,
+      "start": 0.0
+     },
+     {
+      "wave": "sine",
+      "freq": 633.5526642509059,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.052705978734717766,
+       "curve": 2.5
+      },
+      "gain": 0.22,
+      "start": 0.06,
+      "freq_end": 1138.4149435758463
+     },
+     {
+      "wave": "sine",
+      "freq": 514.761539703861,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.052705978734717766,
+       "curve": 2.5
+      },
+      "gain": 0.2,
+      "start": 0.17,
+      "freq_end": 970.1275171341996
+     },
+     {
+      "wave": "sine",
+      "freq": 712.7467472822691,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.052705978734717766,
+       "curve": 2.5
+      },
+      "gain": 0.18,
+      "start": 0.29,
+      "freq_end": 1267.1053285018118
+     },
+     {
+      "wave": "sine",
+      "freq": 574.1571019773834,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.052705978734717766,
+       "curve": 2.5
+      },
+      "gain": 0.14,
+      "start": 0.4,
+      "freq_end": 1039.4223397866424
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.1,
+      "damp": 0.55
+     }
+    },
+    "loudness": -23
+   }
+  },
+  {
+   "id": "water_3",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1601.8565591023835,
+       "q": 0.8,
+       "cutoff_end": 1011.6988794330842
+      },
+      "env": {
+       "attack": 0.05,
+       "hold": 0.0,
+       "decay": 0.3551126664495991,
+       "curve": 1.5
+      },
+      "gain": 0.8,
+      "start": 0.0
+     },
+     {
+      "wave": "sine",
+      "freq": 624.9662448275752,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.04438908330619989,
+       "curve": 2.5
+      },
+      "gain": 0.22,
+      "start": 0.06,
+      "freq_end": 1122.9862211745492
+     },
+     {
+      "wave": "sine",
+      "freq": 507.7850739224048,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.04438908330619989,
+       "curve": 2.5
+      },
+      "gain": 0.2,
+      "start": 0.17,
+      "freq_end": 956.9795623922245
+     },
+     {
+      "wave": "sine",
+      "freq": 703.0870254310221,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.04438908330619989,
+       "curve": 2.5
+      },
+      "gain": 0.18,
+      "start": 0.29,
+      "freq_end": 1249.9324896551504
+     },
+     {
+      "wave": "sine",
+      "freq": 566.37565937499,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.04438908330619989,
+       "curve": 2.5
+      },
+      "gain": 0.14,
+      "start": 0.4,
+      "freq_end": 1025.3352454202404
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.1,
+      "damp": 0.55
+     }
+    },
+    "loudness": -23
+   }
+  },
+  {
+   "id": "fill_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 700.0,
+       "q": 1.4,
+       "cutoff_end": 1900.0
+      },
+      "env": {
+       "attack": 0.05,
+       "hold": 0.0,
+       "decay": 0.5,
+       "curve": 1.2
+      },
+      "gain": 0.7,
+      "start": 0.0
+     },
+     {
+      "wave": "sine",
+      "freq": 300.0,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.08,
+       "curve": 2.5
+      },
+      "gain": 0.3,
+      "start": 0.05,
+      "freq_end": 520.0
+     },
+     {
+      "wave": "sine",
+      "freq": 380.0,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.08,
+       "curve": 2.5
+      },
+      "gain": 0.3,
+      "start": 0.18,
+      "freq_end": 660.0
+     },
+     {
+      "wave": "sine",
+      "freq": 480.0,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.08,
+       "curve": 2.5
+      },
+      "gain": 0.3,
+      "start": 0.31,
+      "freq_end": 840.0
+     },
+     {
+      "wave": "sine",
+      "freq": 600.0,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.09,
+       "curve": 2.5
+      },
+      "gain": 0.3,
+      "start": 0.44,
+      "freq_end": 1050.0
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.15,
+      "damp": 0.55
+     }
+    },
+    "loudness": -21
+   }
+  },
+  {
+   "id": "plant_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "lp",
+       "cutoff": 1127.888264119242,
+       "q": 0.8,
+       "cutoff_end": 410.1411869524516
+      },
+      "env": {
+       "attack": 0.004,
+       "hold": 0.0,
+       "decay": 0.0636414740744184,
+       "curve": 2.5
+      },
+      "gain": 0.8,
+      "start": 0.0
+     },
+     {
+      "wave": "sine",
+      "freq": 348.922965385627,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.05454983492093006,
+       "curve": 2.5
+      },
+      "gain": 0.5,
+      "start": 0.04,
+      "freq_end": 465.2306205141693
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 2665.9177151909353,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.004,
+       "hold": 0.0,
+       "decay": 0.04545819576744172,
+       "curve": 2.5
+      },
+      "gain": 0.3,
+      "start": 0.07
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.05,
+      "damp": 0.55
+     }
+    },
+    "loudness": -23
+   }
+  },
+  {
+   "id": "plant_2",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "lp",
+       "cutoff": 1219.3756570655573,
+       "q": 0.8,
+       "cutoff_end": 443.40932984202084
+      },
+      "env": {
+       "attack": 0.004,
+       "hold": 0.0,
+       "decay": 0.06520752484440087,
+       "curve": 2.5
+      },
+      "gain": 0.8,
+      "start": 0.0
+     },
+     {
+      "wave": "sine",
+      "freq": 320.6137613062567,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.0558921641523436,
+       "curve": 2.5
+      },
+      "gain": 0.5,
+      "start": 0.04,
+      "freq_end": 427.4850150750089
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 2882.1606439731354,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.004,
+       "hold": 0.0,
+       "decay": 0.04657680346028634,
+       "curve": 2.5
+      },
+      "gain": 0.3,
+      "start": 0.07
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.05,
+      "damp": 0.55
+     }
+    },
+    "loudness": -23
+   }
+  },
+  {
+   "id": "plant_3",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "lp",
+       "cutoff": 1259.3237732549753,
+       "q": 0.8,
+       "cutoff_end": 457.9359175472637
+      },
+      "env": {
+       "attack": 0.004,
+       "hold": 0.0,
+       "decay": 0.07717721646103493,
+       "curve": 2.5
+      },
+      "gain": 0.8,
+      "start": 0.0
+     },
+     {
+      "wave": "sine",
+      "freq": 337.19450209578457,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.06615189982374421,
+       "curve": 2.5
+      },
+      "gain": 0.5,
+      "start": 0.04,
+      "freq_end": 449.59266946104606
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 2976.5834640572143,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.004,
+       "hold": 0.0,
+       "decay": 0.05512658318645352,
+       "curve": 2.5
+      },
+      "gain": 0.3,
+      "start": 0.07
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.05,
+      "damp": 0.55
+     }
+    },
+    "loudness": -23
+   }
+  },
+  {
+   "id": "harvest_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 2906.5998829388627,
+       "q": 0.8,
+       "cutoff_end": 1660.9142188222072
+      },
+      "env": {
+       "attack": 0.004,
+       "hold": 0.0,
+       "decay": 0.05881444201781583,
+       "curve": 2.5
+      },
+      "gain": 0.6,
+      "start": 0.0
+     },
+     {
+      "wave": "sine",
+      "freq": 380.4549233075916,
+      "env": {
+       "attack": 0.004,
+       "hold": 0.0,
+       "decay": 0.08822166302672374,
+       "curve": 2.5
+      },
+      "gain": 0.8,
+      "start": 0.035,
+      "freq_end": 760.9098466151833
+     },
+     {
+      "wave": "fm",
+      "freq": 1020.8895834025083,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.15683851204750887,
+       "curve": 2.5
+      },
+      "gain": 0.25,
+      "start": 0.08,
+      "fm": {
+       "ratio": 3.0,
+       "index": 1.4,
+       "index_end": 0.1
+      }
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.1,
+      "damp": 0.55
+     }
+    },
+    "loudness": -20
+   }
+  },
+  {
+   "id": "harvest_2",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 2397.5228659506765,
+       "q": 0.8,
+       "cutoff_end": 1370.0130662575295
+      },
+      "env": {
+       "attack": 0.004,
+       "hold": 0.0,
+       "decay": 0.056496277032026795,
+       "curve": 2.5
+      },
+      "gain": 0.6,
+      "start": 0.0
+     },
+     {
+      "wave": "sine",
+      "freq": 374.0921585655825,
+      "env": {
+       "attack": 0.004,
+       "hold": 0.0,
+       "decay": 0.0847444155480402,
+       "curve": 2.5
+      },
+      "gain": 0.8,
+      "start": 0.035,
+      "freq_end": 748.184317131165
+     },
+     {
+      "wave": "fm",
+      "freq": 1003.8161277870944,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.15065673875207147,
+       "curve": 2.5
+      },
+      "gain": 0.25,
+      "start": 0.08,
+      "fm": {
+       "ratio": 3.0,
+       "index": 1.4,
+       "index_end": 0.1
+      }
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.1,
+      "damp": 0.55
+     }
+    },
+    "loudness": -20
+   }
+  },
+  {
+   "id": "harvest_3",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 2527.350810297308,
+       "q": 0.8,
+       "cutoff_end": 1444.200463027033
+      },
+      "env": {
+       "attack": 0.004,
+       "hold": 0.0,
+       "decay": 0.0622792448855862,
+       "curve": 2.5
+      },
+      "gain": 0.6,
+      "start": 0.0
+     },
+     {
+      "wave": "sine",
+      "freq": 374.2601101664487,
+      "env": {
+       "attack": 0.004,
+       "hold": 0.0,
+       "decay": 0.0934188673283793,
+       "curve": 2.5
+      },
+      "gain": 0.8,
+      "start": 0.035,
+      "freq_end": 748.5202203328975
+     },
+     {
+      "wave": "fm",
+      "freq": 1004.2667988898612,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.1660779863615632,
+       "curve": 2.5
+      },
+      "gain": 0.25,
+      "start": 0.08,
+      "fm": {
+       "ratio": 3.0,
+       "index": 1.4,
+       "index_end": 0.1
+      }
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.1,
+      "damp": 0.55
+     }
+    },
+    "loudness": -20
+   }
+  },
+  {
+   "id": "harvest_4",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 2829.4625063582475,
+       "q": 0.8,
+       "cutoff_end": 1616.8357179189986
+      },
+      "env": {
+       "attack": 0.004,
+       "hold": 0.0,
+       "decay": 0.06444574266727733,
+       "curve": 2.5
+      },
+      "gain": 0.6,
+      "start": 0.0
+     },
+     {
+      "wave": "sine",
+      "freq": 405.72850946724077,
+      "env": {
+       "attack": 0.004,
+       "hold": 0.0,
+       "decay": 0.096668614000916,
+       "curve": 2.5
+      },
+      "gain": 0.8,
+      "start": 0.035,
+      "freq_end": 811.4570189344815
+     },
+     {
+      "wave": "fm",
+      "freq": 1088.7071861326783,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.17185531377940624,
+       "curve": 2.5
+      },
+      "gain": 0.25,
+      "start": 0.08,
+      "fm": {
+       "ratio": 3.0,
+       "index": 1.4,
+       "index_end": 0.1
+      }
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.1,
+      "damp": 0.55
+     }
+    },
+    "loudness": -20
+   }
+  },
+  {
+   "id": "pickup_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "sine",
+      "freq": 541.9311979675008,
+      "env": {
+       "attack": 0.003,
+       "hold": 0.0,
+       "decay": 0.06847165724929749,
+       "curve": 2.5
+      },
+      "gain": 0.8,
+      "start": 0.0,
+      "freq_end": 917.1143350219244
+     },
+     {
+      "wave": "fm",
+      "freq": 1455.8282601889184,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.09781665321328213,
+       "curve": 2.5
+      },
+      "gain": 0.2,
+      "start": 0.035,
+      "fm": {
+       "ratio": 3.0,
+       "index": 1.4,
+       "index_end": 0.1
+      }
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.06,
+      "damp": 0.55
+     }
+    },
+    "loudness": -24
+   }
+  },
+  {
+   "id": "pickup_2",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "sine",
+      "freq": 531.3913594137322,
+      "env": {
+       "attack": 0.003,
+       "hold": 0.0,
+       "decay": 0.06878997592039421,
+       "curve": 2.5
+      },
+      "gain": 0.8,
+      "start": 0.0,
+      "freq_end": 899.2776851617007
+     },
+     {
+      "wave": "fm",
+      "freq": 1427.514343437211,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.09827139417199172,
+       "curve": 2.5
+      },
+      "gain": 0.2,
+      "start": 0.035,
+      "fm": {
+       "ratio": 3.0,
+       "index": 1.4,
+       "index_end": 0.1
+      }
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.06,
+      "damp": 0.55
+     }
+    },
+    "loudness": -24
+   }
+  },
+  {
+   "id": "pickup_3",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "sine",
+      "freq": 501.31046355249634,
+      "env": {
+       "attack": 0.003,
+       "hold": 0.0,
+       "decay": 0.06742172491608724,
+       "curve": 2.5
+      },
+      "gain": 0.8,
+      "start": 0.0,
+      "freq_end": 848.3715537042247
+     },
+     {
+      "wave": "fm",
+      "freq": 1346.705896809982,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.09631674988012462,
+       "curve": 2.5
+      },
+      "gain": 0.2,
+      "start": 0.035,
+      "fm": {
+       "ratio": 3.0,
+       "index": 1.4,
+       "index_end": 0.1
+      }
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.06,
+      "damp": 0.55
+     }
+    },
+    "loudness": -24
+   }
+  },
+  {
+   "id": "pickup_4",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "sine",
+      "freq": 502.3312810267945,
+      "env": {
+       "attack": 0.003,
+       "hold": 0.0,
+       "decay": 0.07251905922414592,
+       "curve": 2.5
+      },
+      "gain": 0.8,
+      "start": 0.0,
+      "freq_end": 850.0990909684215
+     },
+     {
+      "wave": "fm",
+      "freq": 1349.4481912804824,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.10359865603449417,
+       "curve": 2.5
+      },
+      "gain": 0.2,
+      "start": 0.035,
+      "fm": {
+       "ratio": 3.0,
+       "index": 1.4,
+       "index_end": 0.1
+      }
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.06,
+      "damp": 0.55
+     }
+    },
+    "loudness": -24
+   }
+  },
+  {
+   "id": "coin",
+   "archetype": "coin",
+   "variants": 3,
+   "tweak": {
+    "gain_db": -3
+   }
+  },
+  {
+   "id": "buy",
+   "archetype": "purchase",
+   "variants": 1,
+   "tweak": {
+    "gain_db": -2,
+    "brightness": 0.6,
+    "pitch": -4
+   }
+  },
+  {
+   "id": "eat_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1834.549367999794,
+       "q": 1.6
+      },
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.047049378142680065,
+       "curve": 2.5
+      },
+      "gain": 1.0,
+      "start": 0.0
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1510.8053618821832,
+       "q": 1.6
+      },
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.047049378142680065,
+       "curve": 2.5
+      },
+      "gain": 0.9,
+      "start": 0.13
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 2050.3787054115346,
+       "q": 1.6
+      },
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.03763950251414405,
+       "curve": 2.5
+      },
+      "gain": 0.7,
+      "start": 0.25
+     },
+     {
+      "wave": "sine",
+      "freq": 221.66711867991705,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.08468888065682412,
+       "curve": 2.5
+      },
+      "gain": 0.5,
+      "start": 0.37,
+      "freq_end": 137.22250203994867
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.04,
+      "damp": 0.55
+     }
+    },
+    "loudness": -22
+   }
+  },
+  {
+   "id": "eat_2",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1874.7405671876827,
+       "q": 1.6
+      },
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.05396481510086837,
+       "curve": 2.5
+      },
+      "gain": 1.0,
+      "start": 0.0
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1543.9039965075033,
+       "q": 1.6
+      },
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.05396481510086837,
+       "curve": 2.5
+      },
+      "gain": 0.9,
+      "start": 0.13
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 2095.298280974469,
+       "q": 1.6
+      },
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.0431718520806947,
+       "curve": 2.5
+      },
+      "gain": 0.7,
+      "start": 0.25
+     },
+     {
+      "wave": "sine",
+      "freq": 203.35257028056762,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.09713666718156307,
+       "curve": 2.5
+      },
+      "gain": 0.5,
+      "start": 0.37,
+      "freq_end": 125.884924459399
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.04,
+      "damp": 0.55
+     }
+    },
+    "loudness": -22
+   }
+  },
+  {
+   "id": "craft_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "sine",
+      "freq": 240.0,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.05,
+       "curve": 2.5
+      },
+      "gain": 0.9,
+      "start": 0.0,
+      "freq_end": 160.0
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1500.0,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.03,
+       "curve": 2.5
+      },
+      "gain": 0.7,
+      "start": 0.0
+     },
+     {
+      "wave": "sine",
+      "freq": 250.0,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.05,
+       "curve": 2.5
+      },
+      "gain": 0.9,
+      "start": 0.13,
+      "freq_end": 170.0
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1600.0,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.03,
+       "curve": 2.5
+      },
+      "gain": 0.7,
+      "start": 0.13
+     },
+     {
+      "wave": "fm",
+      "freq": 698.4564628660078,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.25,
+       "curve": 2.5
+      },
+      "gain": 0.4,
+      "start": 0.28,
+      "fm": {
+       "ratio": 3.0,
+       "index": 1.4,
+       "index_end": 0.1
+      }
+     },
+     {
+      "wave": "fm",
+      "freq": 1046.5022612023945,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.35,
+       "curve": 2.5
+      },
+      "gain": 0.4,
+      "start": 0.36,
+      "fm": {
+       "ratio": 3.0,
+       "index": 1.4,
+       "index_end": 0.1
+      }
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.16,
+      "damp": 0.55
+     }
+    },
+    "loudness": -19
+   }
+  },
+  {
+   "id": "cook_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "white",
+      "filter": {
+       "type": "hp",
+       "cutoff": 3200.0,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.05,
+       "hold": 0.0,
+       "decay": 0.55,
+       "curve": 1.3
+      },
+      "gain": 0.55,
+      "start": 0.0
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1200.0,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.02,
+       "hold": 0.0,
+       "decay": 0.3,
+       "curve": 2.5
+      },
+      "gain": 0.4,
+      "start": 0.0
+     },
+     {
+      "wave": "fm",
+      "freq": 880.0,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.25,
+       "curve": 2.5
+      },
+      "gain": 0.4,
+      "start": 0.5,
+      "fm": {
+       "ratio": 3.0,
+       "index": 1.4,
+       "index_end": 0.1
+      }
+     },
+     {
+      "wave": "fm",
+      "freq": 1174.6590716696303,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.4,
+       "curve": 2.5
+      },
+      "gain": 0.4,
+      "start": 0.6,
+      "fm": {
+       "ratio": 3.0,
+       "index": 1.4,
+       "index_end": 0.1
+      }
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.14,
+      "damp": 0.55
+     }
+    },
+    "loudness": -21
+   }
+  },
+  {
+   "id": "place",
+   "archetype": "place",
+   "variants": 3
+  },
+  {
+   "id": "lift_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 813.1219985591869,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.01,
+       "hold": 0.0,
+       "decay": 0.06376878779793833,
+       "curve": 2.5
+      },
+      "gain": 0.6,
+      "start": 0.0
+     },
+     {
+      "wave": "sine",
+      "freq": 259.5533659841059,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.08502505039725111,
+       "curve": 2.5
+      },
+      "gain": 0.8,
+      "start": 0.02,
+      "freq_end": 389.3300489761588
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.08,
+      "damp": 0.55
+     }
+    },
+    "loudness": -23
+   }
+  },
+  {
+   "id": "lift_2",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 868.7168342671578,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.01,
+       "hold": 0.0,
+       "decay": 0.05802856758908995,
+       "curve": 2.5
+      },
+      "gain": 0.6,
+      "start": 0.0
+     },
+     {
+      "wave": "sine",
+      "freq": 266.302502636414,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.07737142345211993,
+       "curve": 2.5
+      },
+      "gain": 0.8,
+      "start": 0.02,
+      "freq_end": 399.453753954621
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.08,
+      "damp": 0.55
+     }
+    },
+    "loudness": -23
+   }
+  },
+  {
+   "id": "upgrade",
+   "archetype": "unlock",
+   "variants": 1
+  },
+  {
+   "id": "achievement",
+   "archetype": "powerup",
+   "variants": 1,
+   "tweak": {
+    "pitch": -5,
+    "gain_db": -1
+   }
+  },
+  {
+   "id": "soul",
+   "archetype": "gem",
+   "variants": 1,
+   "tweak": {
+    "pitch": -2
+   }
+  },
+  {
+   "id": "cast_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 764.7084898562409,
+       "q": 1.8,
+       "cutoff_end": 2549.028299520803
+      },
+      "env": {
+       "attack": 0.05,
+       "hold": 0.0,
+       "decay": 0.1099100322106044,
+       "curve": 1.6
+      },
+      "gain": 0.8,
+      "start": 0.0
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1189.5465397763749,
+       "q": 0.8,
+       "cutoff_end": 594.7732698881874
+      },
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.0732733548070696,
+       "curve": 2.5
+      },
+      "gain": 0.6,
+      "start": 0.42
+     },
+     {
+      "wave": "sine",
+      "freq": 412.3614894127823,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.0549550161053022,
+       "curve": 2.5
+      },
+      "gain": 0.4,
+      "start": 0.45,
+      "freq_end": 883.6317630273907
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.1,
+      "damp": 0.55
+     }
+    },
+    "loudness": -23
+   }
+  },
+  {
+   "id": "cast_2",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 910.3592734540003,
+       "q": 1.8,
+       "cutoff_end": 3034.5309115133346
+      },
+      "env": {
+       "attack": 0.05,
+       "hold": 0.0,
+       "decay": 0.1268483495384976,
+       "curve": 1.6
+      },
+      "gain": 0.8,
+      "start": 0.0
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1416.1144253728894,
+       "q": 0.8,
+       "cutoff_end": 708.0572126864447
+      },
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.08456556635899841,
+       "curve": 2.5
+      },
+      "gain": 0.6,
+      "start": 0.42
+     },
+     {
+      "wave": "sine",
+      "freq": 416.28066412625674,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.0634241747692488,
+       "curve": 2.5
+      },
+      "gain": 0.4,
+      "start": 0.45,
+      "freq_end": 892.0299945562645
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.1,
+      "damp": 0.55
+     }
+    },
+    "loudness": -23
+   }
+  },
+  {
+   "id": "bite_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1100.0,
+       "q": 0.8,
+       "cutoff_end": 500.0
+      },
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.12,
+       "curve": 2.5
+      },
+      "gain": 0.8,
+      "start": 0.0
+     },
+     {
+      "wave": "sine",
+      "freq": 330.0,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.08,
+       "curve": 2.5
+      },
+      "gain": 0.6,
+      "start": 0.02,
+      "freq_end": 700.0
+     },
+     {
+      "wave": "fm",
+      "freq": 1046.5022612023945,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.1,
+       "curve": 2.5
+      },
+      "gain": 0.6,
+      "start": 0.06,
+      "fm": {
+       "ratio": 3.0,
+       "index": 1.4,
+       "index_end": 0.1
+      }
+     },
+     {
+      "wave": "fm",
+      "freq": 1046.5022612023945,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.14,
+       "curve": 2.5
+      },
+      "gain": 0.6,
+      "start": 0.17,
+      "fm": {
+       "ratio": 3.0,
+       "index": 1.4,
+       "index_end": 0.1
+      }
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.1,
+      "damp": 0.55
+     }
+    },
+    "loudness": -17
+   }
+  },
+  {
+   "id": "fish_catch_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1500.0,
+       "q": 0.8,
+       "cutoff_end": 600.0
+      },
+      "env": {
+       "attack": 0.003,
+       "hold": 0.0,
+       "decay": 0.25,
+       "curve": 2.5
+      },
+      "gain": 0.9,
+      "start": 0.0
+     },
+     {
+      "wave": "sine",
+      "freq": 500.0,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.07,
+       "curve": 2.5
+      },
+      "gain": 0.4,
+      "start": 0.05,
+      "freq_end": 1000.0
+     },
+     {
+      "wave": "fm",
+      "freq": 698.4564628660078,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.16,
+       "curve": 2.5
+      },
+      "gain": 0.5,
+      "start": 0.14,
+      "fm": {
+       "ratio": 3.0,
+       "index": 1.4,
+       "index_end": 0.1
+      }
+     },
+     {
+      "wave": "fm",
+      "freq": 880.0,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.16,
+       "curve": 2.5
+      },
+      "gain": 0.5,
+      "start": 0.23,
+      "fm": {
+       "ratio": 3.0,
+       "index": 1.4,
+       "index_end": 0.1
+      }
+     },
+     {
+      "wave": "fm",
+      "freq": 1046.5022612023945,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.4,
+       "curve": 2.5
+      },
+      "gain": 0.55,
+      "start": 0.32,
+      "fm": {
+       "ratio": 3.0,
+       "index": 1.4,
+       "index_end": 0.1
+      }
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.18,
+      "damp": 0.55
+     }
+    },
+    "loudness": -18
+   }
+  },
+  {
+   "id": "fish_escape_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1200.0,
+       "q": 0.8,
+       "cutoff_end": 500.0
+      },
+      "env": {
+       "attack": 0.003,
+       "hold": 0.0,
+       "decay": 0.16,
+       "curve": 2.5
+      },
+      "gain": 0.8,
+      "start": 0.0
+     },
+     {
+      "wave": "sine",
+      "freq": 520.0,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.12,
+       "curve": 2.5
+      },
+      "gain": 0.5,
+      "start": 0.08,
+      "freq_end": 300.0
+     },
+     {
+      "wave": "sine",
+      "freq": 390.0,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.18,
+       "curve": 2.5
+      },
+      "gain": 0.5,
+      "start": 0.2,
+      "freq_end": 220.0
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.12,
+      "damp": 0.55
+     }
+    },
+    "loudness": -21
+   }
+  },
+  {
+   "id": "reel_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 2500.0,
+       "q": 3
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.015,
+       "curve": 2.5
+      },
+      "gain": 0.8,
+      "start": 0.0
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 2600.0,
+       "q": 3
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.015,
+       "curve": 2.5
+      },
+      "gain": 0.8,
+      "start": 0.05
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 2700.0,
+       "q": 3
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.015,
+       "curve": 2.5
+      },
+      "gain": 0.8,
+      "start": 0.1
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 2800.0,
+       "q": 3
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.015,
+       "curve": 2.5
+      },
+      "gain": 0.8,
+      "start": 0.15
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1200.0,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.004,
+       "hold": 0.0,
+       "decay": 0.08,
+       "curve": 2.5
+      },
+      "gain": 0.5,
+      "start": 0.19
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.06,
+      "damp": 0.55
+     }
+    },
+    "loudness": -25
+   }
+  },
+  {
+   "id": "door_open_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1410.6060010233457,
+       "q": 2
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.02418542599247162,
+       "curve": 2.5
+      },
+      "gain": 0.7,
+      "start": 0.0
+     },
+     {
+      "wave": "triangle",
+      "freq": 208.18794575697225,
+      "env": {
+       "attack": 0.03,
+       "hold": 0.0,
+       "decay": 0.15478672635181837,
+       "curve": 2.5
+      },
+      "gain": 0.35,
+      "start": 0.05,
+      "freq_end": 287.49763937867596
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 651.0489235492364,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.03,
+       "hold": 0.0,
+       "decay": 0.13543838555784107,
+       "curve": 2.5
+      },
+      "gain": 0.5,
+      "start": 0.05
+     },
+     {
+      "wave": "sine",
+      "freq": 123.92139628391205,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.08706753357289782,
+       "curve": 2.5
+      },
+      "gain": 0.9,
+      "start": 0.27,
+      "freq_end": 79.30969362170372
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.16,
+      "damp": 0.55
+     }
+    },
+    "loudness": -21
+   }
+  },
+  {
+   "id": "door_open_2",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1099.8799559946262,
+       "q": 2
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.023440010468793373,
+       "curve": 2.5
+      },
+      "gain": 0.7,
+      "start": 0.0
+     },
+     {
+      "wave": "triangle",
+      "freq": 199.03445137935273,
+      "env": {
+       "attack": 0.03,
+       "hold": 0.0,
+       "decay": 0.1500160670002776,
+       "curve": 2.5
+      },
+      "gain": 0.35,
+      "start": 0.05,
+      "freq_end": 274.85709952386804
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 507.63690276675055,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.03,
+       "hold": 0.0,
+       "decay": 0.1312640586252429,
+       "curve": 2.5
+      },
+      "gain": 0.5,
+      "start": 0.05
+     },
+     {
+      "wave": "sine",
+      "freq": 118.4728877258052,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.08438403768765614,
+       "curve": 2.5
+      },
+      "gain": 0.9,
+      "start": 0.27,
+      "freq_end": 75.82264814451533
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.16,
+      "damp": 0.55
+     }
+    },
+    "loudness": -21
+   }
+  },
+  {
+   "id": "chest_open_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1700.0,
+       "q": 2.2
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.025,
+       "curve": 2.5
+      },
+      "gain": 0.7,
+      "start": 0.0
+     },
+     {
+      "wave": "triangle",
+      "freq": 180.0,
+      "env": {
+       "attack": 0.04,
+       "hold": 0.0,
+       "decay": 0.2,
+       "curve": 2.5
+      },
+      "gain": 0.4,
+      "start": 0.04,
+      "freq_end": 310.0
+     },
+     {
+      "wave": "sine",
+      "freq": 140.0,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.08,
+       "curve": 2.5
+      },
+      "gain": 0.8,
+      "start": 0.26,
+      "freq_end": 100.0
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.14,
+      "damp": 0.55
+     }
+    },
+    "loudness": -21
+   }
+  },
+  {
+   "id": "chest_close_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "triangle",
+      "freq": 300.0,
+      "env": {
+       "attack": 0.02,
+       "hold": 0.0,
+       "decay": 0.09,
+       "curve": 2.5
+      },
+      "gain": 0.3,
+      "start": 0.0,
+      "freq_end": 190.0
+     },
+     {
+      "wave": "sine",
+      "freq": 130.0,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.1,
+       "curve": 2.5
+      },
+      "gain": 1.0,
+      "start": 0.09,
+      "freq_end": 75.0
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1300.0,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.035,
+       "curve": 2.5
+      },
+      "gain": 0.6,
+      "start": 0.09
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.12,
+      "damp": 0.55
+     }
+    },
+    "loudness": -21
+   }
+  },
+  {
+   "id": "travel_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 500.0,
+       "q": 1.2,
+       "cutoff_end": 1500.0
+      },
+      "env": {
+       "attack": 0.12,
+       "hold": 0.0,
+       "decay": 0.25,
+       "curve": 1.5
+      },
+      "gain": 0.8,
+      "start": 0.0
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.12,
+      "damp": 0.55
+     }
+    },
+    "loudness": -28
+   }
+  },
+  {
+   "id": "stairs_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "sine",
+      "freq": 150.0,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.05,
+       "curve": 2.5
+      },
+      "gain": 0.9,
+      "start": 0.0,
+      "freq_end": 100.0
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 2000.0,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.03,
+       "curve": 2.5
+      },
+      "gain": 0.7,
+      "start": 0.0
+     },
+     {
+      "wave": "sine",
+      "freq": 140.0,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.05,
+       "curve": 2.5
+      },
+      "gain": 0.75,
+      "start": 0.17,
+      "freq_end": 95.0
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1900.0,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.03,
+       "curve": 2.5
+      },
+      "gain": 0.55,
+      "start": 0.17
+     },
+     {
+      "wave": "sine",
+      "freq": 130.0,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.05,
+       "curve": 2.5
+      },
+      "gain": 0.6,
+      "start": 0.34,
+      "freq_end": 90.0
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1800.0,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.03,
+       "curve": 2.5
+      },
+      "gain": 0.4,
+      "start": 0.34
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.6,
+      "mix": 0.3,
+      "damp": 0.55
+     }
+    },
+    "loudness": -23
+   }
+  },
+  {
+   "id": "elevator_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "triangle",
+      "freq": 75.0,
+      "env": {
+       "attack": 0.15,
+       "hold": 0.0,
+       "decay": 0.9,
+       "curve": 1.2
+      },
+      "gain": 0.9,
+      "start": 0.0,
+      "freq_end": 95.0
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "lp",
+       "cutoff": 500.0,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.1,
+       "hold": 0.0,
+       "decay": 0.9,
+       "curve": 1.2
+      },
+      "gain": 0.6,
+      "start": 0.0
+     },
+     {
+      "wave": "fm",
+      "freq": 698.4564628660078,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.4,
+       "curve": 2.5
+      },
+      "gain": 0.4,
+      "start": 0.95,
+      "fm": {
+       "ratio": 3.0,
+       "index": 1.4,
+       "index_end": 0.1
+      }
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.2,
+      "damp": 0.55
+     }
+    },
+    "loudness": -21
+   }
+  },
+  {
+   "id": "key_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "fm",
+      "freq": 2300.0,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.12,
+       "curve": 2.5
+      },
+      "gain": 0.7,
+      "start": 0.0,
+      "fm": {
+       "ratio": 2.76,
+       "index": 1.4,
+       "index_end": 0.1
+      }
+     },
+     {
+      "wave": "fm",
+      "freq": 2900.0,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.12,
+       "curve": 2.5
+      },
+      "gain": 0.6,
+      "start": 0.07,
+      "fm": {
+       "ratio": 2.76,
+       "index": 1.4,
+       "index_end": 0.1
+      }
+     },
+     {
+      "wave": "fm",
+      "freq": 2600.0,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.2,
+       "curve": 2.5
+      },
+      "gain": 0.6,
+      "start": 0.13,
+      "fm": {
+       "ratio": 2.76,
+       "index": 1.4,
+       "index_end": 0.1
+      }
+     },
+     {
+      "wave": "fm",
+      "freq": 1046.5022612023945,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.4,
+       "curve": 2.5
+      },
+      "gain": 0.4,
+      "start": 0.24,
+      "fm": {
+       "ratio": 3.0,
+       "index": 1.4,
+       "index_end": 0.1
+      }
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.2,
+      "damp": 0.55
+     }
+    },
+    "loudness": -21
+   }
+  },
+  {
+   "id": "quake_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "brown",
+      "filter": {
+       "type": "lp",
+       "cutoff": 220.0,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.2,
+       "hold": 0.0,
+       "decay": 1.6,
+       "curve": 1.4
+      },
+      "gain": 1.0,
+      "start": 0.0
+     },
+     {
+      "wave": "sine",
+      "freq": 48.0,
+      "env": {
+       "attack": 0.15,
+       "hold": 0.0,
+       "decay": 1.5,
+       "curve": 1.4
+      },
+      "gain": 0.8,
+      "start": 0.0,
+      "freq_end": 36.0
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 700.0,
+       "q": 2
+      },
+      "env": {
+       "attack": 0.01,
+       "hold": 0.0,
+       "decay": 0.1,
+       "curve": 2.5
+      },
+      "gain": 0.25,
+      "start": 0.4
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 900.0,
+       "q": 2
+      },
+      "env": {
+       "attack": 0.01,
+       "hold": 0.0,
+       "decay": 0.1,
+       "curve": 2.5
+      },
+      "gain": 0.2,
+      "start": 0.85
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.7,
+      "mix": 0.2,
+      "damp": 0.55
+     }
+    },
+    "loudness": -15
+   }
+  },
+  {
+   "id": "sleep_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "fm",
+      "freq": 1046.5022612023945,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.5,
+       "curve": 2.5
+      },
+      "gain": 0.6,
+      "start": 0.0,
+      "fm": {
+       "ratio": 3.0,
+       "index": 1.4,
+       "index_end": 0.1
+      }
+     },
+     {
+      "wave": "fm",
+      "freq": 880.0,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.5,
+       "curve": 2.5
+      },
+      "gain": 0.6,
+      "start": 0.24,
+      "fm": {
+       "ratio": 3.0,
+       "index": 1.4,
+       "index_end": 0.1
+      }
+     },
+     {
+      "wave": "fm",
+      "freq": 698.4564628660078,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.5,
+       "curve": 2.5
+      },
+      "gain": 0.6,
+      "start": 0.48,
+      "fm": {
+       "ratio": 3.0,
+       "index": 1.4,
+       "index_end": 0.1
+      }
+     },
+     {
+      "wave": "fm",
+      "freq": 523.2511306011972,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 1.0,
+       "curve": 2.5
+      },
+      "gain": 0.7,
+      "start": 0.76,
+      "fm": {
+       "ratio": 3.0,
+       "index": 1.4,
+       "index_end": 0.1
+      }
+     },
+     {
+      "wave": "sine",
+      "freq": 174.61411571650194,
+      "env": {
+       "attack": 0.08,
+       "hold": 0.0,
+       "decay": 1.2,
+       "curve": 2.5
+      },
+      "gain": 0.4,
+      "start": 0.76
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.6,
+      "mix": 0.3,
+      "damp": 0.55
+     }
+    },
+    "loudness": -22
+   }
+  },
+  {
+   "id": "morning_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "fm",
+      "freq": 698.4564628660078,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.3,
+       "curve": 2.5
+      },
+      "gain": 0.6,
+      "start": 0.0,
+      "fm": {
+       "ratio": 3.0,
+       "index": 1.4,
+       "index_end": 0.1
+      }
+     },
+     {
+      "wave": "fm",
+      "freq": 880.0,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.3,
+       "curve": 2.5
+      },
+      "gain": 0.6,
+      "start": 0.14,
+      "fm": {
+       "ratio": 3.0,
+       "index": 1.4,
+       "index_end": 0.1
+      }
+     },
+     {
+      "wave": "fm",
+      "freq": 1046.5022612023945,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.3,
+       "curve": 2.5
+      },
+      "gain": 0.6,
+      "start": 0.28,
+      "fm": {
+       "ratio": 3.0,
+       "index": 1.4,
+       "index_end": 0.1
+      }
+     },
+     {
+      "wave": "fm",
+      "freq": 1396.9129257320155,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.9,
+       "curve": 2.5
+      },
+      "gain": 0.6,
+      "start": 0.42,
+      "fm": {
+       "ratio": 3.0,
+       "index": 1.4,
+       "index_end": 0.1
+      }
+     },
+     {
+      "wave": "sine",
+      "freq": 349.2282314330039,
+      "env": {
+       "attack": 0.03,
+       "hold": 0.0,
+       "decay": 0.9,
+       "curve": 2.5
+      },
+      "gain": 0.35,
+      "start": 0.42
+     },
+     {
+      "wave": "sine",
+      "freq": 440.0,
+      "env": {
+       "attack": 0.03,
+       "hold": 0.0,
+       "decay": 0.9,
+       "curve": 2.5
+      },
+      "gain": 0.3,
+      "start": 0.42
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.55,
+      "mix": 0.26,
+      "damp": 0.55
+     }
+    },
+    "loudness": -20
+   }
+  },
+  {
+   "id": "faint_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "sine",
+      "freq": 659.2551138257398,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.22,
+       "curve": 2.5
+      },
+      "gain": 0.7,
+      "start": 0.0,
+      "freq_end": 622.2539674441618
+     },
+     {
+      "wave": "sine",
+      "freq": 523.2511306011972,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.24,
+       "curve": 2.5
+      },
+      "gain": 0.7,
+      "start": 0.22,
+      "freq_end": 493.8833012561241
+     },
+     {
+      "wave": "sine",
+      "freq": 440.0,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.3,
+       "curve": 2.5
+      },
+      "gain": 0.7,
+      "start": 0.46,
+      "freq_end": 391.99543598174927
+     },
+     {
+      "wave": "sine",
+      "freq": 349.2282314330039,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.9,
+       "curve": 2.5
+      },
+      "gain": 0.8,
+      "start": 0.76,
+      "freq_end": 293.6647679174076
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "lp",
+       "cutoff": 500.0,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.003,
+       "hold": 0.0,
+       "decay": 0.16,
+       "curve": 2.5
+      },
+      "gain": 0.8,
+      "start": 0.8
+     },
+     {
+      "wave": "sine",
+      "freq": 90.0,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.2,
+       "curve": 2.5
+      },
+      "gain": 0.9,
+      "start": 0.8,
+      "freq_end": 50.0
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.5,
+      "mix": 0.22,
+      "damp": 0.55
+     }
+    },
+    "loudness": -19
+   }
+  },
+  {
+   "id": "quest_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "fm",
+      "freq": 587.3295358348151,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.25,
+       "curve": 2.5
+      },
+      "gain": 0.55,
+      "start": 0.0,
+      "fm": {
+       "ratio": 3.0,
+       "index": 1.4,
+       "index_end": 0.1
+      }
+     },
+     {
+      "wave": "fm",
+      "freq": 698.4564628660078,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.25,
+       "curve": 2.5
+      },
+      "gain": 0.55,
+      "start": 0.12,
+      "fm": {
+       "ratio": 3.0,
+       "index": 1.4,
+       "index_end": 0.1
+      }
+     },
+     {
+      "wave": "fm",
+      "freq": 880.0,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.6,
+       "curve": 2.5
+      },
+      "gain": 0.6,
+      "start": 0.24,
+      "fm": {
+       "ratio": 3.0,
+       "index": 1.4,
+       "index_end": 0.1
+      }
+     },
+     {
+      "wave": "sine",
+      "freq": 293.6647679174076,
+      "env": {
+       "attack": 0.04,
+       "hold": 0.0,
+       "decay": 0.7,
+       "curve": 2.5
+      },
+      "gain": 0.3,
+      "start": 0.24
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.55,
+      "mix": 0.26,
+      "damp": 0.55
+     }
+    },
+    "loudness": -21
+   }
+  },
+  {
+   "id": "paper_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 3200.0,
+       "q": 0.8,
+       "cutoff_end": 4800.0
+      },
+      "env": {
+       "attack": 0.02,
+       "hold": 0.0,
+       "decay": 0.1,
+       "curve": 2.5
+      },
+      "gain": 0.8,
+      "start": 0.0
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 2600.0,
+       "q": 0.8,
+       "cutoff_end": 3800.0
+      },
+      "env": {
+       "attack": 0.01,
+       "hold": 0.0,
+       "decay": 0.12,
+       "curve": 2.5
+      },
+      "gain": 0.7,
+      "start": 0.11
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.05,
+      "damp": 0.55
+     }
+    },
+    "loudness": -25
+   }
+  },
+  {
+   "id": "heart_bloom_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "sine",
+      "freq": 58.0,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.35,
+       "curve": 2.5
+      },
+      "gain": 1.0,
+      "start": 0.0,
+      "freq_end": 44.0
+     },
+     {
+      "wave": "sine",
+      "freq": 52.0,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.4,
+       "curve": 2.5
+      },
+      "gain": 0.9,
+      "start": 0.32,
+      "freq_end": 40.0
+     },
+     {
+      "wave": "fm",
+      "freq": 698.4564628660078,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.6,
+       "curve": 2.5
+      },
+      "gain": 0.35,
+      "start": 0.75,
+      "fm": {
+       "ratio": 3.0,
+       "index": 1.4,
+       "index_end": 0.1
+      }
+     },
+     {
+      "wave": "fm",
+      "freq": 880.0,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.6,
+       "curve": 2.5
+      },
+      "gain": 0.35,
+      "start": 0.88,
+      "fm": {
+       "ratio": 3.0,
+       "index": 1.4,
+       "index_end": 0.1
+      }
+     },
+     {
+      "wave": "fm",
+      "freq": 1046.5022612023945,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.6,
+       "curve": 2.5
+      },
+      "gain": 0.35,
+      "start": 1.01,
+      "fm": {
+       "ratio": 3.0,
+       "index": 1.4,
+       "index_end": 0.1
+      }
+     },
+     {
+      "wave": "fm",
+      "freq": 1318.5102276514797,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.7,
+       "curve": 2.5
+      },
+      "gain": 0.35,
+      "start": 1.14,
+      "fm": {
+       "ratio": 3.0,
+       "index": 1.4,
+       "index_end": 0.1
+      }
+     },
+     {
+      "wave": "fm",
+      "freq": 1567.981743926997,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 1.5,
+       "curve": 2.5
+      },
+      "gain": 0.35,
+      "start": 1.27,
+      "fm": {
+       "ratio": 3.0,
+       "index": 1.4,
+       "index_end": 0.1
+      }
+     },
+     {
+      "wave": "sine",
+      "freq": 174.61411571650194,
+      "env": {
+       "attack": 0.4,
+       "hold": 0.0,
+       "decay": 2.0,
+       "curve": 1.5
+      },
+      "gain": 0.4,
+      "start": 0.75
+     },
+     {
+      "wave": "sine",
+      "freq": 261.6255653005986,
+      "env": {
+       "attack": 0.5,
+       "hold": 0.0,
+       "decay": 2.0,
+       "curve": 1.5
+      },
+      "gain": 0.35,
+      "start": 0.75
+     },
+     {
+      "wave": "sine",
+      "freq": 440.0,
+      "env": {
+       "attack": 0.6,
+       "hold": 0.0,
+       "decay": 2.0,
+       "curve": 1.5
+      },
+      "gain": 0.25,
+      "start": 0.9
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.8,
+      "mix": 0.38,
+      "damp": 0.55
+     }
+    },
+    "loudness": -17
+   }
+  },
+  {
+   "id": "ui_click",
+   "archetype": "ui_click",
+   "variants": 2,
+   "tweak": {
+    "pitch": -10,
+    "brightness": 0.6
+   }
+  },
+  {
+   "id": "ui_select",
+   "archetype": "ui_hover",
+   "variants": 1,
+   "tweak": {
+    "gain_db": 3
+   }
+  },
+  {
+   "id": "ui_open",
+   "archetype": "ui_popup",
+   "variants": 1,
+   "tweak": {
+    "gain_db": -3
+   }
+  },
+  {
+   "id": "ui_close",
+   "archetype": "ui_close",
+   "variants": 1,
+   "tweak": {
+    "gain_db": -3
+   }
+  },
+  {
+   "id": "ui_error",
+   "archetype": "ui_error",
+   "variants": 1,
+   "tweak": {
+    "gain_db": -1
+   }
+  },
+  {
+   "id": "voice_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "triangle",
+      "freq": 319.36478402228795,
+      "env": {
+       "attack": 0.004,
+       "hold": 0.0,
+       "decay": 0.04233553160852122,
+       "curve": 2.5
+      },
+      "gain": 1.0,
+      "start": 0.0,
+      "freq_end": 290.3316218384436
+     },
+     {
+      "wave": "sine",
+      "freq": 638.7295680445759,
+      "env": {
+       "attack": 0.004,
+       "hold": 0.0,
+       "decay": 0.02822368773901415,
+       "curve": 2.5
+      },
+      "gain": 0.25,
+      "start": 0.0
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.03,
+      "damp": 0.55
+     }
+    },
+    "loudness": -29
+   }
+  },
+  {
+   "id": "voice_2",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "triangle",
+      "freq": 328.77120969773165,
+      "env": {
+       "attack": 0.004,
+       "hold": 0.0,
+       "decay": 0.04059245234638522,
+       "curve": 2.5
+      },
+      "gain": 1.0,
+      "start": 0.0,
+      "freq_end": 298.8829179070288
+     },
+     {
+      "wave": "sine",
+      "freq": 657.5424193954633,
+      "env": {
+       "attack": 0.004,
+       "hold": 0.0,
+       "decay": 0.02706163489759015,
+       "curve": 2.5
+      },
+      "gain": 0.25,
+      "start": 0.0
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.03,
+      "damp": 0.55
+     }
+    },
+    "loudness": -29
+   }
+  },
+  {
+   "id": "voice_3",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "triangle",
+      "freq": 320.7823466356694,
+      "env": {
+       "attack": 0.004,
+       "hold": 0.0,
+       "decay": 0.04323955960817783,
+       "curve": 2.5
+      },
+      "gain": 1.0,
+      "start": 0.0,
+      "freq_end": 291.62031512333584
+     },
+     {
+      "wave": "sine",
+      "freq": 641.5646932713388,
+      "env": {
+       "attack": 0.004,
+       "hold": 0.0,
+       "decay": 0.028826373072118557,
+       "curve": 2.5
+      },
+      "gain": 0.25,
+      "start": 0.0
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.03,
+      "damp": 0.55
+     }
+    },
+    "loudness": -29
+   }
+  },
+  {
+   "id": "encounter_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 600.0,
+       "q": 1.4,
+       "cutoff_end": 3500.0
+      },
+      "env": {
+       "attack": 0.12,
+       "hold": 0.0,
+       "decay": 0.2,
+       "curve": 1.4
+      },
+      "gain": 0.7,
+      "start": 0.0
+     },
+     {
+      "wave": "triangle",
+      "freq": 293.6647679174076,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.1,
+       "curve": 2.5
+      },
+      "gain": 0.6,
+      "start": 0.22
+     },
+     {
+      "wave": "triangle",
+      "freq": 349.2282314330039,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.1,
+       "curve": 2.5
+      },
+      "gain": 0.6,
+      "start": 0.31
+     },
+     {
+      "wave": "triangle",
+      "freq": 440.0,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.1,
+       "curve": 2.5
+      },
+      "gain": 0.6,
+      "start": 0.4
+     },
+     {
+      "wave": "triangle",
+      "freq": 587.3295358348151,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.35,
+       "curve": 2.5
+      },
+      "gain": 0.7,
+      "start": 0.49
+     },
+     {
+      "wave": "sine",
+      "freq": 73.0,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.35,
+       "curve": 2.5
+      },
+      "gain": 0.8,
+      "start": 0.49
+     }
+    ],
+    "fx": {
+     "drive": 0.15,
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.18,
+      "damp": 0.55
+     }
+    },
+    "loudness": -16
+   }
+  },
+  {
+   "id": "hit_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "sine",
+      "freq": 196.09138779276643,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.09567156425285751,
+       "curve": 2.5
+      },
+      "gain": 1.0,
+      "start": 0.0,
+      "freq_end": 72.24419550259816
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "lp",
+       "cutoff": 2784.05718441704,
+       "q": 0.8,
+       "cutoff_end": 609.0125090912275
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.06697009497700027,
+       "curve": 2.5
+      },
+      "gain": 0.9,
+      "start": 0.0
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "hp",
+       "cutoff": 3045.0625454561373,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.019134312850571503,
+       "curve": 2.5
+      },
+      "gain": 0.3,
+      "start": 0.0
+     }
+    ],
+    "fx": {
+     "drive": 0.2,
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.08,
+      "damp": 0.55
+     }
+    },
+    "loudness": -16
+   }
+  },
+  {
+   "id": "hit_2",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "sine",
+      "freq": 191.87408481280804,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.09032274283905879,
+       "curve": 2.5
+      },
+      "gain": 1.0,
+      "start": 0.0,
+      "freq_end": 70.69045229945559
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "lp",
+       "cutoff": 2900.8840047268245,
+       "q": 0.8,
+       "cutoff_end": 634.5683760339929
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.06322591998734116,
+       "curve": 2.5
+      },
+      "gain": 0.9,
+      "start": 0.0
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "hp",
+       "cutoff": 3172.8418801699645,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.01806454856781176,
+       "curve": 2.5
+      },
+      "gain": 0.3,
+      "start": 0.0
+     }
+    ],
+    "fx": {
+     "drive": 0.2,
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.08,
+      "damp": 0.55
+     }
+    },
+    "loudness": -16
+   }
+  },
+  {
+   "id": "hit_3",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "sine",
+      "freq": 188.60427460322174,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.10550059284685015,
+       "curve": 2.5
+      },
+      "gain": 1.0,
+      "start": 0.0,
+      "freq_end": 69.48578538013433
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "lp",
+       "cutoff": 3598.765225645402,
+       "q": 0.8,
+       "cutoff_end": 787.2298931099317
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.0738504149927951,
+       "curve": 2.5
+      },
+      "gain": 0.9,
+      "start": 0.0
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "hp",
+       "cutoff": 3936.1494655496585,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.021100118569370028,
+       "curve": 2.5
+      },
+      "gain": 0.3,
+      "start": 0.0
+     }
+    ],
+    "fx": {
+     "drive": 0.2,
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.08,
+      "damp": 0.55
+     }
+    },
+    "loudness": -16
+   }
+  },
+  {
+   "id": "hit_4",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "sine",
+      "freq": 194.23415549627248,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.09219852584339377,
+       "curve": 2.5
+      },
+      "gain": 1.0,
+      "start": 0.0,
+      "freq_end": 71.55995202494249
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "lp",
+       "cutoff": 2859.774101711627,
+       "q": 0.8,
+       "cutoff_end": 625.5755847494183
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.06453896809037565,
+       "curve": 2.5
+      },
+      "gain": 0.9,
+      "start": 0.0
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "hp",
+       "cutoff": 3127.8779237470917,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.018439705168678756,
+       "curve": 2.5
+      },
+      "gain": 0.3,
+      "start": 0.0
+     }
+    ],
+    "fx": {
+     "drive": 0.2,
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.08,
+      "damp": 0.55
+     }
+    },
+    "loudness": -16
+   }
+  },
+  {
+   "id": "hit_strong_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "sine",
+      "freq": 207.86835327846376,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.23298413371801294,
+       "curve": 2.5
+      },
+      "gain": 1.0,
+      "start": 0.0,
+      "freq_end": 45.35309526075573
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "lp",
+       "cutoff": 4475.276904013778,
+       "q": 0.8,
+       "cutoff_end": 430.3150869244017
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.19062338213291968,
+       "curve": 2.5
+      },
+      "gain": 1.0,
+      "start": 0.0
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1979.449399852248,
+       "q": 1.4
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.05295093948136658,
+       "curve": 2.5
+      },
+      "gain": 0.6,
+      "start": 0.06
+     },
+     {
+      "wave": "fm",
+      "freq": 831.473413113855,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.21180375792546632,
+       "curve": 2.5
+      },
+      "gain": 0.2,
+      "start": 0.02,
+      "fm": {
+       "ratio": 2.76,
+       "index": 1.4,
+       "index_end": 0.1
+      }
+     }
+    ],
+    "fx": {
+     "drive": 0.35,
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.14,
+      "damp": 0.55
+     }
+    },
+    "loudness": -13
+   }
+  },
+  {
+   "id": "hit_strong_2",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "sine",
+      "freq": 230.48433774531136,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.23939825678618726,
+       "curve": 2.5
+      },
+      "gain": 1.0,
+      "start": 0.0,
+      "freq_end": 50.2874918717043
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "lp",
+       "cutoff": 5714.281193814837,
+       "q": 0.8,
+       "cutoff_end": 549.4501147898882
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.19587130100688047,
+       "curve": 2.5
+      },
+      "gain": 1.0,
+      "start": 0.0
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 2527.4705280334856,
+       "q": 1.4
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.05440869472413347,
+       "curve": 2.5
+      },
+      "gain": 0.6,
+      "start": 0.06
+     },
+     {
+      "wave": "fm",
+      "freq": 921.9373509812455,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.21763477889653388,
+       "curve": 2.5
+      },
+      "gain": 0.2,
+      "start": 0.02,
+      "fm": {
+       "ratio": 2.76,
+       "index": 1.4,
+       "index_end": 0.1
+      }
+     }
+    ],
+    "fx": {
+     "drive": 0.35,
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.14,
+      "damp": 0.55
+     }
+    },
+    "loudness": -13
+   }
+  },
+  {
+   "id": "hit_strong_3",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "sine",
+      "freq": 230.82598517987728,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.2455921187401272,
+       "curve": 2.5
+      },
+      "gain": 1.0,
+      "start": 0.0,
+      "freq_end": 50.36203313015504
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "lp",
+       "cutoff": 5238.934257404045,
+       "q": 0.8,
+       "cutoff_end": 503.7436785965428
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.20093900624192226,
+       "curve": 2.5
+      },
+      "gain": 1.0,
+      "start": 0.0
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 2317.2209215440967,
+       "q": 1.4
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.05581639062275619,
+       "curve": 2.5
+      },
+      "gain": 0.6,
+      "start": 0.06
+     },
+     {
+      "wave": "fm",
+      "freq": 923.3039407195091,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.22326556249102475,
+       "curve": 2.5
+      },
+      "gain": 0.2,
+      "start": 0.02,
+      "fm": {
+       "ratio": 2.76,
+       "index": 1.4,
+       "index_end": 0.1
+      }
+     }
+    ],
+    "fx": {
+     "drive": 0.35,
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.14,
+      "damp": 0.55
+     }
+    },
+    "loudness": -13
+   }
+  },
+  {
+   "id": "hit_weak_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "sine",
+      "freq": 154.8195497836064,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.05533363902959287,
+       "curve": 2.5
+      },
+      "gain": 1.0,
+      "start": 0.0,
+      "freq_end": 98.05238152961739
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "lp",
+       "cutoff": 1088.7408835019867,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.04150022927219465,
+       "curve": 2.5
+      },
+      "gain": 0.6,
+      "start": 0.0
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.05,
+      "damp": 0.55
+     }
+    },
+    "loudness": -21
+   }
+  },
+  {
+   "id": "hit_weak_2",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "sine",
+      "freq": 152.26381717546042,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.06579481621899887,
+       "curve": 2.5
+      },
+      "gain": 1.0,
+      "start": 0.0,
+      "freq_end": 96.4337508777916
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "lp",
+       "cutoff": 942.8122963020235,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.049346112164249153,
+       "curve": 2.5
+      },
+      "gain": 0.6,
+      "start": 0.0
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.05,
+      "damp": 0.55
+     }
+    },
+    "loudness": -21
+   }
+  },
+  {
+   "id": "cast_normal_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 622.549064093964,
+       "q": 1.5,
+       "cutoff_end": 2178.921724328874
+      },
+      "env": {
+       "attack": 0.05,
+       "hold": 0.0,
+       "decay": 0.09985421673500545,
+       "curve": 1.7
+      },
+      "gain": 1.0,
+      "start": 0.0
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.06,
+      "damp": 0.55
+     }
+    },
+    "loudness": -21
+   }
+  },
+  {
+   "id": "cast_normal_2",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 635.3784978751505,
+       "q": 1.5,
+       "cutoff_end": 2223.824742563027
+      },
+      "env": {
+       "attack": 0.05,
+       "hold": 0.0,
+       "decay": 0.08876541980981144,
+       "curve": 1.7
+      },
+      "gain": 1.0,
+      "start": 0.0
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.06,
+      "damp": 0.55
+     }
+    },
+    "loudness": -21
+   }
+  },
+  {
+   "id": "cast_fire_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "lp",
+       "cutoff": 666.2381625152323,
+       "q": 0.8,
+       "cutoff_end": 2474.5988893422914
+      },
+      "env": {
+       "attack": 0.06,
+       "hold": 0.0,
+       "decay": 0.379588457962045,
+       "curve": 1.6
+      },
+      "gain": 1.0,
+      "start": 0.0
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1713.18384646774,
+       "q": 2
+      },
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.03349309923194514,
+       "curve": 2.5
+      },
+      "gain": 0.5,
+      "start": 0.12
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 2189.0682482643347,
+       "q": 2
+      },
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.03349309923194514,
+       "curve": 2.5
+      },
+      "gain": 0.45,
+      "start": 0.2
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1427.6532053897834,
+       "q": 2
+      },
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.03349309923194514,
+       "curve": 2.5
+      },
+      "gain": 0.4,
+      "start": 0.27
+     },
+     {
+      "wave": "sine",
+      "freq": 91.70251526131572,
+      "env": {
+       "attack": 0.04,
+       "hold": 0.0,
+       "decay": 0.3349309923194514,
+       "curve": 2.5
+      },
+      "gain": 0.6,
+      "start": 0.0,
+      "freq_end": 57.91737805977835
+     }
+    ],
+    "fx": {
+     "drive": 0.2,
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.12,
+      "damp": 0.55
+     }
+    },
+    "loudness": -17
+   }
+  },
+  {
+   "id": "cast_fire_2",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "lp",
+       "cutoff": 753.711521208467,
+       "q": 0.8,
+       "cutoff_end": 2799.4999359171634
+      },
+      "env": {
+       "attack": 0.06,
+       "hold": 0.0,
+       "decay": 0.37402273680123943,
+       "curve": 1.6
+      },
+      "gain": 1.0,
+      "start": 0.0
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1938.115340250344,
+       "q": 2
+      },
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.03300200618834465,
+       "curve": 2.5
+      },
+      "gain": 0.5,
+      "start": 0.12
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 2476.480712542106,
+       "q": 2
+      },
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.03300200618834465,
+       "curve": 2.5
+      },
+      "gain": 0.45,
+      "start": 0.2
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1615.0961168752865,
+       "q": 2
+      },
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.03300200618834465,
+       "curve": 2.5
+      },
+      "gain": 0.4,
+      "start": 0.27
+     },
+     {
+      "wave": "sine",
+      "freq": 90.17955958998458,
+      "env": {
+       "attack": 0.04,
+       "hold": 0.0,
+       "decay": 0.3300200618834465,
+       "curve": 2.5
+      },
+      "gain": 0.6,
+      "start": 0.0,
+      "freq_end": 56.955511319990265
+     }
+    ],
+    "fx": {
+     "drive": 0.2,
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.12,
+      "damp": 0.55
+     }
+    },
+    "loudness": -17
+   }
+  },
+  {
+   "id": "cast_water_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 888.9266157499994,
+       "q": 1.0,
+       "cutoff_end": 2444.5481933124984
+      },
+      "env": {
+       "attack": 0.05,
+       "hold": 0.0,
+       "decay": 0.3024007695016707,
+       "curve": 1.5
+      },
+      "gain": 0.9,
+      "start": 0.0
+     },
+     {
+      "wave": "sine",
+      "freq": 351.83970176117225,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.07560019237541768,
+       "curve": 2.5
+      },
+      "gain": 0.4,
+      "start": 0.05,
+      "freq_end": 804.2050325969651
+     },
+     {
+      "wave": "sine",
+      "freq": 452.36533083579286,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.07560019237541768,
+       "curve": 2.5
+      },
+      "gain": 0.4,
+      "start": 0.14,
+      "freq_end": 1005.2562907462063
+     },
+     {
+      "wave": "sine",
+      "freq": 301.5768872238619,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.0850502164223449,
+       "curve": 2.5
+      },
+      "gain": 0.4,
+      "start": 0.23,
+      "freq_end": 723.7845293372686
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.16,
+      "damp": 0.55
+     }
+    },
+    "loudness": -18
+   }
+  },
+  {
+   "id": "cast_water_2",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 910.8339047088833,
+       "q": 1.0,
+       "cutoff_end": 2504.793237949429
+      },
+      "env": {
+       "attack": 0.05,
+       "hold": 0.0,
+       "decay": 0.31743512154977793,
+       "curve": 1.5
+      },
+      "gain": 0.9,
+      "start": 0.0
+     },
+     {
+      "wave": "sine",
+      "freq": 354.546764783093,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.07935878038744448,
+       "curve": 2.5
+      },
+      "gain": 0.4,
+      "start": 0.05,
+      "freq_end": 810.3926052184983
+     },
+     {
+      "wave": "sine",
+      "freq": 455.8458404354053,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.07935878038744448,
+       "curve": 2.5
+      },
+      "gain": 0.4,
+      "start": 0.14,
+      "freq_end": 1012.9907565231229
+     },
+     {
+      "wave": "sine",
+      "freq": 303.89722695693683,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.08927862793587504,
+       "curve": 2.5
+      },
+      "gain": 0.4,
+      "start": 0.23,
+      "freq_end": 729.3533446966485
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.16,
+      "damp": 0.55
+     }
+    },
+    "loudness": -18
+   }
+  },
+  {
+   "id": "cast_grass_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 3051.6250529689523,
+       "q": 1.2,
+       "cutoff_end": 4679.158414552394
+      },
+      "env": {
+       "attack": 0.04,
+       "hold": 0.0,
+       "decay": 0.09332444796750364,
+       "curve": 2.5
+      },
+      "gain": 0.8,
+      "start": 0.0
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 2543.020877474127,
+       "q": 1.2,
+       "cutoff_end": 4272.275074156533
+      },
+      "env": {
+       "attack": 0.03,
+       "hold": 0.0,
+       "decay": 0.09332444796750364,
+       "curve": 2.5
+      },
+      "gain": 0.7,
+      "start": 0.1
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 3458.5083933648125,
+       "q": 1.2,
+       "cutoff_end": 5086.041754948254
+      },
+      "env": {
+       "attack": 0.03,
+       "hold": 0.0,
+       "decay": 0.11198933756100435,
+       "curve": 2.5
+      },
+      "gain": 0.6,
+      "start": 0.2
+     },
+     {
+      "wave": "triangle",
+      "freq": 437.1205836218596,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.16798400634150654,
+       "curve": 2.5
+      },
+      "gain": 0.3,
+      "start": 0.05,
+      "freq_end": 655.6808754327894
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.12,
+      "damp": 0.55
+     }
+    },
+    "loudness": -19
+   }
+  },
+  {
+   "id": "cast_grass_2",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 3351.2217441077037,
+       "q": 1.2,
+       "cutoff_end": 5138.540007631812
+      },
+      "env": {
+       "attack": 0.04,
+       "hold": 0.0,
+       "decay": 0.10952982461540368,
+       "curve": 2.5
+      },
+      "gain": 0.8,
+      "start": 0.0
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 2792.6847867564197,
+       "q": 1.2,
+       "cutoff_end": 4691.710441750785
+      },
+      "env": {
+       "attack": 0.03,
+       "hold": 0.0,
+       "decay": 0.10952982461540368,
+       "curve": 2.5
+      },
+      "gain": 0.7,
+      "start": 0.1
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 3798.0513099887307,
+       "q": 1.2,
+       "cutoff_end": 5585.369573512839
+      },
+      "env": {
+       "attack": 0.03,
+       "hold": 0.0,
+       "decay": 0.13143578953848442,
+       "curve": 2.5
+      },
+      "gain": 0.6,
+      "start": 0.2
+     },
+     {
+      "wave": "triangle",
+      "freq": 449.1891953302919,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.19715368430772662,
+       "curve": 2.5
+      },
+      "gain": 0.3,
+      "start": 0.05,
+      "freq_end": 673.7837929954378
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.12,
+      "damp": 0.55
+     }
+    },
+    "loudness": -19
+   }
+  },
+  {
+   "id": "cast_stone_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "brown",
+      "filter": {
+       "type": "lp",
+       "cutoff": 443.3065672393649,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.03,
+       "hold": 0.0,
+       "decay": 0.4351406305166548,
+       "curve": 1.6
+      },
+      "gain": 1.0,
+      "start": 0.0
+     },
+     {
+      "wave": "sine",
+      "freq": 84.22010984524108,
+      "env": {
+       "attack": 0.01,
+       "hold": 0.0,
+       "decay": 0.32635547288749106,
+       "curve": 2.5
+      },
+      "gain": 0.9,
+      "start": 0.0,
+      "freq_end": 47.373811787948114
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1477.6885574645496,
+       "q": 2
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.05439257881458185,
+       "curve": 2.5
+      },
+      "gain": 0.5,
+      "start": 0.1
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1161.0410094364318,
+       "q": 2
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.05439257881458185,
+       "curve": 2.5
+      },
+      "gain": 0.5,
+      "start": 0.21
+     }
+    ],
+    "fx": {
+     "drive": 0.15,
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.12,
+      "damp": 0.55
+     }
+    },
+    "loudness": -16
+   }
+  },
+  {
+   "id": "cast_stone_2",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "brown",
+      "filter": {
+       "type": "lp",
+       "cutoff": 438.1101208484154,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.03,
+       "hold": 0.0,
+       "decay": 0.4328503159017301,
+       "curve": 1.6
+      },
+      "gain": 1.0,
+      "start": 0.0
+     },
+     {
+      "wave": "sine",
+      "freq": 80.99071757079857,
+      "env": {
+       "attack": 0.01,
+       "hold": 0.0,
+       "decay": 0.32463773692629755,
+       "curve": 2.5
+      },
+      "gain": 0.9,
+      "start": 0.0,
+      "freq_end": 45.55727863357419
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1460.3670694947182,
+       "q": 2
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.054106289487716265,
+       "curve": 2.5
+      },
+      "gain": 0.5,
+      "start": 0.1
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1147.431268888707,
+       "q": 2
+      },
+      "env": {
+       "attack": 0.001,
+       "hold": 0.0,
+       "decay": 0.054106289487716265,
+       "curve": 2.5
+      },
+      "gain": 0.5,
+      "start": 0.21
+     }
+    ],
+    "fx": {
+     "drive": 0.15,
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.12,
+      "damp": 0.55
+     }
+    },
+    "loudness": -16
+   }
+  },
+  {
+   "id": "guard",
+   "archetype": "ui_confirm",
+   "variants": 1,
+   "tweak": {
+    "pitch": -12,
+    "gain_db": 5
+   }
+  },
+  {
+   "id": "heal",
+   "archetype": "heal",
+   "variants": 1
+  },
+  {
+   "id": "weaken_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "triangle",
+      "freq": 520.0,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.3,
+       "curve": 2.5
+      },
+      "gain": 0.8,
+      "start": 0.0,
+      "freq_end": 260.0,
+      "vibrato": {
+       "rate": 14,
+       "depth": 0.7
+      }
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 1800.0,
+       "q": 0.8,
+       "cutoff_end": 600.0
+      },
+      "env": {
+       "attack": 0.03,
+       "hold": 0.0,
+       "decay": 0.25,
+       "curve": 2.5
+      },
+      "gain": 0.4,
+      "start": 0.0
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.14,
+      "damp": 0.55
+     }
+    },
+    "loudness": -20
+   }
+  },
+  {
+   "id": "lumon_in_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 700.0,
+       "q": 1.3,
+       "cutoff_end": 2600.0
+      },
+      "env": {
+       "attack": 0.08,
+       "hold": 0.0,
+       "decay": 0.12,
+       "curve": 2.5
+      },
+      "gain": 0.6,
+      "start": 0.0
+     },
+     {
+      "wave": "fm",
+      "freq": 880.0,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.2,
+       "curve": 2.5
+      },
+      "gain": 0.5,
+      "start": 0.14,
+      "fm": {
+       "ratio": 3.0,
+       "index": 1.4,
+       "index_end": 0.1
+      }
+     },
+     {
+      "wave": "fm",
+      "freq": 1318.5102276514797,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.3,
+       "curve": 2.5
+      },
+      "gain": 0.4,
+      "start": 0.2,
+      "fm": {
+       "ratio": 3.0,
+       "index": 1.4,
+       "index_end": 0.1
+      }
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.16,
+      "damp": 0.55
+     }
+    },
+    "loudness": -20
+   }
+  },
+  {
+   "id": "lumon_down_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "triangle",
+      "freq": 620.0,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.55,
+       "curve": 2.5
+      },
+      "gain": 0.9,
+      "start": 0.0,
+      "freq_end": 130.0,
+      "vibrato": {
+       "rate": 9,
+       "depth": 0.6
+      }
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "lp",
+       "cutoff": 900.0,
+       "q": 0.8
+      },
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.14,
+       "curve": 2.5
+      },
+      "gain": 0.7,
+      "start": 0.5
+     },
+     {
+      "wave": "sine",
+      "freq": 100.0,
+      "env": {
+       "attack": 0.002,
+       "hold": 0.0,
+       "decay": 0.14,
+       "curve": 2.5
+      },
+      "gain": 0.8,
+      "start": 0.5,
+      "freq_end": 55.0
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.14,
+      "damp": 0.55
+     }
+    },
+    "loudness": -18
+   }
+  },
+  {
+   "id": "flee_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 2400.0,
+       "q": 1
+      },
+      "env": {
+       "attack": 0.02,
+       "hold": 0.0,
+       "decay": 0.07,
+       "curve": 2.5
+      },
+      "gain": 0.8,
+      "start": 0.0
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 2200.0,
+       "q": 1
+      },
+      "env": {
+       "attack": 0.02,
+       "hold": 0.0,
+       "decay": 0.07,
+       "curve": 2.5
+      },
+      "gain": 0.65,
+      "start": 0.1
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 2000.0,
+       "q": 1
+      },
+      "env": {
+       "attack": 0.02,
+       "hold": 0.0,
+       "decay": 0.07,
+       "curve": 2.5
+      },
+      "gain": 0.5,
+      "start": 0.2
+     },
+     {
+      "wave": "sine",
+      "freq": 500.0,
+      "env": {
+       "attack": 0.05,
+       "hold": 0.0,
+       "decay": 0.3,
+       "curve": 2.5
+      },
+      "gain": 0.4,
+      "start": 0.0,
+      "freq_end": 900.0
+     }
+    ],
+    "fx": {
+     "reverb": {
+      "size": 0.3,
+      "mix": 0.1,
+      "damp": 0.55
+     }
+    },
+    "loudness": -21
+   }
+  },
+  {
+   "id": "victory",
+   "archetype": "level_complete",
+   "variants": 1,
+   "tweak": {
+    "pitch": -2
+   }
+  },
+  {
+   "id": "defeat",
+   "archetype": "game_over",
+   "variants": 1,
+   "tweak": {
+    "gain_db": -2
+   }
+  },
+  {
+   "id": "level_up",
+   "archetype": "powerup",
+   "variants": 1,
+   "tweak": {
+    "pitch": 2
+   }
+  },
+  {
+   "id": "roar_1",
+   "recipe": {
+    "layers": [
+     {
+      "wave": "saw",
+      "freq": 95.0,
+      "freq_end": 52.0,
+      "vibrato": {
+       "rate": 23,
+       "depth": 1.6
+      },
+      "filter": {
+       "type": "lp",
+       "cutoff": 1500.0,
+       "cutoff_end": 400.0,
+       "q": 1.2
+      },
+      "env": {
+       "attack": 0.12,
+       "hold": 0.0,
+       "decay": 1.2,
+       "curve": 1.5
+      },
+      "gain": 1.0
+     },
+     {
+      "wave": "noise",
+      "color": "pink",
+      "filter": {
+       "type": "bp",
+       "cutoff": 700.0,
+       "q": 1.2,
+       "cutoff_end": 300.0
+      },
+      "env": {
+       "attack": 0.1,
+       "hold": 0.0,
+       "decay": 1.1,
+       "curve": 1.5
+      },
+      "gain": 0.8,
+      "start": 0.0
+     },
+     {
+      "wave": "sine",
+      "freq": 58.0,
+      "env": {
+       "attack": 0.1,
+       "hold": 0.0,
+       "decay": 1.2,
+       "curve": 1.5
+      },
+      "gain": 0.8,
+      "start": 0.0,
+      "freq_end": 36.0
+     }
+    ],
+    "fx": {
+     "drive": 0.4,
+     "reverb": {
+      "size": 0.75,
+      "mix": 0.3,
+      "damp": 0.55
+     }
+    },
+    "loudness": -13
+   }
+  }
+ ]
+}

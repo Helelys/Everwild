@@ -172,6 +172,7 @@ func place_at(id: StringName, base: Vector2) -> Dictionary:
 	node.set_meta(PLACED_META, id)
 	node.position = base
 	region.get_node(RegionBase.ENTITIES_NODE).add_child(node, true)
+	SfxPlayer.play(&"place")
 	placed.emit(node)
 	return _result("placed", "", node)
 
@@ -192,6 +193,7 @@ func _place_building(farm: RegionBase, id: StringName, base: Vector2) -> Diction
 		return _result("blocked", PATH_NOTICE)
 	_inventory.take_from_slot(_hotbar.get_selected_index())
 	var node := RanchYard.building(farm, house)
+	SfxPlayer.play(&"place")
 	placed.emit(node)
 	return _result("placed", "Obra começada! Fica pronta amanhã de manhã.", node)
 
@@ -203,6 +205,7 @@ func _take_site(site: RanchBuilding) -> Dictionary:
 		return _result("blocked", FULL_NOTICE)
 	Ranch.cancel_site(site.house)
 	RanchYard.refresh(_regions.get_current_instance() as RegionBase)
+	SfxPlayer.play(&"lift")
 	taken.emit(id)
 	return _result("taken", "Obra desfeita. A planta voltou para a mochila.")
 
@@ -220,6 +223,7 @@ func take(node: Node2D) -> Dictionary:
 		return _result("blocked", FULL_NOTICE)
 	node.get_parent().remove_child(node)
 	node.queue_free()
+	SfxPlayer.play(&"lift")
 	taken.emit(id)
 	return _result("taken", "%s na mochila." % PlaceableCatalog.item(id)["display_name"])
 

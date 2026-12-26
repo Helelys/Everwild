@@ -92,6 +92,12 @@ var _cutscene_mode: bool = false
 var _letterbox: Control
 var _card: Label
 var _skip_hint: Label
+## Sons das telas (ver _process e _play_coins).
+const QUIET_FRAMES := 10
+var _panel_was_open := false
+var _chest_was_open := false
+var _coins_heard := 0
+var _bound_frame := 0
 
 
 func _ready() -> void:
@@ -201,6 +207,8 @@ func bind(inventory: Inventory, economy: Economy, soul_inventory: SoulInventory 
 	if not _economy.coins_changed.is_connected(_on_coins_changed):
 		_economy.coins_changed.connect(_on_coins_changed)
 	_hud.show_coins(_economy.get_coins())
+	_coins_heard = _economy.get_coins()
+	_bound_frame = Engine.get_process_frames()
 	_refresh_souls()
 
 
@@ -915,7 +923,31 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+## Som de abrir e fechar telas, num lugar so' (o bau tem o dele; a conversa, a
+## voz de quem fala).
+func _process(_delta: float) -> void:
+	var chest := is_chest_panel_open()
+	var open := not is_dialog_open() and is_panel_open()
+	if open == _panel_was_open:
+		return
+	_panel_was_open = open
+	if open:
+		_chest_was_open = chest
+		SfxPlayer.play(&"chest_open" if chest else &"ui_open")
+	else:
+		SfxPlayer.play(&"chest_close" if _chest_was_open else &"ui_close")
+
+
+## Moedas entrando ou saindo (as do jogo salvo, ao carregar, nao contam).
+func _play_coins(coins: int) -> void:
+	var before := _coins_heard
+	_coins_heard = coins
+	if Engine.get_process_frames() - _bound_frame > QUIET_FRAMES and coins != before:
+		SfxPlayer.play(&"coin" if coins > before else &"buy")
+
+
 func _on_coins_changed(coins: int) -> void:
+	_play_coins(coins)
 	_hud.show_coins(coins)
 	_refresh_summary()
 

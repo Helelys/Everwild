@@ -1,2 +1,5 @@
 out/_preview/
 out/_feedback/
+# Gerados (grandes): refaca com chirp + export.mjs. Os finais ficam em assets/audio.
+out/music/
+out/sfx/

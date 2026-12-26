@@ -17,6 +17,10 @@ const BOX_SIZE := Vector2(336, 70)
 const BOTTOM_MARGIN := 10.0
 ## Letras por segundo do efeito de maquina de escrever.
 const CHARS_PER_SECOND := 60.0
+## Voz: letras por "blip" e a faixa de altura entre a mais grave e a mais aguda.
+const CHARS_PER_BLIP := 5
+const VOICE_LOW := 0.75
+const VOICE_HIGH := 1.45
 
 var _frame: Control
 var _name_label: Label
@@ -110,6 +114,16 @@ func advance() -> void:
 	_show_line()
 
 
+## Voz de quem fala: um "blip" a cada tantas letras, sempre na mesma altura
+## para o mesmo nome.
+func _blip() -> void:
+	SfxPlayer.play(&"voice", 0.0, voice_pitch(get_speaker()))
+
+
+static func voice_pitch(speaker: String) -> float:
+	return lerpf(VOICE_LOW, VOICE_HIGH, float(speaker.hash() % 100) / 99.0)
+
+
 func _show_line() -> void:
 	_text_label.text = _lines[_index]
 	_text_label.visible_characters = 0
@@ -120,7 +134,10 @@ func _show_line() -> void:
 func _process(delta: float) -> void:
 	if not visible or is_line_complete():
 		return
+	var before := int(_shown) / CHARS_PER_BLIP
 	_shown += delta * CHARS_PER_SECOND
+	if int(_shown) / CHARS_PER_BLIP != before:
+		_blip()
 	_text_label.visible_characters = mini(int(_shown), _text_label.text.length())
 	if _text_label.visible_characters >= _text_label.text.length():
 		_text_label.visible_characters = -1

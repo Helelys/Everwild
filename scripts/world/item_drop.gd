@@ -70,6 +70,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if distance <= _config.collect_radius:
 		if _inventory.add_item(item_id, 1) > 0:
+			SfxPlayer.play(&"pickup")
 			collected.emit(item_id)
 			queue_free()
 		return

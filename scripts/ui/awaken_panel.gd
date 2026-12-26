@@ -77,6 +77,7 @@ func awaken() -> Dictionary:
 	var result := GameState.awaken_soul(_selected)
 	if bool(result.get("performed", false)):
 		_selected = 0
+		SfxPlayer.play(&"soul")
 		awakened.emit(result["lumon"])
 	if _message != null:
 		_message.text = String(result.get("message", ""))

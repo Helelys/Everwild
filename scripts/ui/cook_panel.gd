@@ -137,6 +137,7 @@ func cook() -> Dictionary:
 	if bool(result["performed"]):
 		if result["dish"] == CookingConfig.shared().failed_dish or not Cooking.has_ingredients(_inventory, _mix):
 			_mix.clear()
+		SfxPlayer.play(&"cook")
 		cooked.emit(result["dish"])
 	_refresh()
 	_message.text = String(result["message"])

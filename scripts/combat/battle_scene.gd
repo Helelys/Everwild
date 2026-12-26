@@ -544,6 +544,7 @@ func use_potion() -> bool:
 		_refresh_ui()
 		return false
 	inventory.remove_item(ItemData.POTION, 1)
+	SfxPlayer.play(&"heal")
 	Achievements.unlock(&"first_potion")
 	_resolving = true
 	_refresh_ui()
@@ -574,6 +575,7 @@ func _on_battle_finished(outcome: int) -> void:
 		(_team_map[copy] as LumonInstance).set_hp(copy.hp)
 	if _team_map.is_empty():
 		GameState.set_monster_hp(player.hp)
+	BattleSounds.play_outcome(outcome)
 	if outcome != BattleManager.Outcome.PLAYER_VICTORY:
 		return
 	# Quem entrou em campo e ainda esta' de pe' divide a XP.
@@ -600,6 +602,7 @@ func _note_xp(who: String, result: Dictionary) -> void:
 		_manager.add_note("%s ganhou %d de XP." % [who, int(result["xp"])])
 	if int(result.get("levels", 0)) > 0:
 		_manager.add_note("%s subiu para o nível %d!" % [who, int(result["level"])])
+		SfxPlayer.play_later(&"level_up", BattleSounds.LEVEL_UP_DELAY)
 	for move_id: StringName in result.get("learned", []):
 		_manager.add_note("%s aprendeu %s!" % [who, MoveCatalog.move_name(move_id)])
 	for move_id: StringName in result.get("benched", []):
@@ -1139,6 +1142,7 @@ func _play_entrance() -> void:
 func _play_action_anims(result: Dictionary) -> void:
 	if not result.get("performed", false):
 		return
+	BattleSounds.play_result(result)
 	if result.get("action", &"") != BattleManager.ACTION_ATTACK:
 		return
 	var player_side: bool = result.get("side", &"") == BattleManager.SIDE_PLAYER

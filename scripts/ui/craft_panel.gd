@@ -89,6 +89,7 @@ func craft(item_id: StringName) -> Dictionary:
 	if _hint != null:
 		_hint.text = result["message"]
 	if result["performed"]:
+		SfxPlayer.play(&"craft")
 		crafted.emit(item_id)
 	return result
 

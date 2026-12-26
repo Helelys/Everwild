@@ -84,6 +84,7 @@ func select(index: int) -> void:
 		return
 	_selected = wrapped
 	_refresh()
+	SfxPlayer.play(&"ui_select")
 	selection_changed.emit(_selected)
 
 

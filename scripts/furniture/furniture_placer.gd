@@ -157,6 +157,7 @@ func take(piece: Furniture) -> Dictionary:
 	_held_id = id
 	_orientation = facing
 	_refresh_ghost()
+	SfxPlayer.play(&"lift")
 	piece_taken.emit(id)
 	return _result("taken", "%s na mochila. Clique para colocar; botão direito gira."
 		% FurnitureCatalog.item(id)["display_name"])
@@ -177,6 +178,7 @@ func _place(region: Node2D, id: StringName, base: Vector2) -> Dictionary:
 	region.get_node(RegionBase.ENTITIES_NODE).add_child(piece, true)
 	_held_slot = -1
 	_refresh_ghost()
+	SfxPlayer.play(&"place")
 	piece_placed.emit(piece)
 	return _result("placed", "", piece)
 

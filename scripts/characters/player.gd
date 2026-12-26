@@ -26,6 +26,8 @@ const MOVE_ACTIONS: Array[StringName] = [&"move_left", &"move_right", &"move_up"
 @onready var _animator: PlayerAnimator = $Sprite
 ## Golpe de ferramenta (machadinho / picareta), criado em _ready.
 var _tool_swing: ToolSwing
+## Som dos passos (main.gd diz o chao em Footsteps.surface).
+var _footsteps: Footsteps
 
 ## Enquanto falso, o personagem ignora o teclado e permanece parado (usado
 ## durante a selecao inicial do monstro). A fisica continua ativa para frear.
@@ -48,6 +50,10 @@ func _ready() -> void:
 	_tool_swing.name = "ToolSwing"
 	add_child(_tool_swing)
 	_tool_swing.setup(_animator)
+	_footsteps = Footsteps.new()
+	_footsteps.name = "Footsteps"
+	add_child(_footsteps)
+	_footsteps.setup(self)
 
 
 func _physics_process(delta: float) -> void:
@@ -123,6 +129,8 @@ func swing_tool(tool: StringName, duration: float, on_impact: Callable) -> bool:
 	_animator.set_moving(false)
 	_tool_swing.impact.connect(on_impact, CONNECT_ONE_SHOT)
 	_tool_swing.play(tool, _animator.get_facing(), duration)
+	if tool != ToolSwing.TOOL_WATERING_CAN:
+		SfxPlayer.play(&"sickle" if tool == ToolSwing.TOOL_SICKLE else &"swing")
 	return true
 
 
@@ -176,6 +184,10 @@ func is_swinging() -> bool:
 
 func get_tool_swing() -> ToolSwing:
 	return _tool_swing
+
+
+func get_footsteps() -> Footsteps:
+	return _footsteps
 
 
 

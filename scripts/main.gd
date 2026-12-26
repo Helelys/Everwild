@@ -115,6 +115,8 @@ const BED_RESTED := "Você descansou até a noite (%s)."
 const INDOOR_REGIONS: Array[StringName] = [&"cabin", &"shop", &"smithy", &"hospital", &"furniture_shop", &"house_a", &"house_b", &"house_c", &"carpentry", &"tavern", &"coop", &"barn"]
 ## Intervalo minimo (s) entre avisos de "parceiro sem forcas" no capim.
 const FAINTED_NOTICE_COOLDOWN: float = 6.0
+## Entre a ultima pancada e a arvore cair (ou a pedra se partir), em segundos.
+const BREAK_SOUND_DELAY := 0.08
 ## Primeira missao (2026-12-20): a partida comeca sem Lumon; a Professora
 ## Iara, no centro de pesquisa da cidade, entrega o inicial.
 const FIRST_QUEST_TEXT := "Vá a cidade e fale com a Professora Iara no Centro de Pesquisa."
@@ -157,6 +159,8 @@ var _active_boss: Dictionary = {}
 var _pending_boss: Dictionary = {}
 ## Viagem de barco ou chamado do chefe em andamento (bloqueia outro uso).
 var _quest_busy: bool = false
+## O mapa anterior era dentro de casa (som de porta ao sair).
+var _was_indoor := false
 var _battle_return_position: Vector2 = Vector2.ZERO
 var _battle_return_position_valid: bool = false
 var _reward_manager: SoulRewardManager = SoulRewardManager.new()
@@ -241,7 +245,13 @@ func _ready() -> void:
 	bite_mark.size = Vector2(16, 18)
 	_fishing.bind(FishingConfig.shared(), _can_keep_fishing, bite_mark)
 	_fishing.caught.connect(_on_fish_caught)
-	_fishing.escaped.connect(func() -> void: _ui.show_notice(FISH_ESCAPED_NOTICE))
+	_fishing.bitten.connect(func() -> void: SfxPlayer.play(&"bite"))
+	_fishing.escaped.connect(func() -> void:
+		SfxPlayer.play(&"fish_escape")
+		_ui.show_notice(FISH_ESCAPED_NOTICE))
+	var hero := get_tree().get_first_node_in_group(PLAYER_GROUP) as Player
+	if hero != null:
+		hero.get_footsteps().surface = _step_sound
 	_totem_aim = TotemAim.new()
 	_totem_aim.name = "TotemAim"
 	_totem_aim.blocker = _totem_blocker_here
@@ -313,6 +323,10 @@ func _try_use_tool() -> void:
 	if not message.is_empty():
 		_ui.show_notice(message)
 		_tool_held = false
+		if message == REELED_IN_NOTICE:
+			SfxPlayer.play(&"reel")
+		elif not bool(result.get("performed", false)):
+			SfxPlayer.play(&"ui_error")
 
 
 ## Totem escolhido na barra (2026-12-22): o botao direito (ou F) mostra a
@@ -419,6 +433,7 @@ func get_upgrades() -> ToolUpgrades:
 ## Ferreiro melhorou uma ferramenta: as regras de coleta passam a valer na hora.
 ## O regador volta cheio.
 func _on_tool_upgraded(item_id: StringName, _level: int) -> void:
+	SfxPlayer.play(&"upgrade")
 	_gathering = _upgrades.gathering(GATHERING_CONFIG)
 	if item_id == ItemData.WATERING_CAN:
 		set_can_water(_gathering.watering_can_capacity)
@@ -588,6 +603,7 @@ func _use_hoe(player: Player) -> Dictionary:
 	if not _energy.spend(_gathering.hoe_energy):
 		return {"performed": false, "message": TIRED_NOTICE}
 	player.swing_tool(ToolSwing.TOOL_HOE, _gathering.swing_duration, func() -> void:
+		SfxPlayer.play(&"hoe")
 		for target: Vector2i in cells:
 			if is_instance_valid(field) and bool(field.call("till", target)):
 				ToolFx.spawn(player.get_parent(), _cell_center(target), ToolFx.KIND_DIRT))
@@ -632,6 +648,7 @@ func _untill(player: Player) -> Dictionary:
 	var cell := get_front_cell()
 	player.swing_tool(ToolSwing.TOOL_PICKAXE, _gathering.swing_duration, func() -> void:
 		if is_instance_valid(field) and bool(field.call("can_untill", cell)):
+			SfxPlayer.play(&"hoe")
 			field.call("remove_plot", cell)
 			ToolFx.spawn(player.get_parent(), _cell_center(cell), ToolFx.KIND_DIRT))
 	return {"performed": true, "message": "", "tool": ToolSwing.TOOL_PICKAXE, "cell": cell}
@@ -666,6 +683,7 @@ func _use_watering_can(player: Player) -> Dictionary:
 	var config: GatheringConfig = _gathering
 	if get_well_target() != null:
 		set_can_water(config.watering_can_capacity)
+		SfxPlayer.play(&"fill")
 		ToolFx.spawn(player.get_parent(), player.global_position + Vector2(_player_facing_cell(player)) * config.reach,
 			ToolFx.KIND_WATER)
 		return {"performed": true, "message": CAN_FULL_NOTICE, "tool": ToolSwing.TOOL_WATERING_CAN, "refilled": true}
@@ -679,6 +697,7 @@ func _use_watering_can(player: Player) -> Dictionary:
 	var splash_at := plot.global_position if plot != null \
 		else player.global_position + Vector2(_player_facing_cell(player)) * config.reach
 	player.swing_tool(ToolSwing.TOOL_WATERING_CAN, config.watering_duration, func() -> void:
+		SfxPlayer.play(&"water")
 		ToolFx.spawn(player.get_parent(), splash_at, ToolFx.KIND_WATER)
 		if plot != null and is_instance_valid(plot) and plot.has_method("water"):
 			plot.call("water"))
@@ -703,6 +722,7 @@ func _use_fertilizer(player: Player) -> Dictionary:
 	var result: Dictionary = plot.call("fertilize", item)
 	if bool(result["performed"]):
 		_inventory.remove_item(item, 1)
+		SfxPlayer.play(&"plant")
 		ToolFx.spawn(player.get_parent(), plot.global_position, ToolFx.KIND_DIRT)
 	return {"performed": result["performed"], "message": result["message"], "plot": plot}
 
@@ -718,6 +738,7 @@ func _use_rod(player: Player) -> Dictionary:
 		return {"performed": false, "message": NO_WATER_NOTICE, "tool": ItemData.FISHING_ROD}
 	if not _energy.spend(config.energy):
 		return {"performed": false, "message": TIRED_NOTICE}
+	SfxPlayer.play(&"cast")
 	_fishing.cast(player, facing, spot["at"], config.available(spot["place"], Season.of_day(_clock.day), _clock.minute),
 		_gathering.rod_level)
 	return {"performed": true, "message": "", "tool": ItemData.FISHING_ROD}
@@ -741,6 +762,7 @@ func get_fishing() -> Fishing:
 
 ## O peixe salta da agua ate' o jogador e entra na mochila.
 func _on_fish_caught(item: StringName) -> void:
+	SfxPlayer.play(&"fish_catch")
 	if _inventory.add_item(item, 1) < 1:
 		_ui.show_notice(BAG_FULL_NOTICE)
 		return
@@ -826,6 +848,7 @@ func _pick_coconut(palm: CoconutPalm) -> Dictionary:
 	if _inventory.add_item(ItemData.COCONUT, 1) < 1:
 		return {"performed": false, "message": BAG_FULL_NOTICE, "palm": palm}
 	palm.harvest(_clock.day)
+	SfxPlayer.play(&"harvest")
 	return {"performed": true, "message": COCONUT_NOTICE, "palm": palm, "coconut": true}
 
 
@@ -839,11 +862,13 @@ func eat_item(item_id: StringName) -> Dictionary:
 	var before := _energy.get_energy()
 	_energy.restore(amount)
 	_inventory.remove_item(item_id, 1)
+	SfxPlayer.play(&"eat")
 	return {"eaten": true, "message": ATE_NOTICE % [ItemData.display_name(item_id), _energy.get_energy() - before]}
 
 
 ## Ferramenta batendo num rochedo: faiscas e o corpo inteiro tremendo.
 func _on_boulder_impact(player: Player, target: Node2D) -> void:
+	SfxPlayer.play(&"pick_clank")
 	if target != null and is_instance_valid(target):
 		var at := player.global_position + Vector2(_player_facing_cell(player)) * _gathering.reach
 		ToolFx.spawn(target.get_parent(), at + Vector2(0, -6), ToolFx.KIND_STONE)
@@ -856,6 +881,10 @@ func _on_tool_impact(target: Node2D) -> void:
 	if target.has_meta(CaveFloor.SLEEPER_META) and _wake_sleeper(target):
 		return
 	var result := Gathering.hit(target, _gathering)
+	var wood := StringName(result.get("kind", &"")) == Gathering.KIND_WOOD
+	SfxPlayer.play(&"axe_hit" if wood else &"pick_hit")
+	if bool(result.get("broken", false)):
+		SfxPlayer.play_later(&"tree_fall" if wood else &"rock_break", BREAK_SOUND_DELAY)
 	var fx_kind := ToolFx.KIND_WOOD if StringName(result.get("kind", &"")) == Gathering.KIND_WOOD else ToolFx.KIND_STONE
 	ToolFx.spawn(target.get_parent(), target.global_position + Vector2(0, -6), fx_kind)
 	var sprite := target.get_node_or_null("Sprite") as Node2D
@@ -883,6 +912,7 @@ func _break_gatherable(target: Node2D, kind: StringName) -> void:
 		var cave := _regions.get_current_instance() as CaveFloor
 		if cave != null:
 			cave.reveal_key(origin + Vector2(0, 4))
+			SfxPlayer.play_later(&"key", BREAK_SOUND_DELAY * 3.0)
 	if kind == Gathering.KIND_WOOD:
 		for i in _gathering.seeds_per_tree:
 			items.append(PlaceableCatalog.TREE_SEED)
@@ -992,6 +1022,8 @@ func _season_stock(stock: Array[StringName]) -> Array[StringName]:
 ## Relogio da HUD, luz do mundo e encontros dia/noite da regiao ativa.
 func _refresh_time_of_day() -> void:
 	_sync_season()
+	if not _quest_busy:
+		_play_region_music()
 	var night := _clock.is_night()
 	_ui.show_clock(_clock.day, _clock.get_time_text(), night)
 	for lamp in get_tree().get_nodes_in_group(LampPost.GROUP):
@@ -1086,6 +1118,8 @@ func _end_day(passed_out: bool) -> void:
 	_leave_seat()
 	_set_player_control(false)
 	_ui.close_panels()
+	MusicPlayer.request_stop(self)
+	SfxPlayer.play(&"faint" if passed_out else &"sleep")
 	await _fade_to(1.0)
 	var lost := 0
 	if passed_out:
@@ -1122,8 +1156,10 @@ func _end_day(passed_out: bool) -> void:
 		_regions.change_region(RegionCatalog.CABIN_ID, BED_SPAWN)
 	_move_player_to_bed()
 	_clock.start_next_day()
+	SfxPlayer.play(&"morning")
 	await _fade_to(0.0)
 	_sleeping = false
+	_play_region_music()
 	_set_player_control(true)
 	var notice := Season.label(_clock.day)
 	if Season.day_in_season(_clock.day) == 1:
@@ -1314,6 +1350,7 @@ func _leave_seat() -> void:
 
 
 func _on_region_changed(_region_id: StringName, _spawn_id: StringName) -> void:
+	_play_arrival(_region_id)
 	_leave_seat()
 	if _totem_aim != null:
 		_totem_aim.cancel()
@@ -1330,14 +1367,29 @@ func _on_region_changed(_region_id: StringName, _spawn_id: StringName) -> void:
 		play_boat_repair.call_deferred()
 
 
-## Trilha da regiao ativa (a batalha tem a sua; ao voltar, a da regiao retorna).
-## A faixa tem o mesmo id da regiao (farm, forest) em MusicPlayer.TRACKS.
+## Trilha e som de ambiente da regiao ativa, de dia ou de noite (Soundscape). A
+## batalha e o chefe tem a deles; ao voltar, a da regiao retoma onde parou.
 func _play_region_music() -> void:
-	if has_active_battle():
+	if has_active_battle() or _sleeping or _regions == null or _regions.get_current_instance() == null:
 		return
-	var region_id := _regions.get_current_region_id()
-	if MusicPlayer.TRACKS.has(region_id):
-		MusicPlayer.request(self, region_id)
+	MusicPlayer.request_place(self, _regions.get_current_region_id(), _clock.is_night())
+
+
+## Som de chegar num mapa: porta (casas), escada (caverna) ou uma passagem.
+func _play_arrival(region_id: StringName) -> void:
+	var indoor := INDOOR_REGIONS.has(region_id)
+	if not _sleeping:
+		if region_id == CAVE_REGION:
+			SfxPlayer.play(&"stairs")
+		else:
+			SfxPlayer.play(&"door_open" if indoor or _was_indoor else &"travel")
+	_was_indoor = indoor
+
+
+## Chao debaixo dos pes do jogador, para o som do passo.
+func _step_sound() -> StringName:
+	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Node2D
+	return StepSurface.at(_regions.get_current_instance(), _regions.get_current_region_id(), player.global_position)
 
 
 ## Liga os sinais dos objetos da regiao ativa aos sistemas globais. A conexao
@@ -1503,6 +1555,7 @@ func enter_cave(floor_number: int) -> void:
 
 ## Elevador: um andar da caverna, ou o topo (a parada depois do ultimo andar).
 func _on_elevator_floor_chosen(floor_number: int) -> void:
+	SfxPlayer.play(&"elevator")
 	if floor_number >= CaveRules.summit_stop(CAVE_CONFIG):
 		go_to_summit()
 	else:
@@ -1693,6 +1746,7 @@ func _on_pickup_requested(pickup: TablePickup) -> void:
 		if added > 0:
 			names.append("%d %s" % [added, ItemData.display_name(item_id)])
 	pickup.collect()
+	SfxPlayer.play(&"pickup")
 	_ui.show_notice("Pegou: %s." % ", ".join(names) if not names.is_empty() else "Mochila cheia!")
 
 
@@ -1837,6 +1891,7 @@ func _on_totem_pull_requested(totem: FarmTotem) -> void:
 		_ui.show_notice("Mochila cheia! Libere um espaco para guardar o totem.")
 		return
 	totem.pull()
+	SfxPlayer.play(&"lift")
 	_ui.close_totem_panel()
 	totem.get_parent().remove_child(totem)
 	totem.queue_free()
@@ -1844,6 +1899,7 @@ func _on_totem_pull_requested(totem: FarmTotem) -> void:
 
 
 func _on_harvested(item_id: StringName, amount: int) -> void:
+	SfxPlayer.play(&"harvest")
 	var added: int = _inventory.add_item(item_id, amount)
 	if added > 0:
 		Achievements.unlock(&"first_harvest")
@@ -1938,8 +1994,9 @@ func _on_wild_encounter_requested(monster_id: StringName, level: int = 0) -> voi
 	battle.connect(&"return_requested", _on_wild_battle_return_requested)
 	_set_player_control(false)
 	_ui.add_child(battle)
+	SfxPlayer.play(&"encounter")
 	if _active_boss.is_empty():
-		MusicPlayer.request(self, &"battle", BATTLE_MUSIC_FADE)
+		MusicPlayer.request_battle(self, BATTLE_MUSIC_FADE)
 
 
 func _can_start_wild_battle(monster_id: StringName) -> bool:
@@ -2038,6 +2095,7 @@ func _resolve_wild_victory(monster_id: StringName) -> void:
 			monster_id, GameState.get_soul_inventory(), GameState.get_player_level())
 	GameState.add_battle_xp(SoulRewardManager.xp_reward_for(monster))
 	if bool(result.get("found", false)):
+		SfxPlayer.play_later(&"soul", 0.5)
 		Achievements.unlock(&"first_soul")
 	if GameState.get_soul_inventory().is_full():
 		Achievements.unlock(&"full_chest")
@@ -2403,6 +2461,7 @@ func _resolve_boss_victory(monster_id: StringName) -> void:
 	GameState.set_thalassor_stage(ThalassorQuest.Stage.DONE)
 	_refresh_quest()
 	if bool(result.get("found", false)):
+		SfxPlayer.play_later(&"soul", 0.5)
 		Achievements.unlock(&"first_soul")
 	_ui.show_notice(ThalassorQuest.NOTICE_DONE, 5.0)
 	if _ui.has_method("show_soul_reward"):

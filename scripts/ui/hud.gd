@@ -162,6 +162,7 @@ func _next_achievement() -> void:
 		_achievement_plate.visible = false
 		return
 	_achievement_name.text = _achievement_queue.pop_front()
+	SfxPlayer.play(&"achievement")
 	_achievement_remaining = ACHIEVEMENT_DURATION
 	_achievement_plate.visible = true
 

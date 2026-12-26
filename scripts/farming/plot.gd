@@ -121,6 +121,7 @@ func clear_withered() -> Dictionary:
 	growth_elapsed = 0.0
 	_refresh_visuals()
 	state_changed.emit(self)
+	SfxPlayer.play(&"harvest", -4.0, 0.8)
 	return _ok(&"clear", "Planta seca removida.")
 
 
@@ -163,6 +164,7 @@ func plant(new_crop_id: StringName = crop_id) -> Dictionary:
 	growth_elapsed = 0.0
 	_refresh_visuals()
 	state_changed.emit(self)
+	SfxPlayer.play(&"plant")
 	return _ok(&"plant", "%s plantada." % CropData.display_name(crop_id))
 
 
