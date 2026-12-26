@@ -203,6 +203,8 @@ var inventory: Inventory
 ## Cenario (BattleField.STYLE_FOREST / STYLE_CAVE): main.gd escolhe a caverna
 ## quando a batalha acontece dentro dela.
 var field_style: StringName = &"forest"
+## Entrada animada (BattleIntro): main.gd liga; a cena aberta sozinha comeca direto.
+var intro: bool = false
 ## Batalha de chefe (2026-12-22, ThalassorQuest.BOSS): {"hp_mult", "stat_mult",
 ## "def_mult" (igual ao stat_mult), "moves", "enrage_at", "heals" (1), "title"}. Vazio = batalha comum. Chefe nao deixa fugir.
 var boss: Dictionary = {}
@@ -257,6 +259,11 @@ var _switch_button: Button
 var _switch_buttons: Array[Button] = []
 var _switch_back_button: Button
 var _switch_open: bool = false
+## Efeitos por cima da batalha e a entrada (null sem entrada ou ja' terminada).
+var _fx: BattleFx
+var _intro: BattleIntro
+var _anim_tweens: Dictionary = {}
+var _shake_tween: Tween
 
 
 func _ready() -> void:
@@ -318,7 +325,11 @@ func _ready() -> void:
 	_setup_sprites()
 	_setup_anims()
 	_setup_bars()
-	start_from_game_state()
+	_fx = BattleFx.new()
+	_fx.name = "Fx"
+	add_child(_fx)
+	if start_from_game_state() and intro:
+		_start_intro()
 
 
 ## Inicia a batalha usando o monstro escolhido em GameState e o adversario
@@ -562,6 +573,7 @@ func use_potion() -> bool:
 		return false
 	inventory.remove_item(ItemData.POTION, 1)
 	SfxPlayer.play(&"heal")
+	_show_heal(_player_anim, int(result.get("healed", 0)))
 	Achievements.unlock(&"first_potion")
 	_resolving = true
 	_refresh_ui()
@@ -595,27 +607,39 @@ func _on_battle_finished(outcome: int) -> void:
 	BattleSounds.play_outcome(outcome)
 	if outcome != BattleManager.Outcome.PLAYER_VICTORY:
 		return
-	# Quem entrou em campo e ainda esta' de pe' divide a XP.
+	# A equipe inteira ganha a XP cheia, lute quem lutar (2026-12-24); quem
+	# esta' em campo e' anunciado por ultimo, para ficar visivel no historico.
 	var total := LumonProgression.xp_reward(_manager.get_opponent().level)
-	var receivers: Array[BattleMonster] = []
-	for copy in _manager.get_participants():
-		if not copy.is_defeated():
-			receivers.append(copy)
-	if receivers.is_empty():
-		receivers.append(player)
-	var share := ceili(float(total) / float(receivers.size()))
-	for copy in receivers:
-		var member: LumonInstance = _team_map.get(copy, GameState.get_lead())
-		if member == null:
-			continue
-		var result := GameState.add_member_xp(member, share)
+	var bench_gained := false
+	for copy: BattleMonster in _team_map:
 		if copy == player:
-			_xp_result = result
-		_note_xp(copy.display_name, result)
+			continue
+		var result := GameState.add_member_xp(_team_map[copy], total)
+		bench_gained = bench_gained or int(result["xp"]) > 0
+		_note_bench_level(copy.display_name, result)
+	var lead: LumonInstance = _team_map.get(player, GameState.get_lead())
+	if lead != null:
+		_xp_result = GameState.add_member_xp(lead, total)
+	if bench_gained:
+		_manager.add_note("A equipe toda ganhou %d de XP." % total)
+	_note_xp(player.display_name, _xp_result, not bench_gained)
 
 
-func _note_xp(who: String, result: Dictionary) -> void:
-	if int(result.get("xp", 0)) > 0:
+## Quem ficou no banco conta numa linha so' o nivel e os golpes novos.
+func _note_bench_level(who: String, result: Dictionary) -> void:
+	if int(result.get("levels", 0)) <= 0:
+		return
+	var text := "%s subiu para o nível %d" % [who, int(result["level"])]
+	var learned: Array[String] = []
+	for move_id: StringName in result.get("learned", []):
+		learned.append(MoveCatalog.move_name(move_id))
+	if not learned.is_empty():
+		text += " e aprendeu " + ", ".join(learned)
+	_manager.add_note(text + "!")
+
+
+func _note_xp(who: String, result: Dictionary, show_gain: bool = true) -> void:
+	if show_gain and int(result.get("xp", 0)) > 0:
 		_manager.add_note("%s ganhou %d de XP." % [who, int(result["xp"])])
 	if int(result.get("levels", 0)) > 0:
 		_manager.add_note("%s subiu para o nível %d!" % [who, int(result["level"])])
@@ -676,6 +700,8 @@ func _after_player_result(result: Dictionary) -> void:
 
 ## Adversario mais rapido: age antes do primeiro turno do jogador.
 func _run_enemy_turn() -> void:
+	if _intro != null:
+		await _intro.finished
 	await _wait_delay(action_delay)
 	_finish_enemy_turn()
 
@@ -1122,8 +1148,9 @@ func _apply_anim_layout(anim: AnimatedSprite2D, monster: BattleMonster) -> void:
 ## (a criatura fica no campo, fora da caixa de informacoes).
 func _arena_point(anim: AnimatedSprite2D) -> Vector2:
 	var spot: Vector2 = BattleField.PLAYER_SPOT if anim == _player_anim else BattleField.ENEMY_SPOT
-	var panel := anim.get_parent() as Control
-	return spot - (panel.position if panel != null else Vector2.ZERO)
+	# Lugar final do painel: na entrada ele ainda esta' deslizando.
+	var home := PLAYER_PANEL_RECT if anim == _player_anim else ENEMY_PANEL_RECT
+	return spot - home.position
 
 
 ## SpriteFrames da criatura (null quando ela usa o PNG 32x32 do catalogo).
@@ -1163,6 +1190,7 @@ func _play_action_anims(result: Dictionary) -> void:
 	if not result.get("performed", false):
 		return
 	BattleSounds.play_result(result)
+	_play_fx(result)
 	if result.get("action", &"") != BattleManager.ACTION_ATTACK:
 		return
 	var player_side: bool = result.get("side", &"") == BattleManager.SIDE_PLAYER
@@ -1182,3 +1210,145 @@ func _on_anim_finished(anim: AnimatedSprite2D) -> void:
 	if anim.animation == ANIM_DEFEAT:
 		return
 	anim.play(ANIM_IDLE)
+
+
+# -------------------------------------------------- entrada e efeitos (visual)
+
+## Cobre a batalha com a entrada; cada Lumon chega junto com a sua caixa.
+func _start_intro() -> void:
+	_intro = BattleIntro.new()
+	_intro.name = "Intro"
+	add_child(_intro)
+	var covered: Array[CanvasItem] = [$Backdrop, $Field, $EnemyPanel, $PlayerPanel, $LogPanel, $ActionPanel]
+	var slides: Array[Dictionary] = [
+		{"node": $EnemyPanel, "from": Vector2(320, 0), "delay": 0.05, "lumon": true},
+		{"node": $PlayerPanel, "from": Vector2(-360, 0), "delay": 0.2, "lumon": true},
+		{"node": $LogPanel, "from": Vector2(0, -80), "delay": 0.25},
+		{"node": $ActionPanel, "from": Vector2(0, 120), "delay": BattleIntro.BOSS_EXTRA + 0.3 if is_boss() else 0.3},
+	]
+	var opponent := _manager.get_opponent()
+	_intro.revealed.connect(_play_entrance)
+	_intro.landed.connect(_on_lumon_landed)
+	_intro.finished.connect(func() -> void: _intro = null)
+	_intro.play(covered, slides, opponent.display_name if is_boss() else "")
+
+
+## Entrada animada em andamento (null sem ela).
+func get_intro() -> BattleIntro:
+	return _intro
+
+
+func get_fx() -> BattleFx:
+	return _fx
+
+
+func _on_lumon_landed(panel: Control) -> void:
+	var enemy := panel == $EnemyPanel
+	_fx.dust(_feet(_enemy_anim if enemy else _player_anim), 26 if enemy and is_boss() else 14)
+	_shake_field(5.0 if enemy and is_boss() else 2.0)
+	if not enemy:
+		SfxPlayer.play(&"lumon_in")
+
+
+## Centro da criatura daquele lado, na tela.
+func _spot(anim: AnimatedSprite2D) -> Vector2:
+	return BattleField.PLAYER_SPOT if anim == _player_anim else BattleField.ENEMY_SPOT
+
+
+func _feet(anim: AnimatedSprite2D) -> Vector2:
+	return _spot(anim) + Vector2(0.0, BattleField.FEET_OFFSET)
+
+
+## Efeito de cada acao, no tempo dos sons (BattleSounds).
+func _play_fx(result: Dictionary) -> void:
+	var player_side: bool = result.get("side", &"") == BattleManager.SIDE_PLAYER
+	var actor: AnimatedSprite2D = _player_anim if player_side else _enemy_anim
+	var target: AnimatedSprite2D = _enemy_anim if player_side else _player_anim
+	var move_id: StringName = result.get("move", MoveCatalog.TACKLE)
+	match result.get("action", &""):
+		BattleManager.ACTION_ATTACK:
+			if MoveCatalog.is_special(move_id):
+				_fx.shoot(_spot(actor), _spot(target), MoveCatalog.move_element(move_id), BattleSounds.HIT_DELAY)
+			else:
+				_lunge(actor, (_spot(target) - _spot(actor)).normalized())
+			_fx.after(BattleSounds.HIT_DELAY, _show_hit.bind(target, result))
+			var fallen: BattleMonster = result.get("target", null)
+			if fallen != null and fallen.is_defeated():
+				_fx.after(BattleSounds.DOWN_DELAY, _fx.dust.bind(_feet(target), 22))
+		BattleManager.ACTION_MOVE:
+			match MoveCatalog.move_kind(move_id):
+				MoveCatalog.Kind.HEAL:
+					_show_heal(actor, int(result.get("healed", 0)))
+				MoveCatalog.Kind.WEAKEN:
+					_fx.aura(_spot(target), [Palette.ROCK_VIOLET_LIGHT, Palette.ROCK_VIOLET_MID], false)
+				_:
+					_fx.ring(_spot(actor), ELEMENT_COLORS.get(MoveCatalog.move_element(move_id), Palette.GOLD_BRIGHT))
+		BattleManager.ACTION_DEFEND:
+			_fx.ring(_spot(actor), Palette.GOLD_BRIGHT)
+		BattleManager.ACTION_SWITCH:
+			_fx.ring(_spot(actor), Color.WHITE, 44.0)
+			_fx.dust(_feet(actor))
+
+
+## A pancada: estouro do elemento, numero, tremor e o alvo piscando. Vantagem
+## elemental bate maior e em dourado.
+func _show_hit(target: AnimatedSprite2D, result: Dictionary) -> void:
+	var advantage := float(result.get("effectiveness", 1.0))
+	var strong := advantage > 1.0
+	var weak := advantage < 1.0 or bool(result.get("defended", false))
+	var at := _spot(target)
+	_fx.burst(at, MoveCatalog.move_element(result.get("move", MoveCatalog.TACKLE)),
+		44 if strong else (14 if weak else 28), 1.4 if strong else 1.0)
+	if strong:
+		_fx.ring(at, Palette.GOLD_BRIGHT, 48.0)
+		_fx.number(at + Vector2(0, -52), "Forte!", Palette.TEXT_GOLD)
+	var color: Color = Palette.TEXT_GOLD if strong else (Palette.TEXT_DIM if weak else Color.WHITE)
+	_fx.number(at + Vector2(0, -34), str(int(result.get("damage", 0))), color, true)
+	_shake_field(5.0 if strong else (1.0 if weak else 3.0))
+	var away := (at - _spot(_player_anim if target == _enemy_anim else _enemy_anim)).normalized()
+	var tween := _anim_tween(target)
+	tween.tween_property(target, "offset", (away * 7.0).round(), 0.04)
+	tween.parallel().tween_property(target, "self_modulate:a", 0.25, 0.04)
+	tween.tween_property(target, "self_modulate:a", 1.0, 0.06)
+	tween.tween_property(target, "self_modulate:a", 0.25, 0.06)
+	tween.tween_property(target, "self_modulate:a", 1.0, 0.06)
+	tween.parallel().tween_property(target, "offset", Vector2.ZERO, 0.14)
+
+
+func _show_heal(side: AnimatedSprite2D, amount: int) -> void:
+	_fx.aura(_spot(side), [Palette.ELEM_GRASS, Palette.LEAF_HIGHLIGHT, Color.WHITE])
+	if amount > 0:
+		_fx.number(_spot(side) + Vector2(0, -34), "+%d" % amount, Palette.ELEM_GRASS, true)
+
+
+## Investida do golpe fisico: recua, avanca e volta.
+func _lunge(anim: AnimatedSprite2D, direction: Vector2) -> void:
+	var tween := _anim_tween(anim)
+	tween.tween_property(anim, "offset", (direction * -6.0).round(), 0.06)
+	tween.tween_property(anim, "offset", (direction * 34.0).round(), 0.1).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	tween.tween_property(anim, "offset", Vector2.ZERO, 0.2).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+
+
+## Um movimento por criatura de cada vez: o novo parte do repouso.
+func _anim_tween(anim: AnimatedSprite2D) -> Tween:
+	var old: Tween = _anim_tweens.get(anim, null)
+	if old != null and old.is_valid():
+		old.kill()
+	anim.offset = Vector2.ZERO
+	anim.self_modulate.a = 1.0
+	var tween := anim.create_tween()
+	_anim_tweens[anim] = tween
+	return tween
+
+
+## Treme so' o cenario; a HUD continua legivel.
+func _shake_field(strength: float) -> void:
+	if _shake_tween != null and _shake_tween.is_valid():
+		_shake_tween.kill()
+	var field := $Field as Control
+	_shake_tween = field.create_tween()
+	for i in 6:
+		var left := strength * (1.0 - float(i) / 6.0)
+		var side := -1.0 if i % 2 == 0 else 1.0
+		_shake_tween.tween_property(field, "position", Vector2(side * left, side * left * -0.5).round(), 0.035)
+	_shake_tween.tween_property(field, "position", Vector2.ZERO, 0.035)

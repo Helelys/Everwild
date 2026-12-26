@@ -226,7 +226,7 @@ func _activate(region: RegionBase, spawn_id: StringName) -> bool:
 ## Liga/desliga visibilidade, processamento e colisoes de uma regiao inteira.
 func _set_instance_active(instance: Node2D, active: bool) -> void:
 	instance.visible = active
-	instance.process_mode = Node.PROCESS_MODE_INHERIT if active else Node.PROCESS_MODE_DISABLED
+	instance.process_mode = Node.PROCESS_MODE_PAUSABLE if active else Node.PROCESS_MODE_DISABLED
 	_set_collisions_active(instance, active)
 	# Camadas de tiles com colisao (paredes de terra da fazenda) nao sao
 	# CollisionObject2D: desliga a colisao delas junto com a regiao.

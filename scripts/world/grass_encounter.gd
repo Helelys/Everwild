@@ -27,7 +27,7 @@ signal encounter_triggered(monster_id: StringName)
 ## Tamanho do tile em pixels (mesmo das regioes: 16).
 @export var tile_size: int = 16
 ## Chance de encontro a cada verificacao enquanto o jogador caminha no capim.
-@export_range(0.0, 1.0, 0.01) var encounter_chance: float = 0.18
+@export_range(0.0, 1.0, 0.01) var encounter_chance: float = 0.26
 ## Intervalo minimo entre verificacoes (segundos) - o "passo" no capim.
 @export var check_interval: float = 0.4
 ## Tempo (segundos) sem encontros depois de terminar uma batalha.
@@ -104,8 +104,9 @@ func _process(delta: float) -> void:
 		return
 	if _config.total_weight(night) <= 0:
 		return
+	# Parar ou sair do capim nao zera o passo: atravessar manchas pequenas
+	# tambem conta (2026-12-24).
 	if not _player_is_walking_in_patch():
-		_timer = 0.0
 		return
 	_timer += delta
 	if _timer < check_interval:

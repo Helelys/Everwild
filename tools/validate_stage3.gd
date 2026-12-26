@@ -664,15 +664,15 @@ func _check_inventory_ui() -> void:
 	_check(_hud.get_displayed_coins() == str(_economy.get_coins()),
 		"remoção de item não altera o saldo exibido no HUD")
 
-	# Movimento continua funcionando com o inventario aberto (nao trava o jogo).
+	# Com o inventario aberto o mundo fica parado (2026-12-24).
 	await _place_actor_cell(GRID_ORIGIN + Vector2i(1, -1), Vector2.DOWN)
 	var start_y: float = _player.position.y
 	Input.action_press("move_down")
 	await _wait_physics(12)
 	Input.action_release("move_down")
 	await _wait_physics(6)
-	_check(_player.position.y > start_y + 5.0,
-		"jogador continua se movendo com o inventário aberto (y %.1f -> %.1f)"
+	_check(is_equal_approx(_player.position.y, start_y),
+		"jogador não se move com o inventário aberto (y %.1f -> %.1f)"
 		% [start_y, _player.position.y])
 	await _press_key(KEY_I)
 	_check(not _ui.is_inventory_open(), "tecla I fecha o inventário")

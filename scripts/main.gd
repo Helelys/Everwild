@@ -104,7 +104,7 @@ const WILD_BATTLE_NODE_NAME: String = "WildBattle"
 ## Entrada na batalha: crossfade curto para a musica pegar o susto do encontro.
 const BATTLE_MUSIC_FADE := 0.4
 ## Tempo entre o turno do adversario e o proximo estado na batalha selvagem.
-const BATTLE_ACTION_DELAY: float = 0.45
+const BATTLE_ACTION_DELAY: float = 0.7
 const BED_GROUP: StringName = &"beds"
 ## Grupo dos lotes de plantio (scripts/farming/plot.gd, Plot.GROUP).
 const PLOT_GROUP: StringName = &"plots"
@@ -216,6 +216,9 @@ var _cave_light: PointLight2D
 
 
 func _ready() -> void:
+	# A cena e a interface nunca param; so' o mundo (ver _refresh_world_pause).
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_regions.process_mode = Node.PROCESS_MODE_PAUSABLE
 	_wild_rng.randomize()
 	_regions.instance_created.connect(_on_region_instance_created)
 	_energy = PlayerEnergy.new()
@@ -297,6 +300,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	get_tree().paused = false
 	Achievements.remove_listener(_on_achievement_unlocked)
 
 
@@ -940,8 +944,18 @@ func _break_gatherable(target: Node2D, kind: StringName) -> void:
 
 
 func _process(_delta: float) -> void:
+	_refresh_world_pause()
 	_clock.paused = not _can_time_flow()
 	_repeat_held_tool()
+
+
+## Com um bau, uma conversa ou qualquer tela aberta o mundo para (jogador,
+## moradores, animais, itens no chao); so' a interface continua (2026-12-24).
+## Cutscenes conversam com o mundo andando.
+func _refresh_world_pause() -> void:
+	var stop: bool = (_ui.is_panel_open() or _ui.is_monster_selection_open()) and not is_cutscene_running()
+	if get_tree().paused != stop:
+		get_tree().paused = stop
 
 
 ## A marca da enxada consulta colisoes: atualizada no passo fisico.
@@ -2076,6 +2090,7 @@ func _on_wild_encounter_requested(monster_id: StringName, level: int = 0) -> voi
 	battle.set("opponent_level", LumonProgression.clamp_level(level) if level > 0
 		else LumonProgression.roll_wild_level(_wild_rng, _clock.is_night(), _regions.get_current_region_id()))
 	battle.set("action_delay", BATTLE_ACTION_DELAY)
+	battle.set("intro", true)
 	var region_id := _regions.get_current_region_id()
 	if region_id in [CAVE_REGION, RegionCatalog.TIDAL_GROTTO_ID, RegionCatalog.VOLCANO_ID]:
 		battle.set("field_style", BattleField.STYLE_CAVE)

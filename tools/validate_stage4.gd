@@ -721,7 +721,7 @@ func _check_transition_back_to_farm() -> void:
 	_check(_player.global_position.distance_to(FARM_FROM_FOREST_SPAWN) < 0.5,
 		"jogador posicionado próximo a saída da fazenda (%s)" % _player.global_position)
 	_check(_animator.get_facing() == "up", "jogador olhando para dentro da fazenda no retorno")
-	_check(_farm.visible and _farm.process_mode == Node.PROCESS_MODE_INHERIT, "fazenda reativada (visível e processando)")
+	_check(_farm.visible and _farm.process_mode == Node.PROCESS_MODE_PAUSABLE, "fazenda reativada (visível e processando)")
 	_check(not _forest.visible and _forest.process_mode == Node.PROCESS_MODE_DISABLED,
 		"floresta desativada e preservada em memória")
 	var farm_tree := _farm.get_node_or_null("Entities/Tree_001") as CollisionObject2D

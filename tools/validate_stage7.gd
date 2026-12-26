@@ -781,7 +781,7 @@ func _check_encounter_roll_rules() -> void:
 	_check(_encounters.encounter_chance > 0.0 and _encounters.encounter_chance < 1.0
 		and _encounters.check_interval == 0.4 and _encounters.post_encounter_protection == 5.0
 		and _encounters.tile_size == 16,
-		"ajustes padrão do capim (chance 18%, passo 0.4 s, proteção 5 s, tile 16)")
+		"ajustes padrão do capim (chance 26%, passo 0.4 s, proteção 5 s, tile 16)")
 	var default_chance: float = _encounters.encounter_chance
 	var expected_ids: Array[StringName] = _encounters.get_config().get_monster_ids(false)
 	_encounters.set_night(false)
@@ -843,7 +843,7 @@ func _check_encounter_determinism() -> void:
 			night_ok = false
 	_check(night_ok, "sequência noturna só sorteia criaturas da lista da noite")
 	_encounters.set_night(false)
-	_encounters.encounter_chance = 0.18
+	_encounters.encounter_chance = 0.26
 	_encounters.set_blocked(true)
 	_encounters.set_rng_seed(1234)
 

@@ -205,10 +205,9 @@ func _check_battle_scene() -> void:
 	varkhan_copy.hp = maxi(varkhan_copy.hp, 1)
 	manager.battle_finished.emit(BattleManager.Outcome.PLAYER_VICTORY)
 	var total := LumonProgression.xp_reward(6)
-	var share := ceili(total / 2.0)
 	var got_a := _xp_gain(GameState.get_team_member(0), lead_xp_before)
 	var got_b := _xp_gain(GameState.get_team_member(1), nerith_xp_before)
-	_check(got_a == share and got_b == share, "os dois que lutaram dividem a XP (%d cada de %d)" % [share, total])
+	_check(got_a == total and got_b == total, "a equipe toda ganha a XP cheia (%d cada)" % total)
 	battle.queue_free()
 	await process_frame
 
