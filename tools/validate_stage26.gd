@@ -66,7 +66,7 @@ func _check_look() -> void:
 	_check(missing == 0, "folhas de todos os penteados e corpos existem (andar e golpe)")
 	look.colors[&"hair"] = 3
 	look.colors[&"skin"] = 2
-	_check(look.swap_pairs().size() == 5 and look.make_material() != null, "cabelo e pele trocam 5 cores no shader")
+	_check(look.swap_pairs().size() == 8 and look.make_material() != null, "cabelo e pele trocam 8 cores no shader")
 	look.hair = 1
 	look.body = 1
 	var base := load("res://assets/characters/player/player_frames.tres") as SpriteFrames

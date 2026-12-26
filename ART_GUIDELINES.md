@@ -13,6 +13,10 @@
 - Cada regra tem identificador (`GR-01`, `PX-03`, ...) para ser citada no plano de etapa, no PR e nas validações.
 - `MUST` = obrigatório; `SHOULD` = recomendado (desvio precisa de justificativa registrada).
 
+> **Estilo novo (2026-12-26): pixel fino.** A arte está sendo refeita com 2 pixels por pixel do mundo.
+> Para o que já foi refeito, vale [`docs/decisions/2026-12-26-pixel-fino-e-retratos.md`](docs/decisions/2026-12-26-pixel-fino-e-retratos.md),
+> que substitui GR-03, GR-08 e PX-09 (escala 0,5) e a grade de 16×24. O resto da arte segue este documento até ser refeito.
+
 ## 1. Fonte de verdade da arte
 
 Toda a arte do projeto é **gerada por código** (nenhum PNG é editado à mão):

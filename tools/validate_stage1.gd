@@ -10,7 +10,7 @@ extends SceneTree
 const MAIN_SCENE_PATH := "res://scenes/main.tscn"
 const EXPECTED_ANIMATION_FRAMES := {
 	"idle_down": 2, "idle_left": 2, "idle_right": 2, "idle_up": 2,
-	"walk_down": 4, "walk_left": 4, "walk_right": 4, "walk_up": 4,
+	"walk_down": 6, "walk_left": 6, "walk_right": 6, "walk_up": 6,
 	# Golpes com o corpo inteiro (2026-12-20): 5 tempos por ferramenta e direcao.
 	"axe_down": 6, "axe_left": 6, "axe_right": 6, "axe_up": 6,
 	"pickaxe_down": 6, "pickaxe_left": 6, "pickaxe_right": 6, "pickaxe_up": 6,

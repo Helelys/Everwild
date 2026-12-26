@@ -104,20 +104,30 @@ func _check_animations() -> void:
 			_check(frames.has_animation(anim) and frames.get_frame_count(anim) == SwingArt.FRAMES,
 				"animação %s com %d quadros" % [anim, SwingArt.FRAMES])
 	# Cada ferramenta tem a sua animacao (os quadros de impacto sao diferentes).
-	var axe := SwingArt.build_frame(&"axe", "left", SwingArt.IMPACT_FRAME)
-	var pick := SwingArt.build_frame(&"pickaxe", "left", SwingArt.IMPACT_FRAME)
-	var can := SwingArt.build_frame(&"watering_can", "left", SwingArt.IMPACT_FRAME)
+	var axe := _impact_image(frames, &"axe_left")
+	var pick := _impact_image(frames, &"pickaxe_left")
+	var can := _impact_image(frames, &"watering_can_left")
 	_check(axe.get_data() != pick.get_data() and pick.get_data() != can.get_data() and axe.get_data() != can.get_data(),
 		"machado, picareta e regador tem quadros próprios")
-	var water := 0
-	for y in can.get_height():
-		for x in can.get_width():
-			if can.get_pixel(x, y).is_equal_approx(Palette_.ELEM_WATER):
-				water += 1
-	_check(water >= 4, "o regador derrama água no quadro de impacto (%d px)" % water)
+	var before := _count_color(frames.get_frame_texture(&"watering_can_left", 0).get_image(), WATER)
+	var water := _count_color(can, WATER)
+	_check(before == 0 and water >= 4, "o regador derrama água no quadro de impacto (%d px)" % water)
 
 
-const Palette_ := preload("res://scripts/art/palette.gd")
+## Azul da agua do regador em art_src/characters/protagonista.mjs.
+const WATER := Color("8fd0f4")
+
+
+func _impact_image(frames: SpriteFrames, anim: StringName) -> Image:
+	return frames.get_frame_texture(anim, ToolSwing.IMPACT_FRAME).get_image()
+
+
+func _count_color(img: Image, color: Color) -> int:
+	var count := 0
+	for y in img.get_height():
+		for x in img.get_width():
+			count += int(img.get_pixel(x, y).is_equal_approx(color))
+	return count
 
 
 func _check_chest() -> void:
