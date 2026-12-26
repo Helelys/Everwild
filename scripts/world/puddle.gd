@@ -10,14 +10,18 @@ extends Sprite2D
 ## pixels transparentes da textura cortam o resto).
 
 const GROUP: StringName = &"puddles"
+const REFLECTION_SHADER := preload("res://assets/shaders/reflection.gdshader")
+const LOOK_PARAMETERS: Array[StringName] = [&"from_colors", &"to_colors", &"swap_count"]
 
 ## Opacidade do reflexo (0 = invisivel, 1 = igual ao jogador).
-@export_range(0.0, 1.0, 0.01) var reflection_alpha: float = 0.5
+@export_range(0.0, 1.0, 0.01) var reflection_alpha: float = 0.75
 ## Quanto o reflexo puxa para a cor da agua (0 = cores do jogador).
-@export_range(0.0, 1.0, 0.01) var reflection_tint: float = 0.35
+@export_range(0.0, 1.0, 0.01) var reflection_tint: float = 0.25
 
 var _reflection: Sprite2D
 var _player: Node2D
+## Material do jogador ja' copiado para o reflexo.
+var _look: ShaderMaterial
 
 
 func _ready() -> void:
@@ -32,6 +36,8 @@ func _ready() -> void:
 	if texture != null:
 		var img := texture.get_image()
 		water = img.get_pixel(img.get_width() / 2, img.get_height() / 2)
+	_reflection.material = ShaderMaterial.new()
+	(_reflection.material as ShaderMaterial).shader = REFLECTION_SHADER
 	_reflection.modulate = Color.WHITE.lerp(water, reflection_tint)
 	_reflection.modulate.a = reflection_alpha
 	add_child(_reflection)
@@ -47,10 +53,24 @@ func _process(_delta: float) -> void:
 	_reflection.visible = true
 	_reflection.texture = sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
 	_reflection.flip_h = sprite.flip_h
+	_copy_look(sprite.material as ShaderMaterial)
 	# Espelho na linha dos pes: o sprite sobe `-offset.y` a partir dos pes,
 	# o reflexo desce o mesmo tanto.
 	_reflection.position = (to_local(_player.global_position)).round()
 	_reflection.offset = Vector2(sprite.offset.x, -sprite.offset.y)
+
+
+## As cores escolhidas na criacao do personagem sao trocadas pelo material do
+## sprite: sem copiar, o reflexo teria o cabelo e a roupa da folha original.
+func _copy_look(look: ShaderMaterial) -> void:
+	if look == _look:
+		return
+	_look = look
+	var material := _reflection.material as ShaderMaterial
+	material.set_shader_parameter(&"swap_count", 0)
+	if look != null:
+		for parameter in LOOK_PARAMETERS:
+			material.set_shader_parameter(parameter, look.get_shader_parameter(parameter))
 
 
 ## True se o reflexo de quem esta' nos pes `feet` cai em cima da poca.

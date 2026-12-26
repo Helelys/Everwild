@@ -226,6 +226,7 @@ func _ready() -> void:
 	add_child(_energy)
 	_economy.bind_inventory(_inventory)
 	_ui.bind(_inventory, _economy, GameState.get_soul_inventory())
+	_ui.get_map_panel().bind(_regions)
 	_ui.get_smith_panel().bind(_inventory, _economy, _upgrades)
 	_ui.get_house_panel().bind(_economy, _inventory)
 	_ui.get_rancher_panel().bind(_economy, _inventory)

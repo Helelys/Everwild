@@ -266,6 +266,16 @@ func _check_in_game() -> void:
 	_check(puddle.is_reflecting() and reflection.flip_v, "o jogador aparece refletido na poça")
 	_check(reflection.texture == animator.sprite_frames.get_frame_texture(animator.animation, animator.frame),
 		"o reflexo copia o quadro atual do jogador")
+	var painted := PlayerLook.new()
+	painted.colors[&"hair"] = 2
+	(player as Player).apply_look(painted)
+	await process_frame
+	var mirror := reflection.material as ShaderMaterial
+	_check(int(mirror.get_shader_parameter(&"swap_count")) == painted.swap_pairs().size() and painted.swap_pairs().size() > 0,
+		"o reflexo usa as cores escolhidas para o personagem")
+	(player as Player).apply_look(PlayerLook.new())
+	await process_frame
+	_check(int(mirror.get_shader_parameter(&"swap_count")) == 0, "e volta às originais com a aparência padrão")
 	_check(puddle.clip_children == CanvasItem.CLIP_CHILDREN_AND_DRAW, "o reflexo fica recortado no formato da poça")
 	var grass_node := beach.get_node("GrassEncounters") as GrassEncounter
 	_check(grass_node.is_in_patch_at(player.global_position), "no meio da poça pode aparecer Lumon de Água")

@@ -1,7 +1,7 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://dd85j2jhkrs8l"]
 
-[ext_resource type="Texture2D" path="res://assets/characters/player/player_swing_sheet.png" id="1_ionvr"]
-[ext_resource type="Texture2D" path="res://assets/characters/player/player_sheet.png" id="1_mnoko"]
+[ext_resource type="Texture2D" uid="uid://brisvptotgqef" path="res://assets/characters/player/player_swing_sheet.png" id="1_ionvr"]
+[ext_resource type="Texture2D" uid="uid://c3amh473aae3g" path="res://assets/characters/player/player_sheet.png" id="1_mnoko"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_wtmc8"]
 atlas = ExtResource("1_ionvr")
