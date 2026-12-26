@@ -51,6 +51,9 @@ var last_action: StringName = &""
 var enrage_at: float = 0.0
 ## True depois que a furia do chefe ja' foi ativada.
 var enraged: bool = false
+## Quantas curas ainda pode usar (-1 = sem limite). O chefe tem poucas: com
+## muita vida, curar sem parar deixaria a batalha sem fim.
+var heals_left: int = -1
 
 
 ## Cria a copia de batalha a partir dos dados do catalogo (o recurso original

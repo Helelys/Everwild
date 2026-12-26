@@ -178,7 +178,7 @@ func _check_talk_and_choose() -> void:
 	_check(_main.call("get_talking_npc") == null, "a conversa com a pesquisadora termina")
 	_check(String(_ui.get_hud().call("get_notice_text")).contains("Missão cumprida"), "aviso de missão cumprida")
 	_check(not bool(_main.call("is_first_quest_active"))
-		and String(_ui.get_hud().call("get_quest_text")).is_empty(), "placa de missão some")
+		and String(_ui.get_hud().call("get_quest_text")).contains("árvore de pedra"), "a placa passa para a missão principal")
 
 
 func _check_after_quest() -> void:

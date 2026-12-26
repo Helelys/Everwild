@@ -83,5 +83,5 @@ func _physics_process(_delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed(INTERACT_ACTION) or not can_interact():
 		return
-	pickup_requested.emit(self)
 	get_viewport().set_input_as_handled()
+	pickup_requested.emit(self)

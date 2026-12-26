@@ -1,0 +1,153 @@
+[gd_resource type="Resource" script_class="MainQuestConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/quest/main_quest_config.gd" id="1_cfg"]
+
+[resource]
+script = ExtResource("1_cfg")
+chapters = Array[Dictionary]([{
+"id": &"grass",
+"name": "A folha",
+"intro": "A árvore pede um gosto da terra: colheitas do seu sítio e uma comida feita por você.",
+"needs": [{
+"kind": &"crop",
+"amount": 10,
+"step": 5,
+"quality": &""
+}, {
+"kind": &"dish",
+"amount": 1,
+"step": 1
+}],
+"page_region": &"forest",
+"page_at": Vector2(392, 690),
+"page_hint": "Uma página do diário voou para a trilha do sul da floresta.",
+"page": "O Verdaryn mais velho da floresta é um Guardião. São quatro: folha, água, pedra e fogo. Enquanto estão acordados, a árvore bate e o vale vive.\n\nEste já não me reconhece. Dorme de olhos abertos e ataca quem chega perto. Só acorda se alguém o vencer.",
+"guardian_region": &"forest",
+"altar_at": Vector2(1000, 200),
+"floor": 0,
+"guardian_hint": "Enfrente o Guardião no altar da clareira norte da floresta.",
+"summon": "As folhas giram no ar... o Guardião da Floresta desperta!",
+"boss": {
+"id": &"verdaryn",
+"level": 8,
+"hp_mult": 2.0,
+"stat_mult": 0.9,
+"def_mult": 0.65,
+"moves": [&"ancient_thorns", &"forest_charge", &"root_grip", &"spring_breath"],
+"enrage_at": 0.5,
+"title": "GUARDIÃO",
+"scale": 1.25,
+"retry": "O Guardião da Floresta voltou a dormir no altar."
+},
+"awaken": ["Tum... tum.", "A folha... voltou. Sinto a floresta de novo.", "Obrigada, {nome}. Continue, por favor."],
+"reward": "As culturas crescem mais rápido."
+}, {
+"id": &"water",
+"name": "A água",
+"intro": "Um galho já acordou. Agora a árvore tem sede de mar: ela quer peixes.",
+"needs": [{
+"kind": &"fish",
+"amount": 5,
+"step": 1
+}],
+"page_region": &"beach",
+"page_at": Vector2(640, 330),
+"page_hint": "Outra página foi parar na areia da praia, entre as poças.",
+"page": "Anselmo não queria me levar até a gruta. Disse que o mar não perdoa. No fim remou comigo, resmungando, como sempre.\n\nA onda veio de uma vez só. Empurrei ele para a areia. Que me perdoe por eu nunca ter voltado para dizer que estava viva.",
+"guardian_region": &"tidal_grotto",
+"altar_at": Vector2(0, 0),
+"floor": 0,
+"guardian_hint": "Fale com o pescador Anselmo, na praia, sobre o Thalassor.",
+"summon": "",
+"boss": {
+"id": &"thalassor"
+},
+"awaken": ["Tum, tum. Tum, tum.", "O mar respira outra vez. E o Anselmo... ele ainda resmunga?", "Que bom. Que bom que ele chegou à areia."],
+"reward": "Os lotes perto da árvore amanhecem regados."
+}, {
+"id": &"stone",
+"name": "A pedra",
+"intro": "A árvore precisa de raízes firmes: traga minérios do fundo da montanha.",
+"needs": [{
+"kind": &"item",
+"item": &"copper_ore",
+"amount": 15,
+"step": 5
+}, {
+"kind": &"item",
+"item": &"emerald_ore",
+"amount": 10,
+"step": 5
+}],
+"page_region": &"mountain",
+"page_at": Vector2(500, 345),
+"page_hint": "Há uma página presa num patamar da trilha da montanha.",
+"page": "Subi trinta andares. O Guardião de pedra parece parte da montanha.\n\nA cada ano que eles dormem, a terra dá menos. Fiz as contas: em trinta anos, aqui só vai nascer poeira. E eu estou cansada demais para vencer os quatro. Preciso achar outro jeito.",
+"guardian_region": &"cave",
+"altar_at": Vector2(0, 0),
+"floor": 30,
+"guardian_hint": "Enfrente o Guardião de Pedra no andar 30 da caverna.",
+"summon": "A montanha range... o Guardião de Pedra desperta!",
+"boss": {
+"id": &"rokthar",
+"level": 22,
+"hp_mult": 2.0,
+"stat_mult": 1.0,
+"def_mult": 0.65,
+"moves": [&"mountain_fall", &"colossus_fist", &"earth_groan", &"living_rock"],
+"enrage_at": 0.5,
+"title": "GUARDIÃO",
+"scale": 1.25,
+"retry": "O Guardião de Pedra voltou a dormir no andar 30."
+},
+"awaken": ["Tum-tum. Tum-tum.", "As raízes seguraram. Já quase lembro do meu próprio nome.", "Falta o fogo. É o mais bravo... e o que mais sente falta de casa."],
+"reward": "Pedras com minério surgem no sítio."
+}, {
+"id": &"fire",
+"name": "O fogo",
+"intro": "Só falta o calor. A árvore pede o melhor da sua terra e um prato que dê força.",
+"needs": [{
+"kind": &"crop",
+"amount": 5,
+"step": 1,
+"quality": &"gold"
+}, {
+"kind": &"dish",
+"amount": 1,
+"step": 1,
+"min_energy": 50
+}],
+"page_region": &"volcano",
+"page_at": Vector2(150, 380),
+"page_hint": "A última página está no topo da montanha, junto ao vulcão.",
+"page": "Achei o outro jeito. A árvore precisa de um coração acordado até os Guardiões voltarem. Vou emprestar o meu.\n\nNão é triste. Vou ouvir a chuva, as raízes e, um dia, os passos de quem vier terminar. Se você está lendo isto: obrigada por ter vindo.\n\nAurora",
+"guardian_region": &"volcano",
+"altar_at": Vector2(512, 372),
+"floor": 0,
+"guardian_hint": "Enfrente o Guardião de Fogo no altar diante da cratera.",
+"summon": "A cratera ruge... o Guardião de Fogo desperta!",
+"boss": {
+"id": &"draeven",
+"level": 30,
+"hp_mult": 2.4,
+"stat_mult": 1.0,
+"def_mult": 0.75,
+"moves": [&"volcano_heart", &"ember_storm", &"crater_howl", &"undying_flame"],
+"enrage_at": 0.5,
+"title": "GUARDIÃO",
+"scale": 1.25,
+"retry": "O Guardião de Fogo voltou para dentro da cratera."
+},
+"awaken": ["Tum-tum. Tum-tum. Tum-tum.", "Estão todos em casa."],
+"reward": "Nada mais murcha na virada da estação."
+}])
+first_page = "Comprei o sítio por causa da árvore. Todos dizem que é só pedra. Mas encostei o ouvido no tronco e juro: tem um coração lá dentro.
+
+Bate bem devagar. Como quem dorme e não consegue acordar sozinho.
+
+Aurora"
+last_page = "(A tinta desta página ainda está fresca.)
+
+O vale acordou. Cuide dele, e deixe que ele cuide de você. O sítio é seu. Acho que sempre foi.
+
+Aurora"

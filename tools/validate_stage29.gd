@@ -104,9 +104,9 @@ func _run() -> void:
 	selection.call("confirm_selection")
 	await process_frame
 	_check(GameState.get_selected_monster_id() == MonsterCatalog.NERITH_ID
-		and GameState.get_soul_inventory().has_soul(&"myrthalis")
-		and inventory.get_count(&"farm_totem") == totems_before + 1,
-		"ao escolher o inicial vem o rubi do Myrthalis (Água + Grama) e um totem")
+		and not GameState.get_soul_inventory().has_soul(&"myrthalis")
+		and inventory.get_count(&"farm_totem") == totems_before,
+		"ao escolher o inicial nada de teste vem junto (nem rubi, nem totem)")
 	main.queue_free()
 	await process_frame
 	print("TODAS AS VERIFICACOES PASSARAM" if _failures == 0 else "%d VERIFICACAO(OES) FALHARAM" % _failures)

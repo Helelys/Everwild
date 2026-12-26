@@ -45,6 +45,8 @@ func _run() -> void:
 	_regions = _main.get_node("Regions") as RegionManager
 	_inventory = _main.get_node("Inventory") as Inventory
 	_economy = _main.get_node("Economy") as Economy
+	# O jogo comeca com poucas moedas; este teste compra bastante.
+	_economy.add_coins(10000)
 	_placer = _main.call("get_furniture_placer") as FurniturePlacer
 	_player = _regions.get_player() as Player
 	_ui = _main.get("_ui")
@@ -87,7 +89,7 @@ func _check_coins() -> void:
 	for id in FurnitureCatalog.ids():
 		total += ItemData.buy_price(id)
 	_check(_economy.get_coins() >= 10000 and _economy.get_coins() > total,
-		"começa com %d moedas; a loja inteira custa %d" % [_economy.get_coins(), total])
+		"com %d moedas dá para testar; a loja inteira custa %d" % [_economy.get_coins(), total])
 
 
 func _check_move_bed() -> void:
@@ -237,7 +239,7 @@ func _check_shop() -> void:
 		if _inventory.first_empty_slot() < 0:
 			_inventory.take_from_slot(29)
 		refused += int(not panel.buy(id, 1)["performed"])
-	_check(refused == 0, "as moedas do início compram a loja inteira (sobram %d)" % _economy.get_coins())
+	_check(refused == 0, "10000 moedas compram a loja inteira (sobram %d)" % _economy.get_coins())
 	panel.close()
 	await _physics(3)
 	_regions.change_region(RegionCatalog.CABIN_ID, &"from_farm")

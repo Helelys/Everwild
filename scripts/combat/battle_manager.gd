@@ -549,16 +549,16 @@ func _resolve(side: StringName, action: StringName, move_id: StringName) -> Dict
 	return result
 
 
-## Furia do chefe: na primeira vez que a vida cai ate' `enrage_at`, ataque e
-## defesa sobem um estagio (com aviso no registro da batalha).
+## Furia do chefe: na primeira vez que a vida cai ate' `enrage_at`, o ataque
+## sobe um estagio (com aviso no registro da batalha). A defesa nao sobe: como o
+## dano e' ataque menos defesa, o chefe ficaria quase imune.
 func _check_enrage(monster: BattleMonster, messages: Array[String]) -> void:
 	if monster.enrage_at <= 0.0 or monster.enraged or monster.is_defeated() \
 			or monster.get_hp_ratio() > monster.enrage_at:
 		return
 	monster.enraged = true
 	monster.attack_stage = mini(2, monster.attack_stage + 1)
-	monster.defense_stage = mini(2, monster.defense_stage + 1)
-	messages.append("%s se enfurece! A força das marés aumenta!" % monster.display_name)
+	messages.append("%s se enfurece! Seus golpes ficam mais fortes!" % monster.display_name)
 
 
 ## Ataques de status. Devolve a vida curada (0 nos outros).
@@ -568,6 +568,7 @@ func _apply_status(actor: BattleMonster, target: BattleMonster, move_id: StringN
 		MoveCatalog.Kind.HEAL:
 			var amount := maxi(1, int(round(float(actor.max_hp) * LumonProgression.config().heal_ratio)))
 			var before := actor.hp
+			actor.heals_left = maxi(-1, actor.heals_left - 1)
 			actor.hp = mini(actor.max_hp, actor.hp + amount)
 			if actor.hp > before:
 				messages.append("%s usa %s e recupera %d de vida." % [actor.display_name, move_name, actor.hp - before])

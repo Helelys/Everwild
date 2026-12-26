@@ -147,7 +147,14 @@ func _check_in_game() -> void:
 	box.call("close")
 	await _physics(2)
 	_check(GameState.get_thalassor_stage() == S.STORY, "1a conversa conta a história e começa a missão")
-	_check(String((ui.call("get_hud") as Node).call("get_quest_text")).contains("Anselmo"), "a missão aparece na tela")
+	# Antes do capitulo do mar, a placa segue a missao principal e o diario lembra
+	# o Anselmo.
+	ui.call("open_diary_panel")
+	var diary: Control = ui.call("get_diary_panel")
+	var reminder := diary.find_child("FisherLabel", true, false) as Label
+	_check(reminder != null and reminder.text.contains("Anselmo"), "a missão aparece no diário")
+	ui.call("close_panels")
+	await _physics(2)
 	boat.use()
 	await _physics(2)
 	_check(not ui.call("is_confirm_open") and not main.call("is_cutscene_running"), "clicar no barco antes da hora não faz nada")
@@ -198,20 +205,20 @@ func _check_in_game() -> void:
 		"depois do conserto o barco fica livre")
 	_check(fisher.is_visible_in_tree() and beach.find_child("FishingRod", true, false).visible, "o Anselmo volta a pescar")
 
-	# Barco: alerta de missao; o "Sim" ainda nao leva a lugar nenhum.
+	# Barco: alerta de missao antes da viagem.
 	boat.use()
 	await _physics(2)
 	var confirm := ui.call("get_confirm_panel") as Node
 	_check(ui.call("is_confirm_open") and String(confirm.call("get_title")) == ThalassorQuest.CONFIRM_TITLE,
 		"usar o barco abre o alerta de missão perguntando se quer MESMO ir")
-	confirm.call("answer", true)
+	confirm.call("answer", false)
 	await _physics(4)
 	_check(regions.get_current_region_id() == RegionCatalog.BEACH_ID and not main.call("is_cutscene_running")
-		and not ui.call("is_confirm_open"), "'Sim' por enquanto não faz nada (a viagem vem depois)")
+		and not ui.call("is_confirm_open"), "'Não' deixa tudo como está (o 'Sim' é testado na etapa 49)")
 	player = regions.get_player() as Player
 	_check(player.is_control_enabled(), "o jogador volta ao controle")
 
-	# Proxima etapa (ja' pronta, ainda nao ligada ao "Sim"): viagem, gruta e chefe.
+	# A viagem, a gruta e o chefe.
 	player.global_position = Beach.FROM_BOAT_SPAWN
 	await _physics(2)
 	main.call("sail_to_grotto", boat)
@@ -239,8 +246,8 @@ func _check_in_game() -> void:
 	if battle != null:
 		var manager := battle.call("get_manager") as BattleManager
 		var boss := manager.get_opponent()
-		var normal := BattleMonster.from_monster_data(MonsterCatalog.get_monster(MonsterCatalog.THALASSOR_ID), 20)
-		_check(boss.level == 20 and boss.max_hp >= normal.max_hp * 2, "chefe no nível 20, com muito mais vida (%d x %d)" % [boss.max_hp, normal.max_hp])
+		var normal := BattleMonster.from_monster_data(MonsterCatalog.get_monster(MonsterCatalog.THALASSOR_ID), 12)
+		_check(boss.level == 12 and boss.max_hp >= normal.max_hp * 2, "chefe no nível 12, com muito mais vida (%d x %d)" % [boss.max_hp, normal.max_hp])
 		_check(boss.moves == Array(ThalassorQuest.BOSS["moves"], TYPE_STRING_NAME, &"", null), "chefe usa os golpes próprios")
 		var flee := battle.get_node("ActionPanel/FleeButton") as Button
 		_check(flee.disabled, "não dá para fugir do chefe")

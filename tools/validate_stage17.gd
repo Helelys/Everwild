@@ -242,6 +242,9 @@ func _check_sleep() -> void:
 	await _main.call("sleep")
 	await _wait_physics(4)
 	_check(Achievements.is_unlocked(&"first_sleep"), "dormir na cama: Bons Sonhos")
+	# As duas da missao principal sao cobertas pela etapa 49.
+	Achievements.unlock(&"first_guardian")
+	Achievements.unlock(&"valley_heart")
 	_check(Achievements.unlocked_count() == Achievements.total(),
 		"todas as %d conquistas podem ser desbloqueadas (%d)" % [Achievements.total(), Achievements.unlocked_count()])
 	_check(_heard.size() == Achievements.total(), "cada conquista avisou uma única vez (%d avisos)" % _heard.size())

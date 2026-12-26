@@ -121,8 +121,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if not can_interact():
 		return
-	transition_requested.emit(target_region, target_spawn)
 	get_viewport().set_input_as_handled()
+	transition_requested.emit(target_region, target_spawn)
 
 
 func _update_prompt() -> void:

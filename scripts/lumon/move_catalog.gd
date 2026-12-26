@@ -101,6 +101,19 @@ const MOVES := {
 	&"trident_lance": {"name": "Lança do Tridente", "element": MonsterData.Element.WATER, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 200, "rank": 200},
 	&"tide_roar": {"name": "Rugido das Marés", "element": MonsterData.Element.WATER, "kind": Kind.WEAKEN, "category": Category.STATUS, "power": 0, "rank": 115},
 	&"ocean_blessing": {"name": "Bênção do Oceano", "element": MonsterData.Element.WATER, "kind": Kind.HEAL, "category": Category.STATUS, "power": 0, "rank": 115},
+	# Guardioes da missao principal (2026-12-23, assets/data/main_quest.tres).
+	&"ancient_thorns": {"name": "Espinhos Antigos", "element": MonsterData.Element.GRASS, "kind": Kind.DAMAGE, "category": Category.SPECIAL, "power": 170, "rank": 170},
+	&"forest_charge": {"name": "Carga da Floresta", "element": MonsterData.Element.GRASS, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 150, "rank": 150},
+	&"root_grip": {"name": "Aperto de Raízes", "element": MonsterData.Element.GRASS, "kind": Kind.WEAKEN, "category": Category.STATUS, "power": 0, "rank": 115},
+	&"spring_breath": {"name": "Sopro da Primavera", "element": MonsterData.Element.GRASS, "kind": Kind.HEAL, "category": Category.STATUS, "power": 0, "rank": 115},
+	&"mountain_fall": {"name": "Queda da Montanha", "element": MonsterData.Element.STONE, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 230, "rank": 230},
+	&"colossus_fist": {"name": "Punho do Colosso", "element": MonsterData.Element.STONE, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 200, "rank": 200},
+	&"earth_groan": {"name": "Gemido da Terra", "element": MonsterData.Element.STONE, "kind": Kind.WEAKEN, "category": Category.STATUS, "power": 0, "rank": 115},
+	&"living_rock": {"name": "Rocha Viva", "element": MonsterData.Element.STONE, "kind": Kind.HEAL, "category": Category.STATUS, "power": 0, "rank": 115},
+	&"volcano_heart": {"name": "Coração do Vulcão", "element": MonsterData.Element.FIRE, "kind": Kind.DAMAGE, "category": Category.SPECIAL, "power": 240, "rank": 240},
+	&"ember_storm": {"name": "Tempestade de Brasas", "element": MonsterData.Element.FIRE, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 210, "rank": 210},
+	&"crater_howl": {"name": "Uivo da Cratera", "element": MonsterData.Element.FIRE, "kind": Kind.WEAKEN, "category": Category.STATUS, "power": 0, "rank": 115},
+	&"undying_flame": {"name": "Chama Eterna", "element": MonsterData.Element.FIRE, "kind": Kind.HEAL, "category": Category.STATUS, "power": 0, "rank": 115},
 }
 
 ## Lumon -> [[nivel, ataque], ...] (em ordem de nivel). Desde 2026-12-21

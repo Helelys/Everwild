@@ -6,7 +6,7 @@ extends SceneTree
 
 const ItemData := preload("res://scripts/inventory/item_data.gd")
 ## Lugar livre na fazenda (base da planta) para cada predio, nos testes.
-const SPOTS := {&"coop": Vector2(344, 360), &"barn": Vector2(504, 400)}
+const SPOTS := {&"coop": Vector2(600, 400), &"barn": Vector2(504, 400)}
 
 var _failures := 0
 var _main: Node
@@ -36,6 +36,8 @@ func _run() -> void:
 	_clock.paused = true
 	_inventory = _main.get("_inventory")
 	_economy = _main.get("_economy")
+	# O jogo comeca com poucas moedas; este teste compra bastante.
+	_economy.add_coins(10000)
 	_placer = _main.get("_placer")
 	await _check_empty_farm()
 	await _check_plans()

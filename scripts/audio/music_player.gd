@@ -29,6 +29,22 @@ const TRACKS := {
 	&"battle": {"path": "res://assets/audio/music/battle.wav", "volume_db": -7.0},
 	# Chefe Thalassor (2026-12-22, art_src/audio/boss.cx.js).
 	&"boss": {"path": "res://assets/audio/music/boss.wav", "volume_db": -5.0},
+	# Musicas dos lugares (2026-12-24, art_src/audio/songs.cx.js).
+	&"farm_morning": {"path": "res://assets/audio/music/farm_morning.wav", "volume_db": -3.0},
+	&"farm_afternoon": {"path": "res://assets/audio/music/farm_afternoon.wav", "volume_db": -3.0},
+	&"town_day": {"path": "res://assets/audio/music/town_day.wav", "volume_db": -3.0},
+	&"town_walk": {"path": "res://assets/audio/music/town_walk.wav", "volume_db": -3.0},
+	&"night_calm": {"path": "res://assets/audio/music/night_calm.wav", "volume_db": -4.0},
+	&"night_stars": {"path": "res://assets/audio/music/night_stars.wav", "volume_db": -4.0},
+	&"forest_deep": {"path": "res://assets/audio/music/forest_deep.wav", "volume_db": -3.0},
+	&"beach_day": {"path": "res://assets/audio/music/beach_day.wav", "volume_db": -3.0},
+	&"mountain_wind": {"path": "res://assets/audio/music/mountain_wind.wav", "volume_db": -3.0},
+	&"cave_echo": {"path": "res://assets/audio/music/cave_echo.wav", "volume_db": -4.0},
+	&"volcano_heart": {"path": "res://assets/audio/music/volcano_heart.wav", "volume_db": -3.0},
+	&"home": {"path": "res://assets/audio/music/home.wav", "volume_db": -4.0},
+	&"tavern": {"path": "res://assets/audio/music/tavern.wav", "volume_db": -3.0},
+	&"battle_wild": {"path": "res://assets/audio/music/battle_wild.wav", "volume_db": -2.5},
+	&"battle_dance": {"path": "res://assets/audio/music/battle_dance.wav", "volume_db": -2.5},
 }
 ## Sons de ambiente (art_src/audio/ambience.cx.js), no volume dos efeitos.
 const AMBIENCE_DIR := "res://assets/audio/ambience/"

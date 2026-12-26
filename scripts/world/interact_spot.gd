@@ -25,6 +25,11 @@ const KIND_PRODUCTS: StringName = &"products"
 const KIND_TROUGH: StringName = &"trough"
 ## Quadro dos projetos da vila (2026-12-23).
 const KIND_PROJECTS: StringName = &"projects"
+## Missao principal (2026-12-23): a arvore de pedra, a pagina do diario e o
+## altar de um Guardiao.
+const KIND_HEART_TREE: StringName = &"heart_tree"
+const KIND_DIARY_PAGE: StringName = &"diary_page"
+const KIND_GUARDIAN: StringName = &"guardian"
 ## TEMPORARIO (2026-12-22): elevador de teste da fazenda direto ao vulcao.
 const KIND_TEST_ELEVATOR: StringName = &"test_elevator"
 
@@ -58,8 +63,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		pressed = pressed or event.is_action_pressed(action)
 	if not pressed or not can_interact() or _npc_wants_talk():
 		return
-	use()
+	# Antes de usar: a pagina do diario some do mapa ao ser lida, e fora da
+	# arvore nao ha viewport.
 	get_viewport().set_input_as_handled()
+	use()
 
 
 ## Mesma resposta da tecla (os testes chamam direto).

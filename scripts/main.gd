@@ -40,6 +40,10 @@ const CAVE_REGION: StringName = &"cave"
 ## Thalassor subindo do lago da gruta antes da batalha de chefe.
 const THALASSOR_WORLD_FRAMES := "res://art/thalassor/thalassor_frames.tres"
 const THALASSOR_WORLD_SCALE := 0.55
+## Quanto a camera sobe quando um galho floresce.
+const HEART_CAMERA := Vector2(0, -48)
+## Transparencia da Aurora: um espirito.
+const AURORA_ALPHA := 0.85
 ## Cutscene do conserto: o Anselmo agachado ao lado do barco, no pier.
 const REPAIR_FISHER_FRAMES := "res://art/beach/anselmo_frames.tres"
 const REPAIR_FISHER_AT := Vector2(160, 628)
@@ -165,6 +169,8 @@ var _pending_boss: Dictionary = {}
 var _quest_busy: bool = false
 ## O mapa anterior era dentro de casa (som de porta ao sair).
 var _was_indoor := false
+## A conversa atual com a Iara e' sobre a pagina do diario.
+var _telling_iara: bool = false
 var _battle_return_position: Vector2 = Vector2.ZERO
 var _battle_return_position_valid: bool = false
 var _reward_manager: SoulRewardManager = SoulRewardManager.new()
@@ -1002,6 +1008,9 @@ func _sync_season() -> void:
 ## Na virada para uma estacao nova, as plantas fora de epoca murcham.
 func _wither_out_of_season() -> int:
 	var count := 0
+	# Guardiao de Fogo acordado: nada mais murcha no sitio.
+	if MainQuest.is_awake(MainQuest.FIRE):
+		return count
 	for plot in get_tree().get_nodes_in_group(PLOT_GROUP):
 		if plot.get_parent().get("any_season") == true:
 			continue
@@ -1146,7 +1155,11 @@ func _end_day(passed_out: bool) -> void:
 	if VillageProjects.is_done(VillageProjects.GREENHOUSE):
 		_regions.ensure_region(RegionCatalog.GREENHOUSE_ID)
 	for plot in get_tree().get_nodes_in_group(PLOT_GROUP):
-		plot.call("advance_day")
+		# Guardiao da Floresta acordado: a fazenda cresce mais rapido (a estufa nao).
+		if MainQuest.is_awake(MainQuest.GRASS) and plot.get_parent().get("any_season") != true:
+			plot.call("advance_time", MainQuestConfig.shared().growth_speed)
+		else:
+			plot.call("advance_day")
 	# A estacao vira na manha seguinte: o que nao cresce nela murcha antes de
 	# as criaturas trabalharem (elas limpam as plantas secas e replantam).
 	var season_before := Season.current()
@@ -1157,6 +1170,9 @@ func _end_day(passed_out: bool) -> void:
 	# De manha os irrigadores regam os lotes em volta.
 	for sprinkler in get_tree().get_nodes_in_group(Sprinkler.GROUP):
 		(sprinkler as Sprinkler).water()
+	var farm := _regions.get_instance(RegionCatalog.FARM_ID)
+	if farm != null:
+		MainQuestYard.water_near_tree(farm.find_child(FARM_FIELD_NODE, true, false))
 	# De manha as criaturas dos totens colhem, replantam e regam.
 	for totem in get_tree().get_nodes_in_group(FarmTotemScript.GROUP):
 		totem.call("advance_day")
@@ -1191,6 +1207,8 @@ func _end_day(passed_out: bool) -> void:
 		notice += " - %d animal(is) sem ração" % hungry
 	for project in projects:
 		notice += " - %s" % VillageConfig.shared().project(project)["ready"]
+	for id in MainQuest.claim_rubies():
+		notice += " - " + MainQuest.NOTICE_RUBY_GIVEN % MonsterCatalog.get_monster(id).display_name
 	_deliver_thalassor_letter()
 	if int(sales["total"]) > 0:
 		if _ui.is_dialog_open():
@@ -1329,12 +1347,21 @@ func _refresh_quest() -> void:
 	if not GameState.is_selection_confirmed():
 		_ui.show_quest(FIRST_QUEST_TEXT)
 		return
-	_ui.show_quest(ThalassorQuest.quest_text(GameState.get_thalassor_stage()))
+	if MainQuest.settle():
+		_refresh_heart_map()
+	_ui.show_quest(MainQuest.quest_text())
 
 
 ## True enquanto a primeira missao (pegar o Lumon inicial) nao foi cumprida.
 func is_first_quest_active() -> bool:
 	return not GameState.is_selection_confirmed()
+
+
+## Mapa atual de acordo com a etapa da missao principal.
+func _refresh_heart_map() -> void:
+	var region := _regions.get_current_instance()
+	if region is RegionBase:
+		_connect_region(region)
 
 
 ## Entrega os rubis e itens de teste (test_start_souls/test_start_items).
@@ -1454,6 +1481,9 @@ func _connect_region(region: Node2D) -> void:
 	if region is RegionBase and _regions.get_current_region_id() == RegionCatalog.FARM_ID:
 		RanchYard.refresh(region as RegionBase)
 		_regions.connect_exits(region)
+		_grow_farm_ores(region as RegionBase)
+	if region is RegionBase:
+		MainQuestYard.refresh(region as RegionBase, _regions.get_current_region_id())
 	if region is RegionBase and VillageYard.refresh(region as RegionBase, _regions.get_current_region_id()):
 		_regions.connect_exits(region)
 		# Obra nova no caminho dos moradores: eles refazem a rota.
@@ -1532,6 +1562,7 @@ func _connect_region(region: Node2D) -> void:
 		if not volcano.leave_requested.is_connected(leave_volcano):
 			volcano.leave_requested.connect(leave_volcano)
 		volcano.refresh_rocks(_clock.day)
+		MainQuestYard.clear_rocks(volcano)
 	var on_talk := Callable(self, "_on_npc_talk_requested")
 	for node in get_tree().get_nodes_in_group(Npc.GROUP):
 		if region.is_ancestor_of(node) and not node.is_connected(&"talk_requested", on_talk):
@@ -1559,6 +1590,10 @@ func _on_npc_talk_requested(npc: Npc) -> void:
 	if npc.service == Npc.SERVICE_RESEARCH and GameState.is_selection_confirmed() \
 			and not npc.lines_after.is_empty():
 		lines = npc.lines_after
+	_telling_iara = npc.service == Npc.SERVICE_RESEARCH and GameState.is_selection_confirmed() \
+		and MainQuest.step() == MainQuest.Step.TELL
+	if _telling_iara:
+		lines = PackedStringArray(MainQuest.LINES_IARA)
 	if npc.service == Npc.SERVICE_FISHER:
 		if GameState.get_thalassor_stage() == ThalassorQuest.Stage.LETTER:
 			# Veio pela carta: a conversa e' a cutscene do conserto do barco.
@@ -1727,6 +1762,12 @@ func get_cave_light() -> PointLight2D:
 
 func _on_dialog_finished() -> void:
 	var npc := _talking_npc
+	if _telling_iara:
+		_telling_iara = false
+		MainQuest.advance()
+		_refresh_quest()
+		_on_service_closed()
+		return
 	if npc != null and is_instance_valid(npc) and npc.service == Npc.SERVICE_FISHER:
 		_advance_thalassor_quest()
 		_give_rod()
@@ -2269,10 +2310,12 @@ func ask_to_sail(boat: InteractSpot) -> void:
 		ThalassorQuest.CONFIRM_YES, ThalassorQuest.CONFIRM_NO)
 
 
-## Resposta do alerta. Por enquanto o "Sim" ainda nao leva a lugar nenhum: a
-## viagem (sail_to_grotto) entra na proxima etapa da missao.
-func _on_sail_answered(_yes: bool, _boat: InteractSpot) -> void:
-	_set_player_control(true)
+## Resposta do alerta: "Sim" comeca a viagem ate' a gruta.
+func _on_sail_answered(yes: bool, boat: InteractSpot) -> void:
+	if yes:
+		sail_to_grotto(boat)
+	else:
+		_set_player_control(true)
 
 
 ## E / botao direito num InteractSpot (barco ou pedestal).
@@ -2300,6 +2343,12 @@ func _on_spot_used(spot: InteractSpot) -> void:
 			fill_trough()
 		InteractSpot.KIND_TEST_ELEVATOR:
 			go_to_summit()
+		InteractSpot.KIND_HEART_TREE:
+			use_heart_tree()
+		InteractSpot.KIND_DIARY_PAGE:
+			take_diary_page()
+		InteractSpot.KIND_GUARDIAN:
+			use_guardian_altar(spot)
 		InteractSpot.KIND_ALTAR:
 			if not ThalassorQuest.can_summon(stage):
 				_ui.show_notice(ThalassorQuest.ALTAR_SILENT, 3.5)
@@ -2453,19 +2502,27 @@ func sail_back(boat: InteractSpot) -> void:
 ## Pedestal: a musica fica epica, as aguas tremem, o Thalassor sobe do lago e
 ## a batalha de chefe comeca.
 func summon_thalassor(altar: Node2D) -> void:
+	var region: Node2D = _regions.get_current_instance()
+	var spot := region.find_child("ThalassorSpot", true, false) as Node2D if region != null else null
+	await _summon_boss(ThalassorQuest.BOSS, spot.global_position if spot != null else altar.global_position + Vector2(0, -60),
+		THALASSOR_WORLD_FRAMES, ThalassorQuest.BOSS_RISING)
+
+
+## Um chefe surge em `at` (musica, tremor, camera) e a batalha comeca.
+func _summon_boss(boss: Dictionary, at: Vector2, frames: String, text: String) -> void:
 	_quest_busy = true
 	_set_player_control(false)
 	MusicPlayer.request(self, &"boss", 0.5)
-	_ui.show_notice(ThalassorQuest.BOSS_RISING, 3.0)
+	SfxPlayer.play(&"quake")
+	SfxPlayer.play_later(&"roar", 0.9)
+	_ui.show_notice(text, 3.0)
 	var region: Node2D = _regions.get_current_instance()
-	var spot := region.find_child("ThalassorSpot", true, false) as Node2D if region != null else null
-	var at := spot.global_position if spot != null else altar.global_position + Vector2(0, -60)
 	var rising := AnimatedSprite2D.new()
-	rising.name = "ThalassorRising"
-	rising.sprite_frames = load(THALASSOR_WORLD_FRAMES) as SpriteFrames
+	rising.name = "BossRising"
+	rising.sprite_frames = load(frames) as SpriteFrames
 	if rising.sprite_frames != null and not rising.sprite_frames.get_animation_names().is_empty():
 		rising.play(rising.sprite_frames.get_animation_names()[0])
-	rising.scale = Vector2.ONE * THALASSOR_WORLD_SCALE
+	rising.scale = Vector2.ONE * THALASSOR_WORLD_SCALE * float(boss.get("scale", 1.0))
 	rising.modulate.a = 0.0
 	rising.z_index = 1
 	if region != null:
@@ -2486,7 +2543,6 @@ func summon_thalassor(altar: Node2D) -> void:
 	if is_instance_valid(camera):
 		camera.offset = Vector2.ZERO
 	_quest_busy = false
-	var boss: Dictionary = ThalassorQuest.BOSS
 	_pending_boss = boss
 	_on_wild_encounter_requested(StringName(boss["id"]), int(boss["level"]))
 	if not has_active_battle():
@@ -2513,7 +2569,8 @@ func _shake_camera(seconds: float, strength: float, focus: Vector2 = Vector2.ZER
 		camera.offset = focus
 
 
-## Vitoria sobre o chefe: o rubi do Thalassor sempre cai (100%) e a missao acaba.
+## Vitoria sobre um chefe: o rubi dele sempre cai (100%). Sem lugar no bau, a
+## arvore guarda e devolve depois.
 func _resolve_boss_victory(monster_id: StringName) -> void:
 	var monster: MonsterData = MonsterCatalog.get_monster(monster_id)
 	if monster == null:
@@ -2521,14 +2578,184 @@ func _resolve_boss_victory(monster_id: StringName) -> void:
 	var result: Dictionary = _reward_manager.resolve_reward(
 			monster_id, GameState.get_soul_inventory(), GameState.get_player_level(), 0.0)
 	GameState.add_battle_xp(SoulRewardManager.xp_reward_for(monster))
-	GameState.set_thalassor_stage(ThalassorQuest.Stage.DONE)
-	_refresh_quest()
+	var notice := ThalassorQuest.NOTICE_DONE
+	if monster_id == ThalassorQuest.BOSS["id"]:
+		GameState.set_thalassor_stage(ThalassorQuest.Stage.DONE)
+	elif MainQuest.step() == MainQuest.Step.GUARDIAN and monster_id == MainQuest.boss()["id"]:
+		MainQuest.advance()
+		notice = MainQuest.quest_text()
 	if bool(result.get("found", false)):
 		SfxPlayer.play_later(&"soul", 0.5)
 		Achievements.unlock(&"first_soul")
-	_ui.show_notice(ThalassorQuest.NOTICE_DONE, 5.0)
+	else:
+		MainQuest.hold_ruby(monster_id)
+		notice = MainQuest.NOTICE_RUBY_HELD % monster.display_name
+	_refresh_quest()
+	_ui.show_notice(notice, 5.0)
 	if _ui.has_method("show_soul_reward"):
 		_ui.call("show_soul_reward", result)
+
+
+# ------------------------------------------------------------ missao principal
+# (2026-12-23) "O Coracao do Vale": regras em MainQuest, mapa em MainQuestYard,
+# cenas em HeartCutscene, diario em diary_panel.gd. Aqui so' a ligacao.
+
+## E na arvore de pedra: a conversa, a oferenda ou o galho que floresce.
+func use_heart_tree() -> void:
+	match MainQuest.step():
+		MainQuest.Step.TREE:
+			MainQuest.advance()
+			_refresh_quest()
+			_say_quest("{nome}", MainQuest.LINES_TREE)
+		MainQuest.Step.DIARY:
+			_say_quest(MainQuest.TREE_NAME, MainQuest.LINES_TREE_WAIT_DIARY)
+		MainQuest.Step.TELL:
+			_say_quest(MainQuest.TREE_NAME, MainQuest.LINES_TREE_WAIT_IARA)
+		MainQuest.Step.OFFER:
+			var panel: Control = _ui.get_diary_panel()
+			if not panel.is_connected(&"offering_finished", _on_offering_finished):
+				panel.connect(&"offering_finished", _on_offering_finished)
+			_ui.open_diary_panel(true)
+		MainQuest.Step.PAGE:
+			_say_quest(MainQuest.TREE_NAME, MainQuest.LINES_TREE_WAIT_PAGE)
+		MainQuest.Step.GUARDIAN:
+			_say_quest(MainQuest.TREE_NAME, MainQuest.LINES_TREE_WAIT_GUARDIAN)
+		MainQuest.Step.RETURN:
+			play_heart_awaken()
+		MainQuest.Step.DONE:
+			_say_quest(MainQuest.TREE_NAME, MainQuest.LINES_TREE_DONE)
+
+
+## Pagina perdida: vai para o diario e abre para ler.
+func take_diary_page() -> void:
+	if not MainQuest.step() in [MainQuest.Step.DIARY, MainQuest.Step.PAGE]:
+		return
+	MainQuest.advance()
+	_refresh_quest()
+	_refresh_heart_map()
+	SfxPlayer.play(&"paper")
+	SfxPlayer.play_later(&"quest", 0.4)
+	_ui.show_notice(MainQuest.NOTICE_PAGE, 4.0)
+	_say_quest(MainQuest.DIARY_NAME, MainQuest.page_lines(MainQuest.pages().back()["text"]))
+
+
+## Altar: chama o Guardiao quando a missao chega nele.
+func use_guardian_altar(altar: InteractSpot) -> void:
+	var index := int(altar.get_meta(MainQuestYard.CHAPTER_META, 0))
+	var here := MainQuest.in_chapters() and MainQuest.chapter() == index
+	if index < MainQuest.awakened_count() or (here and MainQuest.step() == MainQuest.Step.RETURN):
+		_ui.show_notice(MainQuest.ALTAR_DONE, 3.5)
+	elif not here or MainQuest.step() != MainQuest.Step.GUARDIAN:
+		_ui.show_notice(MainQuest.ALTAR_SLEEPS, 3.5)
+	else:
+		var boss := MainQuest.boss()
+		if _can_start_wild_battle(boss["id"]):
+			_summon_boss(boss, altar.global_position + Vector2(0, -44), "res://art/%s/%s_frames.tres" % [boss["id"], boss["id"]],
+				MainQuest.chapter_data()["summon"])
+
+
+## Falas da missao na caixa de dialogo, com o jogador parado.
+func _say_quest(speaker: String, lines: Variant) -> void:
+	_set_player_control(false)
+	var box: Control = _ui.get_dialog_box()
+	if not box.is_connected(&"finished", _on_dialog_finished):
+		box.connect(&"finished", _on_dialog_finished)
+	_ui.open_dialog(PlayerProfile.fmt(speaker), PlayerProfile.fmt_lines(PackedStringArray(lines)))
+
+
+func _on_offering_finished() -> void:
+	_refresh_quest()
+	_refresh_heart_map()
+	SfxPlayer.play(&"quest")
+	_ui.show_notice("Oferenda completa! " + MainQuest.quest_text(), 5.0)
+
+
+## O Guardiao voltou: o galho dele floresce (no ultimo, o final com a Aurora).
+func play_heart_awaken() -> void:
+	var cutscene := _ensure_cutscene()
+	if cutscene.is_running() or MainQuest.step() != MainQuest.Step.RETURN:
+		return
+	_quest_busy = true
+	_set_tree_enabled(false)
+	var index := MainQuest.chapter()
+	var last := index == MainQuestConfig.shared().chapters.size() - 1
+	cutscene.finished.connect(_on_heart_awakened.bind(index), CONNECT_ONE_SHOT)
+	if last:
+		cutscene.play(HeartCutscene.finale(_bloom_heart.bind(index), _fade_aurora.bind(AURORA_ALPHA), _fade_aurora.bind(0.0)))
+	else:
+		cutscene.play(HeartCutscene.awaken(MainQuest.chapter_data(), _bloom_heart.bind(index)))
+
+
+## Durante a cena, sem o "E" em cima da arvore.
+func _set_tree_enabled(on: bool) -> void:
+	var farm := _regions.get_instance(RegionCatalog.FARM_ID)
+	var tree := MainQuestYard.tree_of(farm) if farm != null else null
+	if tree != null:
+		tree.enabled = on
+
+
+## Avanca a missao e troca o desenho da arvore, com um clarao e um tremor.
+func _bloom_heart(index: int) -> void:
+	if MainQuest.step() != MainQuest.Step.RETURN or MainQuest.chapter() != index:
+		return
+	MainQuest.advance()
+	SfxPlayer.play(&"heart_bloom")
+	_refresh_heart_map()
+	var region := _regions.get_current_instance()
+	var tree := MainQuestYard.tree_of(region) if region != null else null
+	if tree != null:
+		var sprite := tree.get_node(^"Sprite") as Sprite2D
+		sprite.self_modulate = Color.WHITE * 2.5
+		create_tween().tween_property(sprite, "self_modulate", Color.WHITE, 1.2)
+	# A camera sobe para mostrar a copa inteira.
+	_shake_camera(1.0, 2.0, HEART_CAMERA)
+
+
+## A Aurora aparece (1) ou some (0) aos poucos.
+func _fade_aurora(alpha: float) -> void:
+	var aurora := _ensure_cutscene().get_actor(HeartCutscene.AURORA)
+	if aurora == null:
+		return
+	aurora.visible = true
+	aurora.modulate.a = AURORA_ALPHA - alpha
+	var tween := create_tween()
+	tween.tween_property(aurora, "modulate:a", alpha, 1.4)
+	await tween.finished
+
+
+func _on_heart_awakened(skipped: bool, index: int) -> void:
+	_bloom_heart(index)
+	_set_tree_enabled(true)
+	var last := MainQuest.is_done()
+	if skipped or last:
+		await _fade_to(0.0)
+	_ui.set_cutscene_mode(false)
+	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Player
+	if player != null:
+		player.visible = true
+		player.set_puppet(false)
+	_set_player_control(true)
+	var camera := get_viewport().get_camera_2d()
+	if camera != null:
+		create_tween().tween_property(camera, "offset", Vector2.ZERO, 0.4)
+	_quest_busy = false
+	_refresh_quest()
+	Achievements.unlock(&"first_guardian")
+	if last:
+		Achievements.unlock(&"valley_heart")
+	_ui.show_notice(MainQuest.NOTICE_FINISHED if last else "Um galho floresceu! A fazenda ganhou: %s" % MainQuestConfig.shared().chapters[index]["reward"], 6.0)
+
+
+## Guardiao de Pedra acordado: as pedras de minerio do dia, quando o mapa ja'
+## esta' ativo (a procura de lugar livre usa a fisica).
+func _grow_farm_ores(region: RegionBase) -> void:
+	if not MainQuest.is_awake(MainQuest.STONE):
+		return
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Node2D
+	if _regions.get_current_instance() == region and player != null:
+		MainQuestYard.grow_ores(region, _clock.day, player.global_position)
 
 
 # ------------------------------------------------------------------ salvamento

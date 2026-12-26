@@ -29,7 +29,7 @@ static func choose_action(self_monster: BattleMonster, opponent: BattleMonster) 
 		return ACTION_ATTACK
 	# Vida baixa: quem sabe curar cura (choose_move); os outros se defendem.
 	if self_monster.get_hp_ratio() <= DEFEND_HP_RATIO:
-		if _find_kind(self_monster, MoveCatalog.Kind.HEAL) != &"" and self_monster.last_action != ACTION_MOVE:
+		if _find_heal(self_monster) != &"" and self_monster.last_action != ACTION_MOVE:
 			return ACTION_ATTACK
 		return ACTION_DEFEND
 	return ACTION_ATTACK
@@ -45,7 +45,7 @@ const ACTION_MOVE: StringName = &"move"
 static func choose_move(self_monster: BattleMonster, opponent: BattleMonster) -> StringName:
 	if self_monster == null or self_monster.moves.is_empty():
 		return MoveCatalog.TACKLE
-	var heal := _find_kind(self_monster, MoveCatalog.Kind.HEAL)
+	var heal := _find_heal(self_monster)
 	if heal != &"" and self_monster.get_hp_ratio() <= DEFEND_HP_RATIO and self_monster.last_action != ACTION_MOVE:
 		return heal
 	# Defensores: ergue a defesa de 5 turnos sempre que ela nao esta ativa.
@@ -69,6 +69,11 @@ static func choose_move(self_monster: BattleMonster, opponent: BattleMonster) ->
 			best_damage = damage
 			best = move_id
 	return best if best != &"" else self_monster.moves[0]
+
+
+## Ataque de cura que ainda pode ser usado.
+static func _find_heal(monster: BattleMonster) -> StringName:
+	return _find_kind(monster, MoveCatalog.Kind.HEAL) if monster.heals_left != 0 else &""
 
 
 static func _find_kind(monster: BattleMonster, kind: MoveCatalog.Kind) -> StringName:

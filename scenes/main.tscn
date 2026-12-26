@@ -11,12 +11,6 @@
 
 [node name="Main" type="Node2D" unique_id=1748057993]
 script = ExtResource("2_main")
-test_start_souls = Array[StringName]([&"myrthalis"])
-test_volcano_elevator = true
-test_chest_food = 20
-test_start_items = {
-&"farm_totem": 1
-}
 
 [node name="DemoWorld" parent="." unique_id=1077755903 instance=ExtResource("1_world")]
 
@@ -28,7 +22,7 @@ script = ExtResource("3_inventory")
 
 [node name="Economy" type="Node" parent="." unique_id=507512590]
 script = ExtResource("4_economy")
-starting_coins = 10000
+starting_coins = 100
 
 [node name="GameUI" parent="." unique_id=1287934551 instance=ExtResource("5_ui")]
 

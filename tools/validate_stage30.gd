@@ -39,7 +39,7 @@ func _check_config() -> void:
 	GameState.reset_progress()
 	var config := HouseUpgrades.config()
 	_check(config != null and HouseUpgrades.max_level() == 2, "dois níveis de reforma além da cabana")
-	_check(config.costs[1] == 0 and config.costs[2] > 0, "a primeira reforma é de graça, a segunda custa moedas")
+	_check(config.costs[1] > 0 and config.costs[2] > config.costs[1], "as duas reformas custam moedas, a segunda mais")
 	_check(HouseUpgrades.level() == 0 and HouseUpgrades.level_name(0) == "Cabana", "o jogo começa na cabana")
 	_check(not HouseUpgrades.blocker(null).is_empty(), "sem carteira não dá para reformar")
 	GameState.set_house_level(2)
@@ -97,10 +97,11 @@ func _check_game() -> void:
 	await process_frame
 	var panel: Control = _ui.call("get_house_panel")
 	_check(panel.call("is_open"), "a conversa abre o painel da reforma")
+	economy.add_coins(HouseUpgrades.next_cost())
 	var coins := economy.get_coins()
 	var first: Dictionary = panel.call("upgrade")
-	_check(first["performed"] and HouseUpgrades.level() == 1 and economy.get_coins() == coins,
-		"primeira reforma: de graça e pronta na hora (%s)" % first["message"])
+	_check(first["performed"] and HouseUpgrades.level() == 1 and economy.get_coins() == coins - HouseUpgrades.config().costs[1],
+		"primeira reforma: cobrada e pronta na hora (%s)" % first["message"])
 	panel.call("close")
 
 	# Nivel 1: fachada nova e quarto.

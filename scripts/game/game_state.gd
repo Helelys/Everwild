@@ -58,6 +58,8 @@ static var _thalassor_stage: int = 0
 ## Dia guardado pela missao do Thalassor (o dia do 'me deixa em paz' e, depois,
 ## o do primeiro silencio; a carta chega 3 dias depois).
 static var _thalassor_day: int = 0
+## Missao principal (MainQuest): capitulo, etapa, oferendas e rubis guardados.
+static var _main_quest: Dictionary = {}
 
 
 ## Registra o monstro escolhido pelo jogador (chamado pela selecao inicial).
@@ -160,6 +162,7 @@ static func reset_progress() -> void:
 	_rod_given = false
 	_thalassor_stage = 0
 	_thalassor_day = 0
+	_main_quest = {}
 
 
 # --------------------------------------------------------------- casa
@@ -563,6 +566,15 @@ static func set_thalassor_stage(stage: int) -> void:
 	_thalassor_stage = stage
 
 
+## Copia do progresso da missao principal ({} = nao comecou).
+static func get_main_quest() -> Dictionary:
+	return _main_quest.duplicate(true)
+
+
+static func set_main_quest(data: Dictionary) -> void:
+	_main_quest = data.duplicate(true)
+
+
 ## Dia marcado pela missao do Thalassor (0 = nenhum).
 static func get_thalassor_day() -> int:
 	return _thalassor_day
@@ -605,6 +617,7 @@ static func to_save() -> Dictionary:
 		"taverna": get_tavern_seed(),
 		"vara": _rod_given,
 		"thalassor_etapa": _thalassor_stage, "thalassor_dia": _thalassor_day,
+		"coracao": get_main_quest(),
 	}
 
 
@@ -682,3 +695,5 @@ static func load_save(data: Dictionary) -> void:
 			_coconut_days[StringName(str(palm))] = int(coconuts[palm])
 	_thalassor_stage = int(data.get("thalassor_etapa", 0))
 	_thalassor_day = int(data.get("thalassor_dia", 0))
+	if data.get("coracao") is Dictionary:
+		set_main_quest(data["coracao"])

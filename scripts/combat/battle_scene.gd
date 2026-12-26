@@ -204,7 +204,7 @@ var inventory: Inventory
 ## quando a batalha acontece dentro dela.
 var field_style: StringName = &"forest"
 ## Batalha de chefe (2026-12-22, ThalassorQuest.BOSS): {"hp_mult", "stat_mult",
-## "moves", "enrage_at", "title"}. Vazio = batalha comum. Chefe nao deixa fugir.
+## "def_mult" (igual ao stat_mult), "moves", "enrage_at", "heals" (1), "title"}. Vazio = batalha comum. Chefe nao deixa fugir.
 var boss: Dictionary = {}
 
 @onready var _enemy_sprite: TextureRect = $EnemyPanel/EnemySprite
@@ -406,12 +406,14 @@ func is_boss() -> bool:
 func _apply_boss(monster: BattleMonster) -> void:
 	var hp_mult := float(boss.get("hp_mult", 1.0))
 	var stat_mult := float(boss.get("stat_mult", 1.0))
+	# O dano e' ataque menos defesa: defesa alta demais deixa o chefe imune.
+	var def_mult := float(boss.get("def_mult", stat_mult))
 	monster.max_hp = maxi(1, int(round(float(monster.max_hp) * hp_mult)))
 	monster.hp = monster.max_hp
 	monster.attack = maxi(1, int(round(float(monster.attack) * stat_mult)))
-	monster.defense = maxi(1, int(round(float(monster.defense) * stat_mult)))
+	monster.defense = maxi(1, int(round(float(monster.defense) * def_mult)))
 	monster.sp_attack = maxi(1, int(round(float(monster.sp_attack) * stat_mult)))
-	monster.sp_defense = maxi(1, int(round(float(monster.sp_defense) * stat_mult)))
+	monster.sp_defense = maxi(1, int(round(float(monster.sp_defense) * def_mult)))
 	monster.speed = maxi(1, int(round(float(monster.speed) * stat_mult)))
 	var moves: Array[StringName] = []
 	for move_id in boss.get("moves", []):
@@ -420,6 +422,7 @@ func _apply_boss(monster: BattleMonster) -> void:
 	if not moves.is_empty():
 		monster.moves = moves
 	monster.enrage_at = float(boss.get("enrage_at", 0.0))
+	monster.heals_left = int(boss.get("heals", 1))
 
 
 func get_manager() -> BattleManager:
@@ -1105,6 +1108,9 @@ func _apply_anim_layout(anim: AnimatedSprite2D, monster: BattleMonster) -> void:
 	var entry: Dictionary = ANIM_LAYOUT.get(monster.monster_id, {})
 	var scale_value: float = float(entry.get("scale", ANIM_SCALE_DEFAULT))
 	var pos: Vector2 = entry.get("position", ANIM_POSITION_DEFAULT)
+	# Guardioes sao maiores que os da mesma especie.
+	if anim == _enemy_anim and is_boss():
+		scale_value *= float(boss.get("scale", 1.0))
 	anim.scale = Vector2(scale_value, scale_value)
 	anim.flip_h = _is_mirrored(monster.monster_id, anim)
 	# ANIM_LAYOUT foi medido no painel antigo (centro em ANIM_POSITION_DEFAULT);

@@ -27,6 +27,7 @@ const DialogBoxScript := preload("res://scripts/ui/dialog_box.gd")
 const SmithPanelScript := preload("res://scripts/ui/smith_panel.gd")
 const RecipePanelScript := preload("res://scripts/ui/recipe_panel.gd")
 const ProjectsPanelScript := preload("res://scripts/ui/projects_panel.gd")
+const DiaryPanelScript := preload("res://scripts/ui/diary_panel.gd")
 const RancherPanelScript := preload("res://scripts/ui/rancher_panel.gd")
 const HousePanelScript := preload("res://scripts/ui/house_upgrade_panel.gd")
 const CookPanelScript := preload("res://scripts/ui/cook_panel.gd")
@@ -44,6 +45,7 @@ const SystemPanelScript := preload("res://scripts/ui/system_panel.gd")
 const PLAYER_GROUP: StringName = &"player"
 const TOGGLE_INVENTORY_ACTION: StringName = &"toggle_inventory"
 const TOGGLE_SOULS_ACTION: StringName = &"toggle_souls"
+const TOGGLE_DIARY_ACTION: StringName = &"toggle_diary"
 const CANCEL_ACTION: StringName = &"ui_cancel"
 const INTERACT_ACTION: StringName = &"interact"
 
@@ -72,6 +74,8 @@ var _house_panel: Control
 var _rancher_panel: Control
 var _recipe_panel: Control
 var _projects_panel: Control
+## Diario de Aurora: a missao principal (2026-12-23).
+var _diary_panel: Control
 ## Despertar de rubis com a Iara (2026-12-22).
 var _awaken_panel: Control
 var _computer_panel: Control
@@ -137,6 +141,9 @@ func _ready() -> void:
 	_projects_panel = ProjectsPanelScript.new()
 	_projects_panel.name = "ProjectsPanel"
 	add_child(_projects_panel)
+	_diary_panel = DiaryPanelScript.new()
+	_diary_panel.name = "DiaryPanel"
+	add_child(_diary_panel)
 	_awaken_panel = AwakenPanelScript.new()
 	_awaken_panel.name = "AwakenPanel"
 	add_child(_awaken_panel)
@@ -204,6 +211,7 @@ func bind(inventory: Inventory, economy: Economy, soul_inventory: SoulInventory 
 	_cook_panel.bind(_inventory)
 	_feed_panel.bind(_inventory)
 	_projects_panel.bind(_inventory, _economy)
+	_diary_panel.bind(_inventory)
 	if _soul_panel.has_method("bind_items"):
 		_soul_panel.call("bind_items", _inventory)
 	if not _soul_inventory.changed.is_connected(_on_souls_changed):
@@ -417,6 +425,16 @@ func open_projects_panel() -> void:
 	_projects_panel.open()
 
 
+## Diario da missao principal (at_tree: aberto na arvore, da' para entregar).
+func open_diary_panel(at_tree: bool = false) -> void:
+	close_panels()
+	_diary_panel.open(at_tree)
+
+
+func get_diary_panel() -> Control:
+	return _diary_panel
+
+
 func get_projects_panel() -> Control:
 	return _projects_panel
 
@@ -571,7 +589,7 @@ func get_monster_selection() -> Control:
 ## True quando algum painel sobreposto (inventario/venda/almas) esta aberto.
 func is_panel_open() -> bool:
 	return is_inventory_open() or is_sell_panel_open() or is_soul_panel_open() or is_chest_panel_open() \
-		or is_totem_panel_open() or is_dialog_open() or is_shop_panel_open() or _smith_panel.is_open() or _house_panel.is_open() or _rancher_panel.is_open() or _recipe_panel.is_open() or _projects_panel.is_open() or _awaken_panel.is_open() or _computer_panel.is_open() or _cook_panel.is_open() or _feed_panel.is_open() or _sales_panel.is_open() or is_achievements_panel_open() or is_lumonario_panel_open() \
+		or is_totem_panel_open() or is_dialog_open() or is_shop_panel_open() or _smith_panel.is_open() or _house_panel.is_open() or _rancher_panel.is_open() or _recipe_panel.is_open() or _projects_panel.is_open() or _diary_panel.is_open() or _awaken_panel.is_open() or _computer_panel.is_open() or _cook_panel.is_open() or _feed_panel.is_open() or _sales_panel.is_open() or is_achievements_panel_open() or is_lumonario_panel_open() \
 		or is_craft_panel_open() or is_system_panel_open() or is_elevator_panel_open() or is_confirm_open()
 
 
@@ -732,6 +750,8 @@ func close_panels() -> void:
 		_recipe_panel.close()
 	if _projects_panel != null:
 		_projects_panel.close()
+	if _diary_panel != null:
+		_diary_panel.close()
 	if _awaken_panel != null:
 		_awaken_panel.close()
 	if _computer_panel != null:
@@ -806,7 +826,11 @@ func _input(event: InputEvent) -> void:
 		elif event.is_action_pressed(TOGGLE_INVENTORY_ACTION) or event.is_action_pressed(TOGGLE_SOULS_ACTION):
 			get_viewport().set_input_as_handled()
 		return
-	for panel: Control in [_cook_panel, _feed_panel, _recipe_panel, _projects_panel]:
+	if _diary_panel.is_open() and event.is_action_pressed(TOGGLE_DIARY_ACTION):
+		_diary_panel.close()
+		get_viewport().set_input_as_handled()
+		return
+	for panel: Control in [_diary_panel, _cook_panel, _feed_panel, _recipe_panel, _projects_panel]:
 		if panel.is_open():
 			if event.is_action_pressed(CANCEL_ACTION) or event.is_action_pressed(INTERACT_ACTION):
 				panel.close()
@@ -929,6 +953,10 @@ func _input(event: InputEvent) -> void:
 		return
 	if _inventory_panel.is_open() and event.is_action_pressed(CANCEL_ACTION):
 		_inventory_panel.close()
+		get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed(TOGGLE_DIARY_ACTION) and not is_panel_open() and _can_open_menu():
+		open_diary_panel()
 		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed(TOGGLE_SOULS_ACTION):

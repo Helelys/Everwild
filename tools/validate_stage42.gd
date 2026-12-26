@@ -33,6 +33,8 @@ func _run() -> void:
 	_clock = _main.get("_clock")
 	_clock.paused = true
 	_economy = _main.get("_economy")
+	# O jogo comeca com poucas moedas; este teste compra bastante.
+	_economy.add_coins(10000)
 	_ui = _main.get("_ui")
 	_player = get_first_node_in_group(&"player") as Node2D
 	await _check_shop()

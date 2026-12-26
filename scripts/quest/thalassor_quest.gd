@@ -20,13 +20,14 @@ const FISHER_NAME := "Pescador Anselmo"
 ## Dias de silencio ate' a carta chegar.
 const LETTER_DELAY_DAYS := 3
 
-## Chefe da gruta: Thalassor no nivel 20, com mais vida e atributos, os golpes
+## Chefe da gruta: Thalassor no nivel 12, com mais vida e atributos, os golpes
 ## proprios (MoveCatalog, "golpes do chefe") e a furia na metade da vida.
 const BOSS := {
 	"id": &"thalassor",
-	"level": 20,
-	"hp_mult": 3.0,
-	"stat_mult": 1.15,
+	"level": 12,
+	"hp_mult": 2.2,
+	"stat_mult": 1.0,
+	"def_mult": 0.65,
 	"moves": [&"abyssal_tide", &"trident_lance", &"tide_roar", &"ocean_blessing"],
 	"enrage_at": 0.5,
 	"title": "CHEFE",
@@ -105,7 +106,7 @@ const NOTICE_LETTER := "Chegou uma carta do Anselmo!"
 const NOTICE_BOAT := "O barco do Anselmo está pronto no fim do pier."
 const NOTICE_DONE := "Missão cumprida: o Thalassor foi vencido!"
 const ALTAR_SILENT := "O pedestal está em silêncio. As águas da gruta dormem."
-const BOSS_RETRY := "O Thalassor voltou ao fundo da gruta. Cure-se e volte ao pedestal."
+const BOSS_RETRY := "O Thalassor voltou ao fundo da gruta. Pegue o barco de novo quando estiver pronto."
 const BOSS_RISING := "As águas da gruta se agitam... o THALASSOR desperta!"
 const BACK_TO_BEACH := "De volta ao pier do Anselmo."
 ## Viagem de barco (cutscene da praia ate' a gruta; ainda nao ligada ao "Sim").
