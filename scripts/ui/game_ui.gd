@@ -191,6 +191,9 @@ func _ready() -> void:
 	_dialog_box = DialogBoxScript.new()
 	_dialog_box.name = "DialogBox"
 	add_child(_dialog_box)
+	# A lista de teclas apareceria por tras do retrato.
+	_dialog_box.visibility_changed.connect(func() -> void:
+		(_hud.get_node("HintPlate") as Control).visible = not _dialog_box.visible)
 
 
 ## Aplica o tema compartilhado (Etapa V1) as raizes de UI. O tema cobre o que

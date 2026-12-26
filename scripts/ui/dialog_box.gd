@@ -15,6 +15,9 @@ const BackpackUi := preload("res://scripts/ui/backpack_ui.gd")
 
 const BOX_SIZE := Vector2(336, 70)
 const BOTTOM_MARGIN := 10.0
+## Moldura de madeira do retrato e o espaco entre ela e a caixa.
+const PORTRAIT_BORDER := 5.0
+const PORTRAIT_GAP := 4.0
 ## Letras por segundo do efeito de maquina de escrever.
 const CHARS_PER_SECOND := 60.0
 ## Voz: letras por "blip" e a faixa de altura entre a mais grave e a mais aguda.
@@ -23,6 +26,8 @@ const VOICE_LOW := 0.75
 const VOICE_HIGH := 1.45
 
 var _frame: Control
+var _portrait_frame: Control
+var _portrait: TextureRect
 var _name_label: Label
 var _text_label: Label
 var _hint: Label
@@ -47,6 +52,7 @@ func _ready() -> void:
 	_frame.mouse_filter = Control.MOUSE_FILTER_STOP
 	_frame.gui_input.connect(_on_frame_input)
 	add_child(_frame)
+	_build_portrait()
 	_name_label = BackpackUi.ink_label("NameLabel", "", UiTheme.FONT_SIZE_SECTION, Palette.WOOD_SHADE)
 	_name_label.position = Vector2(14, 8)
 	_name_label.size = Vector2(200, 12)
@@ -63,11 +69,34 @@ func _ready() -> void:
 	_frame.add_child(_hint)
 
 
+## Retrato de quem fala, em pe' ao lado da caixa (some para quem nao tem).
+func _build_portrait() -> void:
+	var outer := Portraits.SIZE + Vector2.ONE * PORTRAIT_BORDER * 2.0
+	_portrait_frame = BackpackUi.FrameArt.new()
+	_portrait_frame.name = "PortraitFrame"
+	_portrait_frame.position = Vector2(-outer.x - PORTRAIT_GAP, BOX_SIZE.y - outer.y)
+	_portrait_frame.size = outer
+	_portrait_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_portrait_frame.visible = false
+	_frame.add_child(_portrait_frame)
+	_portrait = TextureRect.new()
+	_portrait.name = "Portrait"
+	_portrait.position = Vector2.ONE * PORTRAIT_BORDER
+	_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_portrait.size = Portraits.SIZE
+	# Pintura em resolucao maior que a da interface: reduzida com suavizacao.
+	_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_portrait_frame.add_child(_portrait)
+
+
 ## Abre a conversa com as falas do morador.
 func open(speaker: String, lines: PackedStringArray) -> void:
 	_lines = lines if not lines.is_empty() else PackedStringArray(["..."])
 	_index = 0
 	_name_label.text = speaker
+	_portrait.texture = Portraits.of(speaker)
+	_portrait_frame.visible = _portrait.texture != null
 	visible = true
 	_show_line()
 
@@ -85,6 +114,11 @@ func is_open() -> bool:
 
 func get_speaker() -> String:
 	return _name_label.text
+
+
+## True se quem fala tem retrato na tela.
+func has_portrait() -> bool:
+	return _portrait_frame.visible
 
 
 ## Fala atual (inteira, mesmo durante a maquina de escrever).
