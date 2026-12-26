@@ -87,7 +87,7 @@ func use_point() -> Vector2:
 func can_interact() -> bool:
 	var player := _get_player()
 	var reach := INTERACT_RANGE if direction == UP else DOWN_RANGE
-	if player == null or player.global_position.distance_to(use_point()) > reach:
+	if player == null or Player.in_cutscene(player) or player.global_position.distance_to(use_point()) > reach:
 		return false
 	if direction == DOWN:
 		return true

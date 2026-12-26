@@ -40,7 +40,7 @@ func is_player_in_range() -> bool:
 ## A caixa so responde quando o jogador esta em alcance E olhando para ela.
 ## Isso evita conflito com os lotes do canteiro ao lado (que usam a direcao).
 func can_interact() -> bool:
-	if not is_player_in_range():
+	if not is_player_in_range() or Player.in_cutscene(_player):
 		return false
 	var facing: Vector2 = _player_facing()
 	if facing == Vector2.ZERO:

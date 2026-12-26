@@ -46,7 +46,7 @@ func interact() -> void:
 ## Perto da entrada e olhando para cima.
 func can_interact() -> bool:
 	var player := _get_player()
-	if player == null or player.global_position.distance_to(global_position) > INTERACT_RANGE:
+	if player == null or Player.in_cutscene(player) or player.global_position.distance_to(global_position) > INTERACT_RANGE:
 		return false
 	var animator := player.get_node_or_null(^"Sprite")
 	return animator == null or not animator.has_method("get_facing") or String(animator.call("get_facing")) == "up"

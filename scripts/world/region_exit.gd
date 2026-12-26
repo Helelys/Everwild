@@ -106,7 +106,7 @@ func is_player_in_range() -> bool:
 ## So responde quando o jogador esta em alcance E olhando para a porteira
 ## (evita disparo acidental ao passar de costas perto dela).
 func can_interact() -> bool:
-	if walk_through or not is_player_in_range() or target_region.is_empty():
+	if walk_through or not is_player_in_range() or Player.in_cutscene(_player) or target_region.is_empty():
 		return false
 	var facing: Vector2 = _player_facing()
 	if facing == Vector2.ZERO:

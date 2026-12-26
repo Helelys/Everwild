@@ -141,8 +141,30 @@ func _check_game() -> void:
 	box.call("open", MainQuest.VOICE_NAME, PackedStringArray(["Oi!"]))
 	_check(not box.call("has_portrait"), "quem não tem retrato (a Voz da árvore) conversa sem ele")
 	box.call("close")
+	await _check_cutscene_prompts(regions)
 	main.queue_free()
 	await _physics(2)
+
+
+## O "E" some e a tecla nao faz nada enquanto uma cutscene conduz o jogador.
+func _check_cutscene_prompts(regions: RegionManager) -> void:
+	regions.change_region(RegionCatalog.FARM_ID, &"default")
+	await _physics(6)
+	var tree: InteractSpot = null
+	for node in get_nodes_in_group(InteractSpot.GROUP):
+		if (node as InteractSpot).kind == InteractSpot.KIND_HEART_TREE:
+			tree = node as InteractSpot
+	var player := regions.get_player() as Player
+	player.global_position = tree.global_position + Vector2(0, 14)
+	await _physics(3)
+	var prompt := tree.get_node("Prompt") as Label
+	_check(prompt.visible and tree.can_interact(), "perto da árvore de pedra aparece o E")
+	player.set_puppet(true)
+	await _physics(3)
+	_check(not prompt.visible and not tree.can_interact(), "na cutscene o E some")
+	player.set_puppet(false)
+	await _physics(3)
+	_check(prompt.visible, "e volta depois dela")
 
 
 func _physics(count: int) -> void:

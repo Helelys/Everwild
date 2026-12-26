@@ -73,7 +73,7 @@ func is_player_in_range() -> bool:
 
 
 func can_interact() -> bool:
-	return not _collected and is_player_in_range()
+	return not _collected and is_player_in_range() and not Player.in_cutscene(_player)
 
 
 func _physics_process(_delta: float) -> void:

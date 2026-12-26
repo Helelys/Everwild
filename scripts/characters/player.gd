@@ -102,6 +102,12 @@ func is_puppet() -> bool:
 	return _puppet
 
 
+## True se `node` e' o jogador no meio de uma cutscene: nada aceita interacao
+## nem mostra o "E" enquanto a cena conduz o personagem.
+static func in_cutscene(node: Node) -> bool:
+	return node is Player and (node as Player).is_puppet()
+
+
 ## Cena: olha para `direction` (se nao for zero) e anda ou fica parado.
 func puppet_step(direction: Vector2, moving: bool) -> void:
 	if direction != Vector2.ZERO:

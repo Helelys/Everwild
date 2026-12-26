@@ -372,7 +372,7 @@ func is_player_in_range() -> bool:
 
 
 func can_interact() -> bool:
-	if not is_player_in_range():
+	if not is_player_in_range() or Player.in_cutscene(_player):
 		return false
 	var animator := _player.get_node_or_null("Sprite")
 	if animator == null or not animator.has_method("get_facing"):

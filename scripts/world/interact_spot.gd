@@ -80,6 +80,7 @@ func can_interact() -> bool:
 	if _player == null or not is_instance_valid(_player):
 		_player = get_tree().get_first_node_in_group(PLAYER_GROUP) as Node2D
 	return _player != null and is_visible_in_tree() and _player.process_mode != Node.PROCESS_MODE_DISABLED \
+		and not Player.in_cutscene(_player) \
 		and _player.global_position.distance_to(global_position) <= interact_range
 
 

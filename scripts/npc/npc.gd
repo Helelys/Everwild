@@ -112,7 +112,8 @@ func _physics_process(delta: float) -> void:
 
 ## True quando o jogador esta perto e olhando para o morador.
 func can_talk() -> bool:
-	if not _present or _player == null or not is_instance_valid(_player) or not _player.is_visible_in_tree():
+	if not _present or _player == null or not is_instance_valid(_player) or not _player.is_visible_in_tree() \
+			or Player.in_cutscene(_player):
 		return false
 	if _player.global_position.distance_to(global_position) > talk_range:
 		return false
