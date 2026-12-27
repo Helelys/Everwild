@@ -293,7 +293,7 @@ func _check_fire() -> void:
 	await _beat_boss(altar)
 	_check(MainQuest.step() == Step.RETURN, "o Guardião de Fogo cai")
 	await _bloom("quest_finale")
-	_check(MainQuest.is_done() and _quest().is_empty() and Achievements.is_unlocked(&"valley_heart"), "a missão termina e a placa some")
+	_check(MainQuest.is_done() and _quest() == FifthQuest.quest_text() and _quest().contains("Anselmo") and Achievements.is_unlocked(&"valley_heart"), "a missão termina e o Anselmo chama para a próxima")
 	_check(MainQuestYard.tree_stage() == 5 and _player.is_control_enabled() and not _player.get("_puppet") == true, "a árvore floresce inteira e o jogo continua")
 	_player.global_position = MainQuestYard.TREE_AT + Vector2(6, 30)
 	await _wait(8)

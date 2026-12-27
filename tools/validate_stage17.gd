@@ -245,6 +245,7 @@ func _check_sleep() -> void:
 	# As duas da missao principal sao cobertas pela etapa 49.
 	Achievements.unlock(&"first_guardian")
 	Achievements.unlock(&"valley_heart")
+	Achievements.unlock(&"fifth_guardian")
 	_check(Achievements.unlocked_count() == Achievements.total(),
 		"todas as %d conquistas podem ser desbloqueadas (%d)" % [Achievements.total(), Achievements.unlocked_count()])
 	_check(_heard.size() == Achievements.total(), "cada conquista avisou uma única vez (%d avisos)" % _heard.size())

@@ -103,6 +103,13 @@ func _run() -> void:
 		MainQuest.advance()
 		steps += 1
 	_check(lost.is_empty() and MainQuest.is_done(), "todas as %d etapas têm um ponto no mapa %s" % [steps, lost])
+	while not FifthQuest.is_done() and steps < 60:
+		var goal := WorldMap.objective()
+		if goal.is_empty() or not WorldMap.AREAS.has(goal["region"]):
+			lost.append(FifthQuest.quest_text())
+		FifthQuest.advance()
+		steps += 1
+	_check(lost.is_empty() and FifthQuest.is_done(), "e as do Quinto Guardião também %s" % [lost])
 	_check(WorldMap.objective().is_empty(), "com a história completa, não há marcador")
 
 	print("PASSARAM TODAS" if _failures == 0 else "FALHARAM %d" % _failures)
