@@ -9,6 +9,8 @@ extends RefCounted
 
 ## Identificador do monstro no catalogo.
 var monster_id: StringName = &""
+## Pasta da arte: a da especie ou a de outra aparencia dela (MonsterData.art_id).
+var art_id: StringName = &""
 ## Nome exibido ao jogador.
 var display_name: String = ""
 ## Elemento principal da criatura (usado para exibicao/cor).
@@ -61,11 +63,12 @@ var heals_left: int = -1
 ## LumonProgression e, sem `known_moves`, os ataques que ele sabe no nivel.
 ## Devolve null se os dados forem invalidos.
 static func from_monster_data(data: MonsterData, at_level: int = 1,
-		known_moves: Array[StringName] = []) -> BattleMonster:
+		known_moves: Array[StringName] = [], look: int = 0) -> BattleMonster:
 	if data == null:
 		return null
 	var monster := BattleMonster.new()
 	monster.monster_id = data.id
+	monster.art_id = data.art_id(look)
 	monster.display_name = data.display_name
 	monster.element = data.element
 	monster.has_secondary_element = data.is_dual_element()

@@ -2,7 +2,8 @@ class_name BattleFx
 extends Node2D
 ## Efeitos da batalha (2026-12-24), so' visuais: particulas de pixel por
 ## elemento, projetil dos golpes especiais, poeira, aneis e numeros de dano.
-## Desenhados em _draw com cores da paleta; nada aqui altera regra ou turno.
+## Desenhados em _draw com a arte de FineFx (pixel fino, 2026-12-27); nada aqui
+## altera regra ou turno.
 
 ## Emitido a cada efeito criado (usado pelos testes).
 signal spawned(kind: StringName)
@@ -10,29 +11,41 @@ signal spawned(kind: StringName)
 const Palette := preload("res://scripts/art/palette.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 
-## Por elemento: cores, gravidade (negativa sobe), velocidade e tamanho maximo.
+## Por elemento: desenho, gravidade (negativa sobe), velocidade e tamanho maximo.
 const KITS := {
-	MonsterData.Element.NORMAL: {"colors": [Color.WHITE, Palette.ELEM_NORMAL, Palette.GOLD_BRIGHT],
+	MonsterData.Element.NORMAL: {"kind": FineFx.Kind.STAR,
 		"gravity": 0.0, "speed": 260.0, "size": 5},
-	MonsterData.Element.FIRE: {"colors": [Palette.GOLD_BRIGHT, Palette.ELEM_FIRE, Palette.LITTER_LEAF_RUST],
+	MonsterData.Element.FIRE: {"kind": FineFx.Kind.FLAME,
 		"gravity": -190.0, "speed": 190.0, "size": 7},
-	MonsterData.Element.WATER: {"colors": [Color.WHITE, Palette.ELEM_WATER, Palette.TITLE_WATER],
+	MonsterData.Element.WATER: {"kind": FineFx.Kind.DROP,
 		"gravity": 380.0, "speed": 240.0, "size": 5},
-	MonsterData.Element.GRASS: {"colors": [Palette.ELEM_GRASS, Palette.LEAF_HIGHLIGHT, Palette.LEAF_MID],
+	MonsterData.Element.GRASS: {"kind": FineFx.Kind.LEAF,
 		"gravity": 70.0, "speed": 200.0, "size": 6},
-	MonsterData.Element.STONE: {"colors": [Palette.ROCK_LIGHT, Palette.ROCK_MID, Palette.ROCK_DARK],
+	MonsterData.Element.STONE: {"kind": FineFx.Kind.ROCK,
 		"gravity": 480.0, "speed": 220.0, "size": 7},
+	MonsterData.Element.GHOST: {"kind": FineFx.Kind.SOUL,
+		"gravity": -120.0, "speed": 150.0, "size": 7},
+	MonsterData.Element.DARK: {"kind": FineFx.Kind.SHADE,
+		"gravity": 0.0, "speed": 280.0, "size": 7},
 }
+## Linha de cada elemento em art/effects/shots.png.
+const SHOT_ROWS := {MonsterData.Element.NORMAL: 0, MonsterData.Element.FIRE: 1, MonsterData.Element.WATER: 2,
+	MonsterData.Element.GRASS: 3, MonsterData.Element.STONE: 4,
+	MonsterData.Element.GHOST: 5, MonsterData.Element.DARK: 6}
 const RING_TIME := 0.35
 const NUMBER_TIME := 0.85
 
-## Cada particula: posicao, velocidade, cor, tamanho, idade, vida, gravidade.
+## Cada particula: posicao, velocidade, desenho, cor, tamanho, idade, vida, gravidade.
 var _parts: Array[Dictionary] = []
 ## Cada anel: centro, cor, raio final, idade.
 var _rings: Array[Dictionary] = []
 ## Projetil: origem, destino, elemento, idade, duracao.
 var _shots: Array[Dictionary] = []
 var _rng := RandomNumberGenerator.new()
+
+
+func _ready() -> void:
+	FineBox.dress(self)
 
 
 ## Chama `action` depois de `delay` segundos (some junto com a batalha).
@@ -48,7 +61,7 @@ func burst(at: Vector2, element: MonsterData.Element, amount: int = 18, strength
 	for i in amount:
 		var angle := _rng.randf_range(0.0, TAU)
 		var speed: float = float(kit["speed"]) * strength * _rng.randf_range(0.35, 1.0)
-		_add(at + Vector2.from_angle(angle) * _rng.randf_range(4.0, 16.0), Vector2.from_angle(angle) * speed, kit["colors"][i % 3],
+		_add(at + Vector2.from_angle(angle) * _rng.randf_range(4.0, 16.0), Vector2.from_angle(angle) * speed, kit["kind"], Color.WHITE,
 			_rng.randi_range(3, int(kit["size"])), _rng.randf_range(0.35, 0.7), kit["gravity"])
 	spawned.emit(&"burst")
 
@@ -65,8 +78,7 @@ func dust(at: Vector2, amount: int = 12) -> void:
 		var side := -1.0 if i % 2 == 0 else 1.0
 		_add(at + Vector2(side * _rng.randf_range(2.0, 14.0), _rng.randf_range(-2.0, 2.0)),
 			Vector2(side * _rng.randf_range(20.0, 75.0), _rng.randf_range(-34.0, -6.0)),
-			[Palette.HUD_PAPER_LIGHT, Palette.DIRT_LIGHT, Palette.DIRT_BASE][i % 3],
-			_rng.randi_range(2, 4), _rng.randf_range(0.3, 0.55), 30.0)
+			FineFx.Kind.DUST, Color.WHITE, _rng.randi_range(3, 6), _rng.randf_range(0.3, 0.55), 30.0)
 	spawned.emit(&"dust")
 
 
@@ -75,7 +87,7 @@ func aura(at: Vector2, colors: Array, rising: bool = true) -> void:
 	for i in 16:
 		_add(at + Vector2(_rng.randf_range(-24.0, 24.0), _rng.randf_range(-22.0, 24.0)),
 			Vector2(0.0, _rng.randf_range(-60.0, -25.0) * (1.0 if rising else -1.0)),
-			colors[i % colors.size()], _rng.randi_range(2, 3), _rng.randf_range(0.4, 0.8), 0.0)
+			FineFx.Kind.GLINT, colors[i % colors.size()], _rng.randi_range(3, 5), _rng.randf_range(0.4, 0.8), 0.0)
 	spawned.emit(&"aura")
 
 
@@ -114,8 +126,8 @@ func is_idle() -> bool:
 	return _parts.is_empty() and _rings.is_empty() and _shots.is_empty()
 
 
-func _add(at: Vector2, velocity: Vector2, color: Color, size: int, life: float, gravity: float) -> void:
-	_parts.append({"at": at, "vel": velocity, "color": color, "size": size, "age": 0.0, "life": life, "g": gravity})
+func _add(at: Vector2, velocity: Vector2, kind: FineFx.Kind, color: Color, size: int, life: float, gravity: float) -> void:
+	_parts.append({"at": at, "vel": velocity, "kind": kind, "color": color, "size": size, "age": 0.0, "life": life, "g": gravity})
 
 
 func _process(delta: float) -> void:
@@ -134,7 +146,7 @@ func _process(delta: float) -> void:
 		var kit: Dictionary = KITS.get(shot["element"], KITS[MonsterData.Element.NORMAL])
 		for i in 3:
 			_add(_shot_at(shot), Vector2.from_angle(_rng.randf_range(0.0, TAU)) * 40.0,
-				kit["colors"][_rng.randi_range(0, 2)], _rng.randi_range(3, 5), 0.26, 0.0)
+				kit["kind"], Color.WHITE, _rng.randi_range(3, 5), 0.26, 0.0)
 	_shots = _shots.filter(func(s: Dictionary) -> bool: return s["age"] < s["time"])
 	queue_redraw()
 
@@ -149,19 +161,16 @@ func _draw() -> void:
 		var t: float = float(circle["age"]) / RING_TIME
 		var radius: float = lerpf(6.0, circle["radius"], 1.0 - pow(1.0 - t, 2.0))
 		var color := Color(circle["color"], 1.0 - t)
-		# Anel em quadradinhos, sem linha suavizada.
+		# Anel de brilhos, sem linha suavizada.
 		var dots := int(radius * 1.6)
 		for i in dots:
 			var at: Vector2 = circle["at"] + Vector2.from_angle(TAU * float(i) / float(dots)) * Vector2(radius, radius * 0.8)
-			draw_rect(Rect2(at.round(), Vector2(2, 2)), color)
+			FineFx.particle(self, at, FineFx.Kind.GLINT, 4.0 if i % 3 == 0 else 2.0, circle["age"], color)
 	for part in _parts:
 		# Encolhe no fim da vida em vez de esmaecer.
 		var left: float = 1.0 - float(part["age"]) / float(part["life"])
 		var size := maxf(1.0, ceilf(float(part["size"]) * minf(1.0, left * 1.8)))
-		draw_rect(Rect2((part["at"] as Vector2).round(), Vector2(size, size)), part["color"])
+		# A vida sorteada desencontra o giro: cada peca vira no seu tempo.
+		FineFx.particle(self, part["at"], part["kind"], size, float(part["age"]) + float(part["life"]) * 10.0, part["color"])
 	for shot in _shots:
-		var kit: Dictionary = KITS.get(shot["element"], KITS[MonsterData.Element.NORMAL])
-		var at := _shot_at(shot).round()
-		draw_rect(Rect2(at - Vector2(9, 5), Vector2(18, 10)), kit["colors"][1])
-		draw_rect(Rect2(at - Vector2(5, 9), Vector2(10, 18)), kit["colors"][1])
-		draw_rect(Rect2(at - Vector2(5, 5), Vector2(10, 10)), kit["colors"][0])
+		FineFx.shot(self, _shot_at(shot), SHOT_ROWS.get(shot["element"], 0), shot["age"], shot["to"].x < shot["from"].x)

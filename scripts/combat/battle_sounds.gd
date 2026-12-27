@@ -7,7 +7,8 @@ extends RefCounted
 const CASTS := {
 	MonsterData.Element.NORMAL: &"cast_normal", MonsterData.Element.FIRE: &"cast_fire",
 	MonsterData.Element.WATER: &"cast_water", MonsterData.Element.GRASS: &"cast_grass",
-	MonsterData.Element.STONE: &"cast_stone",
+	MonsterData.Element.STONE: &"cast_stone", MonsterData.Element.GHOST: &"cast_ghost",
+	MonsterData.Element.DARK: &"cast_dark",
 }
 ## Entre o golpe, a pancada e a queda (s).
 const HIT_DELAY := 0.16

@@ -162,6 +162,8 @@ rec("cast_fire", [noise("lp", 700, 0.06, 0.34, 1.0, to=2600, curve=1.6), noise("
 rec("cast_water", [noise("bp", 800, 0.05, 0.32, 0.9, to=2200, q=1.0, curve=1.5), tone(350, 0.08, 0.4, to=800, start=0.05), tone(450, 0.08, 0.4, to=1000, start=0.14), tone(300, 0.09, 0.4, to=720, start=0.23)], -18, 2, 0.16)
 rec("cast_grass", [noise("bp", 3000, 0.04, 0.1, 0.8, to=4600, q=1.2), noise("bp", 2500, 0.03, 0.1, 0.7, to=4200, q=1.2, start=0.1), noise("bp", 3400, 0.03, 0.12, 0.6, to=5000, q=1.2, start=0.2), tone(440, 0.18, 0.3, to=660, wave="triangle", start=0.05)], -19, 2, 0.12)
 rec("cast_stone", [noise("lp", 420, 0.03, 0.4, 1.0, color="brown", curve=1.6), tone(80, 0.3, 0.9, to=45, attack=0.01), noise("bp", 1400, 0.001, 0.05, 0.5, start=0.1, q=2), noise("bp", 1100, 0.001, 0.05, 0.5, start=0.21, q=2)], -16, 2, 0.12, drive=0.15)
+rec("cast_ghost", [tone(420, 0.42, 0.8, to=760, attack=0.09, curve=1.5, vibrato={"rate": 6, "depth": 0.8}), tone(633, 0.36, 0.35, to=1140, attack=0.12, curve=1.5, vibrato={"rate": 7, "depth": 0.9}), noise("bp", 1200, 0.1, 0.3, 0.45, to=3200, q=2.2, curve=1.5)], -19, 2, 0.32)
+rec("cast_dark", [tone(170, 0.32, 1.0, to=62, attack=0.03, wave="triangle", curve=1.6), noise("bp", 2600, 0.05, 0.16, 0.8, to=420, q=1.6, curve=1.6), noise("hp", 4200, 0.001, 0.05, 0.4, start=0.15), tone(247, 0.24, 0.3, to=92, start=0.05, curve=1.6)], -17, 2, 0.16, drive=0.25)
 arch("guard", "ui_confirm", 1, pitch=-12, gain_db=5)
 arch("heal", "heal", 1)
 rec("weaken", [tone(520, 0.3, 0.8, to=260, wave="triangle", vibrato={"rate": 14, "depth": 0.7}), noise("bp", 1800, 0.03, 0.25, 0.4, to=600)], -20, 1, 0.14)

@@ -14,7 +14,7 @@ extends Control
 ## de comandos mostra o resultado e "Voltar" (emite return_requested; quem
 ## instanciou a cena decide o retorno).
 ##
-## Layout (so' visual, reforma de 2026-12-19): a clareira de battle_field.gd
+## Layout (so' visual, reforma de 2026-12-19): o cenario de battle_field.gd
 ## ocupa a tela toda e as duas criaturas ficam frente a frente no meio, de
 ## perfil (o jogador olha para a direita, o adversario para a esquerda). A HUD
 ## flutua por cima: caixa do adversario no alto a direita e a do jogador embaixo
@@ -70,6 +70,12 @@ const ANIM_SETS := {
 	MonsterCatalog.AQUARION_ID: "res://art/aquarion/aquarion_frames.tres",
 	MonsterCatalog.TIDEPUFF_ID: "res://art/tidepuff/tidepuff_frames.tres",
 	MonsterCatalog.SYLVANIN_ID: "res://art/sylvanin/sylvanin_frames.tres",
+	MonsterCatalog.SPECTRION_ID: "res://art/spectrion/spectrion_frames.tres",
+	MonsterCatalog.UMBRAX_ID: "res://art/umbrax/umbrax_frames.tres",
+	MonsterCatalog.MARIONYX_ID: "res://art/marionyx/marionyx_frames.tres",
+	MonsterCatalog.NOCTALIS_ID: "res://art/noctalis/noctalis_frames.tres",
+	# Outra aparencia do Spectrion (MonsterData.variants).
+	&"spectrion_b": "res://art/spectrion_b/spectrion_b_frames.tres",
 	MonsterCatalog.CALDRAK_ID: "res://art/caldrak/caldrak_frames.tres",
 	MonsterCatalog.VERDARYN_ID: "res://art/verdaryn/verdaryn_frames.tres",
 	MonsterCatalog.ELARION_ID: "res://art/elarion/elarion_frames.tres",
@@ -141,6 +147,12 @@ const ANIM_LAYOUT := {
 	MonsterCatalog.TIDEPUFF_ID: {"scale": 1.0, "position": Vector2(120.0, 6.0)},
 	# Sylvanin (folha do usuario, 2026-12-23): quadro 128x128.
 	MonsterCatalog.SYLVANIN_ID: {"scale": 1.0, "position": Vector2(120.0, 6.0)},
+	# Lumons do cemiterio (folhas do usuario, 2026-12-27): quadro 128x128; os
+	# que flutuam ja' vem erguidos na propria folha.
+	MonsterCatalog.SPECTRION_ID: {"scale": 1.0, "position": Vector2(120.0, 6.0)},
+	MonsterCatalog.UMBRAX_ID: {"scale": 1.0, "position": Vector2(120.0, 6.0)},
+	MonsterCatalog.MARIONYX_ID: {"scale": 1.0, "position": Vector2(120.0, 6.0)},
+	MonsterCatalog.NOCTALIS_ID: {"scale": 1.0, "position": Vector2(120.0, 6.0)},
 	# Caldrak (arte de referencia, 2026-12-20): quadro 128x128 como Nerith.
 	MonsterCatalog.CALDRAK_ID: {"scale": 1.0, "position": Vector2(120.0, 6.0)},
 	# Morvane (arte de referencia, 2026-12-20): quadro 128x128 como Caldrak.
@@ -164,11 +176,11 @@ const FACES_RIGHT := {
 ## HUD flutuante (coordenadas da tela base 640x360).
 const ENEMY_PANEL_RECT := Rect2(396, 8, 236, 60)
 const PLAYER_PANEL_RECT := Rect2(8, 292, 236, 60)
-const LOG_PANEL_RECT := Rect2(8, 8, 300, 52)
+const LOG_PANEL_RECT := Rect2(8, 8, 300, 58)
 const ACTION_PANEL_RECT := Rect2(444, 262, 188, 90)
 ## Diametro do retrato redondo e largura da placa de informacoes.
 const PORTRAIT_SIZE := 56
-const PLATE_HEIGHT := 40
+const PLATE_HEIGHT := 48
 ## Rosto de cada criatura no quadro idle (centro do retrato redondo). Quem nao
 ## esta aqui usa BattleHudArt.default_focus (chibi: cabeca no alto do desenho).
 const PORTRAIT_FOCUS := {
@@ -180,29 +192,52 @@ const PORTRAIT_FOCUS := {
 	MonsterCatalog.AQUARION_ID: Vector2i(42, 56),
 	MonsterCatalog.TIDEPUFF_ID: Vector2i(56, 72),
 	MonsterCatalog.SYLVANIN_ID: Vector2i(54, 52),
+	MonsterCatalog.SPECTRION_ID: Vector2i(40, 72),
+	&"spectrion_b": Vector2i(52, 64),
+	MonsterCatalog.UMBRAX_ID: Vector2i(32, 86),
+	MonsterCatalog.MARIONYX_ID: Vector2i(50, 62),
+	MonsterCatalog.NOCTALIS_ID: Vector2i(58, 56),
+	MonsterCatalog.CALDRAK_ID: Vector2i(42, 86),
+	MonsterCatalog.DRAEVEN_ID: Vector2i(38, 78),
+	MonsterCatalog.DRAKNID_ID: Vector2i(60, 80),
+	MonsterCatalog.ELARION_ID: Vector2i(42, 74),
+	MonsterCatalog.MORVANE_ID: Vector2i(42, 86),
+	MonsterCatalog.MYRTHALIS_ID: Vector2i(40, 76),
+	MonsterCatalog.NYMBRYALIS_ID: Vector2i(58, 79),
+	MonsterCatalog.RAVOK_ID: Vector2i(60, 70),
+	MonsterCatalog.ROKTHAR_ID: Vector2i(52, 76),
+	MonsterCatalog.THALASSOR_ID: Vector2i(38, 92),
+	MonsterCatalog.VERDARYN_ID: Vector2i(42, 70),
+	MonsterCatalog.VEYDRAK_ID: Vector2i(73, 73),
+	MonsterCatalog.ZARVETH_ID: Vector2i(43, 84),
 }
 ## Altura de cada opcao do painel de comandos.
-const COMMAND_ROW := 26
+const COMMAND_ROW := 27
 const ELEMENT_COLORS := {
 	MonsterData.Element.FIRE: Palette.ELEM_FIRE,
 	MonsterData.Element.GRASS: Palette.ELEM_GRASS,
 	MonsterData.Element.WATER: Palette.ELEM_WATER,
 	MonsterData.Element.NORMAL: Palette.ELEM_NORMAL,
 	MonsterData.Element.STONE: Palette.ROCK_LIGHT,
+	MonsterData.Element.GHOST: Palette.BUSH_BERRY_LIGHT,
+	MonsterData.Element.DARK: Palette.ORE_VIOLET_MID,
 }
 
 ## Monstro adversario (id do catalogo). Controlado nos testes e pelos encontros da floresta.
 @export var opponent_id: StringName = MonsterCatalog.KAEDRON_ID
 ## Nivel do Lumon adversario (main.gd sorteia pelos selvagens de dia/noite).
 @export var opponent_level: int = 1
+## Aparencia do adversario (MonsterData.variants), sorteada por main.gd.
+@export var opponent_look: int = 0
 ## Intervalo (segundos) antes do turno automatico do adversario.
 @export var action_delay: float = 0.6
 ## Mochila do jogador (main.gd passa antes de abrir): o comando "Itens" gasta
 ## pocoes dela. Sem mochila (testes da batalha), "Itens" fica desativado.
 var inventory: Inventory
-## Cenario (BattleField.STYLE_FOREST / STYLE_CAVE): main.gd escolhe a caverna
-## quando a batalha acontece dentro dela.
+## Cenario (BattleField.STYLE_*): main.gd escolhe o da regiao onde a luta comeca.
 var field_style: StringName = &"forest"
+## Luz da hora em que a luta comeca (main.gd); null = dia.
+var light: BattleLight
 ## Entrada animada (BattleIntro): main.gd liga; a cena aberta sozinha comeca direto.
 var intro: bool = false
 ## Batalha de chefe (2026-12-22, ThalassorQuest.BOSS): {"hp_mult", "stat_mult",
@@ -269,16 +304,21 @@ var _shake_tween: Tween
 func _ready() -> void:
 	theme = UiTheme.shared()
 	$Field.set("style", field_style)
-	UiTheme.style_button(_attack_button, 9, UiTheme.BUTTON_RADIUS_ROUNDED)
-	UiTheme.style_button(_flee_button, 9, UiTheme.BUTTON_RADIUS_ROUNDED)
-	UiTheme.style_button(_return_button, 9, UiTheme.BUTTON_RADIUS_ROUNDED)
+	if light != null:
+		$Field.set("light", light)
+		# O alfa e o self_modulate sao das animacoes; aqui so' a cor.
+		for item: CanvasItem in [_enemy_sprite, _enemy_anim, _player_sprite, _player_anim]:
+			item.modulate = Color(light.creatures, item.modulate.a)
+	UiTheme.style_button(_attack_button, 9)
+	UiTheme.style_button(_flee_button, 9)
+	UiTheme.style_button(_return_button, 9)
 	_item_button = Button.new()
 	_item_button.name = "ItemButton"
 	_item_button.focus_mode = Control.FOCUS_NONE
 	$ActionPanel.add_child(_item_button)
 	# Ordem dos comandos: Ataque, Itens, Fugir.
 	$ActionPanel.move_child(_item_button, _attack_button.get_index() + 1)
-	UiTheme.style_button(_item_button, 9, UiTheme.BUTTON_RADIUS_ROUNDED)
+	UiTheme.style_button(_item_button, 9)
 	_item_button.pressed.connect(_on_item_pressed)
 	_switch_button = Button.new()
 	_switch_button.name = "SwitchButton"
@@ -286,7 +326,7 @@ func _ready() -> void:
 	_switch_button.focus_mode = Control.FOCUS_NONE
 	$ActionPanel.add_child(_switch_button)
 	$ActionPanel.move_child(_switch_button, _item_button.get_index() + 1)
-	UiTheme.style_button(_switch_button, 9, UiTheme.BUTTON_RADIUS_ROUNDED)
+	UiTheme.style_button(_switch_button, 9)
 	_switch_button.pressed.connect(open_switch)
 	for i in GameState.TEAM_SIZE - 1:
 		var member_button := Button.new()
@@ -355,7 +395,7 @@ func start_from_game_state() -> bool:
 	_team_map.clear()
 	for i in team.size():
 		var member := team[i]
-		var copy := BattleMonster.from_monster_data(member.get_monster(), member.level, member.battle_moves())
+		var copy := BattleMonster.from_monster_data(member.get_monster(), member.level, member.battle_moves(), member.variant)
 		if copy == null:
 			continue
 		copy.apply_meal(member)
@@ -365,7 +405,7 @@ func start_from_game_state() -> bool:
 			active = copy
 		else:
 			bench.append(copy)
-	var opponent_copy: BattleMonster = BattleMonster.from_monster_data(opponent_monster, opponent_level)
+	var opponent_copy: BattleMonster = BattleMonster.from_monster_data(opponent_monster, opponent_level, [], opponent_look)
 	if opponent_copy != null and is_boss():
 		_apply_boss(opponent_copy)
 	GameState.mark_seen(opponent_id)
@@ -751,6 +791,7 @@ func _setup_bars() -> void:
 		bar.max_value = 1.0
 		bar.value = 0.0
 		bar.show_percentage = false
+		FineBox.dress(bar)
 		bar.add_theme_stylebox_override("background", UiTheme.hp_background())
 		bar.add_theme_stylebox_override("fill", UiTheme.hp_fill(1.0))
 
@@ -942,68 +983,65 @@ func _apply_layout() -> void:
 	var plate_w: float = ENEMY_PANEL_RECT.size.x - PORTRAIT_SIZE + 12.0
 	var plate_y: float = (ENEMY_PANEL_RECT.size.y - PLATE_HEIGHT) * 0.5
 	# Adversario: placa a esquerda, retrato no canto de fora (direita).
-	_enemy_portrait = _build_side(enemy_panel, Rect2(0, plate_y, plate_w, PLATE_HEIGHT), false,
+	_enemy_portrait = _build_side(enemy_panel, Rect2(0, plate_y, plate_w, PLATE_HEIGHT),
 		Vector2(ENEMY_PANEL_RECT.size.x - PORTRAIT_SIZE, 2))
 	_layout_info(_enemy_name, _enemy_element, _enemy_hp_bar, _enemy_hp_label, 12.0, plate_y, plate_w - 30.0)
 	# Jogador: retrato no canto de fora (esquerda), placa a direita.
 	var px: float = PORTRAIT_SIZE - 12.0
-	_player_portrait = _build_side(player_panel, Rect2(px, plate_y, plate_w, PLATE_HEIGHT), true,
+	_player_portrait = _build_side(player_panel, Rect2(px, plate_y, plate_w, PLATE_HEIGHT),
 		Vector2(0, 2))
 	_layout_info(_player_name, _player_element, _player_hp_bar, _player_hp_label, px + 18.0, plate_y, plate_w - 30.0)
 	# Mensagens no alto a esquerda.
-	var log_plate := BattleHudArt.InfoPlate.new()
+	var log_plate := BattleHudArt.Plate.new()
 	log_plate.name = "LogPlate"
-	log_plate.cut_right = true
 	log_plate.size = LOG_PANEL_RECT.size
 	log_panel.add_child(log_plate)
 	log_panel.move_child(log_plate, 0)
 	var title := log_panel.get_node_or_null("LogTitle") as Label
 	if title != null:
 		title.visible = false
-	_place(_message_label, Rect2(10, 4, LOG_PANEL_RECT.size.x - 24, 36))
+	_place(_message_label, Rect2(11, 6, LOG_PANEL_RECT.size.x - 22, 34))
 	_message_label.add_theme_font_size_override("font_size", UiTheme.FONT_SIZE_SMALL)
-	_place(_turn_label, Rect2(10, 38, LOG_PANEL_RECT.size.x - 24, 11))
+	_place(_turn_label, Rect2(11, 40, LOG_PANEL_RECT.size.x - 22, 11))
 	_turn_label.add_theme_font_size_override("font_size", UiTheme.FONT_SIZE_SMALL)
 	_turn_label.add_theme_color_override("font_color", Palette.TEXT_GOLD)
-	# Comandos: painel angular, opcoes grandes alinhadas a esquerda.
-	var command := BattleHudArt.CommandPlate.new()
+	# Comandos: tabuas com o simbolo de cada acao.
+	var command := BattleHudArt.Plate.new()
 	command.name = "CommandPlate"
 	command.size = ACTION_PANEL_RECT.size
-	var rows: Array[float] = []
-	for i in 2:
-		rows.append(8.0 + float(i + 1) * COMMAND_ROW - 2.0)
-	command.rows_y = rows
 	action_panel.add_child(command)
 	action_panel.move_child(command, 0)
-	var i := 0
-	var full_w: float = ACTION_PANEL_RECT.size.x - 52
-	for button: Button in [_attack_button, _item_button, _flee_button]:
-		_place(button, Rect2(22, 8 + i * COMMAND_ROW, full_w, COMMAND_ROW - 4))
-		_style_command(button)
-		i += 1
+	var left := 7.0
+	var full_w: float = ACTION_PANEL_RECT.size.x - left * 2.0
+	var row_h := COMMAND_ROW - 3.0
 	# Itens e Trocar dividem a linha do meio.
-	var half_w: float = floor((full_w - 4.0) * 0.5)
-	_place(_item_button, Rect2(22, 8 + COMMAND_ROW, half_w, COMMAND_ROW - 4))
-	_place(_switch_button, Rect2(26 + half_w, 8 + COMMAND_ROW, half_w, COMMAND_ROW - 4))
-	_style_command(_switch_button)
-	_place(_result_label, Rect2(20, 7, ACTION_PANEL_RECT.size.x - 44, 26))
+	var half_w: float = (full_w - 4.0) * 0.5
+	_place(_attack_button, Rect2(left, 6, full_w, row_h))
+	_place(_item_button, Rect2(left, 6 + COMMAND_ROW, half_w, row_h))
+	_place(_switch_button, Rect2(left + 4 + half_w, 6 + COMMAND_ROW, half_w, row_h))
+	_place(_flee_button, Rect2(left, 6 + 2 * COMMAND_ROW, full_w, row_h))
+	_style_command(_attack_button, &"cmd_attack")
+	_style_command(_item_button, &"tab_bag")
+	_style_command(_switch_button, &"cmd_switch")
+	_style_command(_flee_button, &"cmd_flee")
+	_place(_result_label, Rect2(12, 7, ACTION_PANEL_RECT.size.x - 24, 40))
 	_result_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_result_label.add_theme_font_size_override("font_size", UiTheme.FONT_SIZE_BODY)
-	_place(_return_button, Rect2(22, 10 + COMMAND_ROW, ACTION_PANEL_RECT.size.x - 52, COMMAND_ROW - 4))
+	_place(_return_button, Rect2(left, 6 + 2 * COMMAND_ROW, full_w, row_h))
 	_style_command(_return_button)
 	# Lista de ataques: grade 2x2 e "Voltar" embaixo.
-	var col_w: float = (ACTION_PANEL_RECT.size.x - 36.0) * 0.5
+	var col_w: float = (ACTION_PANEL_RECT.size.x - 18.0) * 0.5
 	for index in _move_buttons.size():
 		var button := _move_buttons[index]
-		_place(button, Rect2(14 + (index % 2) * (col_w + 6.0), 6 + (index / 2) * 27, col_w, 25))
+		_place(button, Rect2(left + (index % 2) * (col_w + 4.0), 6 + (index / 2) * COMMAND_ROW, col_w, 25))
 		_style_move(button)
-	_place(_move_back_button, Rect2(14, 62, ACTION_PANEL_RECT.size.x - 36, 20))
+	_place(_move_back_button, Rect2(left, 62, full_w, 20))
 	# Lista da equipe: grade 2x3 (ate' 5 Lumons) e "Voltar" no ultimo lugar.
 	for index in _switch_buttons.size():
 		var button := _switch_buttons[index]
-		_place(button, Rect2(14 + (index % 2) * (col_w + 6.0), 4 + (index / 2) * 27, col_w, 25))
+		_place(button, Rect2(left + (index % 2) * (col_w + 4.0), 5 + (index / 2) * COMMAND_ROW, col_w, 25))
 		_style_move(button)
-	_place(_switch_back_button, Rect2(14 + col_w + 6.0, 4 + 2 * 27, col_w, 25))
+	_place(_switch_back_button, Rect2(left + col_w + 4.0, 5 + 2 * COMMAND_ROW, col_w, 25))
 	_style_command(_switch_back_button)
 	_switch_back_button.add_theme_font_size_override("font_size", UiTheme.FONT_SIZE_BODY)
 	_style_command(_move_back_button)
@@ -1018,10 +1056,9 @@ func _apply_layout() -> void:
 	_xp_bar.max_value = 1.0
 	_xp_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_xp_bar.add_theme_stylebox_override("background", UiTheme.hp_background())
-	var xp_fill := StyleBoxFlat.new()
-	xp_fill.bg_color = Palette.ELEM_WATER
-	_xp_bar.add_theme_stylebox_override("fill", xp_fill)
-	_place(_xp_bar, Rect2(_player_hp_bar.position.x, _player_hp_bar.position.y + 19, _player_hp_bar.size.x, 2))
+	_xp_bar.add_theme_stylebox_override("fill", FineBox.create(&"bar_xp", Vector2.ZERO))
+	FineBox.dress(_xp_bar)
+	_place(_xp_bar, Rect2(_player_hp_bar.position.x, _player_hp_bar.position.y + 20, _player_hp_bar.size.x, 4))
 	player_panel.add_child(_xp_bar)
 
 
@@ -1039,21 +1076,20 @@ func _level_label(panel: Control, hp_label: Label) -> Label:
 
 ## Botao de ataque: nome em cima e o elemento/poder embaixo, com a cor do elemento.
 func _style_move(button: Button) -> void:
+	FineBox.dress(button)
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.add_theme_font_size_override("font_size", UiTheme.FONT_SIZE_SMALL)
 	for state: String in ["normal", "hover", "pressed", "focus", "disabled"]:
-		var box := StyleBoxFlat.new()
-		box.bg_color = Palette.WOOD_DEEP if state != "hover" else Palette.WOOD_SHADE
-		box.border_color = Palette.GOLD_SHADE if state != "hover" else Palette.GOLD
-		box.set_border_width_all(1)
-		box.set_corner_radius_all(2)
-		box.content_margin_left = 4
-		box.content_margin_top = 1
-		box.content_margin_bottom = 1
+		var piece: StringName = &"card_dark"
+		if state == "hover" or state == "focus":
+			piece = &"card_dark_hover"
+		elif state == "pressed":
+			piece = &"card_dark_on"
+		var box := FineBox.create(piece, Vector2(5, 1))
 		button.add_theme_stylebox_override(state, box)
 	button.add_theme_color_override("font_color", Palette.TEXT_LIGHT)
 	button.add_theme_color_override("font_hover_color", Palette.TEXT_GOLD)
-	button.add_theme_color_override("font_disabled_color", Palette.TEXT_DISABLED)
+	button.add_theme_color_override("font_disabled_color", Palette.TEXT_DIM)
 
 
 func _place(control: Control, rect: Rect2) -> void:
@@ -1062,10 +1098,9 @@ func _place(control: Control, rect: Rect2) -> void:
 
 
 ## Placa de informacoes e retrato de um lado; devolve o TextureRect do retrato.
-func _build_side(panel: Control, plate_rect: Rect2, cut_right: bool, portrait_at: Vector2) -> TextureRect:
-	var plate := BattleHudArt.InfoPlate.new()
+func _build_side(panel: Control, plate_rect: Rect2, portrait_at: Vector2) -> TextureRect:
+	var plate := BattleHudArt.Plate.new()
 	plate.name = "InfoPlate"
-	plate.cut_right = cut_right
 	_place(plate, plate_rect)
 	panel.add_child(plate)
 	panel.move_child(plate, 0)
@@ -1073,36 +1108,43 @@ func _build_side(panel: Control, plate_rect: Rect2, cut_right: bool, portrait_at
 	portrait.name = "Portrait"
 	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	portrait.stretch_mode = TextureRect.STRETCH_KEEP
+	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	portrait.stretch_mode = TextureRect.STRETCH_SCALE
 	_place(portrait, Rect2(portrait_at, Vector2(PORTRAIT_SIZE, PORTRAIT_SIZE)))
 	panel.add_child(portrait)
+	var ring := BattleHudArt.Ring.new()
+	ring.name = "Ring"
+	_place(ring, portrait.get_rect())
+	panel.add_child(ring)
 	return portrait
 
 
 func _layout_info(name_label: Label, element_label: Label, bar: ProgressBar, hp_label: Label,
 		x: float, top: float, width: float) -> void:
-	_place(name_label, Rect2(x, top + 4, width * 0.62, 12))
+	_place(name_label, Rect2(x, top + 6, width * 0.62, 12))
 	name_label.add_theme_font_size_override("font_size", UiTheme.FONT_SIZE_SECTION)
-	_place(element_label, Rect2(x + width * 0.5, top + 5, width * 0.5, 11))
+	_place(element_label, Rect2(x + width * 0.5, top + 7, width * 0.5, 11))
 	element_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	element_label.add_theme_font_size_override("font_size", UiTheme.FONT_SIZE_SMALL)
-	_place(bar, Rect2(x, top + 18, width, 6))
-	_place(hp_label, Rect2(x, top + 25, width, 11))
+	_place(bar, Rect2(x, top + 19, width, 7))
+	_place(hp_label, Rect2(x, top + 26, width, 11))
 	hp_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	hp_label.add_theme_font_size_override("font_size", UiTheme.FONT_SIZE_SMALL)
 
 
-## Opcao do painel de comandos: texto grande sem caixa; dourado no foco/mouse.
-func _style_command(button: Button) -> void:
-	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	button.add_theme_font_size_override("font_size", UiTheme.FONT_SIZE_DISPLAY - 2)
-	for state: String in ["normal", "hover", "pressed", "focus", "disabled"]:
-		button.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+## Opcao do painel de comandos: tabua com simbolo; clara no foco/mouse.
+func _style_command(button: Button, symbol: StringName = &"") -> void:
+	UiTheme.style_button(button, UiTheme.FONT_SIZE_TITLE)
+	button.add_theme_stylebox_override("focus", UiTheme.make_button_box(UiTheme.BUTTON_HOVER))
+	if symbol != &"":
+		button.icon = FineBox.texture(symbol)
+		button.add_theme_constant_override("icon_max_width", 16)
+		button.add_theme_constant_override("h_separation", 5)
 	button.add_theme_color_override("font_color", Palette.TEXT_LIGHT)
 	button.add_theme_color_override("font_hover_color", Palette.TEXT_GOLD)
 	button.add_theme_color_override("font_pressed_color", Palette.GOLD)
 	button.add_theme_color_override("font_focus_color", Palette.TEXT_GOLD)
-	button.add_theme_color_override("font_disabled_color", Palette.TEXT_DISABLED)
+	button.add_theme_color_override("font_disabled_color", Palette.TEXT_DIM)
 	button.add_theme_color_override("font_outline_color", Palette.INK_DARK)
 	button.add_theme_constant_override("outline_size", 3)
 
@@ -1112,7 +1154,7 @@ func _refresh_portrait(monster: BattleMonster, anim: AnimatedSprite2D) -> void:
 	var portrait: TextureRect = _player_portrait if anim == _player_anim else _enemy_portrait
 	if portrait == null:
 		return
-	var key := String(monster.monster_id)
+	var key := String(monster.art_id if monster.art_id != &"" else monster.monster_id)
 	if _portrait_keys.get(portrait, "") == key:
 		return
 	_portrait_keys[portrait] = key
@@ -1120,9 +1162,14 @@ func _refresh_portrait(monster: BattleMonster, anim: AnimatedSprite2D) -> void:
 	var frames: SpriteFrames = _anim_frames(monster, anim)
 	if frames != null and frames.has_animation(ANIM_IDLE) and frames.get_frame_count(ANIM_IDLE) > 0:
 		source = frames.get_frame_texture(ANIM_IDLE, 0)
-	var focus: Vector2i = PORTRAIT_FOCUS.get(monster.monster_id, BattleHudArt.default_focus(source))
+	var fine := FineSprite.is_fine(frames)
+	var density := 2 if fine else 1
+	var focus := BattleHudArt.default_focus(source, density)
+	if PORTRAIT_FOCUS.has(StringName(key)):
+		focus = PORTRAIT_FOCUS[StringName(key)] * density
+	LumonArt.sharpen(portrait, fine)
 	portrait.texture = BattleHudArt.round_portrait(source, PORTRAIT_SIZE, Palette.HUD_PAPER_LIGHT,
-		_is_mirrored(monster.monster_id, anim), focus)
+		_is_mirrored(monster.monster_id, anim), focus, density)
 
 
 # -------------------------------------------------- animacao das criaturas (visual)
@@ -1137,6 +1184,10 @@ func _apply_anim_layout(anim: AnimatedSprite2D, monster: BattleMonster) -> void:
 	# Guardioes sao maiores que os da mesma especie.
 	if anim == _enemy_anim and is_boss():
 		scale_value *= float(boss.get("scale", 1.0))
+	var fine := FineSprite.is_fine(_anim_frames(monster, anim))
+	LumonArt.sharpen(anim, fine)
+	if fine:
+		scale_value *= FineBox.UNIT
 	anim.scale = Vector2(scale_value, scale_value)
 	anim.flip_h = _is_mirrored(monster.monster_id, anim)
 	# ANIM_LAYOUT foi medido no painel antigo (centro em ANIM_POSITION_DEFAULT);
@@ -1158,7 +1209,7 @@ func _arena_point(anim: AnimatedSprite2D) -> Vector2:
 func _anim_frames(monster: BattleMonster, anim: AnimatedSprite2D = null) -> SpriteFrames:
 	if monster == null:
 		return null
-	var path: String = ANIM_SETS.get(monster.monster_id, "")
+	var path: String = ANIM_SETS.get(monster.art_id, ANIM_SETS.get(monster.monster_id, ""))
 	if path == "":
 		return null
 	if not _frames_cache.has(path):

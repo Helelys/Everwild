@@ -28,7 +28,7 @@ var _battle: Control
 
 func _ready() -> void:
 	theme = UiTheme.shared()
-	UiTheme.style_button(_start_button, 9, UiTheme.BUTTON_RADIUS_ROUNDED)
+	UiTheme.style_button(_start_button, 9)
 	_start_button.pressed.connect(_on_start_pressed)
 	_ensure_test_selection()
 	_refresh_hub()
