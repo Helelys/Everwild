@@ -5,20 +5,23 @@ extends RefCounted
 ## numeros vem de ProgressionConfig (assets/data/progression.tres); os testes
 ## podem passar outra config por set_config().
 ##
-## Vantagem elemental: Fogo > Grama > Agua > Fogo. Normal nao tem vantagem nem
-## desvantagem. Contra Lumon de dois elementos os multiplicadores se somam por
+## Vantagem elemental (revista em 2026-12-27): Fogo > Grama > Agua > Fogo;
+## Pedra > Fogo; Agua e Grama > Pedra; Fantasma > Normal > Dark > Fantasma. Contra Lumon de dois elementos os multiplicadores se somam por
 ## multiplicacao (2 x 0,5 = 1).
 
 const DEFAULT_CONFIG_PATH := "res://assets/data/progression.tres"
 
 ## Quem cada elemento vence.
 ## Atacante -> elementos contra os quais ele e' super eficaz (o contrario e'
-## pouco eficaz). Pedra (2026-12-21): forte contra Fogo, fraca contra Agua e Grama.
+## pouco eficaz). Dois ciclos de tres, e a Pedra pendurada no primeiro.
 const BEATS := {
 	MonsterData.Element.FIRE: [MonsterData.Element.GRASS],
 	MonsterData.Element.GRASS: [MonsterData.Element.WATER, MonsterData.Element.STONE],
 	MonsterData.Element.WATER: [MonsterData.Element.FIRE, MonsterData.Element.STONE],
 	MonsterData.Element.STONE: [MonsterData.Element.FIRE],
+	MonsterData.Element.GHOST: [MonsterData.Element.NORMAL],
+	MonsterData.Element.NORMAL: [MonsterData.Element.DARK],
+	MonsterData.Element.DARK: [MonsterData.Element.GHOST],
 }
 
 static var _config: ProgressionConfig

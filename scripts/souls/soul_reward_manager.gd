@@ -60,12 +60,13 @@ static func xp_reward_for(monster: MonsterData) -> int:
 
 
 ## Sorteia e resolve a recompensa usando o RNG interno (um unico sorteio).
-func roll_reward(monster_id: StringName, inventory: SoulInventory = null, level: int = 1) -> Dictionary:
-	return resolve_reward(monster_id, inventory, level, _rng.randf() * 100.0)
+func roll_reward(monster_id: StringName, inventory: SoulInventory = null, level: int = 1, look: int = 0) -> Dictionary:
+	return resolve_reward(monster_id, inventory, level, _rng.randf() * 100.0, look)
 
 
 ## Resolve a recompensa para um valor de sorteio fixo (0 a 100), sem RNG.
-func resolve_reward(monster_id: StringName, inventory: SoulInventory = null, level: int = 1, roll: float = 100.0) -> Dictionary:
+func resolve_reward(monster_id: StringName, inventory: SoulInventory = null, level: int = 1,
+		roll: float = 100.0, look: int = 0) -> Dictionary:
 	var bag: SoulInventory = inventory if inventory != null else GameState.get_soul_inventory()
 	var monster: MonsterData = MonsterCatalog.get_monster(monster_id)
 	if monster == null:
@@ -85,8 +86,8 @@ func resolve_reward(monster_id: StringName, inventory: SoulInventory = null, lev
 			"Baú de almas cheio (%d/%d): o rubi de %s se desfez." % [bag.count(), bag.get_capacity(), monster.display_name],
 			null, bag)
 	else:
-		var had_space: bool = bag.add_soul(monster_id)
-		var soul: SoulData = SoulData.from_monster_data(monster) if had_space else null
+		var had_space: bool = bag.add_soul(monster_id, look)
+		var soul: SoulData = SoulData.from_monster_data(monster, look) if had_space else null
 		var message: String = "%s deixou um rubi com sua alma!" % monster.display_name
 		result = _make_result(monster_id, monster.display_name, had_space,
 			RESULT_FOUND if had_space else RESULT_FULL, chance, roll, message, soul, bag)

@@ -394,7 +394,7 @@ static func awaken_soul(soul_index: int, level: int = 1) -> Dictionary:
 	var soul: SoulData = souls[soul_index]
 	if not MonsterCatalog.has_monster(soul.monster_id) or not _soul_inventory.remove_soul(soul.monster_id):
 		return {"performed": false, "message": "Esse rubi não pode ser despertado."}
-	var inst := LumonInstance.create(soul.monster_id, level)
+	var inst := LumonInstance.create(soul.monster_id, level, soul.variant)
 	var in_team := add_lumon(inst)
 	var where := "entrou na sua equipe" if in_team else "foi para o computador (equipe cheia)"
 	return {"performed": true, "lumon": inst, "in_team": in_team,
@@ -606,6 +606,7 @@ static func to_save() -> Dictionary:
 	return {
 		"parceiro": String(_selected_monster_id), "escolhido": _selection_confirmed,
 		"almas": Array(_soul_inventory.get_monster_ids()).map(func(id: StringName) -> String: return String(id)),
+		"almas_aparencia": Array(_soul_inventory.get_souls()).map(func(soul: SoulData) -> int: return soul.variant),
 		"nivel_jogador": _player_level, "xp_jogador": _player_xp,
 		"equipe": team, "reserva": reserve,
 		"vistos": _seen.keys().map(func(id: StringName) -> String: return String(id)),
@@ -630,8 +631,10 @@ static func load_save(data: Dictionary) -> void:
 	if bool(data.get("escolhido", false)) and MonsterCatalog.has_monster(partner):
 		_selected_monster_id = partner
 		_selection_confirmed = true
-	for soul: Variant in data.get("almas", []):
-		_soul_inventory.add_soul(StringName(str(soul)))
+	var souls: Array = data.get("almas", [])
+	var looks: Array = data.get("almas_aparencia", [])
+	for i in souls.size():
+		_soul_inventory.add_soul(StringName(str(souls[i])), int(looks[i]) if i < looks.size() else 0)
 	_player_level = int(data.get("nivel_jogador", 1))
 	_player_xp = int(data.get("xp_jogador", 0))
 	_team.clear()

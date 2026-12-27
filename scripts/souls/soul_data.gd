@@ -8,6 +8,8 @@ extends RefCounted
 
 ## Id do monstro dono da alma.
 var monster_id: StringName = &""
+## Aparencia do Lumon derrotado (MonsterData.variants); quem desperta sai igual.
+var variant: int = 0
 ## Nome exibido do monstro.
 var display_name: String = ""
 ## Nomes dos elementos do monstro (ex.: ["Agua", "Grama"]).
@@ -19,11 +21,12 @@ var soul_chance: int = 0
 
 
 ## Cria a alma a partir do catalogo. Devolve null se os dados forem invalidos.
-static func from_monster_data(data: MonsterData) -> SoulData:
+static func from_monster_data(data: MonsterData, look: int = 0) -> SoulData:
 	if data == null or data.id.is_empty():
 		return null
 	var soul := SoulData.new()
 	soul.monster_id = data.id
+	soul.variant = look
 	soul.display_name = data.display_name
 	soul.element_names = data.get_element_names()
 	soul.sprite = data.sprite

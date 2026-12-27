@@ -34,6 +34,11 @@ const AQUARION_ID: StringName = &"aquarion"
 const TIDEPUFF_ID: StringName = &"tidepuff"
 ## Cervo de Grama da floresta (2026-12-23).
 const SYLVANIN_ID: StringName = &"sylvanin"
+## Lumons Fantasma e Dark do cemiterio (2026-12-27).
+const SPECTRION_ID: StringName = &"spectrion"
+const UMBRAX_ID: StringName = &"umbrax"
+const MARIONYX_ID: StringName = &"marionyx"
+const NOCTALIS_ID: StringName = &"noctalis"
 
 ## Recursos gerados (um arquivo por monstro, na ordem do catalogo).
 const MONSTER_PATHS := {
@@ -58,6 +63,10 @@ const MONSTER_PATHS := {
 	AQUARION_ID: "res://assets/monsters/aquarion.tres",
 	TIDEPUFF_ID: "res://assets/monsters/tidepuff.tres",
 	SYLVANIN_ID: "res://assets/monsters/sylvanin.tres",
+	SPECTRION_ID: "res://assets/monsters/spectrion.tres",
+	UMBRAX_ID: "res://assets/monsters/umbrax.tres",
+	MARIONYX_ID: "res://assets/monsters/marionyx.tres",
+	NOCTALIS_ID: "res://assets/monsters/noctalis.tres",
 }
 
 ## Monstros oferecidos na selecao inicial de uma nova partida.
@@ -70,6 +79,8 @@ const WILD_IDS := [THALASSOR_ID, NYMBRYALIS_ID, ZARVETH_ID, CALDRAK_ID, VERDARYN
 const CAVE_IDS := [ROKTHAR_ID, VEYDRAK_ID, DRAKNID_ID]
 ## Criaturas que so' vivem na praia (fora do capim alto).
 const BEACH_IDS := [MARINIX_ID, AQUARION_ID, TIDEPUFF_ID]
+## Criaturas do cemiterio (RegionCatalog._cemetery_encounters).
+const GRAVEYARD_IDS := [SPECTRION_ID, UMBRAX_ID, MARIONYX_ID, NOCTALIS_ID]
 
 static var _cache: Dictionary = {}   # StringName -> MonsterData
 

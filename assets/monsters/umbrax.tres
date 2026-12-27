@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/monsters/monster_data.gd" id="1_mdata"]
+[ext_resource type="Texture2D" path="res://art/umbrax/umbrax_portrait.png" id="2_retrato"]
+
+[resource]
+script = ExtResource("1_mdata")
+id = &"umbrax"
+display_name = "Umbrax"
+element = 6
+secondary_element = 6
+description = "Fera que caça sem fazer barulho. As lâminas claras do ombro são a última coisa que se vê antes de a noite fechar."
+sprite = ExtResource("2_retrato")
+base_hp = 23
+base_attack = 11
+base_sp_attack = 4
+base_defense = 6
+base_sp_defense = 4
+base_speed = 10
+soul_chance = 35

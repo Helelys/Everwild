@@ -6,6 +6,8 @@ extends RefCounted
 ## MonsterCatalog / LumonProgression; aqui fica so' o que muda com o jogo.
 
 var species_id: StringName = &""
+## Aparencia dentro da especie (MonsterData.variants); 0 = a normal.
+var variant: int = 0
 var level: int = 1
 var xp: int = 0
 ## Vida atual; -1 = cheia.
@@ -21,9 +23,10 @@ var meal_bonus: float = 0.0
 
 
 ## Lumon novo da especie no nivel dado, com os ataques desse nivel.
-static func create(id: StringName, at_level: int = 1) -> LumonInstance:
+static func create(id: StringName, at_level: int = 1, look: int = 0) -> LumonInstance:
 	var inst := LumonInstance.new()
 	inst.species_id = id
+	inst.variant = look
 	inst.level = LumonProgression.clamp_level(at_level)
 	var monster := inst.get_monster()
 	if monster != null:
@@ -182,7 +185,7 @@ func to_save() -> Dictionary:
 	var list: Array = []
 	for move: StringName in moves:
 		list.append(String(move))
-	return {"especie": String(species_id), "nivel": level, "xp": xp, "vida": hp, "ataques": list}
+	return {"especie": String(species_id), "nivel": level, "xp": xp, "vida": hp, "ataques": list, "aparencia": variant}
 
 
 ## Volta do jogo salvo; null se a especie nao existir mais.
@@ -193,6 +196,7 @@ static func from_save(data: Dictionary) -> LumonInstance:
 	var inst := LumonInstance.new()
 	inst.species_id = id
 	inst.level = LumonProgression.clamp_level(int(data.get("nivel", 1)))
+	inst.variant = int(data.get("aparencia", 0))
 	inst.xp = int(data.get("xp", 0))
 	inst.hp = int(data.get("vida", -1))
 	for move: Variant in data.get("ataques", []):

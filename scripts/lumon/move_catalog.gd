@@ -27,7 +27,7 @@ const TACKLE: StringName = &"tackle"
 const MOVES := {
 	# Normal
 	&"tackle": {"name": "Investida", "element": MonsterData.Element.NORMAL, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 100, "rank": 100},
-	&"scratch": {"name": "Arranhao", "element": MonsterData.Element.NORMAL, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 100, "rank": 100},
+	&"scratch": {"name": "Arranhão", "element": MonsterData.Element.NORMAL, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 100, "rank": 100},
 	&"sting": {"name": "Ferroada", "element": MonsterData.Element.NORMAL, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 100, "rank": 100},
 	&"quick_strike": {"name": "Investida Rápida", "element": MonsterData.Element.NORMAL, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 100, "rank": 100},
 	&"bite": {"name": "Mordida", "element": MonsterData.Element.NORMAL, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 110, "rank": 110},
@@ -95,6 +95,27 @@ const MOVES := {
 	&"rock_fangs": {"name": "Presas de Rocha", "element": MonsterData.Element.STONE, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 120, "rank": 120},
 	&"stone_web": {"name": "Teia de Pedra", "element": MonsterData.Element.STONE, "kind": Kind.WEAKEN, "category": Category.STATUS, "power": 0, "rank": 115},
 	&"stone_skin": {"name": "Couraça de Pedra", "element": MonsterData.Element.STONE, "kind": Kind.FORTIFY, "category": Category.STATUS, "power": 0, "rank": 999},
+	# Fantasma (2026-12-27)
+	&"wisp": {"name": "Fogo-Fátuo", "element": MonsterData.Element.GHOST, "kind": Kind.DAMAGE, "category": Category.SPECIAL, "power": 120, "rank": 120},
+	&"cold_touch": {"name": "Toque Gélido", "element": MonsterData.Element.GHOST, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 120, "rank": 120},
+	&"spectral_flight": {"name": "Voo Espectral", "element": MonsterData.Element.GHOST, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 120, "rank": 120},
+	&"soul_flare": {"name": "Chama da Alma", "element": MonsterData.Element.GHOST, "kind": Kind.DAMAGE, "category": Category.SPECIAL, "power": 160, "rank": 160},
+	&"puppet_strings": {"name": "Fios da Marionete", "element": MonsterData.Element.GHOST, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 160, "rank": 160},
+	&"phantom_feathers": {"name": "Plumas Fantasmas", "element": MonsterData.Element.GHOST, "kind": Kind.DAMAGE, "category": Category.SPECIAL, "power": 160, "rank": 160},
+	&"ghost_orb": {"name": "Orbe Fantasma", "element": MonsterData.Element.GHOST, "kind": Kind.DAMAGE, "category": Category.SPECIAL, "power": 190, "rank": 190},
+	&"midnight_dive": {"name": "Rasante da Meia-Noite", "element": MonsterData.Element.GHOST, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 190, "rank": 190},
+	&"broken_doll": {"name": "Abraço da Marionete", "element": MonsterData.Element.GHOST, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 200, "rank": 200},
+	&"beyond_blaze": {"name": "Chamas do Além", "element": MonsterData.Element.GHOST, "kind": Kind.DAMAGE, "category": Category.SPECIAL, "power": 200, "rank": 200},
+	&"haunt": {"name": "Assombrar", "element": MonsterData.Element.GHOST, "kind": Kind.WEAKEN, "category": Category.STATUS, "power": 0, "rank": 115},
+	&"soul_echo": {"name": "Eco da Alma", "element": MonsterData.Element.GHOST, "kind": Kind.HEAL, "category": Category.STATUS, "power": 0, "rank": 115},
+	&"ethereal": {"name": "Corpo Etéreo", "element": MonsterData.Element.GHOST, "kind": Kind.FORTIFY, "category": Category.STATUS, "power": 0, "rank": 999},
+	# Dark (2026-12-27)
+	&"shadow_bite": {"name": "Mordida Sombria", "element": MonsterData.Element.DARK, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 120, "rank": 120},
+	&"dark_claw": {"name": "Garra das Trevas", "element": MonsterData.Element.DARK, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 120, "rank": 120},
+	&"night_blade": {"name": "Lâmina Noturna", "element": MonsterData.Element.DARK, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 160, "rank": 160},
+	&"crescent_cut": {"name": "Corte Crescente", "element": MonsterData.Element.DARK, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 190, "rank": 190},
+	&"eclipse_fury": {"name": "Fúria do Eclipse", "element": MonsterData.Element.DARK, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 200, "rank": 200},
+	&"dark_howl": {"name": "Uivo Sombrio", "element": MonsterData.Element.DARK, "kind": Kind.WEAKEN, "category": Category.STATUS, "power": 0, "rank": 115},
 	# Chefe (2026-12-22): golpes do Thalassor da gruta da ilha (ThalassorQuest.BOSS).
 	# Nenhum Lumon aprende estes; so' o chefe os usa.
 	&"abyssal_tide": {"name": "Maré Abissal", "element": MonsterData.Element.WATER, "kind": Kind.DAMAGE, "category": Category.SPECIAL, "power": 230, "rank": 230},
@@ -143,6 +164,10 @@ const LUMON_LEARNSETS := {
 	&"aquarion": [[1, &"bite"], [1, &"water_jet"], [4, &"surge"], [9, &"roar"], [16, &"slam"], [25, &"wave"], [35, &"tidal"], [45, &"serpent_tide"]],
 	&"tidepuff": [[1, &"tackle"], [1, &"splash_tackle"], [4, &"sting"], [9, &"inflate"], [16, &"roll"], [25, &"slam"], [35, &"spike_burst"], [45, &"mega_impact"]],
 	&"sylvanin": [[1, &"tackle"], [1, &"petal_rain"], [4, &"leaf_gust"], [9, &"photosynthesis"], [16, &"vine_whip"], [25, &"green_beam"], [35, &"flower_antlers"], [45, &"leaf_storm"]],
+	&"spectrion": [[1, &"quick_strike"], [1, &"wisp"], [4, &"cold_touch"], [9, &"haunt"], [16, &"ethereal"], [25, &"soul_flare"], [35, &"ghost_orb"], [45, &"beyond_blaze"]],
+	&"umbrax": [[1, &"bite"], [1, &"shadow_bite"], [4, &"dark_claw"], [9, &"dark_howl"], [16, &"slam"], [25, &"night_blade"], [35, &"crescent_cut"], [45, &"eclipse_fury"]],
+	&"marionyx": [[1, &"wood_punch"], [1, &"cold_touch"], [4, &"headbutt"], [9, &"ethereal"], [16, &"haunt"], [25, &"puppet_strings"], [35, &"fury_strike"], [45, &"broken_doll"]],
+	&"noctalis": [[1, &"claw"], [1, &"spectral_flight"], [4, &"wisp"], [9, &"soul_echo"], [16, &"haunt"], [25, &"phantom_feathers"], [35, &"midnight_dive"], [45, &"beyond_blaze"]],
 }
 
 ## Elemento -> [[nivel, ataque], ...]: lista antiga, para Lumons fora de
@@ -153,6 +178,8 @@ const LEARNSETS := {
 	MonsterData.Element.WATER: [[4, &"water_jet"], [9, &"mist"], [25, &"wave"], [40, &"tidal"]],
 	MonsterData.Element.GRASS: [[4, &"razor_leaf"], [9, &"bark"], [25, &"vine_whip"], [40, &"leaf_storm"]],
 	MonsterData.Element.STONE: [[4, &"rock_throw"], [9, &"stone_skin"], [25, &"rockslide"], [40, &"avalanche"]],
+	MonsterData.Element.GHOST: [[4, &"wisp"], [9, &"haunt"], [25, &"soul_flare"], [40, &"beyond_blaze"]],
+	MonsterData.Element.DARK: [[4, &"shadow_bite"], [9, &"dark_howl"], [25, &"night_blade"], [40, &"eclipse_fury"]],
 }
 
 

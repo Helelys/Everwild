@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/monsters/monster_data.gd" id="1_mdata"]
+[ext_resource type="Texture2D" path="res://art/noctalis/noctalis_portrait.png" id="2_retrato"]
+
+[resource]
+script = ExtResource("1_mdata")
+id = &"noctalis"
+display_name = "Noctalis"
+element = 5
+secondary_element = 5
+description = "Coruja de asas de chama fria. Dizem que ela só pousa em lugares onde alguém deixou saudade."
+sprite = ExtResource("2_retrato")
+base_hp = 21
+base_attack = 7
+base_sp_attack = 9
+base_defense = 4
+base_sp_defense = 5
+base_speed = 10
+soul_chance = 35

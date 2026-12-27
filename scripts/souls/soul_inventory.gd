@@ -44,13 +44,13 @@ func has_soul(monster_id: StringName) -> bool:
 
 
 ## Guarda uma nova alma (se houver espaco, se for valida e nao repetida).
-func add_soul(monster_id: StringName) -> bool:
+func add_soul(monster_id: StringName, look: int = 0) -> bool:
 	if is_full() or has_soul(monster_id):
 		return false
 	var data: MonsterData = MonsterCatalog.get_monster(monster_id)
 	if data == null:
 		return false
-	var soul: SoulData = SoulData.from_monster_data(data)
+	var soul: SoulData = SoulData.from_monster_data(data, look)
 	if soul == null:
 		return false
 	_souls.append(soul)
@@ -77,6 +77,14 @@ func get_monster_ids() -> Array[StringName]:
 		if soul != null:
 			ids.append(soul.monster_id)
 	return ids
+
+
+## Aparencia da alma guardada desse monstro (0 se nao houver).
+func variant_of(monster_id: StringName) -> int:
+	for soul: SoulData in _souls:
+		if soul != null and soul.matches(monster_id):
+			return soul.variant
+	return 0
 
 
 ## Libera o espaco de uma alma (usado pelos testes e por futuras trocas).

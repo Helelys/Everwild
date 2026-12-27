@@ -14,14 +14,14 @@ extends Resource
 ## apenas `element`, continuam validos.
 
 ## STONE (Pedra, 2026-12-21) entrou no fim para os .tres antigos continuarem
-## com os mesmos numeros.
-enum Element { FIRE, GRASS, WATER, NORMAL, STONE }
+## com os mesmos numeros. GHOST (Fantasma) e DARK (2026-12-27), idem.
+enum Element { FIRE, GRASS, WATER, NORMAL, STONE, GHOST, DARK }
 
 ## Identificador unico do monstro (usado em encontros, selecao e estado).
 @export var id: StringName = &""
 ## Nome exibido ao jogador.
 @export var display_name: String = ""
-## Elemento principal da criatura (fogo, grama, agua, normal ou pedra).
+## Elemento principal da criatura (fogo, grama, agua, normal, pedra, fantasma ou dark).
 @export var element: Element = Element.NORMAL
 ## True quando a criatura possui um segundo elemento.
 @export var has_secondary_element: bool = false
@@ -45,6 +45,25 @@ enum Element { FIRE, GRASS, WATER, NORMAL, STONE }
 @export var base_speed: int = 1
 ## Chance (em %) de deixar um rubi com a propria alma ao ser derrotado.
 @export_range(0, 100, 1) var soul_chance: int = 60
+## Outras aparencias da mesma especie (2026-12-27): pastas de art/ alem da
+## propria. So' o desenho muda; atributos, golpes e nome sao os mesmos.
+@export var variants: Array[StringName] = []
+
+
+## Quantas aparencias a especie tem (1 = so' a normal).
+func variant_count() -> int:
+	return variants.size() + 1
+
+
+## Pasta da arte da aparencia (0 = a normal; numero invalido tambem).
+func art_id(variant: int = 0) -> StringName:
+	return variants[variant - 1] if variant > 0 and variant <= variants.size() else id
+
+
+## Sorteia a aparencia de um selvagem, todas com a mesma chance. Especie de uma
+## aparencia so' nao gasta sorteio.
+func roll_variant(rng: RandomNumberGenerator) -> int:
+	return rng.randi_range(0, variants.size()) if not variants.is_empty() else 0
 
 
 ## True quando o monstro tem um segundo elemento valido (diferente do primeiro).
@@ -91,4 +110,8 @@ static func element_name(value: Element) -> String:
 			return "Normal"
 		Element.STONE:
 			return "Pedra"
+		Element.GHOST:
+			return "Fantasma"
+		Element.DARK:
+			return "Dark"
 	return "Normal"

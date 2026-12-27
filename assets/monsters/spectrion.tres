@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/monsters/monster_data.gd" id="1_mdata"]
+[ext_resource type="Texture2D" path="res://art/spectrion/spectrion_portrait.png" id="2_retrato"]
+
+[resource]
+script = ExtResource("1_mdata")
+id = &"spectrion"
+display_name = "Spectrion"
+element = 5
+secondary_element = 5
+description = "Espírito de máscara branca. Uns vestem um manto, outros são só chama."
+sprite = ExtResource("2_retrato")
+base_hp = 22
+base_attack = 4
+base_sp_attack = 11
+base_defense = 4
+base_sp_defense = 7
+base_speed = 9
+soul_chance = 35
+variants = Array[StringName]([&"spectrion_b"])
