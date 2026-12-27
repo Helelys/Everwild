@@ -29,6 +29,7 @@ const PLACES := {
 	&"cave": {"day": CAVE, "ambience": &"cave_drips"},
 	&"volcano": {"day": [&"volcano_heart", &"cave_echo"], "ambience": &"lava"},
 	&"cemetery": {"day": [&"graveyard", &"cave_echo"], "ambience": &"wind"},
+	&"crypt": {"day": [&"cave_echo", &"graveyard"], "ambience": &"cave_drips"},
 	&"city": {"day": [&"town_walk", &"mountain_wind"], "night": NIGHT, "ambience": &"wind"},
 	&"tavern": {"day": [&"tavern", &"town_day"], "ambience": &"hearth"},
 	&"cabin": HOUSE, &"house_a": HOUSE, &"house_b": HOUSE, &"house_c": HOUSE,

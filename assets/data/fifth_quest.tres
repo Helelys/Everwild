@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="FifthQuestConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/quest/fifth_quest_config.gd" id="1_cfg"]
+
+[resource]
+script = ExtResource("1_cfg")
+lamps = Array[Dictionary]([{
+"at": Vector2(150, 306),
+"lumon": &"spectrion",
+"level": 34,
+"text": "A névoa ganha olhos... um Spectrion guarda o lampião!"
+}, {
+"at": Vector2(176, 700),
+"lumon": &"marionyx",
+"level": 35,
+"text": "Fios de luz descem da névoa... uma Marionyx guarda o lampião!"
+}, {
+"at": Vector2(698, 708),
+"lumon": &"noctalis",
+"level": 36,
+"text": "Asas abafam o vento... um Noctalis guarda o lampião!"
+}])
+needs = Array[Dictionary]([{
+"kind": &"dish",
+"amount": 1,
+"step": 1
+}, {
+"kind": &"crop",
+"amount": 1,
+"step": 1,
+"quality": &"gold"
+}])
+boss = {
+"id": &"umbrax",
+"level": 40,
+"hp_mult": 2.2,
+"stat_mult": 1.0,
+"def_mult": 0.8,
+"moves": [&"last_night", &"crypt_claws", &"endless_howl", &"grave_silence"],
+"enrage_at": 0.5,
+"title": "QUINTO GUARDIÃO",
+"scale": 1.35,
+"retry": "O Quinto Guardião voltou para o escuro da cripta."
+}
+page_torn = "Contei à Iara que são quatro Guardiões. Menti. Há um quinto, o da noite.
+
+Quatro mantêm o vale acordado. O quinto cuida de quem já dormiu: acende os três lampiões e leva cada um até a porta."
+page_rest = "Prometi a ele que, quando chegasse a minha hora, eu iria sem medo. Mas emprestei o meu coração, e ele ficou esperando na porta.
+
+Se ele estiver bravo, não é maldade. É saudade.
+
+Aurora"
+lamp_color = Color(0.45, 0.85, 0.95, 1)
+lantern_color = Color(1, 0.82, 0.55, 1)

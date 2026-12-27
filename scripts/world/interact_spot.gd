@@ -30,6 +30,12 @@ const KIND_PROJECTS: StringName = &"projects"
 const KIND_HEART_TREE: StringName = &"heart_tree"
 const KIND_DIARY_PAGE: StringName = &"diary_page"
 const KIND_GUARDIAN: StringName = &"guardian"
+## O Quinto Guardiao (2026-12-27): a lapide da Aurora, um lampiao da vigilia, a
+## porta da cripta e o sarcofago la' embaixo.
+const KIND_AURORA_GRAVE: StringName = &"aurora_grave"
+const KIND_VIGIL_LAMP: StringName = &"vigil_lamp"
+const KIND_CRYPT_DOOR: StringName = &"crypt_door"
+const KIND_SARCOPHAGUS: StringName = &"sarcophagus"
 ## TEMPORARIO (2026-12-22): elevador de teste da fazenda direto ao vulcao.
 const KIND_TEST_ELEVATOR: StringName = &"test_elevator"
 

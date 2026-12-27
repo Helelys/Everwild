@@ -23,6 +23,10 @@ const PORTRAIT := Vector2(72, 72)
 const PORTRAIT_PATH := "res://art/%s/%s_portrait.png"
 const NOW := 0
 const AT_TREE_ONLY := "Entregue na árvore de pedra."
+const AT_CRYPT_ONLY := "Entregue na porta da cripta."
+const LANTERN_ART := "res://art/farm/cemetery/aurora_lamp.png"
+const LANTERN_SIZE := Vector2(24, 32)
+const FIFTH_OFFER := "A porta pede o que se deixa para quem viaja: um prato feito por você e o melhor da sua terra."
 const DONE_TEXT := "O vale acordou. O que os Guardiões fazem pela sua fazenda:"
 
 var _inventory: Inventory
@@ -87,8 +91,8 @@ func select(index: int) -> void:
 ## Entrega um tanto do pedido (botao da linha; os testes chamam direto).
 func deliver(index: int) -> Dictionary:
 	if not _at_tree:
-		return {"performed": false, "message": AT_TREE_ONLY, "finished": false}
-	var result := MainQuest.deliver(index, _inventory)
+		return {"performed": false, "message": _elsewhere(), "finished": false}
+	var result: Dictionary = _offering().deliver(index, _inventory)
 	if result["finished"]:
 		close()
 		offering_finished.emit()
@@ -179,6 +183,8 @@ func _refresh() -> void:
 		var page := MainQuest.pages()[_selected - 1]
 		_add_label(_detail, "NameLabel", page["title"], Rect2(0, 0, DETAIL_WIDTH, 12), UiTheme.FONT_SIZE_TITLE, Palette.HUD_INK)
 		_add_text("PageLabel", page["text"], Rect2(0, 20, DETAIL_WIDTH, 170), UiTheme.FONT_SIZE_BODY, Palette.WOOD_SHADE)
+	elif FifthQuest.is_open() and not FifthQuest.is_done():
+		_show_fifth()
 	elif MainQuest.is_done():
 		_show_done()
 	elif MainQuest.in_chapters():
@@ -200,6 +206,32 @@ func _show_done() -> void:
 	for data in MainQuestConfig.shared().chapters:
 		lines.append("- %s" % data["reward"])
 	_add_text("TextLabel", "\n".join(lines), Rect2(0, 20, DETAIL_WIDTH, 120), UiTheme.FONT_SIZE_BODY, Palette.WOOD_SHADE)
+	if not FifthQuest.has_lantern():
+		return
+	var lantern := TextureRect.new()
+	lantern.name = "Lantern"
+	lantern.texture = load(LANTERN_ART)
+	lantern.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	lantern.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	lantern.position = Vector2(4, 146)
+	lantern.size = LANTERN_SIZE
+	lantern.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_detail.add_child(lantern)
+	var left := LANTERN_SIZE.x + 14.0
+	_add_label(_detail, "LanternLabel", FifthQuest.LANTERN_NAME, Rect2(left, 146, DETAIL_WIDTH - left, 12), UiTheme.FONT_SIZE_BODY, Palette.HUD_INK)
+	_add_text("LanternText", FifthQuest.LANTERN_TEXT, Rect2(left, 160, DETAIL_WIDTH - left, 34), UiTheme.FONT_SIZE_BODY, Palette.WOOD_SHADE)
+
+
+## O Quinto Guardiao: o que fazer agora e, na porta da cripta, a oferenda.
+func _show_fifth() -> void:
+	_add_label(_detail, "NameLabel", FifthQuest.TITLE, Rect2(0, 0, DETAIL_WIDTH, 12), UiTheme.FONT_SIZE_TITLE, Palette.HUD_INK)
+	_add_text("TextLabel", FIFTH_OFFER if FifthQuest.at_step(FifthQuest.Step.OFFER) else FifthQuest.quest_text(),
+		Rect2(0, 18, DETAIL_WIDTH, 34), UiTheme.FONT_SIZE_BODY, Palette.WOOD_SHADE)
+	if FifthQuest.at_step(FifthQuest.Step.OFFER):
+		for index in FifthQuest.needs().size():
+			_add_need(index)
+	if FifthQuest.step() >= FifthQuest.Step.OFFER:
+		_add_guardian(FifthQuest.boss(), FifthQuest.TITLE, FifthQuest.step() > FifthQuest.Step.GUARDIAN)
 
 
 func _show_chapter() -> void:
@@ -211,7 +243,12 @@ func _show_chapter() -> void:
 	if offering:
 		for index in MainQuest.needs().size():
 			_add_need(index)
-	var boss := MainQuest.boss()
+	var left := _add_guardian(MainQuest.boss(), "Guardião", MainQuest.step() == MainQuest.Step.RETURN)
+	_add_text("RewardLabel", "A fazenda ganha: %s" % data["reward"], Rect2(left, 158, DETAIL_WIDTH - left, 34), UiTheme.FONT_SIZE_BODY, Palette.GOLD_SHADE)
+
+
+## Retrato e nivel do chefe. Devolve onde comeca o texto ao lado dele.
+func _add_guardian(boss: Dictionary, title: String, beaten: bool) -> float:
 	var portrait := TextureRect.new()
 	portrait.name = "Portrait"
 	portrait.texture = load(PORTRAIT_PATH % [boss["id"], boss["id"]])
@@ -222,18 +259,28 @@ func _show_chapter() -> void:
 	portrait.size = PORTRAIT
 	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# Ate' ser vencido, so' a silhueta.
-	portrait.modulate = Color.WHITE if MainQuest.step() == MainQuest.Step.RETURN else Palette.INK_DARK
+	portrait.modulate = Color.WHITE if beaten else Palette.INK_DARK
 	_detail.add_child(portrait)
 	var left := PORTRAIT.x + 10.0
-	_add_label(_detail, "GuardianLabel", "Guardião: %s, nível %d" % [MonsterCatalog.get_monster(boss["id"]).display_name, int(boss["level"])],
+	_add_label(_detail, "GuardianLabel", "%s: %s, nível %d" % [title, MonsterCatalog.get_monster(boss["id"]).display_name, int(boss["level"])],
 		Rect2(left, 142, DETAIL_WIDTH - left, 12), UiTheme.FONT_SIZE_BODY, Palette.HUD_INK)
-	_add_text("RewardLabel", "A fazenda ganha: %s" % data["reward"], Rect2(left, 158, DETAIL_WIDTH - left, 34), UiTheme.FONT_SIZE_BODY, Palette.GOLD_SHADE)
+	return left
+
+
+## Regras da oferenda em aberto: MainQuest ou FifthQuest, com os mesmos nomes.
+func _offering() -> GDScript:
+	return FifthQuest if FifthQuest.is_open() else MainQuest
+
+
+func _elsewhere() -> String:
+	return AT_CRYPT_ONLY if FifthQuest.is_open() else AT_TREE_ONLY
 
 
 func _add_need(index: int) -> void:
-	var need: Dictionary = MainQuest.needs()[index]
-	var left := MainQuest.remaining(index)
-	var amount := maxi(MainQuest.next_amount(index, _inventory), 1)
+	var rules := _offering()
+	var need: Dictionary = rules.needs()[index]
+	var left: int = rules.remaining(index)
+	var amount := maxi(rules.next_amount(index, _inventory), 1)
 	var row := OfferRow.create("Need_%d" % index, VillageProjects.need_icon(need), NEED_PICTURE, NEED_ROW,
 		"Completo" if left == 0 else "Entregar %d" % amount, deliver.bind(index))
 	row.position = Vector2(0, 54 + (NEED_ROW.y + 3) * index)
@@ -242,6 +289,6 @@ func _add_need(index: int) -> void:
 	var detail := "" if left == 0 else "Você não tem." if have == 0 else "Você tem %d." % have
 	if left > 0 and have > 0 and need["kind"] != VillageConfig.KIND_ITEM:
 		detail += " Vai: %s" % ItemData.display_name(VillageProjects.matching_items(need, _inventory)[0])
-	row.show_offer("%s  %d / %d" % [VillageProjects.need_name(need), MainQuest.delivered(index), int(need["amount"])],
-		detail, MainQuest.blocker(index, _inventory) if _at_tree else AT_TREE_ONLY)
+	row.show_offer("%s  %d / %d" % [VillageProjects.need_name(need), rules.delivered(index), int(need["amount"])],
+		detail, rules.blocker(index, _inventory) if _at_tree else _elsewhere())
 	_rows.append(row)

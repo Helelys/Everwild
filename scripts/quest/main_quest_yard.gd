@@ -24,6 +24,8 @@ const HIDDEN_AREA := Rect2(292, 236, 86, 100)
 const CABIN_PAGE_AT := Vector2(204, 128)
 ## Copa florida por cima do chao: a pagina e os altares sao menores.
 const PROMPT_SIZE := Vector2(40, 12)
+## Por cima da nevoa do cemiterio (z 20).
+const PROMPT_Z := 21
 ## Pedras de minerio: distancia das bordas, do jogador e da arvore (px).
 const ORE_MARGIN := 48.0
 const ORE_CLEAR := 48.0
@@ -66,7 +68,7 @@ static func tree_stage() -> int:
 static func _refresh_tree(region: RegionBase) -> void:
 	var tree := tree_of(region)
 	if tree == null:
-		tree = _spot(region, TREE_NODE, InteractSpot.KIND_HEART_TREE, TREE_AT, "tree_0", Rect2(-17, -11, 34, 11))
+		tree = make_spot(region, TREE_NODE, InteractSpot.KIND_HEART_TREE, TREE_AT, load(ART % "tree_0"), Rect2(-17, -11, 34, 11))
 		tree.interact_range = 36.0
 		for child in region.get_entities().get_children():
 			if child is WorldRock and HIDDEN_AREA.has_point((child as Node2D).position):
@@ -103,7 +105,7 @@ static func _refresh_page(region: RegionBase, region_id: StringName) -> void:
 		page = null
 	if page != null or at == Vector2.ZERO:
 		return
-	page = _spot(region, PAGE_NODE, InteractSpot.KIND_DIARY_PAGE, at, "page", Rect2())
+	page = make_spot(region, PAGE_NODE, InteractSpot.KIND_DIARY_PAGE, at, load(ART % "page"), Rect2())
 	page.interact_range = 24.0
 	_dress(page, "page")
 	# Balanca devagar para chamar a atencao.
@@ -131,7 +133,7 @@ static func _refresh_altar(region: RegionBase, region_id: StringName) -> void:
 			at = cave_altar_spot(cave)
 		if at == Vector2.ZERO:
 			continue
-		var altar := _spot(region, ALTAR_NODE, InteractSpot.KIND_GUARDIAN, at, "altar_%s" % data["id"], Rect2(-15, -9, 30, 9))
+		var altar := make_spot(region, ALTAR_NODE, InteractSpot.KIND_GUARDIAN, at, load(ART % ("altar_%s" % data["id"])), Rect2(-15, -9, 30, 9))
 		altar.set_meta(CHAPTER_META, index)
 		_dress(altar, "altar_%s" % data["id"])
 
@@ -287,7 +289,9 @@ static func _is_free(region: RegionBase, field: Node, at: Vector2, player_at: Ve
 
 # ------------------------------------------------------------------- pecas
 
-static func _spot(region: RegionBase, node_name: String, kind: StringName, at: Vector2, art: String, body: Rect2) -> InteractSpot:
+## Objeto usavel criado na hora. `texture` null = sem desenho (uma porta que ja'
+## esta' no mapa); `fine` = arte em pixel fino; `body` vazio = sem colisao.
+static func make_spot(region: RegionBase, node_name: String, kind: StringName, at: Vector2, texture: Texture2D, body: Rect2, fine: bool = false) -> InteractSpot:
 	var spot := InteractSpot.new()
 	spot.name = node_name
 	spot.kind = kind
@@ -295,8 +299,12 @@ static func _spot(region: RegionBase, node_name: String, kind: StringName, at: V
 	spot.position = at
 	var sprite := Sprite2D.new()
 	sprite.name = "Sprite"
-	sprite.texture = load(ART % art)
-	sprite.offset = Vector2(0, 2.0 - sprite.texture.get_height() * 0.5)
+	sprite.texture = texture
+	var height := 0.0 if texture == null else texture.get_height() * (FineSprite.SCALE.y if fine else 1.0)
+	if fine:
+		sprite.scale = FineSprite.SCALE
+	if texture != null:
+		sprite.offset = Vector2(0, (FINE_FOOT if fine else 2.0) - texture.get_height() * 0.5)
 	spot.add_child(sprite)
 	if body.has_area():
 		var shape := RectangleShape2D.new()
@@ -308,9 +316,9 @@ static func _spot(region: RegionBase, node_name: String, kind: StringName, at: V
 	var prompt := Label.new()
 	prompt.name = "Prompt"
 	prompt.text = "E"
-	prompt.z_index = 2
+	prompt.z_index = PROMPT_Z
 	prompt.visible = false
-	prompt.position = Vector2(-PROMPT_SIZE.x * 0.5, minf(-30.0, -sprite.texture.get_height() * 0.45))
+	prompt.position = Vector2(-PROMPT_SIZE.x * 0.5, minf(-30.0, -height * (1.0 if fine else 0.45)))
 	prompt.size = PROMPT_SIZE
 	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	prompt.add_theme_font_size_override("font_size", 8)

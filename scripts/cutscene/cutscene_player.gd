@@ -9,6 +9,7 @@ extends Node
 ##   time    day, minute        acerta o relogio do jogo
 ##   spawn   id, frames, at, facing     figurante (CutsceneActor)
 ##   prop    id, texture, at, z, fine   objeto de cena (Sprite2D), ex.: onibus; fine = pixel fino
+##   lumon   id, frames, at, flip      um Lumon parado (folha de batalha)
 ##   walk    who, to (ponto ou lista), speed   anda ate' o(s) ponto(s)
 ##   move    who, to, time      desliza um objeto ate' o ponto
 ##   face    who, dir
@@ -29,6 +30,9 @@ const SKIP_ACTION: StringName = &"ui_cancel"
 const SKIP_HOLD := 1.0
 const DEFAULT_WALK_SPEED := 46.0
 const DEFAULT_CARD_TIME := 1.8
+## Lumon no mapa: tamanho perto do da batalha e distancia do meio aos pes.
+const LUMON_SCALE := 0.6
+const LUMON_FEET := 27.0
 
 var _regions: RegionManager
 var _ui: Node
@@ -130,6 +134,8 @@ func _run(step: Dictionary) -> void:
 			_spawn_actor(step)
 		"prop":
 			_spawn_prop(step)
+		"lumon":
+			_spawn_lumon(step)
 		"walk":
 			await _walk(step.get("who", PLAYER), step["to"], float(step.get("speed", DEFAULT_WALK_SPEED)))
 		"move":
@@ -271,6 +277,27 @@ func _spawn_prop(step: Dictionary) -> void:
 	if bool(step.get("fine", false)):
 		prop.scale = FineSprite.SCALE
 	_actors[StringName(step["id"])] = prop
+
+
+func _spawn_lumon(step: Dictionary) -> void:
+	var stage := _stage()
+	var frames := load(String(step["frames"])) as SpriteFrames
+	if stage == null or frames == null:
+		return
+	var body := Node2D.new()
+	body.name = "Cutscene_" + String(step["id"])
+	var sprite := AnimatedSprite2D.new()
+	sprite.sprite_frames = frames
+	var fine := FineSprite.is_fine(frames)
+	LumonArt.sharpen(sprite, fine)
+	sprite.scale = Vector2.ONE * LUMON_SCALE * (FineBox.UNIT if fine else 1.0)
+	sprite.position.y = -LUMON_FEET * LUMON_SCALE
+	sprite.flip_h = bool(step.get("flip", false))
+	body.add_child(sprite)
+	stage.add_child(body)
+	body.global_position = step.get("at", Vector2.ZERO)
+	sprite.play(&"idle")
+	_actors[StringName(step["id"])] = body
 
 
 func _clear_actors() -> void:

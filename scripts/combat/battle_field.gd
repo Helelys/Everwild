@@ -29,6 +29,7 @@ const STYLE_CAVE: StringName = &"cave"
 const STYLE_GROTTO: StringName = &"tidal_grotto"
 const STYLE_VOLCANO: StringName = &"volcano"
 const STYLE_CEMETERY: StringName = &"cemetery"
+const STYLE_CRYPT: StringName = &"crypt"
 ## Regiao -> cenario; as outras lutam na clareira da floresta.
 const REGION_STYLES := {
 	&"beach": STYLE_BEACH,
@@ -36,6 +37,7 @@ const REGION_STYLES := {
 	&"tidal_grotto": STYLE_GROTTO,
 	&"volcano": STYLE_VOLCANO,
 	&"cemetery": STYLE_CEMETERY,
+	&"crypt": STYLE_CRYPT,
 }
 const LIGHT_SHADER := preload("res://assets/shaders/battle_light.gdshader")
 ## A partir desta escuridao os vagalumes saem na clareira.

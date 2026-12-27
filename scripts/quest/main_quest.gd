@@ -150,10 +150,7 @@ static func needs(index: int = -1) -> Array:
 
 
 static func delivered(index: int) -> int:
-	if step() > Step.OFFER:
-		return int(needs()[index]["amount"])
-	var given: Array = GameState.get_main_quest().get("given", [])
-	return mini(int(given[index]), int(needs()[index]["amount"])) if index < given.size() else 0
+	return int(needs()[index]["amount"]) if step() > Step.OFFER else QuestOffering.delivered(needs(), _given(), index)
 
 
 static func remaining(index: int) -> int:
@@ -161,19 +158,12 @@ static func remaining(index: int) -> int:
 
 
 static func next_amount(index: int, inventory: Inventory) -> int:
-	var need: Dictionary = needs()[index]
-	return mini(mini(int(need["step"]), remaining(index)), VillageProjects.owned(need, inventory, null))
+	return QuestOffering.next_amount(needs(), _given(), index, inventory)
 
 
 ## Motivo para nao entregar agora ("" = pode).
 static func blocker(index: int, inventory: Inventory) -> String:
-	if step() != Step.OFFER:
-		return "A árvore não está recebendo oferendas."
-	if remaining(index) <= 0:
-		return "Já está completo."
-	if next_amount(index, inventory) <= 0:
-		return "Você não tem o que entregar."
-	return ""
+	return QuestOffering.blocker(needs(), _given(), index, inventory) if step() == Step.OFFER else "A árvore não está recebendo oferendas."
 
 
 ## Entrega um tanto do pedido. Devolve {performed, message, finished}.
@@ -181,19 +171,19 @@ static func deliver(index: int, inventory: Inventory) -> Dictionary:
 	var reason := blocker(index, inventory)
 	if not reason.is_empty():
 		return {"performed": false, "message": reason, "finished": false}
-	var taken := VillageProjects.take(needs()[index], next_amount(index, inventory), inventory, null)
 	var data := GameState.get_main_quest()
-	var given: Array = data.get("given", [])
-	while given.size() < needs().size():
-		given.append(0)
-	given[index] = int(given[index]) + int(taken["amount"])
+	var given := _given()
+	var result := QuestOffering.give(needs(), given, index, inventory)
 	data["given"] = given
 	GameState.set_main_quest(data)
-	for other in needs().size():
-		if remaining(other) > 0:
-			return {"performed": true, "message": "Entregue: %s." % taken["what"], "finished": false}
+	if not result["finished"]:
+		return {"performed": true, "message": "Entregue: %s." % result["what"], "finished": false}
 	advance()
 	return {"performed": true, "message": "Oferenda completa!", "finished": true}
+
+
+static func _given() -> Array:
+	return GameState.get_main_quest().get("given", [])
 
 
 # ------------------------------------------------------------------- diario
@@ -209,6 +199,8 @@ static func pages() -> Array[Dictionary]:
 			out.append({"title": config.chapters[index]["name"], "text": config.chapters[index]["page"]})
 	if is_done():
 		out.append({"title": "Última página", "text": config.last_page})
+	if not FifthQuest.page().is_empty():
+		out.append(FifthQuest.page())
 	return out
 
 

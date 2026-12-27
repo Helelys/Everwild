@@ -13,7 +13,7 @@ const ORDER: Array[StringName] = [
 	&"first_lumon", &"first_totem", &"totem_keeper", &"first_harvest", &"first_sale",
 	&"first_purchase", &"first_victory", &"night_victory", &"first_soul", &"full_chest",
 	&"level_5", &"first_flee", &"first_potion", &"hospital_heal", &"first_sleep",
-	&"first_guardian", &"valley_heart",
+	&"first_guardian", &"valley_heart", &"fifth_guardian",
 ]
 
 ## Titulo e descricao de cada conquista.
@@ -35,6 +35,7 @@ const CATALOG := {
 	&"first_sleep": {"title": "Bons Sonhos", "description": "Durma na sua cama e comece um novo dia."},
 	&"first_guardian": {"title": "O Primeiro Galho", "description": "Traga um Guardião de volta à árvore de pedra."},
 	&"valley_heart": {"title": "O Coração do Vale", "description": "Acorde os quatro Guardiões."},
+	&"fifth_guardian": {"title": "Boa Noite, Aurora", "description": "Leve o Quinto Guardião até quem ele esperava."},
 }
 
 static var _unlocked: Dictionary = {}

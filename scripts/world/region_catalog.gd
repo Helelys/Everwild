@@ -39,8 +39,10 @@ const TIDAL_GROTTO_ID: StringName = &"tidal_grotto"
 const VOLCANO_ID: StringName = &"volcano"
 ## Cemiterio (2026-12-27): no fim da trilha leste da praia. La' e' sempre noite.
 const CEMETERY_ID: StringName = &"cemetery"
+## Sala debaixo da cripta (2026-12-27): o Quinto Guardiao (FifthQuest).
+const CRYPT_ID: StringName = &"crypt"
 ## Regioes onde o relogio nao clareia: luz, encontros, musica e batalha da noite.
-const ALWAYS_NIGHT: Array[StringName] = [CEMETERY_ID]
+const ALWAYS_NIGHT: Array[StringName] = [CEMETERY_ID, CRYPT_ID]
 ## Galinheiro da fazenda (2026-12-22): os Haxes soltos e os ninhos.
 const COOP_ID: StringName = &"coop"
 ## Celeiro da fazenda (2026-12-22): as Terrabell e os latoes de leite.
@@ -59,6 +61,7 @@ const BEACH_SCENE_PATH := "res://scenes/world/regions/beach.tscn"
 const TIDAL_GROTTO_SCENE_PATH := "res://scenes/world/regions/tidal_grotto.tscn"
 const VOLCANO_SCENE_PATH := "res://scenes/world/regions/volcano.tscn"
 const CEMETERY_SCENE_PATH := "res://scenes/world/regions/cemetery.tscn"
+const CRYPT_SCENE_PATH := "res://scenes/world/regions/crypt.tscn"
 
 ## Interiores da cidade (cenas geradas por tools/generate_town.gd): id -> nome.
 const TOWN_INTERIORS := {
@@ -76,7 +79,7 @@ const TOWN_INTERIORS := {
 
 ## Monta o catalogo completo (uma RegionData nova a cada chamada).
 static func build_all() -> Array[RegionData]:
-	var regions: Array[RegionData] = [_build_farm(), _build_forest(), _build_cabin(), _build_town(), _build_city(), _build_mountain(), _build_cave(), _build_beach(), _build_tidal_grotto(), _build_volcano(), _build_cemetery(), _build_ranch(COOP_ID, "Galinheiro"), _build_ranch(BARN_ID, "Celeiro"), _build_ranch(GREENHOUSE_ID, "Estufa da vila")]
+	var regions: Array[RegionData] = [_build_farm(), _build_forest(), _build_cabin(), _build_town(), _build_city(), _build_mountain(), _build_cave(), _build_beach(), _build_tidal_grotto(), _build_volcano(), _build_cemetery(), _build_crypt(), _build_ranch(COOP_ID, "Galinheiro"), _build_ranch(BARN_ID, "Celeiro"), _build_ranch(GREENHOUSE_ID, "Estufa da vila")]
 	for id: StringName in TOWN_INTERIORS:
 		regions.append(_build_interior(id))
 	return regions
@@ -158,6 +161,15 @@ static func _build_cemetery() -> RegionData:
 	data.display_name = "Cemitério"
 	data.scene_path = CEMETERY_SCENE_PATH
 	data.encounters = _cemetery_encounters()
+	return data
+
+
+static func _build_crypt() -> RegionData:
+	var data := RegionData.new()
+	data.id = CRYPT_ID
+	data.display_name = "Cripta"
+	data.scene_path = CRYPT_SCENE_PATH
+	data.encounters = _encounters(CRYPT_ID)
 	return data
 
 

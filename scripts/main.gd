@@ -44,6 +44,10 @@ const THALASSOR_WORLD_SCALE := 0.55
 const HEART_CAMERA := Vector2(0, -48)
 ## Transparencia da Aurora: um espirito.
 const AURORA_ALPHA := 0.85
+const LANTERN_NODE := "AuroraLantern"
+## Luzes do jogador: na altura do peito.
+const PLAYER_LIGHT_AT := Vector2(0, -10)
+const NO_LAMP := -1
 ## Cutscene do conserto: o Anselmo agachado ao lado do barco, no pier.
 const REPAIR_FISHER_FRAMES := "res://art/beach/anselmo_frames.tres"
 const REPAIR_FISHER_AT := Vector2(160, 628)
@@ -214,6 +218,10 @@ var _loaded_game: bool = false
 ## Retratos das regioes do jogo salvo que ainda nao foram criadas nesta sessao.
 var _saved_regions: Dictionary = {}
 var _cave_light: PointLight2D
+## Lamparina da Aurora (null ate' ser ganha).
+var _lantern: PointLight2D
+## Lampiao da vigilia em disputa na batalha de agora (NO_LAMP = nenhum).
+var _lamp_fight: int = NO_LAMP
 
 
 func _ready() -> void:
@@ -1083,6 +1091,7 @@ func _refresh_time_of_day() -> void:
 		tint.b = maxf(tint.b, floor_tint.b)
 		_tint.color = tint
 	_refresh_cave_light(cave != null)
+	_refresh_lantern()
 	var ranch := _regions.get_current_instance() as RanchInterior
 	if ranch != null:
 		ranch.set_night(night)
@@ -1099,7 +1108,7 @@ func _is_night_here() -> bool:
 
 ## Luz do ceu na regiao atual.
 func _outdoor_tint() -> Color:
-	return _clock.config.cemetery_tint if _regions.get_current_region_id() == RegionCatalog.CEMETERY_ID else _clock.current_tint()
+	return _clock.config.cemetery_tint if RegionCatalog.is_always_night(_regions.get_current_region_id()) else _clock.current_tint()
 
 
 ## Cama: de noite dorme direto; antes disso pergunta se dorme ate' amanha ou
@@ -1377,7 +1386,12 @@ func _refresh_quest() -> void:
 		return
 	if MainQuest.settle():
 		_refresh_heart_map()
-	_ui.show_quest(MainQuest.quest_text())
+	_ui.show_quest(_quest_text())
+
+
+## Objetivo da historia: O Coracao do Vale e, depois dele, o Quinto Guardiao.
+func _quest_text() -> String:
+	return FifthQuest.quest_text() if MainQuest.is_done() else MainQuest.quest_text()
 
 
 ## True enquanto a primeira missao (pegar o Lumon inicial) nao foi cumprida.
@@ -1512,6 +1526,7 @@ func _connect_region(region: Node2D) -> void:
 		_grow_farm_ores(region as RegionBase)
 	if region is RegionBase:
 		MainQuestYard.refresh(region as RegionBase, _regions.get_current_region_id())
+		FifthQuestYard.refresh(region as RegionBase, _regions.get_current_region_id())
 	if region is RegionBase and VillageYard.refresh(region as RegionBase, _regions.get_current_region_id()):
 		_regions.connect_exits(region)
 		# Obra nova no caminho dos moradores: eles refazem a rota.
@@ -1631,6 +1646,8 @@ func _on_npc_talk_requested(npc: Npc) -> void:
 			play_boat_repair()
 			return
 		lines = ThalassorQuest.lines_for(GameState.get_thalassor_stage(), _clock.day, GameState.get_thalassor_day())
+		if not FifthQuest.fisher_lines().is_empty():
+			lines = PackedStringArray(FifthQuest.fisher_lines())
 		if not GameState.is_rod_given():
 			lines = lines + PackedStringArray(ThalassorQuest.LINES_ROD)
 	_ui.open_dialog(npc.npc_name, PlayerProfile.fmt_lines(lines))
@@ -1762,25 +1779,8 @@ func _refresh_cave_light(on: bool) -> void:
 	if player == null:
 		return
 	if _cave_light == null or not is_instance_valid(_cave_light):
-		_cave_light = PointLight2D.new()
-		_cave_light.name = CAVE_LIGHT_NODE
-		var gradient := Gradient.new()
-		gradient.set_color(0, Color.WHITE)
-		gradient.set_color(1, Color.TRANSPARENT)
-		var mid := Color.WHITE
-		mid.a = 0.55
-		gradient.add_point(0.55, mid)
-		var texture := GradientTexture2D.new()
-		texture.gradient = gradient
-		texture.width = int(CAVE_CONFIG.light_radius * 2.0)
-		texture.height = texture.width
-		texture.fill = GradientTexture2D.FILL_RADIAL
-		texture.fill_from = Vector2(0.5, 0.5)
-		texture.fill_to = Vector2(1.0, 0.5)
-		_cave_light.texture = texture
-		_cave_light.color = CAVE_CONFIG.light_color
-		_cave_light.energy = CAVE_CONFIG.light_energy
-		_cave_light.position = Vector2(0, -10)
+		_cave_light = GlowLight.make(CAVE_LIGHT_NODE, int(CAVE_CONFIG.light_radius * 2.0), CAVE_CONFIG.light_color, CAVE_CONFIG.light_energy)
+		_cave_light.position = PLAYER_LIGHT_AT
 		player.add_child(_cave_light)
 	_cave_light.enabled = on
 
@@ -1799,6 +1799,10 @@ func _on_dialog_finished() -> void:
 		return
 	if npc != null and is_instance_valid(npc) and npc.service == Npc.SERVICE_FISHER:
 		_advance_thalassor_quest()
+		if FifthQuest.at_step(FifthQuest.Step.CALL):
+			FifthQuest.advance()
+			_refresh_quest()
+			_ui.show_notice(FifthQuest.NOTICE_START, 4.5)
 		_give_rod()
 		_on_service_closed()
 		return
@@ -2134,7 +2138,7 @@ func _on_wild_encounter_requested(monster_id: StringName, level: int = 0) -> voi
 ## Luz da luta: a da hora, so' ao ar livre (caverna, gruta e casas nao mudam).
 func _battle_light() -> BattleLight:
 	var region := _regions.get_current_region_id()
-	if INDOOR_REGIONS.has(region) or region == RegionCatalog.TIDAL_GROTTO_ID or _regions.get_current_instance() is CaveFloor:
+	if INDOOR_REGIONS.has(region) or region in [RegionCatalog.TIDAL_GROTTO_ID, RegionCatalog.CRYPT_ID] or _regions.get_current_instance() is CaveFloor:
 		return null
 	return BattleLight.at(_outdoor_tint(), _clock.config, BattleField.style_for(region))
 
@@ -2192,6 +2196,8 @@ func _on_wild_battle_return_requested(outcome: int) -> void:
 	var monster_id := _active_opponent_id
 	_active_opponent_id = &""
 	var was_boss := not _active_boss.is_empty()
+	var lamp := _lamp_fight
+	_lamp_fight = NO_LAMP
 	var retry: String = _active_boss.get("retry", ThalassorQuest.BOSS_RETRY)
 	_active_boss = {}
 	var battle := _battle
@@ -2214,6 +2220,7 @@ func _on_wild_battle_return_requested(outcome: int) -> void:
 			_resolve_boss_victory(monster_id)
 		else:
 			_resolve_wild_victory(monster_id)
+			_light_vigil_lamp(lamp)
 	elif outcome == BattleManager.Outcome.FLED:
 		Achievements.unlock(&"first_flee")
 	var node := _current_encounter_node()
@@ -2398,6 +2405,14 @@ func _on_spot_used(spot: InteractSpot) -> void:
 			take_diary_page()
 		InteractSpot.KIND_GUARDIAN:
 			use_guardian_altar(spot)
+		InteractSpot.KIND_AURORA_GRAVE:
+			use_aurora_grave()
+		InteractSpot.KIND_VIGIL_LAMP:
+			use_vigil_lamp(int(spot.get_meta(FifthQuestYard.LAMP_META, 0)))
+		InteractSpot.KIND_CRYPT_DOOR:
+			use_crypt_door()
+		InteractSpot.KIND_SARCOPHAGUS:
+			use_sarcophagus(spot)
 		InteractSpot.KIND_ALTAR:
 			if not ThalassorQuest.can_summon(stage):
 				_ui.show_notice(ThalassorQuest.ALTAR_SILENT, 3.5)
@@ -2635,12 +2650,18 @@ func _resolve_boss_victory(monster_id: StringName) -> void:
 	elif MainQuest.step() == MainQuest.Step.GUARDIAN and monster_id == MainQuest.boss()["id"]:
 		MainQuest.advance()
 		notice = MainQuest.quest_text()
+	elif FifthQuest.at_step(FifthQuest.Step.GUARDIAN) and monster_id == FifthQuest.boss()["id"]:
+		FifthQuest.advance()
+		_refresh_heart_map()
+		notice = FifthQuest.quest_text()
 	if bool(result.get("found", false)):
 		SfxPlayer.play_later(&"soul", 0.5)
 		Achievements.unlock(&"first_soul")
 	else:
 		MainQuest.hold_ruby(monster_id)
-		notice = MainQuest.NOTICE_RUBY_HELD % monster.display_name
+		# Quem ja' tem o rubi nao precisa do aviso de bau cheio.
+		if result.get("reason", &"") != SoulRewardManager.RESULT_DUPLICATE:
+			notice = MainQuest.NOTICE_RUBY_HELD % monster.display_name
 	_refresh_quest()
 	_ui.show_notice(notice, 5.0)
 	if _ui.has_method("show_soul_reward"):
@@ -2663,10 +2684,7 @@ func use_heart_tree() -> void:
 		MainQuest.Step.TELL:
 			_say_quest(MainQuest.TREE_NAME, MainQuest.LINES_TREE_WAIT_IARA)
 		MainQuest.Step.OFFER:
-			var panel: Control = _ui.get_diary_panel()
-			if not panel.is_connected(&"offering_finished", _on_offering_finished):
-				panel.connect(&"offering_finished", _on_offering_finished)
-			_ui.open_diary_panel(true)
+			_open_offering()
 		MainQuest.Step.PAGE:
 			_say_quest(MainQuest.TREE_NAME, MainQuest.LINES_TREE_WAIT_PAGE)
 		MainQuest.Step.GUARDIAN:
@@ -2675,6 +2693,14 @@ func use_heart_tree() -> void:
 			play_heart_awaken()
 		MainQuest.Step.DONE:
 			_say_quest(MainQuest.TREE_NAME, MainQuest.LINES_TREE_DONE)
+
+
+## Diario com os botoes de entrega ligados (na arvore ou na porta da cripta).
+func _open_offering() -> void:
+	var panel: Control = _ui.get_diary_panel()
+	if not panel.is_connected(&"offering_finished", _on_offering_finished):
+		panel.connect(&"offering_finished", _on_offering_finished)
+	_ui.open_diary_panel(true)
 
 
 ## Pagina perdida: vai para o diario e abre para ler.
@@ -2718,7 +2744,12 @@ func _on_offering_finished() -> void:
 	_refresh_quest()
 	_refresh_heart_map()
 	SfxPlayer.play(&"quest")
-	_ui.show_notice("Oferenda completa! " + MainQuest.quest_text(), 5.0)
+	if FifthQuest.at_step(FifthQuest.Step.GUARDIAN):
+		SfxPlayer.play(&"quake")
+		_shake_camera(1.2, 2.0)
+		_ui.show_notice("%s %s" % [FifthQuest.NOTICE_OPEN, _quest_text()], 5.0)
+		return
+	_ui.show_notice("Oferenda completa! " + _quest_text(), 5.0)
 
 
 ## O Guardiao voltou: o galho dele floresce (no ultimo, o final com a Aurora).
@@ -2778,14 +2809,7 @@ func _on_heart_awakened(skipped: bool, index: int) -> void:
 	_bloom_heart(index)
 	_set_tree_enabled(true)
 	var last := MainQuest.is_done()
-	if skipped or last:
-		await _fade_to(0.0)
-	_ui.set_cutscene_mode(false)
-	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Player
-	if player != null:
-		player.visible = true
-		player.set_puppet(false)
-	_set_player_control(true)
+	await _leave_quest_scene(skipped or last)
 	var camera := get_viewport().get_camera_2d()
 	if camera != null:
 		create_tween().tween_property(camera, "offset", Vector2.ZERO, 0.4)
@@ -2795,6 +2819,169 @@ func _on_heart_awakened(skipped: bool, index: int) -> void:
 	if last:
 		Achievements.unlock(&"valley_heart")
 	_ui.show_notice(MainQuest.NOTICE_FINISHED if last else "Um galho floresceu! A fazenda ganhou: %s" % MainQuestConfig.shared().chapters[index]["reward"], 6.0)
+
+
+## Fim de uma cena da historia: clareia (se escureceu) e devolve o controle.
+func _leave_quest_scene(dark: bool) -> void:
+	if dark:
+		await _fade_to(0.0)
+	_ui.set_cutscene_mode(false)
+	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Player
+	if player != null:
+		player.visible = true
+		player.set_puppet(false)
+	_set_player_control(true)
+
+
+# ------------------------------------------------------------ quinto guardiao
+# (2026-12-27) Regras em FifthQuest, mapa em FifthQuestYard, cena em
+# FifthCutscene; a oferenda usa o mesmo diario.
+
+## E na lapide da Aurora: a meia pagina, a despedida ou so' a inscricao.
+func use_aurora_grave() -> void:
+	match FifthQuest.step():
+		FifthQuest.Step.GRAVE:
+			FifthQuest.advance()
+			_refresh_quest()
+			SfxPlayer.play(&"paper")
+			SfxPlayer.play_later(&"quest", 0.4)
+			_ui.show_notice(MainQuest.NOTICE_PAGE, 4.0)
+			var lines := PackedStringArray(FifthQuest.LINES_GRAVE)
+			lines.append_array(MainQuest.page_lines(FifthQuestConfig.shared().page_torn))
+			lines.append_array(PackedStringArray(FifthQuest.LINES_GRAVE_AFTER))
+			_say_quest(FifthQuest.GRAVE_NAME, lines)
+		FifthQuest.Step.FAREWELL:
+			play_farewell()
+		FifthQuest.Step.DONE:
+			_say_quest(FifthQuest.GRAVE_NAME, FifthQuest.LINES_GRAVE_DONE)
+		_:
+			_say_quest(FifthQuest.GRAVE_NAME, FifthQuest.LINES_GRAVE_WAIT)
+
+
+## Lampiao da vigilia: quem o guarda sai da nevoa; a vitoria o acende.
+func use_vigil_lamp(index: int) -> void:
+	if FifthQuest.is_lit(index):
+		_ui.show_notice(FifthQuest.NOTICE_LAMP_LIT, 3.0)
+		return
+	if not FifthQuest.at_step(FifthQuest.Step.LAMPS):
+		_ui.show_notice(FifthQuest.NOTICE_LAMP_COLD, 3.0)
+		return
+	var lamp := FifthQuestConfig.shared().lamps[index]
+	if not _can_start_wild_battle(lamp["lumon"]):
+		return
+	_ui.show_notice(lamp["text"], 3.0)
+	_lamp_fight = index
+	_on_wild_encounter_requested(lamp["lumon"], int(lamp["level"]))
+	if not has_active_battle():
+		_lamp_fight = NO_LAMP
+
+
+func _light_vigil_lamp(index: int) -> void:
+	if not FifthQuest.light_lamp(index):
+		return
+	_refresh_quest()
+	_refresh_heart_map()
+	SfxPlayer.play(&"heart_bloom")
+	var left := FifthQuest.lamp_count() - FifthQuest.lit_count()
+	_ui.show_notice(FifthQuest.NOTICE_LAMP % left if left > 0 else FifthQuest.NOTICE_LAMP_LAST, 5.0)
+
+
+## Porta da cripta: a oferenda e, depois dela, a escada.
+func use_crypt_door() -> void:
+	if FifthQuest.at_step(FifthQuest.Step.OFFER):
+		_open_offering()
+	elif FifthQuestYard.is_crypt_open():
+		_quest_busy = true
+		_set_player_control(false)
+		SfxPlayer.play(&"stairs")
+		await _fade_to(1.0)
+		_regions.change_region(RegionCatalog.CRYPT_ID, &"from_cemetery")
+		await _fade_to(0.0)
+		_set_player_control(true)
+		_quest_busy = false
+		_play_region_music()
+
+
+func use_sarcophagus(coffin: InteractSpot) -> void:
+	var boss := FifthQuest.boss()
+	if not FifthQuest.at_step(FifthQuest.Step.GUARDIAN):
+		_ui.show_notice(FifthQuest.NOTICE_SLEEPS, 3.5)
+	elif _can_start_wild_battle(boss["id"]):
+		coffin.enabled = false
+		await _summon_boss(boss, coffin.global_position + Vector2(0, -44), FifthCutscene.UMBRAX_FRAMES, FifthQuest.SUMMON)
+		if is_instance_valid(coffin):
+			coffin.enabled = true
+
+
+## A despedida na lapide. A Aurora e o Umbrax vao embora juntos.
+func play_farewell() -> void:
+	var cutscene := _ensure_cutscene()
+	if cutscene.is_running() or not FifthQuest.at_step(FifthQuest.Step.FAREWELL):
+		return
+	_quest_busy = true
+	_set_grave_enabled(false)
+	cutscene.finished.connect(_on_farewell_finished, CONNECT_ONE_SHOT)
+	cutscene.play(FifthCutscene.farewell(_show_aurora_light, _fade_aurora.bind(0.0), _fade_umbrax))
+
+
+## No cemiterio e' sempre noite: a Aurora chega com luz propria.
+func _show_aurora_light() -> void:
+	var aurora := _ensure_cutscene().get_actor(HeartCutscene.AURORA)
+	if aurora != null:
+		var config := FifthQuestConfig.shared()
+		var glow := GlowLight.make("Glow", config.lamp_size, config.lantern_color, 0.0)
+		glow.position = PLAYER_LIGHT_AT
+		aurora.add_child(glow)
+		create_tween().tween_property(glow, "energy", config.lamp_energy, 1.4)
+	await _fade_aurora(AURORA_ALPHA)
+
+
+## O Umbrax e a luz dela somem junto (sem esperar: tudo ao mesmo tempo).
+func _fade_umbrax() -> void:
+	var aurora := _ensure_cutscene().get_actor(HeartCutscene.AURORA)
+	if aurora != null and aurora.has_node(^"Glow"):
+		create_tween().tween_property(aurora.get_node(^"Glow"), "energy", 0.0, 1.4)
+	var umbrax := _ensure_cutscene().get_actor(FifthCutscene.UMBRAX)
+	if umbrax != null:
+		create_tween().tween_property(umbrax, "modulate:a", 0.0, 1.4)
+
+
+func _set_grave_enabled(on: bool) -> void:
+	var cemetery := _regions.get_instance(RegionCatalog.CEMETERY_ID)
+	var grave := FifthQuestYard.grave_of(cemetery) if cemetery != null else null
+	if grave != null:
+		grave.enabled = on
+
+
+func _on_farewell_finished(_skipped: bool) -> void:
+	FifthQuest.advance()
+	_set_grave_enabled(true)
+	_refresh_time_of_day()
+	await _leave_quest_scene(true)
+	_quest_busy = false
+	_refresh_quest()
+	_play_region_music()
+	SfxPlayer.play(&"heart_bloom")
+	Achievements.unlock(&"fifth_guardian")
+	_ui.show_notice(FifthQuest.NOTICE_DONE, 6.0)
+
+
+## Lamparina da Aurora: acesa a' noite, ao ar livre e na cripta.
+func _refresh_lantern() -> void:
+	var region := _regions.get_current_instance()
+	var on := FifthQuest.has_lantern() and _is_night_here() and not region is CaveFloor \
+		and not INDOOR_REGIONS.has(_regions.get_current_region_id())
+	var config := FifthQuestConfig.shared()
+	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Node2D
+	if on and player != null and not is_instance_valid(_lantern):
+		_lantern = GlowLight.make(LANTERN_NODE, int(config.lantern_radius * 2.0), config.lantern_color, config.lantern_energy)
+		_lantern.position = PLAYER_LIGHT_AT
+		player.add_child(_lantern)
+	if is_instance_valid(_lantern):
+		_lantern.enabled = on
+	var fog := region.get_node_or_null(^"Fog") as CemeteryFog if region != null else null
+	if fog != null:
+		fog.set_clear(config.lantern_clear if on else CemeteryFog.CLEAR)
 
 
 ## Guardiao de Pedra acordado: as pedras de minerio do dia, quando o mapa ja'

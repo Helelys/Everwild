@@ -2749,3 +2749,7 @@ rotation = -1.5707964
 [node name="from_beach" type="Marker2D" parent="Spawns" unique_id=607089403]
 position = Vector2(512, 792)
 rotation = -1.5707964
+
+[node name="from_crypt" type="Marker2D" parent="Spawns" unique_id=948071599]
+position = Vector2(512, 212)
+rotation = 1.5707964

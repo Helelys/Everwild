@@ -14,6 +14,7 @@ const FINE := Vector2(0.5, 0.5)
 const FOOT := 4.0
 const EXIT_AT := Vector2(512, 824)
 const FROM_BEACH := Vector2(512, 792)
+const FROM_CRYPT := Vector2(512, 212)
 const CRYPT_TEXT := "A porta da cripta está selada.\nUma luz fria respira do outro lado."
 
 var _root: Node2D
@@ -103,11 +104,11 @@ func _initialize() -> void:
 
 	var spawns := Node2D.new()
 	spawns.name = "Spawns"
-	for id: String in ["default", "from_beach"]:
+	for id: String in ["default", "from_beach", "from_crypt"]:
 		var marker := Marker2D.new()
 		marker.name = id
-		marker.position = FROM_BEACH
-		marker.rotation = -PI * 0.5
+		marker.position = FROM_CRYPT if id == "from_crypt" else FROM_BEACH
+		marker.rotation = PI * 0.5 if id == "from_crypt" else -PI * 0.5
 		spawns.add_child(marker)
 	_root.add_child(spawns)
 	for child in _root.get_children():

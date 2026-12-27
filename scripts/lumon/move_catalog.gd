@@ -144,6 +144,11 @@ const MOVES := {
 	&"ember_storm": {"name": "Tempestade de Brasas", "element": MonsterData.Element.FIRE, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 210, "rank": 210},
 	&"crater_howl": {"name": "Uivo da Cratera", "element": MonsterData.Element.FIRE, "kind": Kind.WEAKEN, "category": Category.STATUS, "power": 0, "rank": 115},
 	&"undying_flame": {"name": "Chama Eterna", "element": MonsterData.Element.FIRE, "kind": Kind.HEAL, "category": Category.STATUS, "power": 0, "rank": 115},
+	# Quinto Guardiao (2026-12-27, assets/data/fifth_quest.tres).
+	&"last_night": {"name": "Última Noite", "element": MonsterData.Element.DARK, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 240, "rank": 240},
+	&"crypt_claws": {"name": "Garras da Cripta", "element": MonsterData.Element.DARK, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 210, "rank": 210},
+	&"endless_howl": {"name": "Uivo Sem Fim", "element": MonsterData.Element.DARK, "kind": Kind.WEAKEN, "category": Category.STATUS, "power": 0, "rank": 115},
+	&"grave_silence": {"name": "Silêncio da Cripta", "element": MonsterData.Element.DARK, "kind": Kind.HEAL, "category": Category.STATUS, "power": 0, "rank": 115},
 }
 
 ## Lumon -> [[nivel, ataque], ...] (em ordem de nivel). Desde 2026-12-21

@@ -163,7 +163,7 @@ func _add_label(label_name: String, rect: Rect2, font_size: int, color: Color, w
 
 func _refresh_side() -> void:
 	_here.text = _here_text()
-	var goal := MainQuest.quest_text() if GameState.is_selection_confirmed() else "Fale com a Professora Iara no Centro de Pesquisa, na vila."
+	var goal := (FifthQuest.quest_text() if MainQuest.is_done() else MainQuest.quest_text()) if GameState.is_selection_confirmed() else "Fale com a Professora Iara no Centro de Pesquisa, na vila."
 	_goal.text = goal if not goal.is_empty() else "Nada pendente. Aproveite o vale!"
 	var id := _hovered if _hovered != VALLEY else _view
 	if id == VALLEY:

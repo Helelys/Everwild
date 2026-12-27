@@ -75,7 +75,7 @@ const PLACES: Dictionary[StringName, Array] = {
 		{"name": "Cemitério", "at": Vector2(1112, 160), "exit": &"cemetery"},
 	],
 	&"cemetery": [
-		{"name": "Cripta", "at": Vector2(512, 186)},
+		{"name": "Cripta", "at": Vector2(512, 186), "inside": &"crypt"},
 		{"name": "Praia", "at": Vector2(512, 824), "exit": &"beach"},
 	],
 	&"mountain": [
@@ -194,6 +194,20 @@ static func objective() -> Dictionary:
 				var sail := ThalassorQuest.can_sail(GameState.get_thalassor_stage())
 				return {"region": RegionCatalog.BEACH_ID, "at": BOAT_AT if sail else ANSELMO_AT}
 			return _reachable(data["guardian_region"], data["altar_at"])
+	return _fifth_objective()
+
+
+## O mesmo para a missao do Quinto Guardiao.
+static func _fifth_objective() -> Dictionary:
+	match FifthQuest.step():
+		FifthQuest.Step.CALL:
+			return {"region": RegionCatalog.BEACH_ID, "at": ANSELMO_AT}
+		FifthQuest.Step.GRAVE, FifthQuest.Step.FAREWELL:
+			return {"region": RegionCatalog.CEMETERY_ID, "at": FifthQuestYard.GRAVE_AT}
+		FifthQuest.Step.LAMPS:
+			return {"region": RegionCatalog.CEMETERY_ID, "at": FifthQuestConfig.shared().lamps[FifthQuest.next_lamp()]["at"]}
+		FifthQuest.Step.OFFER, FifthQuest.Step.GUARDIAN:
+			return _door(RegionCatalog.CRYPT_ID)
 	return {}
 
 
