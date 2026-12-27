@@ -150,7 +150,7 @@ const SLEEP_FADE: float = 0.6
 var _test_chest_stocked := false
 const TEST_ELEVATOR_NODE := "TestVolcanoElevator"
 const TEST_ELEVATOR_POSITION := Vector2(432, 176)
-const TEST_ELEVATOR_TEXTURE := "res://assets/environment/cave/stairs_down.png"
+const TEST_ELEVATOR_TEXTURE := "res://art/farm/cave/stairs_down.png"
 
 @onready var _regions: RegionManager = $Regions
 @onready var _inventory: Inventory = $Inventory
@@ -161,6 +161,7 @@ const TEST_ELEVATOR_TEXTURE := "res://assets/environment/cave/stairs_down.png"
 
 var _battle: Control
 var _active_opponent_id: StringName = &""
+var _active_opponent_look: int = 0
 ## Chefe da batalha atual (ThalassorQuest.BOSS) ou vazio numa batalha comum.
 var _active_boss: Dictionary = {}
 ## Chefe pedido pelo pedestal, lido por _on_wild_encounter_requested.
@@ -787,6 +788,7 @@ func _on_fish_caught(item: StringName) -> void:
 	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Node2D
 	var icon := Sprite2D.new()
 	icon.texture = ItemData.icon(item)
+	icon.scale = FineSprite.SCALE
 	icon.z_index = 5
 	add_child(icon)
 	icon.global_position = _fishing.get_bobber_position()
@@ -1066,9 +1068,10 @@ func _refresh_time_of_day() -> void:
 	_ui.show_clock(_clock.day, _clock.get_time_text(), night)
 	for lamp in get_tree().get_nodes_in_group(LampPost.GROUP):
 		(lamp as LampPost).set_lit(night)
+	night = _is_night_here()
 	NightRooms.apply(_regions.get_current_instance(), night)
 	var indoor := INDOOR_REGIONS.has(_regions.get_current_region_id())
-	_tint.color = _clock.config.indoor_tint if indoor else _clock.current_tint()
+	_tint.color = _clock.config.indoor_tint if indoor else _outdoor_tint()
 	var cave := _regions.get_current_instance() as CaveFloor
 	if cave != null:
 		_tint.color = CaveRules.tint_for(cave.get_floor(), CAVE_CONFIG)
@@ -1087,6 +1090,16 @@ func _refresh_time_of_day() -> void:
 	var encounters := _current_encounter_node()
 	if encounters != null and encounters.has_method("set_night") and bool(encounters.get("night")) != night:
 		encounters.call("set_night", night)
+
+
+## Noite no relogio ou numa regiao onde nunca amanhece (o cemiterio).
+func _is_night_here() -> bool:
+	return _clock.is_night() or RegionCatalog.is_always_night(_regions.get_current_region_id())
+
+
+## Luz do ceu na regiao atual.
+func _outdoor_tint() -> Color:
+	return _clock.config.cemetery_tint if _regions.get_current_region_id() == RegionCatalog.CEMETERY_ID else _clock.current_tint()
 
 
 ## Cama: de noite dorme direto; antes disso pergunta se dorme ate' amanha ou
@@ -1463,7 +1476,7 @@ func _on_region_changed(_region_id: StringName, _spawn_id: StringName) -> void:
 func _play_region_music() -> void:
 	if has_active_battle() or _sleeping or _regions == null or _regions.get_current_instance() == null:
 		return
-	MusicPlayer.request_place(self, _regions.get_current_region_id(), _clock.is_night())
+	MusicPlayer.request_place(self, _regions.get_current_region_id(), _is_night_here())
 
 
 ## Som de chegar num mapa: porta (casas), escada (caverna) ou uma passagem.
@@ -1694,6 +1707,7 @@ func _add_test_elevator(region: Node2D) -> void:
 	spot.position = TEST_ELEVATOR_POSITION
 	var sprite := Sprite2D.new()
 	sprite.texture = load(TEST_ELEVATOR_TEXTURE)
+	sprite.scale = FineSprite.SCALE
 	spot.add_child(sprite)
 	var shape := CollisionShape2D.new()
 	var rect := RectangleShape2D.new()
@@ -2087,14 +2101,16 @@ func _on_wild_encounter_requested(monster_id: StringName, level: int = 0) -> voi
 	_pending_boss = {}
 	_battle = battle
 	battle.name = WILD_BATTLE_NODE_NAME
+	# Chefe tem sempre a aparencia normal da especie.
+	_active_opponent_look = MonsterCatalog.get_monster(monster_id).roll_variant(_wild_rng) if _active_boss.is_empty() else 0
 	battle.set("opponent_id", monster_id)
+	battle.set("opponent_look", _active_opponent_look)
 	battle.set("opponent_level", LumonProgression.clamp_level(level) if level > 0
-		else LumonProgression.roll_wild_level(_wild_rng, _clock.is_night(), _regions.get_current_region_id()))
+		else LumonProgression.roll_wild_level(_wild_rng, _is_night_here(), _regions.get_current_region_id()))
 	battle.set("action_delay", BATTLE_ACTION_DELAY)
 	battle.set("intro", true)
-	var region_id := _regions.get_current_region_id()
-	if region_id in [CAVE_REGION, RegionCatalog.TIDAL_GROTTO_ID, RegionCatalog.VOLCANO_ID]:
-		battle.set("field_style", BattleField.STYLE_CAVE)
+	battle.set("field_style", BattleField.style_for(_regions.get_current_region_id()))
+	battle.set("light", _battle_light())
 	if not _active_boss.is_empty():
 		battle.set("boss", _active_boss)
 	battle.set("inventory", _inventory)
@@ -2104,6 +2120,14 @@ func _on_wild_encounter_requested(monster_id: StringName, level: int = 0) -> voi
 	SfxPlayer.play(&"encounter")
 	if _active_boss.is_empty():
 		MusicPlayer.request_battle(self, BATTLE_MUSIC_FADE)
+
+
+## Luz da luta: a da hora, so' ao ar livre (caverna, gruta e casas nao mudam).
+func _battle_light() -> BattleLight:
+	var region := _regions.get_current_region_id()
+	if INDOOR_REGIONS.has(region) or region == RegionCatalog.TIDAL_GROTTO_ID or _regions.get_current_instance() is CaveFloor:
+		return null
+	return BattleLight.at(_outdoor_tint(), _clock.config, BattleField.style_for(region))
 
 
 func _can_start_wild_battle(monster_id: StringName) -> bool:
@@ -2197,7 +2221,7 @@ func _resolve_wild_victory(monster_id: StringName) -> void:
 	if monster == null:
 		return
 	var result: Dictionary = _reward_manager.roll_reward(
-			monster_id, GameState.get_soul_inventory(), GameState.get_player_level())
+			monster_id, GameState.get_soul_inventory(), GameState.get_player_level(), _active_opponent_look)
 	GameState.add_battle_xp(SoulRewardManager.xp_reward_for(monster))
 	if bool(result.get("found", false)):
 		SfxPlayer.play_later(&"soul", 0.5)
@@ -2538,7 +2562,9 @@ func _summon_boss(boss: Dictionary, at: Vector2, frames: String, text: String) -
 	rising.sprite_frames = load(frames) as SpriteFrames
 	if rising.sprite_frames != null and not rising.sprite_frames.get_animation_names().is_empty():
 		rising.play(rising.sprite_frames.get_animation_names()[0])
-	rising.scale = Vector2.ONE * THALASSOR_WORLD_SCALE * float(boss.get("scale", 1.0))
+	var fine := FineSprite.is_fine(rising.sprite_frames)
+	LumonArt.sharpen(rising, fine)
+	rising.scale = Vector2.ONE * THALASSOR_WORLD_SCALE * float(boss.get("scale", 1.0)) * (FineBox.UNIT if fine else 1.0)
 	rising.modulate.a = 0.0
 	rising.z_index = 1
 	if region != null:

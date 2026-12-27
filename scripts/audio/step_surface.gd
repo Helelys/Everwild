@@ -19,7 +19,7 @@ const LAYERS: Array[Array] = [["Pier", WOOD], ["PlazaFloor", STONE], ["GrassOver
 ## de casa, terra do lado de fora.
 const REGIONS := {
 	&"farm": DIRT, &"forest": DIRT, &"town": DIRT, &"mountain": DIRT, &"beach": SAND, &"greenhouse": DIRT,
-	&"coop": DIRT, &"barn": DIRT, &"city": STONE, &"cave": STONE, &"tidal_grotto": STONE, &"volcano": STONE,
+	&"coop": DIRT, &"barn": DIRT, &"city": STONE, &"cave": STONE, &"tidal_grotto": STONE, &"volcano": STONE, &"cemetery": DIRT,
 	&"smithy": STONE, &"hospital": STONE,
 }
 const VISIBLE_ALPHA := 0.5

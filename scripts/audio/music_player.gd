@@ -41,6 +41,7 @@ const TRACKS := {
 	&"mountain_wind": {"path": "res://assets/audio/music/mountain_wind.wav", "volume_db": -3.0},
 	&"cave_echo": {"path": "res://assets/audio/music/cave_echo.wav", "volume_db": -4.0},
 	&"volcano_heart": {"path": "res://assets/audio/music/volcano_heart.wav", "volume_db": -3.0},
+	&"graveyard": {"path": "res://assets/audio/music/graveyard.wav", "volume_db": -3.0},
 	&"home": {"path": "res://assets/audio/music/home.wav", "volume_db": -4.0},
 	&"tavern": {"path": "res://assets/audio/music/tavern.wav", "volume_db": -3.0},
 	&"battle_wild": {"path": "res://assets/audio/music/battle_wild.wav", "volume_db": -2.5},

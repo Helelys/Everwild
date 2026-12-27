@@ -21,6 +21,7 @@ const AREAS: Dictionary[StringName, Dictionary] = {
 	&"town": {"at": Vector2(190, 94), "size": Vector2(1024, 736)},
 	&"forest": {"at": Vector2(76, 172), "size": Vector2(1440, 1120)},
 	&"beach": {"at": Vector2(234, 214), "size": Vector2(1120, 704)},
+	&"cemetery": {"at": Vector2(302, 98), "size": Vector2(1024, 832)},
 	&"tidal_grotto": {"at": Vector2(358, 246), "size": Vector2(480, 352)},
 }
 ## A caverna muda a cada andar: no mapa e' so' uma boca de pedra.
@@ -36,6 +37,7 @@ const ROADS: Array[Array] = [
 	[Vector2(91, 31), Vector2(120, 31)],
 	[Vector2(164, 31), Vector2(190, 31)],
 	[Vector2(346, 268), Vector2(358, 268)],
+	[Vector2(346, 230), Vector2(353, 230), Vector2(353, 181)],
 ]
 
 ## Lugares com nome, na posicao (px) dentro da regiao. "inside": a regiao de
@@ -70,6 +72,11 @@ const PLACES: Dictionary[StringName, Array] = {
 		{"name": "Píer do Anselmo", "at": Vector2(168, 626)},
 		{"name": "Vila", "at": Vector2(832, 8), "exit": &"town"},
 		{"name": "Floresta", "at": Vector2(8, 144), "exit": &"forest"},
+		{"name": "Cemitério", "at": Vector2(1112, 160), "exit": &"cemetery"},
+	],
+	&"cemetery": [
+		{"name": "Cripta", "at": Vector2(512, 186)},
+		{"name": "Praia", "at": Vector2(512, 824), "exit": &"beach"},
 	],
 	&"mountain": [
 		{"name": "Caverna", "at": Vector2(320, 84), "inside": &"cave"},

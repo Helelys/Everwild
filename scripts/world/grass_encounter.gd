@@ -281,6 +281,9 @@ func _update_fringe() -> void:
 func _draw() -> void:
 	if _fringe_at == Vector2.INF:
 		return
+	if FineNature.applies_to(self):
+		_draw_fine_fringe()
+		return
 	for b: Array in FRINGE_BLADES:
 		var x: float = _fringe_at.x + float(b[0])
 		var h: int = int(b[1])
@@ -292,6 +295,22 @@ func _draw() -> void:
 			if j < h - 3:
 				draw_rect(Rect2(x + dx + 1.0, y, 1, 1), fringe_mid)
 		draw_rect(Rect2(x + float(lean), _fringe_at.y + 2.0 - float(h), 1, 1), fringe_highlight)
+
+
+## A mesma franja em pixel fino: duas folhas finas por folha antiga, que curvam
+## e clareiam da raiz para a ponta.
+func _draw_fine_fringe() -> void:
+	var unit := FineSprite.SCALE.x
+	for i in FRINGE_BLADES.size() * 2:
+		var b: Array = FRINGE_BLADES[i / 2]
+		var second := i % 2
+		var steps := int(b[1]) * 2 + 1 - second * 3
+		var lean := float(b[2]) + (0.5 if second == 1 else -0.5)
+		for j in steps:
+			var t := float(j) / float(steps - 1)
+			var x := snappedf(float(b[0]) + second + lean * 1.5 * t * t, unit)
+			var color := fringe_mid if t < 0.4 else (fringe_light if t < 0.8 else fringe_highlight)
+			draw_rect(Rect2(_fringe_at + Vector2(x, 1.0 - j * unit), Vector2.ONE * unit), color)
 
 
 ## Farfalhar dos passos: o primeiro toca assim que o jogador entra andando no

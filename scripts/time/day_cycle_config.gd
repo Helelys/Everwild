@@ -35,3 +35,21 @@ extends Resource
 ## Vulcao (2026-12-22): a lava ilumina a noite; a luz do mundo nunca fica
 ## abaixo desta cor, canal a canal.
 @export var volcano_min_tint: Color = Color.BLACK
+## Cemiterio (2026-12-27): a mesma noite o dia inteiro, um pouco mais clara que
+## a do mundo porque a nevoa ja' esconde o que esta' longe.
+@export var cemetery_tint: Color = Color.BLACK
+## Batalha na noite cheia (2026-12-27, BattleLight): cor do cenario, do chao onde
+## lutam e dos Lumons. Mais claras que a noite do mundo, para a luta ser legivel.
+@export var battle_night: PackedColorArray = PackedColorArray()
+## O mesmo no vulcao, com a luz da lava.
+@export var battle_lava_night: PackedColorArray = PackedColorArray()
+## O mesmo no cemiterio, cujo cenario ja' foi pintado escuro.
+@export var battle_cemetery_night: PackedColorArray = PackedColorArray()
+
+
+## Claridade da hora mais escura do dia.
+func darkest_luminance() -> float:
+	var darkest := 1.0
+	for color in tint_colors:
+		darkest = minf(darkest, color.get_luminance())
+	return minf(darkest, 0.99)

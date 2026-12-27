@@ -242,6 +242,18 @@ function piece(name, { bpm, swing = 0, vol = 0.7, wet = 0.22, size = 0.6 }, part
     { ch: A, m: a, lead: ["violin", 1.1], also: ["horn", .6, -1], acc: [["groove", "growl", .9], ["stab", "guitar", .5]], drums: ["tribal", .8] },
   ])
 }
+// Cemiterio: caixinha de musica lenta em la' menor, com o si bemol que nunca resolve.
+{
+  const A = ["Am", "Bb", "Am", "E", "Am", "Dm", "Bb", "E"]
+  const a = ["A5:1.5 E5:.5 C5:2", "D5:3 r:1", "E5:1 C5:1 A4:2", "G#4:3 r:1", "A5:1.5 E5:.5 C6:2", "A5:1 F5:1 D5:2", "Bb5:2 F5:1 D5:1", "E5:3 r:1"]
+  const B = ["F", "C", "Dm", "Am", "F", "Dm", "Bb", "E"]
+  const b = ["C5:3 A4:1", "G4:2 E5:2", "F5:1.5 E5:.5 D5:2", "C5:3 r:1", "A4:1 C5:1 F5:2", "D5:3 r:1", "D5:1 F5:1 Bb5:2", "G#5:2 E5:1 r:1"]
+  piece("graveyard", { bpm: 58, wet: 0.45, size: 0.92 }, [
+    { ch: A, m: a, lead: ["box", 1.1], acc: [["pad", "strings", .8], ["root", "bass", .7]] },
+    { ch: B, m: b, lead: ["violin", .8], acc: [["pad", "glow", 1], ["arpSlow", "drip", .45], ["root", "bass", .7]] },
+    { ch: A, m: a, lead: ["reed", .7], also: ["box", .5, 1], acc: [["pad", "strings", .9], ["root", "bass", .7]] },
+  ])
+}
 // ----------------------------------------------------------- dentro de casa
 {
   const A = ["Cmaj7", "Am7", "Dm7", "G7", "Cmaj7", "Em7", "Fmaj7", "G7"]

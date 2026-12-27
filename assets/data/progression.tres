@@ -24,5 +24,6 @@ wild_day_levels = Vector2i(2, 4)
 wild_night_levels = Vector2i(4, 6)
 region_levels = Dictionary[StringName, Vector2i]({
 &"beach": Vector2i(6, 10),
-&"volcano": Vector2i(20, 30)
+&"volcano": Vector2i(20, 30),
+&"cemetery": Vector2i(30, 40)
 })

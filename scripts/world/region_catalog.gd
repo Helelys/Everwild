@@ -37,6 +37,10 @@ const BEACH_ID: StringName = &"beach"
 const TIDAL_GROTTO_ID: StringName = &"tidal_grotto"
 ## Vulcao no topo da montanha (2026-12-22): depois do ultimo andar da caverna.
 const VOLCANO_ID: StringName = &"volcano"
+## Cemiterio (2026-12-27): no fim da trilha leste da praia. La' e' sempre noite.
+const CEMETERY_ID: StringName = &"cemetery"
+## Regioes onde o relogio nao clareia: luz, encontros, musica e batalha da noite.
+const ALWAYS_NIGHT: Array[StringName] = [CEMETERY_ID]
 ## Galinheiro da fazenda (2026-12-22): os Haxes soltos e os ninhos.
 const COOP_ID: StringName = &"coop"
 ## Celeiro da fazenda (2026-12-22): as Terrabell e os latoes de leite.
@@ -54,6 +58,7 @@ const CAVE_SCENE_PATH := "res://scenes/world/regions/cave.tscn"
 const BEACH_SCENE_PATH := "res://scenes/world/regions/beach.tscn"
 const TIDAL_GROTTO_SCENE_PATH := "res://scenes/world/regions/tidal_grotto.tscn"
 const VOLCANO_SCENE_PATH := "res://scenes/world/regions/volcano.tscn"
+const CEMETERY_SCENE_PATH := "res://scenes/world/regions/cemetery.tscn"
 
 ## Interiores da cidade (cenas geradas por tools/generate_town.gd): id -> nome.
 const TOWN_INTERIORS := {
@@ -71,7 +76,7 @@ const TOWN_INTERIORS := {
 
 ## Monta o catalogo completo (uma RegionData nova a cada chamada).
 static func build_all() -> Array[RegionData]:
-	var regions: Array[RegionData] = [_build_farm(), _build_forest(), _build_cabin(), _build_town(), _build_city(), _build_mountain(), _build_cave(), _build_beach(), _build_tidal_grotto(), _build_volcano(), _build_ranch(COOP_ID, "Galinheiro"), _build_ranch(BARN_ID, "Celeiro"), _build_ranch(GREENHOUSE_ID, "Estufa da vila")]
+	var regions: Array[RegionData] = [_build_farm(), _build_forest(), _build_cabin(), _build_town(), _build_city(), _build_mountain(), _build_cave(), _build_beach(), _build_tidal_grotto(), _build_volcano(), _build_cemetery(), _build_ranch(COOP_ID, "Galinheiro"), _build_ranch(BARN_ID, "Celeiro"), _build_ranch(GREENHOUSE_ID, "Estufa da vila")]
 	for id: StringName in TOWN_INTERIORS:
 		regions.append(_build_interior(id))
 	return regions
@@ -144,6 +149,37 @@ static func _build_volcano() -> RegionData:
 	data.scene_path = VOLCANO_SCENE_PATH
 	data.encounters = _volcano_encounters()
 	return data
+
+
+## Cemiterio (tools/generate_cemetery.gd): nevoa, tumulos e Lumons Fantasma e Dark.
+static func _build_cemetery() -> RegionData:
+	var data := RegionData.new()
+	data.id = CEMETERY_ID
+	data.display_name = "Cemitério"
+	data.scene_path = CEMETERY_SCENE_PATH
+	data.encounters = _cemetery_encounters()
+	return data
+
+
+## Encontros nos arbustos mortos: a mesma lista de dia e de noite, porque la'
+## nunca amanhece. O Umbrax, o mais forte, e' o mais raro.
+static func _cemetery_encounters() -> EncounterConfig:
+	var config := EncounterConfig.new()
+	config.region_id = CEMETERY_ID
+	var entries: Array[Dictionary] = [
+		EncounterConfig.make_entry(MonsterCatalog.SPECTRION_ID, 35),
+		EncounterConfig.make_entry(MonsterCatalog.MARIONYX_ID, 25),
+		EncounterConfig.make_entry(MonsterCatalog.NOCTALIS_ID, 25),
+		EncounterConfig.make_entry(MonsterCatalog.UMBRAX_ID, 15),
+	]
+	config.daytime_entries = entries
+	config.nighttime_entries = entries.duplicate(true)
+	return config
+
+
+## A regiao vive de noite, seja qual for a hora?
+static func is_always_night(id: StringName) -> bool:
+	return id in ALWAYS_NIGHT
 
 
 ## Predios de criacao da fazenda (RanchInterior) e a estufa da vila. Sem encontros.

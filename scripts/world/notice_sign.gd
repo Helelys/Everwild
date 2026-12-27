@@ -2,7 +2,7 @@ class_name NoticeSign
 extends StaticBody2D
 ## Placa de madeira com um aviso (2026-12-22): perto dela e apertando E (acao
 ## "interact"), emite `message` com o texto; main.gd mostra na HUD. Usada no
-## fim da trilha leste da praia ("Cemiterio - em breve").
+## fim da trilha leste da praia e na porta da cripta do cemiterio.
 
 ## Pedido de aviso na HUD.
 signal message(text: String)
