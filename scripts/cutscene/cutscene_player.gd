@@ -8,7 +8,7 @@ extends Node
 ##   wait    time
 ##   time    day, minute        acerta o relogio do jogo
 ##   spawn   id, frames, at, facing     figurante (CutsceneActor)
-##   prop    id, texture, at, z         objeto de cena (Sprite2D), ex.: onibus
+##   prop    id, texture, at, z, fine   objeto de cena (Sprite2D), ex.: onibus; fine = pixel fino
 ##   walk    who, to (ponto ou lista), speed   anda ate' o(s) ponto(s)
 ##   move    who, to, time      desliza um objeto ate' o ponto
 ##   face    who, dir
@@ -268,6 +268,8 @@ func _spawn_prop(step: Dictionary) -> void:
 	prop.offset = Vector2(0, -texture.get_height() / 2.0)
 	stage.add_child(prop)
 	prop.global_position = step.get("at", Vector2.ZERO)
+	if bool(step.get("fine", false)):
+		prop.scale = FineSprite.SCALE
 	_actors[StringName(step["id"])] = prop
 
 

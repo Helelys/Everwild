@@ -54,8 +54,11 @@ func _apply() -> void:
 		path = OreCatalog.texture_path(ore, variant)
 	var texture := load(path) as Texture2D
 	var sprite := $Sprite as Sprite2D
-	sprite.texture = texture
-	sprite.offset = Vector2(0, 2.0 - texture.get_height() * 0.5)
+	# A colisao segue a pedra antiga: o desenho em pixel fino tem o mesmo tamanho.
+	if not (FineNature.applies_to(self) and FineNature.dress(sprite, path, 2.0)):
+		sprite.texture = texture
+		sprite.scale = Vector2.ONE
+		sprite.offset = Vector2(0, 2.0 - texture.get_height() * 0.5)
 	var shape := RectangleShape2D.new()
 	shape.size = base_size(row, texture.get_width())
 	var collision := $CollisionShape2D as CollisionShape2D

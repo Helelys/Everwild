@@ -33,6 +33,9 @@ const CREATURES := {
 func _initialize() -> void:
 	for arg in OS.get_cmdline_user_args():
 		var id := String(arg)
+		if StringName(id) in LumonArt.FINE:
+			print("%s já está em pixel fino: use art_src/lumons/trocar.mjs." % id)
+			continue
 		var sheet := load("res://art/%s/%s_world_sheet.png" % [id, id]) as Texture2D
 		if sheet == null or not CREATURES.has(id):
 			push_error("Folha do mapa não encontrada para %s (rode --import)." % id)

@@ -22,7 +22,7 @@ const FORGE_SIZE := Vector2i(56, 64)
 const FORGE_FRAMES := 4
 
 ## Desenha as salas de noite (2026-12-23): sem sol no piso e com o ceu escuro
-## nas janelas. So' tools/generate_night_rooms.gd liga.
+## nas janelas. Sem uso desde as salas em pixel fino (art_src/scenery/town_rooms.mjs).
 static var night := false
 
 

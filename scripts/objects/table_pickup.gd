@@ -35,6 +35,7 @@ func _ready() -> void:
 		var icon := Sprite2D.new()
 		icon.name = "Icon_%s" % item_id
 		icon.texture = ItemData.icon(item_id)
+		icon.scale = FineSprite.SCALE
 		icon.position = icon_offsets[i] if i < icon_offsets.size() else Vector2(0, -20)
 		add_child(icon)
 		i += 1

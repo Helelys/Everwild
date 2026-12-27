@@ -9,8 +9,6 @@ extends Resource
 ## todo), "time" (&"any", &"day" ou &"night"), "weight" (peso no sorteio) e "sell".
 
 const PATH := "res://assets/data/fishing.tres"
-const ICON_DIR := "res://art/fishing/sprites/"
-const QUALITY_DIR := "res://art/fishing/quality/"
 ## Lugares que tambem tem os peixes de outro (o pier novo entra no mar da praia).
 const ALSO := {&"pier": &"beach"}
 ## A noite comeca as 20:00, como nas janelas e na taverna.
@@ -93,7 +91,6 @@ func item_entry(item_id: StringName) -> Dictionary:
 		return {}
 	var quality := CropQuality.quality_of(item_id)
 	if quality == CropQuality.NORMAL:
-		return {"display_name": entry["name"], "icon": "%s%s.png" % [ICON_DIR, base], "sell_price": int(entry["sell"])}
+		return {"display_name": entry["name"], "sell_price": int(entry["sell"])}
 	return {"display_name": "%s (%s)" % [entry["name"], CropQuality.NAMES[quality]],
-		"icon": "%s%s.png" % [QUALITY_DIR, item_id],
 		"sell_price": roundi(int(entry["sell"]) * CropQuality.price_factor(quality))}

@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/home/cabin_interior.gd" id="1_ok4kp"]
 [ext_resource type="TileSet" path="res://assets/environment/cabin_tileset.tres" id="2_ldu00"]
-[ext_resource type="Texture2D" path="res://assets/objects/cabin_room.png" id="3_jl0d4"]
+[ext_resource type="Texture2D" path="res://art/farm/rooms/cabin_room.png" id="3_jl0d4"]
 [ext_resource type="PackedScene" path="res://scenes/world/props/bed.tscn" id="4_xqtxf"]
 [ext_resource type="Script" path="res://scripts/objects/bed.gd" id="5_wn8e2"]
 [ext_resource type="PackedScene" path="res://scenes/furniture/furniture.tscn" id="6_l337f"]
@@ -33,6 +33,7 @@ size = Vector2(224, 16)
 [node name="CabinInterior" type="Node2D" unique_id=470134009]
 script = ExtResource("1_ok4kp")
 region_id = &"cabin"
+fine_art = true
 metadata/furniture_area = Rect2(64, 48, 192, 112)
 
 [node name="Ground" type="TileMapLayer" parent="." unique_id=728542442]
@@ -40,6 +41,7 @@ tile_map_data = PackedByteArray("AAAAAAAAAAAFAAAAAAABAAAAAAAFAAAAAAACAAAAAAAFAAA
 tile_set = ExtResource("2_ldu00")
 
 [node name="RoomArt" type="Sprite2D" parent="." unique_id=540967880]
+scale = Vector2(0.5, 0.5)
 texture = ExtResource("3_jl0d4")
 centered = false
 

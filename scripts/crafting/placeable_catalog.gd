@@ -14,7 +14,6 @@ const KIND_BUILDING: StringName = &"building"
 ## Caminho de pedra (2026-12-23): chao da fazenda, da' para andar por cima.
 const KIND_PATH: StringName = &"path"
 const PATH_DIR := "res://art/paths/"
-const PLAN_DIR := "res://art/ranch/sprites/"
 ## Desenho dos irrigadores (o mesmo serve de icone).
 const SPRINKLER_DIR := "res://art/sprinklers/sprites/"
 
@@ -30,6 +29,23 @@ const SCENES := {
 ## Casas da grade ocupadas por tipo (largura x altura).
 const CELLS := {KIND_CHEST: Vector2i(1, 1), KIND_WORKBENCH: Vector2i(2, 1), KIND_SAPLING: Vector2i(1, 1),
 	KIND_SPRINKLER: Vector2i(1, 1), KIND_PATH: Vector2i(1, 1)}
+## Desenho no chao em pixel fino (2026-12-26); na mochila fica o icone.
+const FINE_ART := {
+	&"chest_wood": "res://art/farm/chests/chest_wood.png",
+	&"chest_stone": "res://art/farm/chests/chest_stone.png",
+	&"chest_copper": "res://art/farm/chests/chest_copper.png",
+	&"chest_emerald": "res://art/farm/chests/chest_emerald.png",
+	&"chest_obsidian": "res://art/farm/chests/chest_obsidian.png",
+	&"workbench_wood": "res://art/farm/benches/workbench_wood.png",
+	&"workbench_stone": "res://art/farm/benches/workbench_stone.png",
+	&"workbench_copper": "res://art/farm/benches/workbench_copper.png",
+	&"workbench_emerald": "res://art/farm/benches/workbench_emerald.png",
+	&"workbench_obsidian": "res://art/farm/benches/workbench_obsidian.png",
+	TREE_SEED: "res://art/farm/props/sapling.png",
+	&"sprinkler_copper": "res://art/farm/tools/sprinkler_copper.png",
+	&"sprinkler_emerald": "res://art/farm/tools/sprinkler_emerald.png",
+	&"sprinkler_obsidian": "res://art/farm/tools/sprinkler_obsidian.png",
+}
 ## Quadros lado a lado no desenho (bau fechado/aberto; muda em tres fases).
 const FRAMES := {KIND_CHEST: 2, KIND_WORKBENCH: 1, KIND_SAPLING: 3, KIND_SPRINKLER: 1}
 
@@ -80,14 +96,7 @@ static func kind_of(id: StringName) -> StringName:
 static func item(id: StringName) -> Dictionary:
 	if not NAMES.has(id):
 		return {}
-	var icon := "res://assets/items/tree_seed.png" if id == TREE_SEED else "%s%s_icon.png" % [DIR, id]
-	if kind_of(id) == KIND_SPRINKLER:
-		icon = "%s%s.png" % [SPRINKLER_DIR, id]
-	if kind_of(id) == KIND_BUILDING:
-		icon = "%s%s.png" % [PLAN_DIR, id]
-	if kind_of(id) == KIND_PATH:
-		icon = "%s%s_icon.png" % [PATH_DIR, id]
-	return {"display_name": NAMES[id], "icon": icon, "sell_price": 0, "buy_price": int(BUY_PRICES.get(id, 0)), "usable": true}
+	return {"display_name": NAMES[id], "sell_price": 0, "buy_price": int(BUY_PRICES.get(id, 0)), "usable": true}
 
 
 static func texture(id: StringName) -> Texture2D:
@@ -114,11 +123,16 @@ static func footprint(id: StringName) -> Rect2:
 
 ## Veste um Sprite2D com o objeto (tambem usado pela previa).
 static func dress_sprite(sprite: Sprite2D, id: StringName) -> void:
-	# O desenho do caminho tem 2x2 casas: a previa mostra o icone, de uma casa.
-	sprite.texture = load(item(id)["icon"]) as Texture2D if kind_of(id) == KIND_PATH else texture(id)
+	# O desenho do caminho tem 2x2 casas: a previa mostra uma casa so'.
+	sprite.texture = load("%s%s_icon.png" % [PATH_DIR, id]) as Texture2D if kind_of(id) == KIND_PATH else texture(id)
+	sprite.scale = Vector2.ONE
+	if FINE_ART.has(id):
+		sprite.texture = load(FINE_ART[id]) as Texture2D
+		sprite.scale = FineSprite.SCALE
 	sprite.hframes = FRAMES.get(kind_of(id), 1)
 	sprite.frame = 0
 	sprite.offset = Vector2(0, -sprite.texture.get_height() * 0.5)
 	if kind_of(id) == KIND_BUILDING:
 		# A fileira da frente fica livre: o predio comeca uma casa acima.
-		sprite.offset.y += 1.0 - RanchYard.FRONT.y
+		sprite.scale = FineSprite.SCALE
+		sprite.offset.y += (1.0 - RanchYard.FRONT.y) / sprite.scale.y

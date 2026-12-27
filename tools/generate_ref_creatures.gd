@@ -23,6 +23,8 @@ func _initialize() -> void:
 		ids.append(StringName(arg))
 	if ids.is_empty():
 		ids = RefArt.CREATURES.keys()
+	# Os de pixel fino sao feitos por art_src/lumons/folha.mjs.
+	ids = ids.filter(func(id: StringName) -> bool: return not id in LumonArt.FINE)
 	var pending := false
 	for id: StringName in ids:
 		if not RefArt.CREATURES.has(id):

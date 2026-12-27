@@ -30,6 +30,8 @@ const ARRIVE_SPAWN: StringName = &"default"
 const PLAYER_GROUP: StringName = &"player"
 const SOLID_TILE := Vector2i(4, 0)
 const FLOOR_VARIANTS := 4
+## Quanto (px de arte) a fresta da emenda comeca abaixo do alto da parede.
+const SEAM_TOP := 14.0
 const LOCKED_TEXT := "A escada está trancada. Alguma pedra deste andar guarda a chave."
 const KEY_TEXT := "Você achou a chave! A escada para cima foi destrancada."
 
@@ -58,6 +60,7 @@ func build(floor_number: int, seed_value: int) -> void:
 	_key_found = false
 	_clear()
 	_paint_tiles()
+	(get_node(^"Paint") as CaveGround).show_layout(_layout, config)
 	var entities := get_entities()
 	for wall: Dictionary in _layout["walls"]:
 		entities.add_child(_wall_sprite(wall))
@@ -180,17 +183,54 @@ func _paint_tiles() -> void:
 	walls.update_internals()
 
 
+## Peca de parede em pixel fino: as medidas do sorteio sao as da peca antiga, e
+## o desenho novo tem o dobro de pixels. Cada lado tem o proprio desenho, para a
+## luz vir sempre da esquerda e a pedra sumir para dentro da rocha.
 func _wall_sprite(wall: Dictionary) -> Sprite2D:
-	var sprite := Sprite2D.new()
-	sprite.texture = load(CaveLayout.wall_texture(wall["piece"]))
-	sprite.centered = false
-	sprite.region_enabled = true
-	var region: Rect2i = wall["region"]
-	sprite.region_rect = Rect2(region)
+	var texture := load(FineNature.cave_wall(wall["piece"], _wall_side(wall))) as Texture2D
+	var size := Vector2((wall["region"] as Rect2i).size) / FineSprite.SCALE
+	var whole := size.x >= texture.get_width()
+	# Peca cortada: a ponta esquerda e a direita do desenho, para as duas
+	# beiradas terminarem em pedra, e nao num corte reto.
+	var left := size.x if whole else floorf(size.x * 0.5)
+	var sprite := _wall_part(texture, Rect2(0, 0, left, size.y))
+	sprite.scale = FineSprite.SCALE
 	sprite.position = wall["pos"]
-	sprite.offset = Vector2(0, -region.size.y)
-	sprite.flip_h = bool(wall["flip"])
+	if not whole:
+		var rest := size.x - left
+		var end := _wall_part(texture, Rect2(texture.get_width() - rest, 0, rest, size.y))
+		end.position.x = left
+		sprite.add_child(end)
+		# A emenda vira uma fresta escura entre duas pedras.
+		var gap := _wall_part(CaveGround.ROCK, Rect2(0, 0, 1, size.y - SEAM_TOP))
+		gap.position.x = left
+		sprite.add_child(gap)
 	return sprite
+
+
+func _wall_part(texture: Texture2D, region: Rect2) -> Sprite2D:
+	var part := Sprite2D.new()
+	part.texture = texture
+	part.centered = false
+	part.region_enabled = true
+	part.region_rect = region
+	part.offset = Vector2(0, -region.size.y)
+	return part
+
+
+## Lado do chao em que a peca fica: "right" (pilar da direita), "south" (paredao
+## de baixo, na frente do jogador), "tip" (ponta de pedra que avanca no chao) ou
+## "" (de cima e da esquerda).
+func _wall_side(wall: Dictionary) -> String:
+	var region: Rect2i = wall["region"]
+	if String(wall["piece"]) in CaveLayout.PILLARS:
+		# O alto do pilar passa da rocha e aparece sobre o chao: pedra inteira.
+		var top := (wall["pos"] as Vector2) + Vector2(region.size.x * 0.5, 4.0 - region.size.y)
+		if CaveLayout.is_open(_layout, CaveLayout.cell_of(top)):
+			return "tip"
+		return "right" if bool(wall["flip"]) else ""
+	var below := CaveLayout.cell_of((wall["pos"] as Vector2) + Vector2(region.size.x * 0.5, 0.0))
+	return "" if CaveLayout.is_open(_layout, below) else "south"
 
 
 func _rock(spec: Dictionary, index: int) -> WorldRock:

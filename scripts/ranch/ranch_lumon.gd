@@ -54,10 +54,11 @@ func pen_in(area: Rect2, bed_position: Vector2) -> void:
 
 
 func _ready() -> void:
-	_sprite.sprite_frames = _frames
-	# Pes no fundo do quadro, qualquer que seja o tamanho dele.
-	var height := _frames.get_frame_texture(ANIM_REST, 0).get_height()
-	_sprite.offset = Vector2(0, 1.0 - height * 0.5)
+	FineSprite.dress(_sprite, _frames)
+	if not FineSprite.is_fine(_frames):
+		# Pes no fundo do quadro, qualquer que seja o tamanho dele.
+		var height := _frames.get_frame_texture(ANIM_REST, 0).get_height()
+		_sprite.offset = Vector2(0, 1.0 - height * 0.5)
 	if _night:
 		_sleep()
 	else:

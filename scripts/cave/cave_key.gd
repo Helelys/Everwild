@@ -6,7 +6,7 @@ extends Node2D
 
 signal collected
 
-const TEXTURE := "res://assets/environment/cave/key.png"
+const TEXTURE := "res://art/farm/cave/key.png"
 const PLAYER_GROUP: StringName = &"player"
 ## Distancia (px) dos pes do jogador para pegar.
 const PICK_RANGE := 14.0
@@ -24,7 +24,8 @@ func _ready() -> void:
 	_sprite = Sprite2D.new()
 	_sprite.name = "Sprite"
 	_sprite.texture = load(TEXTURE)
-	_sprite.offset = Vector2(0, -10)
+	_sprite.scale = FineSprite.SCALE
+	_sprite.offset = Vector2(0, -10) / FineSprite.SCALE
 	add_child(_sprite)
 	var hop := create_tween()
 	hop.tween_property(_sprite, "position:y", -HOP, 0.18).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)

@@ -27,7 +27,7 @@ const WALLS_NODE := "Walls"
 ## [nome, cena, posicao].
 const WINGS: Array[Dictionary] = [
 	{"name": "Bedroom", "title": "Quarto", "level": 1,
-		"art": "res://assets/objects/cabin_room_east.png", "art_at": Vector2(256, 0),
+		"art": "res://art/farm/rooms/cabin_room_east.png", "art_at": Vector2(256, 0),
 		"floor": Rect2(288, 48, 160, 112), "passage": Rect2(256, 96, 32, 32), "cells": Rect2i(20, 0, 10, 12),
 		"opens": "Wall2",
 		"walls": [Rect2(256, 16, 32, 80), Rect2(256, 128, 32, 48), Rect2(272, 16, 192, 32),
@@ -37,7 +37,7 @@ const WINGS: Array[Dictionary] = [
 			["Armchair", "res://scenes/town/home_armchair.tscn", Vector2(318, 66)],
 			["Plant", "res://scenes/town/plant.tscn", Vector2(436, 152)]]},
 	{"name": "Kitchen", "title": "Cozinha", "level": 2,
-		"art": "res://assets/objects/cabin_room_west.png", "art_at": Vector2(-160, 0),
+		"art": "res://art/farm/rooms/cabin_room_west.png", "art_at": Vector2(-160, 0),
 		"floor": Rect2(-128, 48, 160, 112), "passage": Rect2(32, 96, 32, 32), "cells": Rect2i(-10, 0, 10, 12),
 		"opens": "Wall1",
 		"walls": [Rect2(32, 16, 32, 80), Rect2(32, 128, 32, 48), Rect2(-144, 16, 192, 32),
@@ -125,6 +125,7 @@ func _rebuild() -> void:
 		sprite.texture = load(String(wing.art))
 		sprite.centered = false
 		sprite.position = wing.art_at
+		sprite.scale = FineSprite.SCALE
 		art_root.add_child(sprite)
 		for rect: Rect2 in wing.walls:
 			var shape := CollisionShape2D.new()
@@ -139,6 +140,8 @@ func _rebuild() -> void:
 				node.name = "%s%s_%s" % [DECOR_PREFIX, String(wing.name), String(entry[0])]
 				node.position = entry[2]
 				entities.add_child(node)
+	if fine_art:
+		FineNature.dress_props(self)
 	if is_inside_tree():
 		var camera := get_viewport().get_camera_2d()
 		if camera != null and is_visible_in_tree():

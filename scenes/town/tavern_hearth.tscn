@@ -1,25 +1,25 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://art/tavern/tavern_hearth.png" id="1_efmkr"]
+[ext_resource type="Texture2D" path="res://art/farm/home/tavern_hearth.png" id="1_efmkr"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_2xvl5"]
 size = Vector2(54, 14)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_6ilki"]
 atlas = ExtResource("1_efmkr")
-region = Rect2(0, 0, 56, 64)
+region = Rect2(0, 0, 112, 128)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_3bfyy"]
 atlas = ExtResource("1_efmkr")
-region = Rect2(56, 0, 56, 64)
+region = Rect2(112, 0, 112, 128)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_gaofx"]
 atlas = ExtResource("1_efmkr")
-region = Rect2(112, 0, 56, 64)
+region = Rect2(224, 0, 112, 128)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_jrnc5"]
 atlas = ExtResource("1_efmkr")
-region = Rect2(168, 0, 56, 64)
+region = Rect2(336, 0, 112, 128)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_s8tlu"]
 animations = [{
@@ -49,6 +49,7 @@ position = Vector2(0, -7)
 shape = SubResource("RectangleShape2D_2xvl5")
 
 [node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1490806137]
+scale = Vector2(0.5, 0.5)
 sprite_frames = SubResource("SpriteFrames_s8tlu")
 autoplay = "default"
-offset = Vector2(0, -32)
+offset = Vector2(0, -64)

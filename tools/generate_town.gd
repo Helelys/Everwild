@@ -191,7 +191,7 @@ const NPCS: Array = [
 	# Loja de moveis (2026-12-21): vende o catalogo inteiro (FurnitureCatalog).
 	{"id": &"lena", "name": "Moveleira Lena", "region": &"furniture_shop", "pos": Vector2(170, 82), "range": 46.0,
 		"service": &"shop", "title": "Móveis da Lena", "stock": "furniture",
-		"lines": ["Oi! Eu sou a Lena. Cada cama e cadeira daqui sai da minha oficina.",
+		"lines": ["Oi! Eu sou a Lena. Cada cama, mesa e armário daqui sai da minha oficina.",
 			"Em casa, clique no móvel para guardar na mochila e clique de novo para colocar.",
 			"E o botão direito do mouse gira o móvel. Fique a vontade!"]},
 	# Marceneira (2026-12-21): reforma e aumenta a casa (servico "carpenter").
@@ -310,11 +310,11 @@ const PAINTED_ROOMS := {
 		"walls": CIVIC_WALLS,
 		"props": [["furniture_counter", Vector2(170, 106)], ["plant", Vector2(150, 166)], ["plant", Vector2(202, 166)]],
 		# Mostruario: [movel, posicao, direcao].
-		"furniture": [[&"bed_pine", Vector2(42, 100), 0], [&"bed_double_blue", Vector2(78, 100), 0],
+		"furniture": [[&"bookcase_wood", Vector2(42, 100), 0], [&"bed_double_blue", Vector2(78, 100), 0],
 			[&"bed_canopy_cream", Vector2(116, 102), 0], [&"bed_royal", Vector2(236, 102), 0],
-			[&"bed_iron_violet", Vector2(274, 100), 0], [&"bed_gold_green", Vector2(308, 100), 0],
+			[&"wardrobe_royal", Vector2(274, 100), 0], [&"bed_gold_green", Vector2(308, 100), 0],
 			[&"chair_red", Vector2(46, 134), 0], [&"armchair_blue", Vector2(76, 136), 0], [&"stool_green", Vector2(104, 132), 0],
-			[&"bench_red", Vector2(60, 162), 0], [&"chair_carved", Vector2(108, 162), 0],
+			[&"bench_red", Vector2(60, 162), 0], [&"table_white", Vector2(108, 162), 0],
 			[&"throne", Vector2(266, 142), 0], [&"armchair_green", Vector2(230, 140), 0], [&"armchair_cream", Vector2(304, 138), 0],
 			[&"bench_blue", Vector2(296, 162), 0], [&"stool_wood", Vector2(240, 162), 0]],
 	},

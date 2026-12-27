@@ -32,6 +32,7 @@ var _rocks_day := -1
 
 
 func _ready() -> void:
+	super()
 	add_to_group(GROUP)
 	_stairs = CaveStairs.new()
 	_stairs.name = "StairsDown"

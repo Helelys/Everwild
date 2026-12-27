@@ -14,7 +14,7 @@ signal escaped
 enum State { IDLE, WAITING, BITING }
 
 const Palette := preload("res://scripts/art/palette.gd")
-const BOBBER := preload("res://art/fishing/sprites/bobber.png")
+const BOBBER := preload("res://art/effects/bobber.png")
 ## Quanto o jogador pode se mexer (px) sem recolher a linha.
 const SLACK := 2.0
 const HAND_HEIGHT := 9.0
@@ -124,19 +124,26 @@ func _draw() -> void:
 	var flight := clampf(_clock / FLIGHT_TIME, 0.0, 1.0)
 	var bobber := tip.lerp(_bobber, flight) + Vector2(0, -sin(flight * PI) * 14.0)
 	if state == State.BITING:
-		bobber += Vector2(roundf(sin(_clock * 38.0)), 3.0 + roundf(sin(_clock * 22.0)))
+		bobber += Vector2(sin(_clock * 38.0), 3.0 + sin(_clock * 22.0))
 	elif flight >= 1.0:
-		bobber.y += roundf(sin(_clock * 3.0))
-	draw_line(hand.round(), tip.round(), Palette.WOOD_DEEP, 3.0)
-	draw_line(hand.round(), tip.round(), Palette.WOOD_LIGHT, 1.0)
-	var middle := (tip + bobber) * 0.5 + Vector2(0, 3)
-	draw_polyline(PackedVector2Array([tip.round(), middle.round(), bobber.round()]), Palette.PETAL_WHITE, 1.0)
+		bobber.y += sin(_clock * 3.0)
+	# Vara: cabo grosso e ponta fina, com contorno e um fio de luz.
+	var middle := hand.lerp(tip, 0.45)
+	FineFx.strand(self, hand - Vector2(0.5, 0.5), middle - Vector2(0.5, 0.5), 0.0, Palette.INK_DARK, 4.0)
+	FineFx.strand(self, middle - Vector2(0.5, 0.5), tip - Vector2(0.5, 0.5), 0.0, Palette.INK_DARK, 3.0)
+	FineFx.strand(self, hand, middle, 0.0, Palette.WOOD_MID, 2.0)
+	FineFx.strand(self, middle, tip, 0.0, Palette.WOOD_LIGHT, 1.0)
+	# Linha: estica quando o peixe morde.
+	FineFx.strand(self, tip, bobber - Vector2(0, BOBBER.get_height() * FineFx.UNIT * 0.5), 0.5 if state == State.BITING else 4.0,
+		Color(Palette.PETAL_WHITE, 0.85))
 	if flight >= 1.0:
 		var ring := fposmod(_clock * (2.5 if state == State.BITING else 0.7), 1.0)
-		draw_set_transform(_bobber.round() + Vector2(0, 2), 0.0, Vector2(1.0, 0.45))
-		draw_arc(Vector2.ZERO, 3.0 + ring * 7.0, 0.0, TAU, 20, Color(Palette.PETAL_WHITE, 0.8 * (1.0 - ring)), 1.0)
-		draw_set_transform(Vector2.ZERO)
-	draw_texture(BOBBER, (bobber - BOBBER.get_size() * 0.5).round())
+		FineFx.ripple(self, _bobber + Vector2(0, 2), ring, 0.9 * (1.0 - ring))
+	# Fisgada: so' a ponta da boia fica fora d'agua.
+	var shown := BOBBER.get_size() * Vector2(1.0, 0.7 if state == State.BITING else 1.0)
+	draw_texture_rect_region(BOBBER, Rect2(FineFx.snap(bobber - BOBBER.get_size() * FineFx.UNIT * 0.5), shown * FineFx.UNIT),
+		Rect2(Vector2.ZERO, shown))
 	if state == State.BITING:
-		# So' a ponta da boia fica fora d'agua.
-		draw_rect(Rect2((bobber + Vector2(-3, 2)).round(), Vector2(6, 2)), Color(Palette.PETAL_WHITE, 0.55))
+		for i in 3:
+			var hop := fposmod(_clock * 3.0 + i * 0.33, 1.0)
+			FineFx.particle(self, bobber + Vector2((i - 1) * 7.0 * hop, 1.0 - sin(hop * PI) * 7.0), FineFx.Kind.DROP, 3.0 * (1.0 - hop), _clock)

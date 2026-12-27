@@ -38,7 +38,8 @@ const SOUNDS := {
 	&"ui_click": 2, &"ui_select": 1, &"ui_open": 1, &"ui_close": 1, &"ui_error": 1, &"voice": 3,
 	# Batalha.
 	&"encounter": 1, &"hit": 4, &"hit_strong": 3, &"hit_weak": 2, &"cast_normal": 2, &"cast_fire": 2,
-	&"cast_water": 2, &"cast_grass": 2, &"cast_stone": 2, &"guard": 1, &"heal": 1, &"weaken": 1,
+	&"cast_water": 2, &"cast_grass": 2, &"cast_stone": 2, &"cast_ghost": 2, &"cast_dark": 2,
+	&"guard": 1, &"heal": 1, &"weaken": 1,
 	&"lumon_in": 1, &"lumon_down": 1, &"flee": 1, &"victory": 1, &"defeat": 1, &"level_up": 1, &"roar": 1,
 }
 ## Tempo minimo (s) entre dois toques do mesmo som: colher nove lotes de uma vez

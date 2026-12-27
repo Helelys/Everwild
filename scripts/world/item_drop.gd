@@ -38,8 +38,8 @@ func setup(id: StringName, inventory: Inventory, player: Node2D, config: Gatheri
 	_sprite = Sprite2D.new()
 	_sprite.name = "Icon"
 	_sprite.texture = load(ItemData.icon_path(id)) as Texture2D
-	_sprite.offset = Vector2(0, -6)
-	_sprite.scale = Vector2(0.75, 0.75)
+	_sprite.offset = Vector2(0, -14)
+	_sprite.scale = FineSprite.SCALE
 	add_child(_sprite)
 	var tween := create_tween().set_parallel(true)
 	tween.tween_property(self, "position", to, HOP_TIME).set_trans(Tween.TRANS_LINEAR)

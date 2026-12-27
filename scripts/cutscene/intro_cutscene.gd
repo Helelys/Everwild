@@ -13,7 +13,7 @@ extends RefCounted
 
 const LAURO_FRAMES := "res://assets/characters/npc/lauro_frames.tres"
 const IARA_FRAMES := "res://assets/characters/npc/iara_frames.tres"
-const BUS_TEXTURE := "res://assets/world/city/bus.png"
+const BUS_TEXTURE := "res://art/city/bus.png"
 const LAURO := "Seu Lauro"
 const IARA := "Professora Iara"
 ## Relogio: chegada no fim da tarde; acorda as 6:00 do dia 1.
@@ -59,12 +59,12 @@ static func _city() -> Array:
 			"Oito anos naquela empresa... e fui {demitido|demitida|demitide} por um e-mail de duas linhas.",
 			"Pelo menos o seguro saiu. Não é uma fortuna, mas dá para recomeçar.",
 			"Com esse dinheiro comprei um sítio lá no interior, perto de uma vila pequena.",
-			"Vai se chamar {fazenda}. Chega de transito, de chefe e de planilha!",
+			"Vai se chamar {fazenda}. Chega de trânsito, de chefe e de planilha!",
 		]},
-		{"do": "prop", "id": &"bus", "texture": BUS_TEXTURE, "at": BUS_START},
+		{"do": "prop", "id": &"bus", "texture": BUS_TEXTURE, "fine": true, "at": BUS_START},
 		{"do": "face", "dir": Vector2.RIGHT},
 		{"do": "move", "who": &"bus", "to": BUS_STOP, "time": 2.2},
-		{"do": "say", "speaker": "{nome}", "lines": ["É o meu ônibus. Lá vamos nos!"]},
+		{"do": "say", "speaker": "{nome}", "lines": ["É o meu ônibus. Lá vamos nós!"]},
 		{"do": "walk", "to": CITY_STOP + Vector2(0, 14), "speed": 40.0},
 		{"do": "hide"},
 		{"do": "wait", "time": 0.6},

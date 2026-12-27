@@ -269,6 +269,10 @@ favorites = {
 &"aquarion": &"fish_stew",
 &"tidepuff": &"catfish_broth",
 &"sylvanin": &"carrot_cake",
+&"spectrion": &"grape_tart",
+&"umbrax": &"eggplant_lasagna",
+&"marionyx": &"pumpkin_pie",
+&"noctalis": &"grilled_sardine",
 &"haxe": &"grilled_corn",
 &"terrabell": &"green_salad"
 }

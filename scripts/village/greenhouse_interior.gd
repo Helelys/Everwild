@@ -11,6 +11,7 @@ const BEDS: Array[Rect2i] = [Rect2i(5, 4, 4, 5), Rect2i(11, 4, 4, 5)]
 
 
 func _ready() -> void:
+	super()
 	var field := get_node("FarmingField") as FarmingFieldScript
 	for bed in BEDS:
 		for y in range(bed.position.y, bed.end.y):

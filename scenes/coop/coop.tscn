@@ -1,10 +1,10 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://art/coop/sprites/coop_exterior.png" id="1_art"]
+[ext_resource type="Texture2D" path="res://art/farm/ranch/coop_exterior.png" id="1_art"]
 [ext_resource type="PackedScene" path="res://scenes/world/door.tscn" id="2_door"]
 [ext_resource type="Script" path="res://scripts/world/region_exit.gd" id="3_exit"]
 [ext_resource type="Script" path="res://scripts/ranch/ranch_building.gd" id="4_building"]
-[ext_resource type="Texture2D" path="res://art/ranch/sprites/site_coop.png" id="5_site"]
+[ext_resource type="Texture2D" path="res://art/farm/ranch/site_coop.png" id="5_site"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_base"]
 size = Vector2(78, 38)
@@ -18,7 +18,8 @@ built_texture = ExtResource("1_art")
 
 [node name="Sprite" type="Sprite2D" parent="."]
 texture = ExtResource("1_art")
-offset = Vector2(0, -42)
+scale = Vector2(0.5, 0.5)
+offset = Vector2(0, -84)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, -19)

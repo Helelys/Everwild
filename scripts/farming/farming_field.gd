@@ -99,6 +99,12 @@ func add_plot(cell: Vector2i, prepared: bool = true) -> Node2D:
 	var plot := PlotScene.instantiate() as Node2D
 	plot.name = "Plot_%d_%d" % [cell.x, cell.y]
 	add_child(plot)
+	# Fileiras de cima atras: a planta alta de baixo nao fica tapada por um canteiro arado depois.
+	var place := plot.get_index()
+	for other_cell: Vector2i in _plots:
+		if other_cell.y > cell.y:
+			place = mini(place, (_plots[other_cell] as Node).get_index())
+	move_child(plot, place)
 	if _cursor != null:
 		# Por cima dos lotes, mas embaixo do jogador (que vem depois na regiao).
 		move_child(_cursor, -1)
@@ -164,6 +170,7 @@ func _spawn_harvest_feedback(plot: Node2D, item_id: StringName) -> void:
 	var feedback := Sprite2D.new()
 	feedback.name = "HarvestFeedback"
 	feedback.texture = texture
+	feedback.scale = FineSprite.SCALE
 	add_child(feedback)
 	feedback.global_position = plot.global_position + HARVEST_FEEDBACK_OFFSET
 	var tween := feedback.create_tween()

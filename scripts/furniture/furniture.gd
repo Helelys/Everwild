@@ -59,6 +59,7 @@ func apply_piece() -> void:
 ## Veste um Sprite2D com a vista certa do movel (tambem usado pela previa).
 static func dress_sprite(sprite: Sprite2D, id: StringName, facing: int) -> void:
 	var strip := FurnitureCatalog.texture(id)
+	sprite.scale = FineSprite.SCALE
 	sprite.texture = strip
 	sprite.hframes = 3
 	sprite.frame = FurnitureCatalog.ORIENTATION_VIEWS[facing]

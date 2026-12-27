@@ -4,7 +4,6 @@ extends SceneTree
 ##   godot --headless --path . --import
 ##   godot --headless --path . --script res://tools/generate_tavern.gd   (quadros do Nilo)
 ##   godot --headless --path . --script res://tools/generate_town.gd -- scenes tavern tavern_counter tavern_hearth tavern_table_0 tavern_table_1 tavern_table_2 tavern_table_3 town
-##   godot --headless --path . --script res://tools/generate_night_rooms.gd   (salao de noite)
 
 const Art := preload("res://tools/tavern_art.gd")
 const TownArt := preload("res://tools/town_art.gd")

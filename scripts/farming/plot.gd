@@ -33,7 +33,7 @@ var growth_elapsed: float = 0.0
 var fertilizer: StringName = &""
 
 ## Graos do adubo por cima da terra (um quadro por adubo).
-const FERTILIZER_TEXTURE := "res://art/farming/sprites/soil_fertilizer.png"
+const FERTILIZER_TEXTURE := "res://art/farm/crops/soil_fertilizer.png"
 const FERTILIZER_FRAMES := {&"fertilizer": 0, &"fertilizer_rich": 1}
 
 var _grains: Sprite2D
@@ -241,6 +241,7 @@ func _refresh_grains() -> void:
 		_grains = Sprite2D.new()
 		_grains.name = "Fertilizer"
 		_grains.texture = load(FERTILIZER_TEXTURE) as Texture2D
+		_grains.scale = FineSprite.SCALE
 		_grains.hframes = FERTILIZER_FRAMES.size()
 		add_child(_grains)
 		move_child(_grains, _soil.get_index() + 1)

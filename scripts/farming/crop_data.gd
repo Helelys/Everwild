@@ -11,7 +11,7 @@ extends RefCounted
 ##   - "stage_durations": dias regados para sair da semente e do broto;
 ##   - "regrow": dias regados para dar de novo depois de colher (0 = so' uma vez);
 ##   - "sell": preco da colheita; "seed_price": preco do pacote de sementes;
-##   - "art": pasta da arte (<art>/<id>_stages.png, _icon.png e _seeds.png).
+##   - "art": pasta da arte (<art>/<id>_icon.png e _seeds.png).
 ## Item da colheita = id da cultura; item das sementes = "<id>_seeds".
 
 enum Stage { SEED, GROWING, MATURE }
@@ -29,19 +29,18 @@ const TURNIP: StringName = &"turnip"
 const KALE: StringName = &"kale"
 const RED_CABBAGE: StringName = &"red_cabbage"
 
-const ART_DIR := "res://art/crops/sprites/"
+## Plantas no canteiro, em pixel fino (2026-12-26; art_src/scenery/crops.mjs).
+const FIELD_ART_DIR := "res://art/farm/crops/"
 ## Planta seca (lote que murchou na troca de estacao).
-const WITHERED_TEXTURE := "res://art/crops/sprites/withered.png"
+const WITHERED_TEXTURE := FIELD_ART_DIR + "withered.png"
 const SEED_SUFFIX := "_seeds"
 
-## Quadro de cada estagio nas folhas de estagios (3 quadros de 16x24).
+## Quadro de cada estagio nas folhas de estagios (3 quadros de 40x56, em escala 0,5).
 const STAGE_FRAMES := {Stage.SEED: 0, Stage.GROWING: 1, Stage.MATURE: 2}
 
 const CROPS := {
 	CARROT: {"display_name": "Cenoura", "seed_name": "Sementes de cenoura", "seasons": [&"spring"],
-		"stage_durations": {Stage.SEED: 1.0, Stage.GROWING: 2.0}, "regrow": 0, "sell": 20, "seed_price": 10,
-		"stages": "res://assets/farming/crop_stages.png", "icon": "res://assets/farming/harvest_carrot.png",
-		"seed_icon": "res://assets/farming/seeds_carrot.png"},
+		"stage_durations": {Stage.SEED: 1.0, Stage.GROWING: 2.0}, "regrow": 0, "sell": 20, "seed_price": 10},
 	POTATO: {"display_name": "Batata", "seed_name": "Sementes de batata", "seasons": [&"spring"],
 		"stage_durations": {Stage.SEED: 2.0, Stage.GROWING: 4.0}, "regrow": 0, "sell": 40, "seed_price": 20},
 	STRAWBERRY: {"display_name": "Morango", "seed_name": "Sementes de morango", "seasons": [&"spring"],
@@ -148,15 +147,7 @@ static func stage_duration(crop_id: StringName, stage: int) -> float:
 
 
 static func stages_texture_path(crop_id: StringName) -> String:
-	return _crop(crop_id).get("stages", ART_DIR + String(crop_id) + "_stages.png")
-
-
-static func icon_path(crop_id: StringName) -> String:
-	return _crop(crop_id).get("icon", ART_DIR + String(crop_id) + "_icon.png")
-
-
-static func seed_icon_path(crop_id: StringName) -> String:
-	return _crop(crop_id).get("seed_icon", ART_DIR + String(crop_id) + "_seeds.png")
+	return FIELD_ART_DIR + String(crop_id) + "_stages.png"
 
 
 ## Entrada no formato de ItemData.ITEMS para a colheita (com a qualidade, CropQuality) ou as sementes ({} se nao for de cultura).
@@ -165,14 +156,13 @@ static func item_entry(item_id: StringName) -> Dictionary:
 	if CROPS.has(base):
 		var quality := CropQuality.quality_of(item_id)
 		if quality == CropQuality.NORMAL:
-			return {"display_name": display_name(base), "icon": icon_path(base), "sell_price": int(CROPS[base]["sell"])}
+			return {"display_name": display_name(base), "sell_price": int(CROPS[base]["sell"])}
 		return {"display_name": "%s (%s)" % [display_name(base), CropQuality.NAMES[quality]],
-			"icon": "%s%s.png" % [CropQuality.ICON_DIR, item_id],
 			"sell_price": roundi(int(CROPS[base]["sell"]) * CropQuality.price_factor(quality))}
 	var crop := crop_for_seed(item_id)
 	if crop == &"":
 		return {}
-	return {"display_name": String(CROPS[crop]["seed_name"]), "icon": seed_icon_path(crop), "sell_price": 0,
+	return {"display_name": String(CROPS[crop]["seed_name"]), "sell_price": 0,
 		"buy_price": int(CROPS[crop]["seed_price"])}
 
 

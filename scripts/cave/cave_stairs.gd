@@ -13,8 +13,8 @@ signal used(stairs: CaveStairs)
 const Palette := preload("res://scripts/art/palette.gd")
 const UP: StringName = &"up"
 const DOWN: StringName = &"down"
-const UP_TEXTURE := "res://assets/environment/cave/stairs_up.png"
-const DOWN_TEXTURE := "res://assets/environment/cave/stairs_down.png"
+const UP_TEXTURE := "res://art/farm/cave/stairs_up.png"
+const DOWN_TEXTURE := "res://art/farm/cave/stairs_down.png"
 const INTERACT_ACTION: StringName = &"interact"
 const PLAYER_GROUP: StringName = &"player"
 ## Distancia maxima (px) entre os pes do jogador e o ponto de uso (a de
@@ -41,6 +41,7 @@ func setup(dir: StringName, is_locked: bool) -> void:
 	_sprite = Sprite2D.new()
 	_sprite.name = "Sprite"
 	_sprite.texture = load(UP_TEXTURE if dir == UP else DOWN_TEXTURE)
+	_sprite.scale = FineSprite.SCALE
 	if dir == UP:
 		_sprite.hframes = 2
 		_sprite.centered = false
@@ -57,7 +58,7 @@ func setup(dir: StringName, is_locked: bool) -> void:
 		body.add_child(shape)
 		add_child(body)
 	add_child(_sprite)
-	_prompt = _make_prompt(-_sprite.texture.get_height() * (0.62 if dir == UP else 0.9))
+	_prompt = _make_prompt(-_sprite.texture.get_height() * FineSprite.SCALE.y * (0.62 if dir == UP else 0.9))
 	add_child(_prompt)
 	locked = is_locked
 

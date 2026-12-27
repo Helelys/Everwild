@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/ranch/ranch_interior.gd" id="1_coop"]
 [ext_resource type="Resource" path="res://assets/data/coop.tres" id="10_cfg"]
 [ext_resource type="TileSet" path="res://assets/environment/cabin_tileset.tres" id="2_tiles"]
-[ext_resource type="Texture2D" path="res://art/coop/sprites/coop_room.png" id="3_room"]
+[ext_resource type="Texture2D" path="res://art/farm/rooms/coop_room.png" id="3_room"]
 [ext_resource type="PackedScene" path="res://scenes/coop/nest.tscn" id="4_nest"]
 [ext_resource type="PackedScene" path="res://scenes/coop/feeder.tscn" id="5_feeder"]
 [ext_resource type="PackedScene" path="res://scenes/coop/waterer.tscn" id="6_waterer"]
@@ -34,6 +34,7 @@ tile_set = ExtResource("2_tiles")
 
 [node name="RoomArt" type="Sprite2D" parent="."]
 texture = ExtResource("3_room")
+scale = Vector2(0.5, 0.5)
 centered = false
 
 [node name="Entities" type="Node2D" parent="."]

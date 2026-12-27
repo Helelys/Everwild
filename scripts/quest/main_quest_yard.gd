@@ -32,6 +32,8 @@ const ROCK_CLEAR := 44.0
 ## Chance de cada minerio (o resto e' cobre).
 const OBSIDIAN_CHANCE := 0.1
 const EMERALD_CHANCE := 0.3
+## Fundo do desenho em pixel fino (px do mundo): conta a sombra debaixo do altar.
+const FINE_FOOT := 4.0
 
 
 ## Atualiza a regiao.
@@ -78,7 +80,11 @@ static func _refresh_tree(region: RegionBase) -> void:
 ## Troca o desenho da arvore (a cena do galho florindo chama direto).
 static func show_tree(tree: InteractSpot, stage: int) -> void:
 	var sprite := tree.get_node(^"Sprite") as Sprite2D
-	sprite.texture = load(ART % ("tree_%d" % stage))
+	var path := ART % ("tree_%d" % stage)
+	if FineNature.applies_to(tree) and FineNature.dress(sprite, path, 2.0):
+		return
+	sprite.texture = load(path)
+	sprite.scale = Vector2.ONE
 	sprite.offset = Vector2(0, 2.0 - sprite.texture.get_height() * 0.5)
 
 
@@ -99,6 +105,7 @@ static func _refresh_page(region: RegionBase, region_id: StringName) -> void:
 		return
 	page = _spot(region, PAGE_NODE, InteractSpot.KIND_DIARY_PAGE, at, "page", Rect2())
 	page.interact_range = 24.0
+	_dress(page, "page")
 	# Balanca devagar para chamar a atencao.
 	var sprite := page.get_node(^"Sprite") as Sprite2D
 	var tween := page.create_tween().set_loops()
@@ -126,6 +133,13 @@ static func _refresh_altar(region: RegionBase, region_id: StringName) -> void:
 			continue
 		var altar := _spot(region, ALTAR_NODE, InteractSpot.KIND_GUARDIAN, at, "altar_%s" % data["id"], Rect2(-15, -9, 30, 9))
 		altar.set_meta(CHAPTER_META, index)
+		_dress(altar, "altar_%s" % data["id"])
+
+
+## Desenho em pixel fino do altar ou da pagina, nas regioes ja' redesenhadas.
+static func _dress(spot: InteractSpot, art: String) -> void:
+	if FineNature.applies_to(spot):
+		FineNature.dress(spot.get_node(^"Sprite") as Sprite2D, ART % art, FINE_FOOT)
 
 
 ## Pedras sorteadas em cima do altar ou da pagina saem do caminho.

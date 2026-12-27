@@ -2,9 +2,9 @@
 
 [ext_resource type="Script" path="res://scripts/ranch/ranch_config.gd" id="1_cfg"]
 [ext_resource type="SpriteFrames" path="res://art/haxe/haxe_world_frames.tres" id="2_frames"]
-[ext_resource type="Texture2D" path="res://art/coop/sprites/coop_room.png" id="3_day"]
-[ext_resource type="Texture2D" path="res://art/coop/sprites/coop_room_night.png" id="4_night"]
-[ext_resource type="Texture2D" path="res://art/coop/sprites/coop_exterior.png" id="5_ext"]
+[ext_resource type="Texture2D" path="res://art/farm/rooms/coop_room.png" id="3_day"]
+[ext_resource type="Texture2D" path="res://art/farm/rooms/coop_room_night.png" id="4_night"]
+[ext_resource type="Texture2D" path="res://art/farm/ranch/coop_exterior.png" id="5_ext"]
 
 [resource]
 script = ExtResource("1_cfg")

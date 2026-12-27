@@ -1,7 +1,7 @@
 extends RefCounted
 ## Taverna da vila (2026-12-23): fachada, salao, balcao, lareira, mesas e os
 ## baloes da conversa. So' cores da paleta. Gravado por tools/generate_tavern.gd
-## (e o salao de noite por tools/generate_night_rooms.gd).
+## (o salao de hoje vem de art_src/scenery/town_rooms.mjs).
 
 const Palette := preload("res://scripts/art/palette.gd")
 const Base := preload("res://tools/interior_art.gd")

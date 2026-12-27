@@ -8,8 +8,8 @@ extends RefCounted
 const ItemData := preload("res://scripts/inventory/item_data.gd")
 const CropData := preload("res://scripts/farming/crop_data.gd")
 
-const COIN_ICON := "res://assets/ui/coin.png"
-const RUBY_ICON := "res://assets/ui/ruby.png"
+const COIN_ICON := "res://art/ui/fine/coin.png"
+const RUBY_ICON := "res://art/ui/fine/ruby.png"
 
 const PIER: StringName = &"pier"
 const GREENHOUSE: StringName = &"greenhouse"

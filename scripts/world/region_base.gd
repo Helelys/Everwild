@@ -28,6 +28,15 @@ const EDGE_INSET: float = 2.0
 
 ## Identificador da regiao (preenchido pelo catalogo/gerador; util em debug).
 @export var region_id: StringName = &""
+## Regiao ja' redesenhada em pixel fino (2026-12-26): as arvores usam a folha
+## nova quando ela existe. As outras regioes seguem com a arte antiga.
+@export var fine_art: bool = false
+
+
+## Quem tiver o proprio _ready numa regiao em pixel fino chama super().
+func _ready() -> void:
+	if fine_art:
+		FineNature.dress_props(self)
 
 
 func get_ground() -> TileMapLayer:

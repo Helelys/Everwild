@@ -7,10 +7,8 @@ extends Node2D
 ##   - enxada (KIND_DIRT): torroes de terra e poeira baixa;
 ##   - foice (KIND_LEAF): folhas que sobem e caem devagar, balancando;
 ##   - regador (KIND_WATER): gotas que espirram em coroa e um anel de agua no chao.
-## Particulas de 1 px desenhadas em _draw, com gravidade, que somem sozinhas.
-## So' cores da paleta. Semente fixa por efeito (sempre igual).
-
-const Palette := preload("res://scripts/art/palette.gd")
+## Particulas em pixel fino (FineFx, 2026-12-27) desenhadas em _draw, com gravidade,
+## que somem sozinhas. Semente fixa por efeito (sempre igual).
 
 const KIND_WOOD: StringName = &"wood"
 const KIND_STONE: StringName = &"stone"
@@ -22,8 +20,12 @@ const GRAVITY := 260.0
 const LIFETIME := 0.45
 const LEAF_GRAVITY := 90.0
 const RING_TIME := 0.3
+## Tamanhos das particulas (px do mundo).
+const TINY := 1.0
+const SMALL := 3.0
+const BIG := 4.0
 
-## Cada particula: [posicao, velocidade, cor, tamanho, vida].
+## Cada particula: [posicao, velocidade, desenho, tamanho, vida].
 var _parts: Array = []
 var _time: float = 0.0
 var _kind: StringName = KIND_WOOD
@@ -53,37 +55,29 @@ func _emit() -> void:
 	match _kind:
 		KIND_WOOD:
 			for i in 7:
-				var col: Color = [Palette.WOOD_LIGHT, Palette.TRUNK, Palette.TRUNK_LIGHT][i % 3]
-				_add(Vector2(rng.randf_range(-60, 60), rng.randf_range(-90, -40)), col, Vector2(2, 1) if i % 2 == 0 else Vector2(1, 2))
+				_add(Vector2(rng.randf_range(-60, 60), rng.randf_range(-90, -40)), FineFx.Kind.CHIP, SMALL if i % 3 != 0 else BIG)
 		KIND_STONE:
 			for i in 6:
-				_add(Vector2(rng.randf_range(-90, 90), rng.randf_range(-80, -20)),
-					Palette.GOLD_BRIGHT if i % 2 == 0 else Palette.PETAL_WHITE, Vector2.ONE, 0.18)
+				_add(Vector2(rng.randf_range(-90, 90), rng.randf_range(-80, -20)), FineFx.Kind.SPARK, SMALL, 0.18)
 			for i in 5:
-				_add(Vector2(rng.randf_range(-50, 50), rng.randf_range(-70, -30)),
-					[Palette.ROCK_LIGHT, Palette.ROCK_MID, Palette.ROCK_DARK][i % 3], Vector2(2, 2))
+				_add(Vector2(rng.randf_range(-50, 50), rng.randf_range(-70, -30)), FineFx.Kind.ROCK, SMALL if i % 2 == 0 else BIG)
 		KIND_DIRT:
 			for i in 10:
-				_add(Vector2(rng.randf_range(-55, 55), rng.randf_range(-85, -30)),
-					[Palette.SOIL_DRY, Palette.SOIL_DRY_RIDGE, Palette.SOIL_WET][i % 3],
-					Vector2(2, 2) if i % 3 == 0 else Vector2.ONE)
+				_add(Vector2(rng.randf_range(-55, 55), rng.randf_range(-85, -30)), FineFx.Kind.DIRT, SMALL if i % 3 == 0 else TINY)
 			for i in 4:
-				_add(Vector2(rng.randf_range(-30, 30), rng.randf_range(-20, -8)), Palette.DIRT_LIGHT, Vector2(2, 1), 0.25)
+				_add(Vector2(rng.randf_range(-30, 30), rng.randf_range(-20, -8)), FineFx.Kind.DUST, BIG, 0.25)
 		KIND_LEAF:
 			for i in 9:
-				_add(Vector2(rng.randf_range(-45, 45), rng.randf_range(-55, -20)),
-					[Palette.LEAF_DARK, Palette.LEAF_MID, Palette.LEAF_LIGHT][i % 3],
-					Vector2(2, 1) if i % 2 == 0 else Vector2(1, 2))
+				_add(Vector2(rng.randf_range(-45, 45), rng.randf_range(-55, -20)), FineFx.Kind.LEAF, SMALL if i % 3 != 0 else BIG)
 		KIND_WATER:
 			for i in 9:
 				var angle := PI + PI * (float(i) + 0.5) / 9.0
 				var speed := rng.randf_range(35, 60)
-				_add(Vector2(cos(angle), sin(angle)) * speed + Vector2(0, -25),
-					Palette.ELEM_WATER if i % 3 != 0 else Palette.WET_GLINT, Vector2.ONE)
+				_add(Vector2(cos(angle), sin(angle)) * speed + Vector2(0, -25), FineFx.Kind.DROP, SMALL if i % 3 == 0 else TINY)
 
 
-func _add(velocity: Vector2, color: Color, size: Vector2, life: float = LIFETIME) -> void:
-	_parts.append([Vector2.ZERO, velocity, color, size, life])
+func _add(velocity: Vector2, kind: FineFx.Kind, size: float, life: float = LIFETIME) -> void:
+	_parts.append([Vector2.ZERO, velocity, kind, size, life])
 
 
 func _process(delta: float) -> void:
@@ -99,16 +93,12 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if _kind == KIND_WATER and _time < RING_TIME:
 		# Anel de agua se abrindo no chao.
-		var r := 2.0 + 10.0 * (_time / RING_TIME)
-		var ring: Color = Palette.WET_GLINT
-		ring.a = 1.0 - _time / RING_TIME
-		for k in 12:
-			var a := TAU * float(k) / 12.0
-			draw_rect(Rect2((Vector2(cos(a) * r, sin(a) * r * 0.5)).round(), Vector2.ONE), ring)
-	for p: Array in _parts:
+		var t := _time / RING_TIME
+		FineFx.ripple(self, Vector2.ZERO, t, 1.0 - t)
+	for i in _parts.size():
+		var p: Array = _parts[i]
 		var life: float = p[4]
 		if _time > life:
 			continue
-		var col: Color = p[2]
-		col.a = 1.0 - _time / life
-		draw_rect(Rect2((p[0] as Vector2).round(), p[3]), col)
+		# Inteira ate' a metade da vida; depois some.
+		FineFx.particle(self, p[0], p[2], p[3], _time + i * 0.11, Color(Color.WHITE, minf(1.0, 2.0 - 2.0 * _time / life)))

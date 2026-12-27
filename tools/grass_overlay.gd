@@ -251,7 +251,9 @@ static func apply(root: Node2D, size_cells: Vector2i, dirt: Dictionary, s: int, 
 	root.move_child(sprite, ground.get_index() + 1)
 	sprite.centered = false
 	sprite.position = Vector2.ZERO
-	sprite.texture = load(png_path)
+	# Regiao ja' em pixel fino (escala 0,5): o desenho novo vem de art_src/scenery.
+	if sprite.scale == Vector2.ONE:
+		sprite.texture = load(png_path)
 	var decor := root.get_node_or_null("Decor") as TileMapLayer
 	if decor != null:
 		var m := mask(size_cells, dirt, s)

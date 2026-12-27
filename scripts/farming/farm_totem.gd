@@ -32,11 +32,11 @@ const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const GROUP: StringName = &"farm_totems"
 const INTERACT_ACTION: StringName = &"interact"
 const PLAYER_GROUP: StringName = &"player"
-const TEXTURE_PATH := "res://assets/farming/farm_totem.png"
+const TEXTURE_PATH := "res://art/farm/buildings/farm_totem.png"
 const TILE := 16
 ## Distancia maxima (pixels) entre os pes do jogador e o totem para interagir.
 const INTERACT_RANGE: float = 24.0
-## Encaixe do rubi no desenho do totem (pixels a partir do canto do sprite).
+## Encaixe do rubi no desenho do totem (pixels do mundo a partir do canto do sprite).
 const GEM_RECT := Rect2(6, 11, 3, 2)
 ## Celulas do campo de cada lado do totem: 2 = area 5x5 (2026-12-22; era 3x3).
 const RADIUS: int = 2
@@ -65,6 +65,7 @@ var center_cell: Vector2i
 var _field: Node2D
 var _souls: SoulInventory
 var _soul_id: StringName = &""
+var _soul_look: int = 0
 var _seeds: int = 0
 ## Colheita guardada: item -> quantidade (uma cultura por vez, todas as qualidades).
 var _harvest: Dictionary = {}
@@ -87,6 +88,7 @@ func _init() -> void:
 	_sprite.name = "Sprite"
 	_sprite.texture = load(TEXTURE_PATH)
 	_sprite.centered = false
+	_sprite.scale = FineSprite.SCALE
 	_sprite.position = Vector2(-8, -26)
 	add_child(_sprite)
 	_gem = ColorRect.new()
@@ -126,7 +128,7 @@ func setup(field: Node2D, cell: Vector2i, souls: SoulInventory = null) -> void:
 
 ## Estado do totem para o jogo salvo (a posicao vem de center_cell).
 func save_state() -> Dictionary:
-	return {"x": center_cell.x, "y": center_cell.y, "cultura": String(crop_id), "rubi": String(_soul_id),
+	return {"x": center_cell.x, "y": center_cell.y, "cultura": String(crop_id), "rubi": String(_soul_id), "rubi_aparencia": _soul_look,
 		"sementes": _seeds, "colheitas": _harvest.duplicate()}
 
 
@@ -134,6 +136,7 @@ func save_state() -> Dictionary:
 func load_state(data: Dictionary) -> void:
 	crop_id = StringName(str(data.get("cultura", String(crop_id))))
 	_soul_id = StringName(str(data.get("rubi", "")))
+	_soul_look = int(data.get("rubi_aparencia", 0))
 	if _soul_id != &"" and MonsterCatalog.get_monster(_soul_id) == null:
 		_soul_id = &""
 	_seeds = int(data.get("sementes", 0))
@@ -164,6 +167,11 @@ func get_plots() -> Array[Node2D]:
 
 func get_soul_id() -> StringName:
 	return _soul_id
+
+
+## Aparencia do Lumon do rubi.
+func get_soul_look() -> int:
+	return _soul_look
 
 
 func has_soul() -> bool:
@@ -207,6 +215,7 @@ func insert_soul(monster_id: StringName) -> Dictionary:
 		return _fail("Você não tem esse rubi.")
 	if MonsterCatalog.get_monster(monster_id) == null:
 		return _fail("Criatura desconhecida.")
+	_soul_look = _souls.variant_of(monster_id)
 	_souls.remove_soul(monster_id)
 	_soul_id = monster_id
 	Achievements.unlock(&"totem_keeper")
@@ -224,7 +233,7 @@ func remove_soul() -> Dictionary:
 	if _souls == null or _souls.is_full():
 		return _fail("Sua lista de Lumons está cheia.")
 	var name := get_monster().display_name
-	_souls.add_soul(_soul_id)
+	_souls.add_soul(_soul_id, _soul_look)
 	_soul_id = &""
 	_refresh_gem()
 	changed.emit()
@@ -417,6 +426,8 @@ const ELEMENT_COLORS := {
 	MonsterData.Element.WATER: Palette.ELEM_WATER,
 	MonsterData.Element.NORMAL: Palette.ELEM_NORMAL,
 	MonsterData.Element.STONE: Palette.ROCK_LIGHT,
+	MonsterData.Element.GHOST: Palette.BUSH_BERRY_LIGHT,
+	MonsterData.Element.DARK: Palette.ORE_VIOLET_MID,
 }
 
 

@@ -1,8 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ranch/product_spot.gd" id="1_spot"]
-[ext_resource type="Texture2D" path="res://art/coop/sprites/nest_box.png" id="2_art"]
-[ext_resource type="Texture2D" path="res://art/coop/sprites/egg_small.png" id="3_product"]
+[ext_resource type="Texture2D" path="res://art/farm/ranch/nest_box.png" id="2_art"]
+[ext_resource type="Texture2D" path="res://art/farm/ranch/egg_small.png" id="3_product"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_base"]
 size = Vector2(64, 12)
@@ -12,6 +12,7 @@ collision_mask = 0
 script = ExtResource("1_spot")
 kind = &"products"
 product_texture = ExtResource("3_product")
+product_scale = Vector2(0.5, 0.5)
 first_slot = Vector2(-24, -31)
 slot_step = Vector2(21, 17)
 columns = 3
@@ -19,7 +20,8 @@ interact_range = 36.0
 
 [node name="Sprite" type="Sprite2D" parent="."]
 texture = ExtResource("2_art")
-offset = Vector2(0, -19)
+scale = Vector2(0.5, 0.5)
+offset = Vector2(0, -38)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, -6)

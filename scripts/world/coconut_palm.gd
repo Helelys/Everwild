@@ -8,6 +8,12 @@ extends StaticBody2D
 ## Quem colhe e' main.gd (F ou botao direito olhando para o coqueiro).
 
 const GROUP: StringName = &"coconut_palms"
+## Desenhos em pixel fino (art_src/scenery/beach_props.mjs): com cocos e sem.
+const FINE_ART := "res://art/farm/beach/palm_%d.png"
+const FINE_WITH_COCONUTS: Array[int] = [0, 1, 2, 3, 4, 5]
+const FINE_BARE: Array[int] = [6, 7, 8, 9]
+## Linha do pe' no desenho fino, contada de cima (px da arte).
+const FINE_FOOT := 146
 
 ## Identificador unico no mapa (guardado no GameState com o dia da colheita).
 @export var palm_id: StringName = &""
@@ -26,6 +32,20 @@ var _sway: Tween
 
 func _ready() -> void:
 	add_to_group(GROUP)
+	if FineNature.applies_to(self):
+		_dress()
+
+
+## Cada coqueiro tem sempre o mesmo desenho, escolhido pelo `palm_id`; quem nao
+## da' coco aparece sem cocos.
+func _dress() -> void:
+	var sprite := get_node_or_null("Sprite") as Sprite2D
+	if sprite == null:
+		return
+	var options := FINE_WITH_COCONUTS if has_coconuts else FINE_BARE
+	sprite.texture = load(FINE_ART % options[absi(hash(String(palm_id))) % options.size()])
+	sprite.scale = FineSprite.SCALE
+	sprite.offset = Vector2(0, sprite.texture.get_height() * 0.5 - FINE_FOOT)
 
 
 ## True se hoje este coqueiro tem um coco para colher.

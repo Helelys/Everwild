@@ -10,7 +10,6 @@ const SILVER: StringName = &"silver"
 const GOLD: StringName = &"gold"
 const ALL: Array[StringName] = [NORMAL, SILVER, GOLD]
 const NAMES := {SILVER: "prata", GOLD: "ouro"}
-const ICON_DIR := "res://art/crops/quality/"
 
 ## Sorte fixa (0..1) para os testes: 1 = sempre normal, 0 = sempre ouro. Negativo sorteia.
 static var fixed_roll: float = -1.0

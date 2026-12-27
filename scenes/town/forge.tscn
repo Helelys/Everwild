@@ -1,25 +1,25 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://assets/town/forge.png" id="1_2ti7h"]
+[ext_resource type="Texture2D" path="res://art/farm/home/forge.png" id="1_2ti7h"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_xjhfc"]
 size = Vector2(54, 16)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_i6i6h"]
 atlas = ExtResource("1_2ti7h")
-region = Rect2(0, 0, 56, 64)
+region = Rect2(0, 0, 112, 128)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_56dyr"]
 atlas = ExtResource("1_2ti7h")
-region = Rect2(56, 0, 56, 64)
+region = Rect2(112, 0, 112, 128)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_n0x13"]
 atlas = ExtResource("1_2ti7h")
-region = Rect2(112, 0, 56, 64)
+region = Rect2(224, 0, 112, 128)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_202e8"]
 atlas = ExtResource("1_2ti7h")
-region = Rect2(168, 0, 56, 64)
+region = Rect2(336, 0, 112, 128)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_0xe1g"]
 animations = [{
@@ -49,6 +49,7 @@ position = Vector2(0, -8)
 shape = SubResource("RectangleShape2D_xjhfc")
 
 [node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1014706746]
+scale = Vector2(0.5, 0.5)
 sprite_frames = SubResource("SpriteFrames_0xe1g")
 autoplay = "default"
-offset = Vector2(0, -32)
+offset = Vector2(0, -64)

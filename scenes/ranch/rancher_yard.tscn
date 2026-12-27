@@ -1,9 +1,9 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://art/ranch/sprites/fence_h.png" id="1_h"]
-[ext_resource type="Texture2D" path="res://art/ranch/sprites/fence_v.png" id="2_v"]
-[ext_resource type="Texture2D" path="res://art/ranch/sprites/cart.png" id="3_cart"]
-[ext_resource type="Texture2D" path="res://art/ranch/sprites/yard_sign.png" id="4_sign"]
+[ext_resource type="Texture2D" path="res://art/forest/fence_h.png" id="1_h"]
+[ext_resource type="Texture2D" path="res://art/forest/fence_v.png" id="2_v"]
+[ext_resource type="Texture2D" path="res://art/forest/cart.png" id="3_cart"]
+[ext_resource type="Texture2D" path="res://art/forest/yard_sign.png" id="4_sign"]
 [ext_resource type="PackedScene" path="res://scenes/coop/hay_bale.tscn" id="5_hay"]
 [ext_resource type="PackedScene" path="res://scenes/barn/trough.tscn" id="6_trough"]
 [ext_resource type="Script" path="res://scripts/ranch/lumon_pen.gd" id="7_pen"]
@@ -32,7 +32,8 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="FenceBack"]
 texture = ExtResource("1_h")
-offset = Vector2(0, -9)
+scale = Vector2(0.5, 0.5)
+offset = Vector2(0, -15)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="FenceBack"]
 position = Vector2(0, -4)
@@ -44,7 +45,8 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="FenceLeft"]
 texture = ExtResource("2_v")
-offset = Vector2(0, -31)
+scale = Vector2(0.5, 0.5)
+offset = Vector2(0, -61)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="FenceLeft"]
 position = Vector2(0, -31)
@@ -56,7 +58,8 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="FenceRight"]
 texture = ExtResource("2_v")
-offset = Vector2(0, -31)
+scale = Vector2(0.5, 0.5)
+offset = Vector2(0, -61)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="FenceRight"]
 position = Vector2(0, -31)
@@ -77,7 +80,8 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="FenceFront"]
 texture = ExtResource("1_h")
-offset = Vector2(0, -9)
+scale = Vector2(0.5, 0.5)
+offset = Vector2(0, -15)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="FenceFront"]
 position = Vector2(0, -4)
@@ -89,7 +93,8 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Cart"]
 texture = ExtResource("3_cart")
-offset = Vector2(0, -18)
+scale = Vector2(0.5, 0.5)
+offset = Vector2(0, -34)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Cart"]
 position = Vector2(0, -7)
@@ -101,7 +106,8 @@ collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Sign"]
 texture = ExtResource("4_sign")
-offset = Vector2(0, -15)
+scale = Vector2(0.5, 0.5)
+offset = Vector2(0, -28)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Sign"]
 position = Vector2(0, -3)

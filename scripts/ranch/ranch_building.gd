@@ -20,7 +20,8 @@ func _ready() -> void:
 func refresh() -> void:
 	var built := Ranch.is_built(house)
 	_sprite.texture = built_texture if built else site_texture
-	_sprite.offset = Vector2(0, 1.0 - _sprite.texture.get_height() * 0.5)
+	_sprite.scale = FineSprite.SCALE
+	_sprite.offset = Vector2(0, 1.0 / _sprite.scale.y - _sprite.texture.get_height() * 0.5)
 	_door.visible = built
 	_door.process_mode = Node.PROCESS_MODE_INHERIT if built else Node.PROCESS_MODE_DISABLED
 

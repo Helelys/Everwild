@@ -1,11 +1,11 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/fishing/fishing_water.gd" id="1_ii7ld"]
-[ext_resource type="Texture2D" path="res://art/fishing/ponds/farm_0.png" id="2_uk602"]
-[ext_resource type="Texture2D" path="res://art/fishing/ponds/farm_1.png" id="3_27sbb"]
-[ext_resource type="Texture2D" path="res://art/fishing/ponds/farm_2.png" id="4_yvjk5"]
-[ext_resource type="Texture2D" path="res://art/fishing/ponds/farm_3.png" id="5_xg0m4"]
-[ext_resource type="Texture2D" path="res://art/fishing/ponds/farm_4.png" id="6_47esb"]
+[ext_resource type="Texture2D" path="res://art/farm/pond/pond_0.png" id="2_uk602"]
+[ext_resource type="Texture2D" path="res://art/farm/pond/pond_1.png" id="3_27sbb"]
+[ext_resource type="Texture2D" path="res://art/farm/pond/pond_2.png" id="4_yvjk5"]
+[ext_resource type="Texture2D" path="res://art/farm/pond/pond_3.png" id="5_xg0m4"]
+[ext_resource type="Texture2D" path="res://art/farm/pond/pond_4.png" id="6_47esb"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_4srdr"]
 animations = [{
@@ -36,6 +36,7 @@ place = &"farm"
 shore = PackedVector2Array(40.5, 0, 41.3, 3.9, 39.4, 7.6, 35.100002, 10.7, 29.7, 12.8, 24.300001, 14.5, 19.7, 16.1, 15.5, 18.1, 11.1, 20.2, 5.9, 22, 0, 22.9, -6, 22.6, -11.7, 21.5, -17.1, 19.9, -22.300001, 18.300001, -27.5, 16.4, -32.2, 13.900001, -35.5, 10.8, -36.8, 7.1, -36, 3.4, -34.2, 0, -32.5, -3.1000001, -31.7, -6.1, -31.5, -9.5, -30.800001, -13.3, -28.5, -17, -24.300001, -19.9, -18.4, -21.5, -12.1, -22.1, -5.8, -21.9, 0, -21.6, 5.7000003, -21.4, 11.400001, -20.9, 16.9, -19.7, 21.6, -17.7, 25.4, -15.1, 28.300001, -12.2, 31.1, -9.400001, 34.3, -6.6, 37.8, -3.6000001)
 
 [node name="Water" type="AnimatedSprite2D" parent="." unique_id=723620827]
+scale = Vector2(0.5, 0.5)
 sprite_frames = SubResource("SpriteFrames_4srdr")
 autoplay = "default"
 

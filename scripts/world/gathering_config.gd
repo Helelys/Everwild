@@ -59,7 +59,7 @@ extends Resource
 @export var hoe_energy: int = 2
 @export var sickle_energy: int = 1
 @export var sickle_side_plots: int = 1
-## Melhorias do ferreiro: espacos em linha que a enxada ara de uma vez e
+## Melhorias do ferreiro: espaços em linha que a enxada ara de uma vez e
 ## fileiras para a frente que a foice alcanca.
 @export var hoe_length: int = 1
 @export var sickle_rows: int = 1

@@ -8,6 +8,8 @@ extends RefCounted
 ## da arvore fica no mesmo ponto (o deslocamento acompanha a altura do desenho).
 ## Pinheiros e as outras arvores nao mudam. O desenho original fica guardado
 ## nos metadados do sprite, entao aplicar de novo (outra estacao) funciona.
+## Nas regioes em pixel fino (RegionBase.fine_art) usa a folha nova, pela metade
+## da escala, das arvores que ja' tem uma.
 
 const ORIGINAL_META: StringName = &"season_original_texture"
 ## Estacao ja' aplicada na regiao (aplicar de novo a mesma nao percorre as arvores).
@@ -27,6 +29,7 @@ static func apply(root: Node, season: StringName) -> int:
 		return 0
 	root.set_meta(APPLIED_META, season)
 	var options := TreeCatalog.textures_for(season)
+	var fine_region := FineNature.applies_to(root)
 	var changed := 0
 	for node in root.find_children("*", "Sprite2D", true, false):
 		var sprite := node as Sprite2D
@@ -40,12 +43,14 @@ static func apply(root: Node, season: StringName) -> int:
 		if not options.is_empty():
 			var pick: int = absi(hash(Vector2i(sprite.global_position.round()))) % options.size()
 			target = load(options[pick]) as Texture2D
-		if sprite.texture != target:
-			sprite.texture = target
-			changed += 1
+		var before := sprite.texture
 		# Pe' no mesmo lugar: o fundo do desenho novo fica onde estava o do original.
 		var bottom := base_offset.y + original.get_height() * 0.5
-		sprite.offset = Vector2(base_offset.x, roundf(bottom - target.get_height() * 0.5))
+		if not (fine_region and FineNature.dress(sprite, target.resource_path, bottom)):
+			sprite.texture = target
+			sprite.scale = Vector2.ONE
+			sprite.offset = Vector2(base_offset.x, roundf(bottom - target.get_height() * 0.5))
+		changed += int(sprite.texture != before)
 	return changed
 
 

@@ -102,7 +102,7 @@ static func _add_board(region: RegionBase) -> bool:
 	board.collision_mask = 0
 	board.interact_range = BOARD_RANGE
 	board.position = BOARD_AT
-	board.add_child(_sprite("board"))
+	board.add_child(_sprite("board", region.fine_art))
 	board.add_child(_shape(Rect2(-15, -8, 30, 8)))
 	var prompt := Label.new()
 	prompt.name = "Prompt"
@@ -157,6 +157,10 @@ static func _build_festival(region: RegionBase, stage: VillageProjects.Stage) ->
 	for entry: Array in BUNTINGS:
 		var flags := Sprite2D.new()
 		flags.texture = load(ART % entry[0])
+		var fine := FineNature.path_for(ART % entry[0]) if region.fine_art else ""
+		if not fine.is_empty():
+			flags.texture = load(fine)
+			flags.scale = FineSprite.SCALE
 		flags.centered = false
 		flags.position = entry[1]
 		flags.z_index = 1
@@ -188,6 +192,10 @@ static func _build_pier(region: RegionBase, stage: VillageProjects.Stage) -> voi
 	var pier := Sprite2D.new()
 	pier.name = "PierProject"
 	pier.texture = load(ART % art)
+	var fine := FineNature.path_for(ART % art) if region.fine_art else ""
+	if not fine.is_empty():
+		pier.texture = load(fine)
+		pier.scale = FineSprite.SCALE
 	pier.centered = false
 	pier.position = PIER_AT
 	pier.set_meta(PROJECT_META, id)
@@ -231,18 +239,21 @@ static func _prop(region: RegionBase, id: StringName, art: String, at: Vector2, 
 	body.collision_mask = 0
 	body.position = at
 	body.set_meta(PROJECT_META, id)
-	body.add_child(_sprite(art))
+	body.add_child(_sprite(art, region.fine_art))
 	if base != Vector2.ZERO:
 		body.add_child(_shape(Rect2(Vector2(-base.x * 0.5, -base.y), base)))
 	region.get_entities().add_child(body, true)
 	return body
 
 
-static func _sprite(art: String) -> Sprite2D:
+## `fine`: a regiao ja' foi redesenhada (usa a arte nova, quando existe).
+static func _sprite(art: String, fine: bool) -> Sprite2D:
 	var sprite := Sprite2D.new()
 	sprite.name = "Sprite"
 	sprite.texture = load(ART % art)
 	sprite.offset = Vector2(0, 1.0 - sprite.texture.get_height() * 0.5)
+	if fine:
+		FineNature.dress(sprite, ART % art, 1.0)
 	return sprite
 
 

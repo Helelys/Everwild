@@ -73,7 +73,7 @@ tools = {
 &"hoe_length": 2
 },
 "coins": 120,
-"effect": "Ara 2 espacos em linha",
+"effect": "Ara 2 espaços em linha",
 "materials": {
 &"copper_ore": 4,
 &"wood": 10
@@ -83,7 +83,7 @@ tools = {
 &"hoe_length": 3
 },
 "coins": 350,
-"effect": "Ara 3 espacos em linha",
+"effect": "Ara 3 espaços em linha",
 "materials": {
 &"copper_ore": 4,
 &"emerald_ore": 4

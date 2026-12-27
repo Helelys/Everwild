@@ -10,7 +10,6 @@ extends Resource
 ## "xp", "stat" (atributo do bonus, &"" = nenhum) e "sell".
 
 const PATH := "res://assets/data/cooking.tres"
-const ICON_DIR := "res://art/food/sprites/"
 
 ## Comida crua: id do item -> Vector2i(energia para voce, vida para o Lumon).
 @export var raw: Dictionary = {}
@@ -132,8 +131,7 @@ func item_entry(id: StringName) -> Dictionary:
 	var entry := dish(id)
 	if entry.is_empty():
 		return {}
-	return {"display_name": entry["name"], "icon": "%s%s.png" % [ICON_DIR, id],
-		"sell_price": int(entry["sell"]), "usable": true}
+	return {"display_name": entry["name"], "sell_price": int(entry["sell"]), "usable": true}
 
 
 ## Quantos ingredientes da receita faltam na mistura.

@@ -1,16 +1,82 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/world/backdrop_region.gd" id="1_city"]
-[ext_resource type="Texture2D" path="res://assets/world/city/city.png" id="2_city"]
+[ext_resource type="Texture2D" path="res://art/city/city.png" id="2_city"]
+[ext_resource type="Texture2D" path="res://art/city/neon_0.png" id="3_neon"]
+[ext_resource type="Texture2D" path="res://art/city/neon_1.png" id="4_neon"]
+[ext_resource type="Texture2D" path="res://art/city/steam_0.png" id="5_steam"]
+[ext_resource type="Texture2D" path="res://art/city/steam_1.png" id="6_steam"]
+[ext_resource type="Texture2D" path="res://art/city/steam_2.png" id="7_steam"]
+[ext_resource type="Texture2D" path="res://art/city/steam_3.png" id="8_steam"]
+[ext_resource type="Texture2D" path="res://art/city/steam_4.png" id="9_steam"]
+[ext_resource type="Texture2D" path="res://art/city/steam_5.png" id="10_steam"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_neon"]
+animations = [{
+"frames": [{
+"duration": 4.0,
+"texture": ExtResource("3_neon")
+}, {
+"duration": 3.0,
+"texture": ExtResource("4_neon")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_steam"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5_steam")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_steam")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_steam")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_steam")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_steam")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_steam")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 6.0
+}]
 
 [node name="City" type="Node2D"]
 script = ExtResource("1_city")
-region_id = &"city"
 map_size = Vector2(400, 180)
+region_id = &"city"
+fine_art = true
 
 [node name="Backdrop" type="Sprite2D" parent="."]
 z_index = -10
+scale = Vector2(0.5, 0.5)
 texture = ExtResource("2_city")
+centered = false
+
+[node name="Neon" type="AnimatedSprite2D" parent="."]
+z_index = -9
+position = Vector2(178, 11)
+scale = Vector2(0.5, 0.5)
+sprite_frames = SubResource("SpriteFrames_neon")
+autoplay = "default"
+centered = false
+
+[node name="Steam" type="AnimatedSprite2D" parent="."]
+z_index = -9
+position = Vector2(63, 118)
+scale = Vector2(0.5, 0.5)
+sprite_frames = SubResource("SpriteFrames_steam")
+autoplay = "default"
 centered = false
 
 [node name="Entities" type="Node2D" parent="."]
