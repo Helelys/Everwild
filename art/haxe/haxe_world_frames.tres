@@ -4,103 +4,103 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_aq4ew"]
 atlas = ExtResource("1_4hltf")
-region = Rect2(0, 120, 24, 24)
+region = Rect2(0, 240, 48, 48)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ctepm"]
 atlas = ExtResource("1_4hltf")
-region = Rect2(24, 120, 24, 24)
+region = Rect2(48, 240, 48, 48)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_mg6hp"]
 atlas = ExtResource("1_4hltf")
-region = Rect2(48, 120, 24, 24)
+region = Rect2(96, 240, 48, 48)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_qdlq2"]
 atlas = ExtResource("1_4hltf")
-region = Rect2(72, 120, 24, 24)
+region = Rect2(144, 240, 48, 48)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_6l5cr"]
 atlas = ExtResource("1_4hltf")
-region = Rect2(0, 72, 24, 24)
+region = Rect2(0, 144, 48, 48)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_jjhjh"]
 atlas = ExtResource("1_4hltf")
-region = Rect2(24, 72, 24, 24)
+region = Rect2(48, 144, 48, 48)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_wyrei"]
 atlas = ExtResource("1_4hltf")
-region = Rect2(48, 72, 24, 24)
+region = Rect2(96, 144, 48, 48)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_0kato"]
 atlas = ExtResource("1_4hltf")
-region = Rect2(72, 72, 24, 24)
+region = Rect2(144, 144, 48, 48)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_k8lte"]
 atlas = ExtResource("1_4hltf")
-region = Rect2(0, 96, 24, 24)
+region = Rect2(0, 192, 48, 48)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_l3s6f"]
 atlas = ExtResource("1_4hltf")
-region = Rect2(24, 96, 24, 24)
+region = Rect2(48, 192, 48, 48)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_k26ga"]
 atlas = ExtResource("1_4hltf")
-region = Rect2(48, 96, 24, 24)
+region = Rect2(96, 192, 48, 48)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_b8re7"]
 atlas = ExtResource("1_4hltf")
-region = Rect2(72, 96, 24, 24)
+region = Rect2(144, 192, 48, 48)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_y52mx"]
 atlas = ExtResource("1_4hltf")
-region = Rect2(48, 144, 24, 24)
+region = Rect2(96, 288, 48, 48)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_yv762"]
 atlas = ExtResource("1_4hltf")
-region = Rect2(0, 0, 24, 24)
+region = Rect2(0, 0, 48, 48)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_d78pa"]
 atlas = ExtResource("1_4hltf")
-region = Rect2(24, 0, 24, 24)
+region = Rect2(48, 0, 48, 48)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_w0h4s"]
 atlas = ExtResource("1_4hltf")
-region = Rect2(48, 0, 24, 24)
+region = Rect2(96, 0, 48, 48)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_5t76t"]
 atlas = ExtResource("1_4hltf")
-region = Rect2(72, 0, 24, 24)
+region = Rect2(144, 0, 48, 48)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_u03uj"]
 atlas = ExtResource("1_4hltf")
-region = Rect2(0, 24, 24, 24)
+region = Rect2(0, 48, 48, 48)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_tji2p"]
 atlas = ExtResource("1_4hltf")
-region = Rect2(24, 24, 24, 24)
+region = Rect2(48, 48, 48, 48)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_1qqsp"]
 atlas = ExtResource("1_4hltf")
-region = Rect2(48, 24, 24, 24)
+region = Rect2(96, 48, 48, 48)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_2r54h"]
 atlas = ExtResource("1_4hltf")
-region = Rect2(72, 24, 24, 24)
+region = Rect2(144, 48, 48, 48)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_jbuke"]
 atlas = ExtResource("1_4hltf")
-region = Rect2(0, 48, 24, 24)
+region = Rect2(0, 96, 48, 48)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_wpn2a"]
 atlas = ExtResource("1_4hltf")
-region = Rect2(24, 48, 24, 24)
+region = Rect2(48, 96, 48, 48)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_vq76b"]
 atlas = ExtResource("1_4hltf")
-region = Rect2(48, 48, 24, 24)
+region = Rect2(96, 96, 48, 48)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_aa0b1"]
 atlas = ExtResource("1_4hltf")
-region = Rect2(72, 48, 24, 24)
+region = Rect2(144, 96, 48, 48)
 
 [resource]
 animations = [{
@@ -214,3 +214,4 @@ animations = [{
 "name": &"walk_up",
 "speed": 6.0
 }]
+metadata/fine_offset = Vector2(0, -22)
