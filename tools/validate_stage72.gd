@@ -30,7 +30,7 @@ func _check_data() -> void:
 		ids.sort()
 		var wanted: Array = MonsterCatalog.GRAVEYARD_IDS.duplicate()
 		wanted.sort()
-		_check(config.total_weight(night) == 100 and ids == wanted, "os quatro Lumons do cemitério, pesos somam 100 (noite: %s)" % night)
+		_check(config.total_weight(night) == 100 and ids == wanted, "os sete Lumons do cemitério, pesos somam 100 (noite: %s)" % night)
 	_check(RegionCatalog.is_always_night(ID) and not RegionCatalog.is_always_night(RegionCatalog.BEACH_ID), "só o cemitério vive de noite")
 	_check(WorldMap.levels(ID) == Vector2i(30, 40), "Lumons selvagens de nível 30 a 40")
 	_check(WorldMap.region_name(ID) == "Cemitério" and WorldMap.is_known(ID), "o mapa conhece o cemitério")

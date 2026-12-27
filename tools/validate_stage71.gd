@@ -8,7 +8,8 @@ const E := MonsterData.Element
 ## A tabela pedida pelo usuario: quem vence quem. Todo o resto e' neutro.
 const WINS := [[E.FIRE, E.GRASS], [E.GRASS, E.WATER], [E.WATER, E.FIRE], [E.STONE, E.FIRE],
 	[E.WATER, E.STONE], [E.GRASS, E.STONE], [E.GHOST, E.NORMAL], [E.NORMAL, E.DARK], [E.DARK, E.GHOST]]
-const ELEMENT_OF := {&"spectrion": E.GHOST, &"umbrax": E.DARK, &"marionyx": E.GHOST, &"noctalis": E.GHOST}
+const ELEMENT_OF := {&"spectrion": E.GHOST, &"umbrax": E.DARK, &"marionyx": E.GHOST, &"noctalis": E.GHOST,
+	&"corvrax": E.DARK, &"varkoth": E.DARK, &"nyxune": E.DARK}
 
 var _failures := 0
 
@@ -48,7 +49,7 @@ func _check_table() -> void:
 
 func _check_data() -> void:
 	print("--- Dados ---")
-	_check(MonsterCatalog.GRAVEYARD_IDS.size() == 4, "quatro Lumons do cemitério")
+	_check(MonsterCatalog.GRAVEYARD_IDS.size() == 7, "sete Lumons do cemitério")
 	for id: StringName in ELEMENT_OF:
 		var monster := MonsterCatalog.get_monster(id)
 		_check(monster != null and monster.element == ELEMENT_OF[id] and not monster.is_dual_element(), "%s é só do tipo %s" % [id, MonsterData.element_name(ELEMENT_OF[id])])
@@ -71,7 +72,8 @@ func _check_data() -> void:
 
 func _check_art() -> void:
 	print("--- Arte ---")
-	for id: StringName in [&"spectrion", &"spectrion_b", &"umbrax", &"marionyx", &"noctalis"]:
+	for id: StringName in [&"spectrion", &"spectrion_b", &"umbrax", &"marionyx", &"noctalis",
+			&"corvrax", &"varkoth", &"nyxune"]:
 		var bad: Array = []
 		for side: String in ["", "back_"]:
 			var frames := load("res://art/%s/%s_%sframes.tres" % [id, id, side]) as SpriteFrames

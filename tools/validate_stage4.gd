@@ -853,16 +853,16 @@ func _check_encounters() -> void:
 		"fazenda sem monstros configurados")
 	_check(farm_enc.get_entries(false).is_empty() and farm_enc.get_entries(true).is_empty(),
 		"listas de dia/noite vazias na fazenda")
-	_check(not forest_enc.is_empty() and forest_enc.entry_count() == 6,
-		"floresta com listas de monstros de dia (4) e de noite (2)")
+	_check(not forest_enc.is_empty() and forest_enc.entry_count() == 8,
+		"floresta com listas de monstros de dia (4) e de noite (4)")
 	var day_ids: Array[StringName] = forest_enc.get_monster_ids(false)
 	var night_ids: Array[StringName] = forest_enc.get_monster_ids(true)
 	# 2026-12-22: so' Lumons de Grama e Normais na floresta.
 	var expected_day: Array[StringName] = [MonsterCatalog.VERDARYN_ID, MonsterCatalog.ELARION_ID,
 		MonsterCatalog.RAVOK_ID, MonsterCatalog.SYLVANIN_ID]
-	var expected_night: Array[StringName] = [MonsterCatalog.MORVANE_ID, MonsterCatalog.RAVOK_ID]
+	var expected_night: Array[StringName] = [MonsterCatalog.MORVANE_ID, MonsterCatalog.RAVOK_ID, &"ravok_dark", &"elarion_dark"]
 	_check(day_ids == expected_day, "monstros de dia da floresta: Verdaryn, Elarion, Ravok e Sylvanin")
-	_check(night_ids == expected_night, "monstros de noite da floresta: Morvane e Ravok")
+	_check(night_ids == expected_night, "monstros de noite da floresta: Morvane, Ravok e as versões Dark de Ravok e Elarion")
 	var all_valid := true
 	for is_night: bool in [false, true]:
 		for entry: Dictionary in forest_enc.get_entries(is_night):

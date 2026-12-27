@@ -95,11 +95,11 @@ func _check_ranch() -> void:
 
 
 ## A arte antiga fica guardada para voltar atras (art_src/lumons/trocar.mjs).
-## Os do cemiterio (2026-12-27) ja' nasceram em pixel fino: nao ha' o que guardar.
+## Os do cemiterio e as versoes Dark (2026-12-27) ja' nasceram em pixel fino: nao ha' o que guardar.
 func _check_backup() -> void:
 	var missing: Array[String] = []
 	var old := LumonArt.FINE.filter(func(id: StringName) -> bool:
-		return not id in [&"spectrion", &"spectrion_b", &"umbrax", &"marionyx", &"noctalis"])
+		return id != &"spectrion_b" and not id in MonsterCatalog.GRAVEYARD_IDS and not DarkForms.is_dark(id))
 	for id: StringName in old:
 		for part: String in ["sheet.png", "back_sheet.png", "portrait.png", "frames.tres", "back_frames.tres"]:
 			var path := ProjectSettings.globalize_path("res://art_src/lumons_antigos/%s/%s_%s" % [id, id, part])

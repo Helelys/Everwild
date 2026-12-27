@@ -128,7 +128,7 @@ func _snapshot_catalog() -> void:
 
 func _check_catalog_and_game_state() -> void:
 	var ids: Array[StringName] = MonsterCatalog.monster_ids()
-	_check(ids.size() == 25 and MonsterCatalog.get_all().size() == 25, "catálogo carrega os 25 monstros")
+	_check(ids.size() == 36 and MonsterCatalog.get_all().size() == 36, "catálogo carrega os 36 monstros")
 	var loaded_ok := true
 	for monster: MonsterData in MonsterCatalog.get_all():
 		if monster == null or monster.sprite == null or monster.base_hp <= 0 or monster.base_speed <= 0:

@@ -255,8 +255,8 @@ func _check_panels() -> void:
 	var dex: Control = ui.call("get_lumonario_panel")
 	var states: Array = dex.call("get_states")
 	var ids := MonsterCatalog.monster_ids()
-	_check(ids.size() == 25 and dex.call("get_count_text").begins_with("Despertados 2/25"),
-		"o Lumonário conta os despertados (2/25)")
+	_check(ids.size() == 36 and dex.call("get_count_text").begins_with("Despertados 2/36"),
+		"o Lumonário conta os despertados (2/36)")
 	_check(states[ids.find(MonsterCatalog.ROKTHAR_ID)] == "seen" and states[ids.find(MonsterCatalog.DRAKNID_ID)] == "unknown"
 		and states[ids.find(MonsterCatalog.MYRTHALIS_ID)] == "awakened", "silhueta, visto e despertado")
 	dex.call("select", ids.find(MonsterCatalog.DRAKNID_ID))
