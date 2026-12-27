@@ -37,8 +37,8 @@ func _run() -> void:
 	GameState.set_thalassor_stage(ThalassorQuest.Stage.BOAT)
 	await _shoot(ui, map, &"", "vale-descoberto")
 	regions.change_region(&"beach", &"default")
-	var puddle := regions.get_current_instance().get_node("Puddles").get_child(1) as Sprite2D
-	regions.get_player().global_position = puddle.global_position + puddle.texture.get_size() * Vector2(0.5, 0.4)
+	var puddle := regions.get_current_instance().get_node("Puddles").get_child(1) as Puddle
+	regions.get_player().global_position = puddle.global_position + puddle.world_size() * Vector2(0.5, 0.4)
 	for i in 60:
 		await process_frame
 	await _save("reflexo")

@@ -124,10 +124,10 @@ func _check_effectiveness() -> void:
 		and is_equal_approx(eff.call(E.FIRE, [E.WATER]), 0.5), "no sentido contrário: 0,5x")
 	_check(is_equal_approx(eff.call(E.FIRE, [E.FIRE]), 1.0), "mesmo elemento: neutro")
 	var normal_ok := true
-	for el: E in [E.FIRE, E.GRASS, E.WATER, E.NORMAL]:
+	for el: E in [E.FIRE, E.GRASS, E.WATER, E.STONE, E.NORMAL]:
 		normal_ok = normal_ok and is_equal_approx(eff.call(E.NORMAL, [el]), 1.0) \
 			and is_equal_approx(eff.call(el, [E.NORMAL]), 1.0)
-	_check(normal_ok, "Normal: sem vantagem nem desvantagem contra ninguém")
+	_check(normal_ok, "Normal: neutro contra Fogo, Grama, Água, Pedra e Normal")
 	_check(is_equal_approx(eff.call(E.FIRE, [E.WATER, E.GRASS]), 1.0), "duplo Água+Grama contra Fogo: 0,5 x 2 = 1")
 	_check(is_equal_approx(eff.call(E.GRASS, [E.WATER, E.FIRE]), 1.0)
 		and is_equal_approx(eff.call(E.WATER, [E.FIRE, E.NORMAL]), 2.0), "duplos multiplicam os dois elementos")
@@ -142,7 +142,7 @@ func _check_moves() -> void:
 	# mais nos niveis 4, 9, 16, 25, 35 e 45.
 	var varkhan := _monster(MonsterCatalog.VARKHAN_ID)
 	_check(LumonProgression.moves_at(varkhan, 1) == _names([&"scratch", &"fireball"]),
-		"nível 1: Arranhao (Normal) e Bola de Fogo (Fogo)")
+		"nível 1: Arranhão (Normal) e Bola de Fogo (Fogo)")
 	_check(LumonProgression.moves_at(varkhan, 4) == _names([&"scratch", &"fireball", &"ember"]),
 		"Varkhan aprende Brasa no nível 4")
 	_check(LumonProgression.moves_at(varkhan, 9) == _names([&"scratch", &"fireball", &"ember", &"smoke"]),
@@ -168,7 +168,7 @@ func _check_moves() -> void:
 		"ataque mais fraco que os da batalha vai direto para a reserva")
 	var at15 := LumonProgression.moves_at(varkhan, 35)
 	_check(at15.size() == 4 and at15.has(&"fire_blast") and at15.has(&"flamethrower") and not at15.has(&"scratch"),
-		"nível 35: 4 ataques, Arranhao (mais fraco) saiu")
+		"nível 35: 4 ataques, Arranhão (mais fraco) saiu")
 	var dual := _monster(MonsterCatalog.MYRTHALIS_ID)
 	_check(dual != null and dual.is_dual_element(), "Myrthalis tem dois elementos")
 	if dual != null:
@@ -277,13 +277,13 @@ func _pair(attacker_id: StringName, defender_id: StringName, attacker_level: int
 
 func _check_combat() -> void:
 	print("--- Combate ---")
-	# "Atacar" sem escolher usa o primeiro golpe de dano (Arranhao, fisico).
+	# "Atacar" sem escolher usa o primeiro golpe de dano (Arranhão, fisico).
 	var basic := BattleManager.new()
 	basic.start(BattleMonster.from_monster_data(_monster(MonsterCatalog.VARKHAN_ID)),
 		BattleMonster.from_monster_data(_monster(MonsterCatalog.KAEDRON_ID)))
 	var r: Dictionary = basic.player_attack()
 	_check(r["performed"] and r["damage"] == 1 and r["move"] == &"scratch",
-		"Arranhao (físico) contra a defesa alta do Kaedron: ATK 5 - DEF 11 -> mínimo 1")
+		"Arranhão (físico) contra a defesa alta do Kaedron: ATK 5 - DEF 11 -> mínimo 1")
 
 	var m := _pair(MonsterCatalog.VARKHAN_ID, MonsterCatalog.SYLVARN_ID, 25)
 	var player := m.get_player()
@@ -423,7 +423,7 @@ func _check_battle_scene() -> void:
 	var move3 := battle.find_child("MoveButton3", true, false) as Button
 	_check(battle.is_moves_open() and move0.visible and move2.visible and not move3.visible
 		and not attack.visible, "Ataque abre a lista com os 3 golpes que ele sabe")
-	_check(move0.text.contains("Arranhao") and move2.text.contains("Brasa"), "botões com nome e resumo do ataque")
+	_check(move0.text.contains("Arranhão") and move2.text.contains("Brasa"), "botões com nome e resumo do ataque")
 	var back := battle.find_child("MoveBackButton", true, false) as Button
 	back.pressed.emit()
 	await _wait_frames(2)

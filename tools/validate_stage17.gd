@@ -100,7 +100,7 @@ func _check_catalog() -> void:
 		seen[id] = true
 	_check(complete and seen.size() == Achievements.CATALOG.size(),
 		"cada conquista tem id único, título e descrição, e todas estão na lista")
-	_check(ResourceLoader.exists("res://assets/ui/trophy.png"), "ícone de troféu")
+	_check(ResourceLoader.exists("res://art/ui/fine/trophy.png"), "ícone de troféu")
 
 
 func _check_registry() -> void:

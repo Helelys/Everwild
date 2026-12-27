@@ -361,7 +361,7 @@ func _check_in_game() -> void:
 		_check(not is_instance_valid(sleeper) or sleeper.is_queued_for_deletion(), "a pedra se levanta (some do chão)")
 		var field: Node = active.get_node_or_null("Field") if active != null else null
 		_check(field != null and StringName(field.get("style")) == &"cave" \
-			and not (field.call("cave_room")["walls"] as Array).is_empty(), "batalha na caverna usa o cenário da caverna")
+			and (field.call("get_picture") as Texture2D).resource_path.ends_with("battle/cave.png"), "batalha na caverna usa o cenário da caverna")
 		main._on_wild_battle_return_requested(BattleManager.Outcome.FLED)
 		await _physics(2)
 		_check(not main.has_active_battle() and regions.get_current_region_id() == RegionCatalog.CAVE_ID and cave.get_floor() == 3,

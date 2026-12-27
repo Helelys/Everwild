@@ -57,7 +57,8 @@ const EXPECTED_DUPLICATE_GROUPS := 10
 ## mais (teto 271).
 ## 265 -> 270 em 2026-12-21: os 5 tons CLIFF_* (dentro do teto aprovado de 271).
 ## 270 -> 271 em 2026-12-21: CLOTH_PURPLE (colchas e estofados roxos dos moveis).
-const EXPECTED_BASELINE_COLORS := 271
+## 271 -> 268 em 2026-12-27: a arte antiga da tela inicial saiu de assets/ (agora em art/ui/title/).
+const EXPECTED_BASELINE_COLORS := 268
 ## 36 -> 42 em 2026-12-19: cabana, cama, mesa, bau, tapete e cabin_atlas.png.
 ## 42 -> 43 em 2026-12-19: cliff_atlas.png (parede de terra da fazenda V2).
 ## 43 -> 46 em 2026-12-19: seeds_carrot.png, farm_totem_icon.png e farm_totem.png.
@@ -90,7 +91,8 @@ const EXPECTED_BASELINE_COLORS := 271
 ## 345 no mesmo dia: + caverna (17 pecas de parede, chao, escadas e chave).
 ## 354 no mesmo dia: + reforma da casa (2 fachadas, quarto, cozinha), marcenaria
 ## (fachada, sala, bancada, estante de tabuas) e a folha da marceneira Dalva.
-const EXPECTED_PNG_COUNT := 354
+## 354 -> 335 em 2026-12-27: a arte antiga da tela inicial saiu de assets/ (agora em art/ui/title/).
+const EXPECTED_PNG_COUNT := 335
 ## Cores unicas fora das criaturas (ambiente/personagem/UI); +1 com a cabana.
 ## 131 -> 129 em 2026-12-19: capim alto com a rampa LEAF_* (ver acima).
 ## 129 -> 132 em 2026-12-19: arte do totem e das sementes (ver acima).
@@ -103,7 +105,8 @@ const EXPECTED_PNG_COUNT := 354
 ## 163 -> 178 em 2026-12-21: 14 cores SHOP_* + 1 que antes so' as criaturas usavam.
 ## 178 -> 183 no mesmo dia: os 5 tons CLIFF_*.
 ## 183 -> 184 no mesmo dia: CLOTH_PURPLE dos moveis.
-const EXPECTED_OTHER_PNG_COLORS := 184
+## 184 -> 181 em 2026-12-27: a arte antiga da tela inicial saiu de assets/ (agora em art/ui/title/).
+const EXPECTED_OTHER_PNG_COLORS := 181
 ## Cores unicas nos 14 icones de assets/monsters/. 120 -> 133 em 2026-12-19 com
 ## os icones V5 (rampas V2 das criaturas + tokens da paleta, sem hex novo).
 const EXPECTED_MONSTER_PNG_COLORS := 133
@@ -291,20 +294,13 @@ func _check_theme() -> void:
 	_check(theme.get_color("font_hover_color", "Button") == Palette.TEXT_GOLD \
 			and theme.get_color("font_pressed_color", "Button") == Palette.TEXT_GOLD,
 		"Button hover/pressed usa TEXT_GOLD")
-	_check(theme.get_color("font_disabled_color", "Button") == Palette.TEXT_DISABLED,
+	_check(theme.get_color("font_disabled_color", "Button") == Palette.TEXT_DIM,
 		"Button desabilitado usa TEXT_DISABLED")
-	var normal := theme.get_stylebox("normal", "Button") as StyleBoxFlat
-	var hover := theme.get_stylebox("hover", "Button") as StyleBoxFlat
-	var pressed := theme.get_stylebox("pressed", "Button") as StyleBoxFlat
-	var disabled := theme.get_stylebox("disabled", "Button") as StyleBoxFlat
-	_check(normal != null and normal.bg_color == Palette.BUTTON_NORMAL \
-			and normal.border_color == Palette.BUTTON_BORDER and normal.border_width_left == 1,
-		"normal: BUTTON_NORMAL + borda BUTTON_BORDER de 1 px")
-	_check(hover != null and hover.bg_color == Palette.BUTTON_HOVER \
-			and pressed != null and pressed.bg_color == Palette.BUTTON_PRESSED,
-		"hover/pressed usam BUTTON_HOVER/BUTTON_PRESSED")
-	_check(disabled != null and disabled.bg_color == Palette.BUTTON_DISABLED,
-		"disabled usa BUTTON_DISABLED")
+	for state: String in ["normal", "hover", "pressed", "disabled"]:
+		var state_box := theme.get_stylebox(state, "Button") as FineBox
+		_check(state_box != null and FineBox.texture(state_box.piece) != null \
+				and String(state_box.piece) == ("button" if state == "normal" else "button_" + state),
+			"botão %s usa a peça de madeira do estado" % state)
 	_check(theme.get_stylebox("focus", "Button") is StyleBoxEmpty, "foco invisível (StyleBoxEmpty)")
 
 	# Texto padrao sobre painel escuro.
@@ -315,72 +311,42 @@ func _check_theme() -> void:
 			and theme.get_color("font_outline_color", "Label") == Palette.TEXT_OUTLINE,
 		"Label padrão sem contorno (cor = TEXT_OUTLINE)")
 
-	# Painel 9-patch (UI-01).
-	var panel_box := theme.get_stylebox("panel", "PanelContainer") as StyleBoxTexture
-	_check(panel_box != null and panel_box.texture != null \
-			and panel_box.texture.resource_path == UiTheme.PANEL_TEXTURE_PATH,
-		"PanelContainer usa panel.png em 9-patch")
-	_check(panel_box != null and panel_box.texture_margin_left == 8 \
-			and panel_box.texture_margin_top == 8 and panel_box.texture_margin_right == 8 \
-			and panel_box.texture_margin_bottom == 8,
-		"margens do 9-patch = 8 px")
-	_check(theme.get_stylebox("panel", "Panel") is StyleBoxTexture, "Panel usa o mesmo 9-patch")
+	# Painel (UI-01).
+	for type: String in ["PanelContainer", "Panel"]:
+		var panel_box := theme.get_stylebox("panel", type) as FineBox
+		_check(panel_box != null and panel_box.piece == UiTheme.PANEL_PIECE and panel_box.content_margin_left == 8.0,
+			"%s usa o painel de madeira, margem 8" % type)
 
 	# Barra de vida (UI-09).
-	var hp_bg := theme.get_stylebox("background", "ProgressBar") as StyleBoxFlat
-	var hp_fill := theme.get_stylebox("fill", "ProgressBar") as StyleBoxFlat
-	_check(hp_bg != null and hp_bg.bg_color == Palette.HP_BG \
-			and hp_bg.border_color == Palette.HP_BORDER,
-		"ProgressBar: fundo HP_BG + borda HP_BORDER")
-	_check(hp_fill != null and hp_fill.bg_color == Palette.HP_HIGH,
-		"ProgressBar: preenchimento cheio = HP_HIGH")
+	_check((theme.get_stylebox("background", "ProgressBar") as FineBox).piece == &"bar_back" \
+			and (theme.get_stylebox("fill", "ProgressBar") as FineBox).piece == &"bar_high",
+		"ProgressBar: fundo escuro e preenchimento cheio verde")
 
 	# Helpers de estilo.
-	var box: StyleBoxFlat = UiTheme.make_button_box(Palette.BUTTON_NORMAL)
-	_check(box.corner_radius_top_left == UiTheme.BUTTON_RADIUS_FLAT and box.border_width_bottom == 1 \
-			and box.content_margin_left == 2.0 and box.content_margin_top == 1.0,
-		"make_button_box padrão: canto reto, borda 1 px, margens 2/1")
-	var rounded: StyleBoxFlat = UiTheme.make_button_box(Palette.BUTTON_NORMAL, UiTheme.BUTTON_RADIUS_ROUNDED)
-	_check(rounded.corner_radius_top_left == 2 and rounded.corner_radius_bottom_right == 2,
-		"make_button_box arredondado: canto 2 px (legado das telas atuais)")
+	var box: FineBox = UiTheme.make_button_box(UiTheme.BUTTON_NORMAL)
+	_check(box.content_margin_left == 2.0 and box.content_margin_top == 1.0, "make_button_box: margens 2/1")
 
 	var button := Button.new()
-	UiTheme.style_button(button, 9, UiTheme.BUTTON_RADIUS_ROUNDED)
+	UiTheme.style_button(button, 9)
 	_check(button.focus_mode == Control.FOCUS_NONE, "style_button: foco invisível")
 	_check(button.get_theme_font_size("font_size") == 9, "style_button: tamanho 9 aplicado")
 	_check(button.get_theme_color("font_color") == Palette.TEXT_LIGHT \
 			and button.get_theme_color("font_hover_color") == Palette.TEXT_GOLD \
-			and button.get_theme_color("font_disabled_color") == Palette.TEXT_DISABLED,
+			and button.get_theme_color("font_disabled_color") == Palette.TEXT_DIM,
 		"style_button: cores de texto dos estados")
-	var btn_normal := button.get_theme_stylebox("normal") as StyleBoxFlat
-	_check(btn_normal != null and btn_normal.bg_color == Palette.BUTTON_NORMAL \
-			and btn_normal.corner_radius_top_left == 2,
-		"style_button: normal = BUTTON_NORMAL com o raio pedido")
+	_check((button.get_theme_stylebox("normal") as FineBox).piece == UiTheme.BUTTON_NORMAL,
+		"style_button: normal = tábua de madeira")
 	_check(button.get_theme_stylebox("focus") is StyleBoxEmpty, "style_button: focus = StyleBoxEmpty")
 	button.free()
 
-	var selected: StyleBoxFlat = UiTheme.card_box(true, false)
-	var hovered: StyleBoxFlat = UiTheme.card_box(false, true)
-	var plain: StyleBoxFlat = UiTheme.card_box(false, false)
-	_check(selected.bg_color == Palette.CARD_BG_SELECTED \
-			and selected.border_color == Palette.CARD_BORDER_SELECTED and selected.border_width_left == 2,
-		"card_box selecionado: CARD_BG_SELECTED + borda 2 px GOLD")
-	_check(hovered.bg_color == Palette.CARD_BG_HOVER and hovered.border_color == Palette.CARD_BORDER \
-			and hovered.border_width_left == 1,
-		"card_box hover: CARD_BG_HOVER + borda CARD_BORDER")
-	_check(plain.bg_color == Palette.CARD_BG, "card_box normal: CARD_BG")
+	_check(UiTheme.card_box(true, false).piece == &"card_dark_on" and UiTheme.card_box(false, true).piece == &"card_dark_hover" \
+			and UiTheme.card_box(false, false).piece == &"card_dark", "card_box: normal, com o mouse e escolhido")
 
 	_check(UiTheme.hp_color(1.0) == Palette.HP_HIGH and UiTheme.hp_color(0.5) == Palette.HP_MID \
 			and UiTheme.hp_color(0.25) == Palette.HP_LOW,
 		"faixas da barra de vida (UI-09)")
-	_check(UiTheme.hp_fill(0.1).bg_color == Palette.HP_LOW \
-			and UiTheme.hp_fill(0.4).bg_color == Palette.HP_MID \
-			and UiTheme.hp_fill(0.9).bg_color == Palette.HP_HIGH,
-		"hp_fill segue a faixa de vida")
-	var bg: StyleBoxFlat = UiTheme.hp_background()
-	_check(bg.bg_color == Palette.HP_BG and bg.border_color == Palette.HP_BORDER \
-			and bg.corner_radius_top_left == 2,
-		"hp_background: HP_BG + HP_BORDER + canto 2")
+	_check(UiTheme.hp_fill(0.1).piece == &"bar_low" and UiTheme.hp_fill(0.4).piece == &"bar_mid" \
+			and UiTheme.hp_fill(0.9).piece == &"bar_high", "hp_fill segue a faixa de vida")
 
 	var count_label := Label.new()
 	UiTheme.style_slot_count(count_label)

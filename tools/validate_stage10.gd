@@ -156,7 +156,7 @@ func _check_soul_panel() -> void:
 	_check(panel.call("get_selected_name") == "Varkhan" and element.text == "Fogo",
 		"selecionar o 2o espaco mostra a ficha do Varkhan")
 	var sprite := panel.get_node("Frame/Portrait/Sprite") as TextureRect
-	_check(sprite.texture != null and sprite.size == sprite.texture.get_size(),
+	_check(sprite.texture != null and sprite.size == LumonArt.size_of(sprite.texture),
 		"retrato da ficha em tamanho real (sem esticar)")
 	var names: Array = panel.call("get_slot_names")
 	_check(names.size() == 5 and names[0] == "Nerith" and names[1] == "Varkhan" and names[2] == "",

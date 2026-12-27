@@ -164,7 +164,7 @@ func _on_ui_monster_selected(monster_id: StringName) -> void:
 func _check_catalog() -> void:
 	var ids: Array[StringName] = MonsterCatalog.monster_ids()
 	var starter_ids: Array[StringName] = MonsterCatalog.starter_ids()
-	_check(ids.size() == 21, "catálogo com 21 monstros cadastrados (3 da caverna e 3 da praia inclusos)")
+	_check(ids.size() == 25, "catálogo com 25 monstros cadastrados (3 da caverna, 3 da praia e 4 do cemitério inclusos)")
 	_check(starter_ids.size() == 4, "seleção inicial oferece 4 monstros")
 	var unique := {}
 	for id in ids:
@@ -196,7 +196,7 @@ func _check_catalog() -> void:
 		if monster.base_hp <= 0 or monster.base_attack <= 0 or monster.base_defense <= 0 or monster.base_speed <= 0:
 			all_ok = false
 	_check(all_ok, "monstros com id válido, nome único, descrição, sprite e atributos positivos")
-	_check(MonsterCatalog.get_all().size() == 21, "get_all devolve os 21 monstros")
+	_check(MonsterCatalog.get_all().size() == 25, "get_all devolve os 25 monstros")
 
 	var varkhan := MonsterCatalog.get_monster(MonsterCatalog.VARKHAN_ID)
 	var sylvarn := MonsterCatalog.get_monster(MonsterCatalog.SYLVARN_ID)
@@ -312,12 +312,12 @@ func _check_selection_options() -> void:
 		"seleção permanece após tentativa inválida")
 
 	var hover_card := panel.get_node("Option_sylvarn") as PanelContainer
-	var base_bg := (hover_card.get_theme_stylebox("panel") as StyleBoxFlat).bg_color
+	var base_bg := (hover_card.get_theme_stylebox("panel") as FineBox).piece
 	hover_card.mouse_entered.emit()
-	var hover_bg := (hover_card.get_theme_stylebox("panel") as StyleBoxFlat).bg_color
+	var hover_bg := (hover_card.get_theme_stylebox("panel") as FineBox).piece
 	_check(hover_bg != base_bg, "hover destaca o cartão sob o mouse")
 	hover_card.mouse_exited.emit()
-	_check((hover_card.get_theme_stylebox("panel") as StyleBoxFlat).bg_color == base_bg,
+	_check((hover_card.get_theme_stylebox("panel") as FineBox).piece == base_bg,
 		"sair com o mouse devolve o estilo normal")
 
 	var click := InputEventMouseButton.new()
@@ -333,10 +333,8 @@ func _check_selection_options() -> void:
 func _card_is_highlighted(card: Control) -> bool:
 	if card == null:
 		return false
-	var box := card.get_theme_stylebox("panel") as StyleBoxFlat
-	if box == null:
-		return false
-	return box.border_width_left >= 2 and box.border_color == Color("ffe680")
+	var box := card.get_theme_stylebox("panel") as FineBox
+	return box != null and box.piece == &"card_dark_on"
 
 
 func _check_world_blocked() -> void:

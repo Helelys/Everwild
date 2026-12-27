@@ -46,7 +46,7 @@ func _run() -> void:
 	_inventory = _main.get_node("Inventory") as Inventory
 	_economy = _main.get_node("Economy") as Economy
 	# O jogo comeca com poucas moedas; este teste compra bastante.
-	_economy.add_coins(10000)
+	_economy.add_coins(20000)
 	_placer = _main.call("get_furniture_placer") as FurniturePlacer
 	_player = _regions.get_player() as Player
 	_ui = _main.get("_ui")
@@ -79,7 +79,7 @@ func _check_catalog() -> void:
 			fine = fine and FurnitureCatalog.view_size(id, facing).x > 0
 		if not fine:
 			broken.append(id)
-	_check(FurnitureCatalog.ids().size() == 34 and beds == 16, "34 móveis: 16 camas e 18 assentos (camas: %d)" % beds)
+	_check(FurnitureCatalog.ids().size() == 52 and beds == 16, "52 móveis: 16 camas, 18 assentos, 8 armários, 8 mesas e 2 enfeites (camas: %d)" % beds)
 	_check(broken.is_empty(), "todos com desenho, ícone, preço e 4 direções %s" % [broken])
 
 
@@ -88,7 +88,7 @@ func _check_coins() -> void:
 	var total := 0
 	for id in FurnitureCatalog.ids():
 		total += ItemData.buy_price(id)
-	_check(_economy.get_coins() >= 10000 and _economy.get_coins() > total,
+	_check(_economy.get_coins() >= 20000 and _economy.get_coins() > total,
 		"com %d moedas dá para testar; a loja inteira custa %d" % [_economy.get_coins(), total])
 
 
@@ -239,7 +239,7 @@ func _check_shop() -> void:
 		if _inventory.first_empty_slot() < 0:
 			_inventory.take_from_slot(29)
 		refused += int(not panel.buy(id, 1)["performed"])
-	_check(refused == 0, "10000 moedas compram a loja inteira (sobram %d)" % _economy.get_coins())
+	_check(refused == 0, "20000 moedas compram a loja inteira (sobram %d)" % _economy.get_coins())
 	panel.close()
 	await _physics(3)
 	_regions.change_region(RegionCatalog.CABIN_ID, &"from_farm")

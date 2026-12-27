@@ -5,8 +5,7 @@ extends SceneTree
 ## Uso: godot --headless --path . --script res://tools/validate_stage42.gd
 
 const NIGHT := 1290
-const ROOMS: Array[StringName] = [&"shop", &"smithy", &"hospital", &"furniture_shop", &"house_c", &"carpentry", &"tavern", &"cabin"]
-const TILE_ROOMS: Array[StringName] = [&"house_a", &"house_b"]
+const ROOMS: Array[StringName] = [&"shop", &"smithy", &"hospital", &"furniture_shop", &"house_c", &"carpentry", &"tavern", &"cabin", &"house_a", &"house_b", &"greenhouse"]
 
 var _failures := 0
 var _main: Node
@@ -240,15 +239,6 @@ func _check_windows() -> void:
 		if sprites.map(func(s: Sprite2D) -> Texture2D: return s.texture) != day:
 			bad.append("%s não voltou" % id)
 	_check(bad.is_empty(), "%d salas: sol de dia, lua à noite, sol de novo %s" % [ROOMS.size(), bad])
-	for id in TILE_ROOMS:
-		_clock.set_time(4, NIGHT)
-		_regions.change_region(id, &"from_town")
-		await _wait(4)
-		var overlay := _regions.get_current_instance().get_node_or_null(NightRooms.OVERLAY_NODE) as Node2D
-		var night_ok := overlay != null and overlay.visible and overlay.get_child_count() > 0
-		_clock.set_time(5, 700)
-		await _wait(3)
-		_check(night_ok and not overlay.visible, "%s: janelas escuras só à noite" % id)
 
 
 ## Fundos com janela (sala e comodos da reforma) da regiao atual.

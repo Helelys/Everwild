@@ -66,7 +66,9 @@ func _check_art() -> void:
 						colors[c.to_rgba32()] = true
 						if c.a < 1.0:
 							bad.append("alfa")
-		_check(bad.is_empty() and colors.size() <= 16, "%s: 5 animações de frente e de costas, %d cores, sem meio-transparente %s" % [id, colors.size(), bad.slice(0, 3)])
+		# Arte antiga: paleta de 16. Pixel fino (2026-12-27): ate' 128 (o modelo aprovado, Varkhan, tem 116).
+		var limit := 128 if StringName(id) in LumonArt.FINE else 16
+		_check(bad.is_empty() and colors.size() <= limit, "%s: 5 animações de frente e de costas, %d cores, sem meio-transparente %s" % [id, colors.size(), bad.slice(0, 3)])
 
 
 func _check_beach() -> void:
@@ -117,7 +119,7 @@ func _check_dex() -> void:
 	var fits := true
 	for slot in grid.get_children():
 		fits = fits and frame.get_global_rect().encloses((slot as Control).get_global_rect())
-	_check(grid.get_child_count() >= 21 and fits, "os 21 espaços cabem no painel")
+	_check(grid.get_child_count() >= 25 and fits, "os 25 espaços cabem no painel")
 	await _shot("beach_lumon_lumonario")
 
 

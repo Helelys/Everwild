@@ -85,7 +85,7 @@ func _check_catalog() -> void:
 	var art_ok := true
 	var items_ok := true
 	for crop: StringName in CropData.ids():
-		for path in [CropData.stages_texture_path(crop), CropData.icon_path(crop), CropData.seed_icon_path(crop)]:
+		for path in [CropData.stages_texture_path(crop), ItemData.icon_path(crop), ItemData.icon_path(CropData.seed_item(crop))]:
 			art_ok = art_ok and ResourceLoader.exists(path)
 		var seed := CropData.seed_item(crop)
 		items_ok = items_ok and ItemData.has_item(crop) and ItemData.has_item(seed) and ItemData.sell_price(crop) > 0 \
@@ -187,7 +187,7 @@ func _check_game() -> void:
 	_regions.change_region(RegionCatalog.FOREST_ID, &"from_farm")
 	await _wait_physics(4)
 	var forest := _regions.get_current_instance()
-	var summer: Array[String] = TreeCatalog.textures_for(Season.SUMMER)
+	var summer := _drawings(Season.SUMMER)
 	var oaks := 0
 	var swapped := 0
 	var feet_ok := true
@@ -201,14 +201,15 @@ func _check_game() -> void:
 		var original: Texture2D = sprite.get_meta(SeasonalTrees.ORIGINAL_META)
 		var base: Vector2 = sprite.get_meta(SeasonalTrees.OFFSET_META)
 		var foot_before := base.y + original.get_height() * 0.5
-		var foot_now := sprite.offset.y + sprite.texture.get_height() * 0.5
+		var foot_now := (sprite.offset.y + sprite.texture.get_height() * 0.5) * sprite.scale.y
 		feet_ok = feet_ok and absf(foot_before - foot_now) <= 0.5
 	_check(oaks > 0 and swapped == oaks, "os carvalhos da floresta viraram árvores de verão (%d de %d)" % [swapped, oaks])
 	_check(feet_ok, "o pé de cada árvore ficou no mesmo lugar")
 	SeasonalTrees.apply(forest, Season.WINTER)
+	var winter_drawings := _drawings(Season.WINTER)
 	var winter := 0
 	for node in forest.find_children("*", "Sprite2D", true, false):
-		if (node as Sprite2D).has_meta(SeasonalTrees.ORIGINAL_META) and (node as Sprite2D).texture.resource_path in TreeCatalog.textures_for(Season.WINTER):
+		if (node as Sprite2D).has_meta(SeasonalTrees.ORIGINAL_META) and (node as Sprite2D).texture.resource_path in winter_drawings:
 			winter += 1
 	_check(winter == oaks, "aplicar de novo troca para o inverno")
 	SeasonalTrees.apply(forest, Season.SUMMER)
@@ -230,3 +231,12 @@ func _check_game() -> void:
 	var back: Node2D = field.get_plot_at(CELL_B)
 	_check(back != null and int(back.get("state")) == Plot.State.WITHERED and back.get("crop_id") == CropData.MELON,
 		"um lote seco volta seco do jogo salvo")
+
+
+## Desenhos das árvores de uma estação em pixel fino (a floresta foi refeita em 2026-12-26).
+static func _drawings(season: StringName) -> Array[String]:
+	var out: Array[String] = []
+	for path in TreeCatalog.textures_for(season):
+		for mirrored: bool in [false, true]:
+			out.append(FineNature.path_for(path, mirrored))
+	return out

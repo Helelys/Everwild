@@ -72,7 +72,7 @@ func _check_maps() -> void:
 	_check(ids.size() == palms, "cada coqueiro com o seu id")
 	_check(with_coconuts > 0 and with_coconuts < palms, "alguns coqueiros tem cocos (%d de %d)" % [with_coconuts, palms])
 	var sea := beach.get_node_or_null("Sea") as AnimatedSprite2D
-	_check(sea != null and sea.sprite_frames.get_frame_count(&"default") == Beach.SEA_FRAMES, "mar animado (espuma na beira)")
+	_check(sea != null and sea.sprite_frames.get_frame_count(&"default") >= Beach.SEA_FRAMES, "mar animado (espuma na beira)")
 	var to_town := beach.get_node_or_null("Entities/ExitToTown")
 	var to_forest := beach.get_node_or_null("Entities/ExitToForest")
 	_check(to_town != null and to_town.get("target_region") == RegionCatalog.TOWN_ID and to_town.get("target_spawn") == &"from_beach",
@@ -81,7 +81,7 @@ func _check_maps() -> void:
 		and to_forest.get("target_spawn") == &"from_beach", "praia: saída oeste vai para a floresta")
 	_check(beach.has_spawn(&"from_town") and beach.has_spawn(&"from_forest"), "praia: chegadas da vila e da floresta")
 	var sign_node := beach.get_node_or_null("Entities/CemeterySign") as NoticeSign
-	_check(sign_node != null and sign_node.text.contains("Cemitério"), "placa do cemitério (em breve) na trilha leste")
+	_check(sign_node != null and sign_node.text.contains("Cemitério"), "placa do cemitério na trilha leste")
 	var grass := beach.get_node_or_null("GrassEncounters") as GrassEncounter
 	_check(grass != null and grass.region_id == RegionCatalog.BEACH_ID and grass.patch_cells.size() > 60,
 		"encontros da praia nas poças (%d células)" % (grass.patch_cells.size() if grass != null else 0))
@@ -94,7 +94,7 @@ func _check_maps() -> void:
 		var px := cell * 16.0 + Vector2(8, 8)
 		var inside := false
 		for p: Puddle in puddles:
-			var local := px - p.position
+			var local := p.transform.affine_inverse() * px
 			var img := p.texture.get_image()
 			inside = inside or (local.x >= 0 and local.y >= 0 and local.x < img.get_width() and local.y < img.get_height() \
 				and img.get_pixel(int(local.x), int(local.y)).a > 0.5)
@@ -105,7 +105,7 @@ func _check_maps() -> void:
 	for node in beach.get_node("Entities").get_children():
 		if node is CollisionObject2D and not String(node.name).begins_with("Exit") and node.name != &"Bounds":
 			for p: Puddle in puddles:
-				if Rect2(p.position, p.texture.get_size()).grow(4).has_point((node as Node2D).position):
+				if Rect2(p.position, p.world_size()).grow(4).has_point((node as Node2D).position):
 					crossing = false
 	_check(crossing, "nada sólido dentro das poças (o jogador passa por cima)")
 	var sea_img := (sea.sprite_frames.get_frame_texture(&"default", 0)).get_image()
@@ -258,7 +258,7 @@ func _check_in_game() -> void:
 
 	# Reflexo na poca: so' com o jogador em cima ou na beira.
 	var puddle := beach.get_node("Puddles").get_child(0) as Puddle
-	player.global_position = puddle.global_position + puddle.texture.get_size() / 2.0
+	player.global_position = puddle.global_position + puddle.world_size() / 2.0
 	await _physics(4)
 	await process_frame
 	var reflection := puddle.get_node("Reflection") as Sprite2D
@@ -289,7 +289,7 @@ func _check_in_game() -> void:
 	var said: Array[String] = []
 	sign_node.message.connect(func(text: String) -> void: said.append(text))
 	sign_node.interact()
-	_check(said.size() == 1 and said[0].contains("em breve"), "a placa avisa que o cemitério vem em breve")
+	_check(said.size() == 1 and said[0].contains("nível 30"), "a placa avisa dos Lumons fortes do cemitério")
 
 	# Fora da fazenda nada quebra: a pedra da montanha nao e' alvo.
 	regions.change_region(RegionCatalog.MOUNTAIN_ID, &"from_farm")

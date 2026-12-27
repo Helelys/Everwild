@@ -20,7 +20,7 @@ const MAIN_SCENE_PATH := "res://scenes/main.tscn"
 const FOREST_SCENE_PATH := "res://scenes/world/regions/forest.tscn"
 
 ## 17 desde 2026-12-21 (Rokthar, Veydrak e Draknid, da caverna, fora do capim).
-const EXPECTED_MONSTER_COUNT := 21
+const EXPECTED_MONSTER_COUNT := 25
 const EXPECTED_STARTER_COUNT := 4
 const EXPECTED_WILD_COUNT := 11
 const EXPECTED_DUAL_COUNT := 2
@@ -235,7 +235,7 @@ func _check_catalog() -> void:
 	var all: Array[MonsterData] = MonsterCatalog.get_all()
 	_check(ids.size() == EXPECTED_MONSTER_COUNT and all.size() == EXPECTED_MONSTER_COUNT
 		and MonsterCatalog.wild_monsters().size() == EXPECTED_WILD_COUNT,
-		"catálogo carrega os 21 monstros (4 iniciais + 11 selvagens + 3 da caverna + 3 da praia)")
+		"catálogo carrega os 25 monstros (4 iniciais + 11 selvagens + 3 da caverna + 3 da praia + 4 do cemitério)")
 	_check(starter_ids.size() == EXPECTED_STARTER_COUNT and wild_ids.size() == EXPECTED_WILD_COUNT
 		and starter_ids == [MonsterCatalog.VARKHAN_ID, MonsterCatalog.NERITH_ID,
 			MonsterCatalog.SYLVARN_ID, MonsterCatalog.KAEDRON_ID],
@@ -248,13 +248,13 @@ func _check_catalog() -> void:
 		combined.append(id)
 	for id: StringName in wild_ids:
 		combined.append(id)
-	for id: StringName in MonsterCatalog.CAVE_IDS + MonsterCatalog.BEACH_IDS:
+	for id: StringName in MonsterCatalog.CAVE_IDS + MonsterCatalog.BEACH_IDS + MonsterCatalog.GRAVEYARD_IDS:
 		overlap_ok = overlap_ok and not combined.has(id)
 		combined.append(id)
 	combined.sort()
 	var sorted_ids: Array[StringName] = ids.duplicate()
 	sorted_ids.sort()
-	_check(overlap_ok and combined == sorted_ids, "iniciais, selvagens, caverna e praia são disjuntos e cobrem o catálogo")
+	_check(overlap_ok and combined == sorted_ids, "iniciais, selvagens, caverna, praia e cemitério são disjuntos e cobrem o catálogo")
 	var loaded_ok := true
 	var names: Array[String] = []
 	var chance_ok := true
@@ -281,7 +281,7 @@ func _check_catalog() -> void:
 		and _description_is(MonsterCatalog.DRAEVEN_ID, DRAEVEN_DESCRIPTION)
 	_check(loaded_ok and names.size() == EXPECTED_MONSTER_COUNT
 		and unique_names.size() == EXPECTED_MONSTER_COUNT and descriptions_ok,
-		"21 criaturas com nome único, sprite, descrição e id consistente no catálogo"
+		"25 criaturas com nome único, sprite, descrição e id consistente no catálogo"
 		+ " (Ravok, Myrthalis e Draeven descrevem a arte do Lote 4)")
 	_check(chance_ok, "chance de alma positiva e limitada a 95% em todas as criaturas")
 	_check(stats_ok and _stats_match(MonsterCatalog.DRAEVEN_ID, 28, 10, 5, 7)
@@ -711,15 +711,17 @@ func _check_forest_grass(cells: PackedVector2Array) -> void:
 	_check(old_tiles == 0 and tall.get_index() == decor.get_index() + 1,
 		"capim alto saiu do Decor (tiles antigos: %d) e o TallGrass fica logo acima dele" % old_tiles)
 	var img := tall.texture.get_image()
+	# Pixel fino (2026-12-26): uma casa de 16 px do mundo tem 32 px na arte.
+	var side := int(16.0 / tall.scale.x)
 	var covered := 0
 	for cell: Vector2 in cells:
-		if img.get_pixel(int(cell.x) * 16 + 8, int(cell.y) * 16 + 8).a > 0.5:
+		if img.get_pixel(int(cell.x) * side + side / 2, int(cell.y) * side + side / 2).a > 0.5:
 			covered += 1
 	var outside := 0
-	var far := Vector2i(8, 8)
-	for y in range(0, img.get_height(), 16):
-		for x in range(0, img.get_width(), 16):
-			var c := Vector2i(x / 16, y / 16)
+	var far := Vector2i(side / 2, side / 2)
+	for y in range(0, img.get_height(), side):
+		for x in range(0, img.get_width(), side):
+			var c := Vector2i(x / side, y / side)
 			var near := false
 			for p: Vector2 in cells:
 				if absi(int(p.x) - c.x) <= 1 and absi(int(p.y) - c.y) <= 1:
@@ -1230,7 +1232,7 @@ func _check_catalog_untouched() -> void:
 	_check(all_ok, "catálogo da Etapa 7 intacto depois do fluxo (elementos, almas e atributos)")
 	_check(MonsterCatalog.get_all().size() == _catalog_snapshot.size()
 		and MonsterCatalog.get_all().size() == EXPECTED_MONSTER_COUNT,
-		"catálogo continua com as 21 criaturas cadastradas")
+		"catálogo continua com as 25 criaturas cadastradas")
 	if _panel != null and _hud != null:
 		var bag: SoulInventory = GameState.get_soul_inventory()
 		_check(bag.count() == 1 and _panel.get_soul_count() == 1

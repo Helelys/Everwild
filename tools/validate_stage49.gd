@@ -425,10 +425,13 @@ func _press_e() -> void:
 	event.action = &"interact"
 	event.pressed = true
 	Input.parse_input_event(event)
+	# Com o computador cheio cabem varios passos de fisica num quadro so': entrega ja'.
+	Input.flush_buffered_events()
 	await _wait(3)
 	event = InputEventAction.new()
 	event.action = &"interact"
 	Input.parse_input_event(event)
+	Input.flush_buffered_events()
 	await _wait(2)
 
 

@@ -81,7 +81,7 @@ func _check_sitting() -> void:
 	await _key(KEY_E)
 	await _key(KEY_S)
 	_check(not _player.is_sitting() and not Seating.is_taken(seat), "andar também levanta e libera a cadeira")
-	# Os 18 assentos do catalogo, nas quatro direcoes.
+	# Os 18 assentos do catalogo, nas quatro direcoes; armario e mesa nao servem.
 	var wrong: Array[String] = []
 	var piece := (load("res://scenes/furniture/furniture.tscn") as PackedScene).instantiate() as Furniture
 	for id in FurnitureCatalog.ids():
@@ -92,7 +92,8 @@ func _check_sitting() -> void:
 			piece.orientation = side
 			root.add_child(piece)
 			var seats := Seating.seats_of(piece)
-			var expected := 2 if FurnitureCatalog.kind_of(id) == &"bench" else 1
+			var kind := FurnitureCatalog.kind_of(id)
+			var expected := 2 if kind == &"bench" else 0 if kind in [&"storage", &"table", &"decor"] else 1
 			if seats.size() != expected:
 				wrong.append("%s/%d" % [id, side])
 			root.remove_child(piece)

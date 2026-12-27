@@ -89,8 +89,11 @@ func _check_map(label: String, min_rows: int) -> void:
 			var rock := child as WorldRock
 			counts[rock.row] = int(counts.get(rock.row, 0)) + 1
 			var texture := (rock.get_node("Sprite") as Sprite2D).texture
-			flat = flat and texture != null \
-				and texture.resource_path == WorldRock.TEXTURE_PATH % [rock.row, rock.col]
+			# Nas regioes em pixel fino a pedra usa o desenho novo da mesma linha e coluna.
+			var path := WorldRock.TEXTURE_PATH % [rock.row, rock.col]
+			if FineNature.applies_to(rock):
+				path = FineNature.path_for(path)
+			flat = flat and texture != null and texture.resource_path == path
 	_check(counts.size() >= min_rows, "%s tem pedras das 5 linhas %s" % [label, counts])
 	_check(flat, "cada pedra mostra a imagem da sua linha e coluna")
 

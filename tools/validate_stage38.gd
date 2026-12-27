@@ -29,7 +29,7 @@ func _check_haxe() -> void:
 	var frames := load("res://art/haxe/haxe_world_frames.tres") as SpriteFrames
 	_check(haxe != null and haxe.display_name == "Haxe" and haxe.get_element_name() == "Normal",
 		"o Haxe existe (Normal)")
-	_check(not MonsterCatalog.has_monster(&"haxe") and MonsterCatalog.monster_ids().size() == 21,
+	_check(not MonsterCatalog.has_monster(&"haxe") and MonsterCatalog.monster_ids().size() == 25,
 		"o Haxe ainda não entrou no jogo (fora do catálogo)")
 	_check(frames != null and frames.has_animation(&"walk_side") and frames.has_animation(&"walk_up")
 		and frames.has_animation(&"walk_down") and frames.get_frame_count(&"walk_side") == 4,

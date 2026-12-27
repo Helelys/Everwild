@@ -108,7 +108,7 @@ func _poca() -> void:
 	_regions.change_region(&"beach", &"from_boat")
 	await _frames(10)
 	var puddle := _regions.get_current_instance().get_node("Puddles").get_child(0) as Puddle
-	_player.global_position = puddle.global_position + puddle.texture.get_size() * Vector2(0.5, 0.35)
+	_player.global_position = puddle.global_position + puddle.world_size() * Vector2(0.5, 0.35)
 	await _frames(70)
 	await _save("poca")
 

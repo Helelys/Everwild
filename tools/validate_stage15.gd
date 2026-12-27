@@ -2,7 +2,7 @@ extends SceneTree
 ## Validacao da Etapa 15 (2026-12-20): seis atributos, golpes fisicos e
 ## especiais, golpes proprios de cada Lumon, defesa de 5 turnos, Fugir e o
 ## menu Ataque / Itens / Fugir.
-## Confere: os 21 Lumons com HP + 5 atributos que somam 35; golpes fisicos usam
+## Confere: os 25 Lumons com HP + 5 atributos que somam 35; golpes fisicos usam
 ## ATK x DEF e especiais ATK SP x DEF SP; cada Lumon comeca com 2 golpes (um
 ## Normal e um do elemento, ou um golpe e uma defesa nos defensores); a defesa
 ## de 5 turnos (Carapaca) dura 5 turnos do proprio Lumon; Fugir (mais rapido
@@ -77,7 +77,7 @@ func _all_ids() -> Array[StringName]:
 	var ids: Array[StringName] = []
 	for id: StringName in MonsterCatalog.STARTER_IDS:
 		ids.append(id)
-	for id: StringName in MonsterCatalog.WILD_IDS + MonsterCatalog.CAVE_IDS + MonsterCatalog.BEACH_IDS:
+	for id: StringName in MonsterCatalog.WILD_IDS + MonsterCatalog.CAVE_IDS + MonsterCatalog.BEACH_IDS + MonsterCatalog.GRAVEYARD_IDS:
 		if not ids.has(id):
 			ids.append(id)
 	return ids
@@ -86,7 +86,7 @@ func _all_ids() -> Array[StringName]:
 func _check_stats() -> void:
 	print("--- Atributos ---")
 	var ids := _all_ids()
-	_check(ids.size() == 21, "21 Lumons no catálogo (15 + 3 da caverna + 3 da praia)")
+	_check(ids.size() == 25, "25 Lumons no catálogo (15 + 3 da caverna + 3 da praia + 4 do cemitério)")
 	var budget_ok := true
 	var hp_ok := true
 	for id: StringName in ids:
@@ -131,7 +131,7 @@ func _check_starting_moves() -> void:
 	_check(LumonProgression.moves_at(_monster(&"nymbryalis"), 1) == _names([&"claw", &"shell"]),
 		"Nymbryalis: Garra e Carapaça")
 	_check(LumonProgression.moves_at(_monster(&"varkhan"), 1) == _names([&"scratch", &"fireball"]),
-		"Varkhan: Arranhao e Bola de Fogo")
+		"Varkhan: Arranhão e Bola de Fogo")
 	_check(LumonProgression.moves_at(_monster(&"sylvarn"), 1) == _names([&"tackle", &"leaf_cut"])
 		and not MoveCatalog.is_special(&"leaf_cut"), "Sylvarn: Investida e Corte de Folha (físico)")
 	var grows := true
@@ -263,7 +263,7 @@ func _check_battle_scene() -> void:
 	await _wait_frames(2)
 	var move0 := battle.find_child("MoveButton0", true, false) as Button
 	var move1 := battle.find_child("MoveButton1", true, false) as Button
-	_check(battle.is_moves_open() and move0.visible and move1.visible and move0.text.contains("Arranhao")
+	_check(battle.is_moves_open() and move0.visible and move1.visible and move0.text.contains("Arranhão")
 		and move1.text.contains("Bola de Fogo"), "Ataque mostra os 2 golpes do Varkhan")
 	_check(move1.text.contains("Esp.") and move0.text.contains("Fis."), "golpes mostram se são físicos ou especiais")
 	battle.close_moves()

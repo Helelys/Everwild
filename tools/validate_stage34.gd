@@ -127,7 +127,7 @@ func _check_in_game() -> void:
 	_check(battle != null and level >= LumonProgression.wild_levels(RegionCatalog.VOLCANO_ID, false).x and level <= LumonProgression.wild_levels(RegionCatalog.VOLCANO_ID, false).y,
 		"Caldrak do vulcão no nível %d" % level)
 	var field: Node = battle.get_node_or_null("Field") if battle != null else null
-	_check(field != null and StringName(field.get("style")) == &"cave", "batalha no vulcão usa o cenário de rocha")
+	_check(field != null and StringName(field.get("style")) == &"volcano", "batalha no vulcão usa o cenário do vulcão")
 	main.call("_on_wild_battle_return_requested", BattleManager.Outcome.FLED)
 	await _physics(3)
 	_check(regions.get_current_region_id() == RegionCatalog.VOLCANO_ID, "depois da batalha continua no vulcão")

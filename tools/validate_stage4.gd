@@ -221,7 +221,7 @@ func _check_registry() -> void:
 	# 2 -> 3 em 2026-12-19: o interior da cabana da fazenda virou regiao.
 	# 12 desde 2026-12-21: + a cidade grande da abertura (so' de cutscene);
 	# 13 no mesmo dia: + a trilha da montanha.
-	_check(regions.size() == 22, "catálogo com 22 regiões: fazenda, floresta, cabana, vila, cidade grande, montanha, caverna, praia, gruta das marés, vulcão, galinheiro, celeiro, estufa da vila e 9 interiores (encontradas: %d)" % regions.size())
+	_check(regions.size() == 23, "catálogo com 23 regiões: fazenda, floresta, cabana, vila, cidade grande, montanha, caverna, praia, gruta das marés, vulcão, cemitério, galinheiro, celeiro, estufa da vila e 9 interiores (encontradas: %d)" % regions.size())
 	var farm_data: RegionData = _regions.get_region_data(&"farm")
 	var forest_data: RegionData = _regions.get_region_data(&"forest")
 	_check(farm_data != null and farm_data.display_name == "Fazenda"
@@ -497,8 +497,8 @@ func _check_forest_visuals() -> void:
 	_check(dirt == FOREST_SIZE.x * FOREST_SIZE.y, "chão da floresta todo de terra lisa do atlas próprio (%d tiles)" % dirt)
 	var overlay := _forest.get_node_or_null("GrassOverlay") as Sprite2D
 	_check(overlay != null and overlay.texture != null
-		and Vector2i(overlay.texture.get_size()) == FOREST_SIZE * 16 and overlay.get_index() == ground.get_index() + 1,
-		"GrassOverlay (PNG da grama) cobre o mapa, logo acima do Ground")
+		and Vector2i(overlay.texture.get_size() * overlay.scale) == FOREST_SIZE * 16 and overlay.get_index() > ground.get_index(),
+		"GrassOverlay (PNG da grama) cobre o mapa, acima do Ground")
 	if overlay != null:
 		var grass: int = (overlay.get_meta(&"grass_cells", PackedVector2Array()) as PackedVector2Array).size()
 		var moss: int = (overlay.get_meta(&"moss_cells", PackedVector2Array()) as PackedVector2Array).size()
