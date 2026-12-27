@@ -57,6 +57,9 @@ extends Resource
 ## Veydrak (2026-12-21): raro, em qualquer andar; chance de um por andar.
 ## Nivel do andar 1 ate' o ultimo em linha reta (mesmo spread do Rokthar).
 @export_range(0.0, 1.0) var veydrak_chance: float = 0.12
+## De noite, chance de a pedra acordar como a versao Dark do Lumon que dormia
+## nela (so' quem tem uma, ver DarkForms).
+@export_range(0.0, 1.0) var dark_chance: float = 0.3
 @export var veydrak_level_bottom: int = 11
 @export var veydrak_level_top: int = 20
 

@@ -2068,11 +2068,20 @@ func _wake_sleeper(target: Node2D) -> bool:
 	if not _can_start_wild_battle(monster_id):
 		return false
 	var level := int(sleeper.get("level", 0))
+	monster_id = _sleeper_form(monster_id)
 	target.remove_meta(CaveFloor.SLEEPER_META)
 	ToolFx.spawn(target.get_parent(), target.global_position + Vector2(0, -6), ToolFx.KIND_STONE)
 	target.queue_free()
 	_on_wild_encounter_requested(monster_id, level)
 	return has_active_battle()
+
+
+## De noite, quem dorme na pedra pode acordar na versao Dark (DarkForms).
+func _sleeper_form(monster_id: StringName) -> StringName:
+	var dark := DarkForms.id_of(monster_id)
+	if dark == &"" or not _is_night_here() or _wild_rng.randf() >= CAVE_CONFIG.dark_chance:
+		return monster_id
+	return dark
 
 
 ## `level` > 0 fixa o nivel do adversario (Rokthar da caverna); 0 sorteia

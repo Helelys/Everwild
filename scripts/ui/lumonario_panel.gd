@@ -14,9 +14,9 @@ const BackpackUi := preload("res://scripts/ui/backpack_ui.gd")
 const MonsterSelectionScript := preload("res://scripts/ui/monster_selection.gd")
 
 const FRAME_SIZE := Vector2(292, 226)
-const SLOT_SIZE := Vector2(30, 30)
-const SLOT_GAP := 4
-const COLUMNS := 6
+const SLOT_SIZE := Vector2(27, 27)
+const SLOT_GAP := 2
+const COLUMNS := 7
 const GRID_POS := Vector2(12, 24)
 const CARD_X := 222.0
 const UNKNOWN := "???"
@@ -25,6 +25,8 @@ const UNKNOWN := "???"
 const EXTRA_HABITATS := {
 	&"rokthar": "Caverna, andares 1 a 20 (disfarçado de pedra)",
 	&"veydrak": "Caverna, qualquer andar (raro, disfarçado de pedra)",
+	&"rokthar_dark": "Caverna, andares 1 a 20 (à noite)",
+	&"veydrak_dark": "Caverna, qualquer andar (à noite, raríssimo)",
 	&"draknid": "Caverna, andares 31 a 50 (disfarçado de pedra)",
 	&"thalassor": "Gruta das Marés, na ilha em alto-mar",
 }
@@ -247,7 +249,7 @@ func _build() -> void:
 	_status_label = _label("StatusLabel", card_w, UiTheme.FONT_SIZE_SMALL, Palette.WOOD_SHADE)
 	_habitat_label = _label("HabitatLabel", card_w, UiTheme.FONT_SIZE_SMALL, Palette.GOLD_SHADE)
 	_description = _label("DescriptionLabel", card_w, UiTheme.FONT_SIZE_SMALL, Palette.HUD_INK)
-	_description.max_lines_visible = 5
+	_description.max_lines_visible = 8
 	_description.text_overrun_behavior = TextServer.OVERRUN_TRIM_WORD_ELLIPSIS
 	var hint := BackpackUi.ink_label("Hint", "Esc: fechar", UiTheme.FONT_SIZE_SMALL, Palette.WOOD_SHADE)
 	hint.position = Vector2(14, FRAME_SIZE.y - 18)

@@ -74,6 +74,18 @@ const ANIM_SETS := {
 	MonsterCatalog.UMBRAX_ID: "res://art/umbrax/umbrax_frames.tres",
 	MonsterCatalog.MARIONYX_ID: "res://art/marionyx/marionyx_frames.tres",
 	MonsterCatalog.NOCTALIS_ID: "res://art/noctalis/noctalis_frames.tres",
+	MonsterCatalog.CORVRAX_ID: "res://art/corvrax/corvrax_frames.tres",
+	MonsterCatalog.VARKOTH_ID: "res://art/varkoth/varkoth_frames.tres",
+	MonsterCatalog.NYXUNE_ID: "res://art/nyxune/nyxune_frames.tres",
+	# Versoes Dark (DarkForms); encaixe e rosto sao os do original.
+	&"ravok_dark": "res://art/ravok_dark/ravok_dark_frames.tres",
+	&"elarion_dark": "res://art/elarion_dark/elarion_dark_frames.tres",
+	&"tidepuff_dark": "res://art/tidepuff_dark/tidepuff_dark_frames.tres",
+	&"marinix_dark": "res://art/marinix_dark/marinix_dark_frames.tres",
+	&"rokthar_dark": "res://art/rokthar_dark/rokthar_dark_frames.tres",
+	&"veydrak_dark": "res://art/veydrak_dark/veydrak_dark_frames.tres",
+	&"caldrak_dark": "res://art/caldrak_dark/caldrak_dark_frames.tres",
+	&"zarveth_dark": "res://art/zarveth_dark/zarveth_dark_frames.tres",
 	# Outra aparencia do Spectrion (MonsterData.variants).
 	&"spectrion_b": "res://art/spectrion_b/spectrion_b_frames.tres",
 	MonsterCatalog.CALDRAK_ID: "res://art/caldrak/caldrak_frames.tres",
@@ -153,6 +165,9 @@ const ANIM_LAYOUT := {
 	MonsterCatalog.UMBRAX_ID: {"scale": 1.0, "position": Vector2(120.0, 6.0)},
 	MonsterCatalog.MARIONYX_ID: {"scale": 1.0, "position": Vector2(120.0, 6.0)},
 	MonsterCatalog.NOCTALIS_ID: {"scale": 1.0, "position": Vector2(120.0, 6.0)},
+	MonsterCatalog.CORVRAX_ID: {"scale": 1.0, "position": Vector2(120.0, 6.0)},
+	MonsterCatalog.VARKOTH_ID: {"scale": 1.0, "position": Vector2(120.0, 6.0)},
+	MonsterCatalog.NYXUNE_ID: {"scale": 1.0, "position": Vector2(120.0, 6.0)},
 	# Caldrak (arte de referencia, 2026-12-20): quadro 128x128 como Nerith.
 	MonsterCatalog.CALDRAK_ID: {"scale": 1.0, "position": Vector2(120.0, 6.0)},
 	# Morvane (arte de referencia, 2026-12-20): quadro 128x128 como Caldrak.
@@ -197,6 +212,9 @@ const PORTRAIT_FOCUS := {
 	MonsterCatalog.UMBRAX_ID: Vector2i(32, 86),
 	MonsterCatalog.MARIONYX_ID: Vector2i(50, 62),
 	MonsterCatalog.NOCTALIS_ID: Vector2i(58, 56),
+	MonsterCatalog.CORVRAX_ID: Vector2i(42, 64),
+	MonsterCatalog.VARKOTH_ID: Vector2i(40, 84),
+	MonsterCatalog.NYXUNE_ID: Vector2i(40, 78),
 	MonsterCatalog.CALDRAK_ID: Vector2i(42, 86),
 	MonsterCatalog.DRAEVEN_ID: Vector2i(38, 78),
 	MonsterCatalog.DRAKNID_ID: Vector2i(60, 80),
@@ -1165,8 +1183,9 @@ func _refresh_portrait(monster: BattleMonster, anim: AnimatedSprite2D) -> void:
 	var fine := FineSprite.is_fine(frames)
 	var density := 2 if fine else 1
 	var focus := BattleHudArt.default_focus(source, density)
-	if PORTRAIT_FOCUS.has(StringName(key)):
-		focus = PORTRAIT_FOCUS[StringName(key)] * density
+	var face := DarkForms.base_of(StringName(key))
+	if PORTRAIT_FOCUS.has(face):
+		focus = PORTRAIT_FOCUS[face] * density
 	LumonArt.sharpen(portrait, fine)
 	portrait.texture = BattleHudArt.round_portrait(source, PORTRAIT_SIZE, Palette.HUD_PAPER_LIGHT,
 		_is_mirrored(monster.monster_id, anim), focus, density)
@@ -1178,7 +1197,7 @@ func _refresh_portrait(monster: BattleMonster, anim: AnimatedSprite2D) -> void:
 ## Roda a cada _refresh_side, entao trocar o monstro do painel reaplica o
 ## encaixe; criatura fora da tabela volta para a escala/posicao do .tscn.
 func _apply_anim_layout(anim: AnimatedSprite2D, monster: BattleMonster) -> void:
-	var entry: Dictionary = ANIM_LAYOUT.get(monster.monster_id, {})
+	var entry: Dictionary = ANIM_LAYOUT.get(DarkForms.base_of(monster.monster_id), {})
 	var scale_value: float = float(entry.get("scale", ANIM_SCALE_DEFAULT))
 	var pos: Vector2 = entry.get("position", ANIM_POSITION_DEFAULT)
 	# Guardioes sao maiores que os da mesma especie.

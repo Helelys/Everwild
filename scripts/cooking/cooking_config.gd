@@ -105,7 +105,8 @@ func stat_of(id: StringName) -> StringName:
 
 
 func favorite_of(species: StringName) -> StringName:
-	return StringName(favorites.get(species, &""))
+	# A versao Dark gosta do mesmo prato que o original.
+	return StringName(favorites.get(DarkForms.base_of(species), &""))
 
 
 ## Prato feito com exatamente estes ingredientes, em qualquer ordem (&"" se nenhum).

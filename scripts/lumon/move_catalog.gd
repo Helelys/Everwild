@@ -116,6 +116,15 @@ const MOVES := {
 	&"crescent_cut": {"name": "Corte Crescente", "element": MonsterData.Element.DARK, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 190, "rank": 190},
 	&"eclipse_fury": {"name": "Fúria do Eclipse", "element": MonsterData.Element.DARK, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 200, "rank": 200},
 	&"dark_howl": {"name": "Uivo Sombrio", "element": MonsterData.Element.DARK, "kind": Kind.WEAKEN, "category": Category.STATUS, "power": 0, "rank": 115},
+	&"black_flame": {"name": "Chama Negra", "element": MonsterData.Element.DARK, "kind": Kind.DAMAGE, "category": Category.SPECIAL, "power": 120, "rank": 120},
+	&"shadow_orb": {"name": "Orbe Sombrio", "element": MonsterData.Element.DARK, "kind": Kind.DAMAGE, "category": Category.SPECIAL, "power": 120, "rank": 120},
+	&"dark_dive": {"name": "Rasante Sombrio", "element": MonsterData.Element.DARK, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 160, "rank": 160},
+	&"moon_tusks": {"name": "Presas da Lua", "element": MonsterData.Element.DARK, "kind": Kind.DAMAGE, "category": Category.PHYSICAL, "power": 160, "rank": 160},
+	&"night_wave": {"name": "Onda das Trevas", "element": MonsterData.Element.DARK, "kind": Kind.DAMAGE, "category": Category.SPECIAL, "power": 160, "rank": 160},
+	&"midnight_blaze": {"name": "Fogo da Meia-Noite", "element": MonsterData.Element.DARK, "kind": Kind.DAMAGE, "category": Category.SPECIAL, "power": 190, "rank": 190},
+	&"void_burst": {"name": "Eclipse Total", "element": MonsterData.Element.DARK, "kind": Kind.DAMAGE, "category": Category.SPECIAL, "power": 200, "rank": 200},
+	&"moon_rest": {"name": "Repouso Lunar", "element": MonsterData.Element.DARK, "kind": Kind.HEAL, "category": Category.STATUS, "power": 0, "rank": 115},
+	&"dark_veil": {"name": "Véu da Noite", "element": MonsterData.Element.DARK, "kind": Kind.FORTIFY, "category": Category.STATUS, "power": 0, "rank": 999},
 	# Chefe (2026-12-22): golpes do Thalassor da gruta da ilha (ThalassorQuest.BOSS).
 	# Nenhum Lumon aprende estes; so' o chefe os usa.
 	&"abyssal_tide": {"name": "Maré Abissal", "element": MonsterData.Element.WATER, "kind": Kind.DAMAGE, "category": Category.SPECIAL, "power": 230, "rank": 230},
@@ -167,6 +176,9 @@ const LUMON_LEARNSETS := {
 	&"spectrion": [[1, &"quick_strike"], [1, &"wisp"], [4, &"cold_touch"], [9, &"haunt"], [16, &"ethereal"], [25, &"soul_flare"], [35, &"ghost_orb"], [45, &"beyond_blaze"]],
 	&"umbrax": [[1, &"bite"], [1, &"shadow_bite"], [4, &"dark_claw"], [9, &"dark_howl"], [16, &"slam"], [25, &"night_blade"], [35, &"crescent_cut"], [45, &"eclipse_fury"]],
 	&"marionyx": [[1, &"wood_punch"], [1, &"cold_touch"], [4, &"headbutt"], [9, &"ethereal"], [16, &"haunt"], [25, &"puppet_strings"], [35, &"fury_strike"], [45, &"broken_doll"]],
+	&"corvrax": [[1, &"quick_strike"], [1, &"dark_claw"], [4, &"shadow_orb"], [9, &"dark_howl"], [16, &"night_pounce"], [25, &"dark_dive"], [35, &"crescent_cut"], [45, &"eclipse_fury"]],
+	&"varkoth": [[1, &"headbutt"], [1, &"shadow_bite"], [4, &"dark_claw"], [9, &"dark_veil"], [16, &"slam"], [25, &"moon_tusks"], [35, &"fury_strike"], [45, &"eclipse_fury"]],
+	&"nyxune": [[1, &"bite"], [1, &"black_flame"], [4, &"shadow_orb"], [9, &"moon_rest"], [16, &"dark_howl"], [25, &"night_wave"], [35, &"midnight_blaze"], [45, &"void_burst"]],
 	&"noctalis": [[1, &"claw"], [1, &"spectral_flight"], [4, &"wisp"], [9, &"soul_echo"], [16, &"haunt"], [25, &"phantom_feathers"], [35, &"midnight_dive"], [45, &"beyond_blaze"]],
 }
 
@@ -250,6 +262,8 @@ static func move_summary(move_id: StringName) -> String:
 static func learnset(monster: MonsterData) -> Array:
 	if lumon_learnsets_enabled and monster != null and LUMON_LEARNSETS.has(monster.id):
 		return (LUMON_LEARNSETS[monster.id] as Array).duplicate(true)
+	if lumon_learnsets_enabled and monster != null and DarkForms.is_dark(monster.id):
+		return DarkForms.learnset(monster.id, LUMON_LEARNSETS[DarkForms.base_of(monster.id)])
 	var entries: Array = [[1, TACKLE]]
 	if monster == null:
 		return entries

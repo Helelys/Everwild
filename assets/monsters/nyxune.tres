@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/monsters/monster_data.gd" id="1_mdata"]
+[ext_resource type="Texture2D" path="res://art/nyxune/nyxune_portrait.png" id="2_retrato"]
+
+[resource]
+script = ExtResource("1_mdata")
+id = &"nyxune"
+display_name = "Nyxune"
+element = 6
+secondary_element = 6
+description = "Raposa de duas caudas. O fogo roxo que a acompanha não queima: ele apaga as outras luzes."
+sprite = ExtResource("2_retrato")
+base_hp = 22
+base_attack = 4
+base_sp_attack = 11
+base_defense = 4
+base_sp_defense = 7
+base_speed = 9
+soul_chance = 35

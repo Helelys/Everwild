@@ -39,6 +39,9 @@ const SPECTRION_ID: StringName = &"spectrion"
 const UMBRAX_ID: StringName = &"umbrax"
 const MARIONYX_ID: StringName = &"marionyx"
 const NOCTALIS_ID: StringName = &"noctalis"
+const CORVRAX_ID: StringName = &"corvrax"
+const VARKOTH_ID: StringName = &"varkoth"
+const NYXUNE_ID: StringName = &"nyxune"
 
 ## Recursos gerados (um arquivo por monstro, na ordem do catalogo).
 const MONSTER_PATHS := {
@@ -67,6 +70,9 @@ const MONSTER_PATHS := {
 	UMBRAX_ID: "res://assets/monsters/umbrax.tres",
 	MARIONYX_ID: "res://assets/monsters/marionyx.tres",
 	NOCTALIS_ID: "res://assets/monsters/noctalis.tres",
+	CORVRAX_ID: "res://assets/monsters/corvrax.tres",
+	VARKOTH_ID: "res://assets/monsters/varkoth.tres",
+	NYXUNE_ID: "res://assets/monsters/nyxune.tres",
 }
 
 ## Monstros oferecidos na selecao inicial de uma nova partida.
@@ -80,16 +86,18 @@ const CAVE_IDS := [ROKTHAR_ID, VEYDRAK_ID, DRAKNID_ID]
 ## Criaturas que so' vivem na praia (fora do capim alto).
 const BEACH_IDS := [MARINIX_ID, AQUARION_ID, TIDEPUFF_ID]
 ## Criaturas do cemiterio (RegionCatalog._cemetery_encounters).
-const GRAVEYARD_IDS := [SPECTRION_ID, UMBRAX_ID, MARIONYX_ID, NOCTALIS_ID]
+const GRAVEYARD_IDS := [SPECTRION_ID, UMBRAX_ID, MARIONYX_ID, NOCTALIS_ID,
+	CORVRAX_ID, VARKOTH_ID, NYXUNE_ID]
 
 static var _cache: Dictionary = {}   # StringName -> MonsterData
 
 
-## Todos os ids cadastrados, na ordem do catalogo.
+## Todos os ids cadastrados, na ordem do catalogo (as versoes Dark no fim).
 static func monster_ids() -> Array[StringName]:
 	var ids: Array[StringName] = []
 	for id in MONSTER_PATHS:
 		ids.append(StringName(id))
+	ids.append_array(DarkForms.ids())
 	return ids
 
 
@@ -102,7 +110,7 @@ static func starter_ids() -> Array[StringName]:
 
 
 static func has_monster(monster_id: StringName) -> bool:
-	return MONSTER_PATHS.has(monster_id)
+	return MONSTER_PATHS.has(monster_id) or DarkForms.is_dark(monster_id)
 
 
 ## Recurso do monstro (null se o id nao existir).
@@ -110,6 +118,9 @@ static func get_monster(monster_id: StringName) -> MonsterData:
 	if not has_monster(monster_id):
 		return null
 	if _cache.has(monster_id):
+		return _cache[monster_id] as MonsterData
+	if DarkForms.is_dark(monster_id):
+		_cache[monster_id] = DarkForms.build(monster_id, get_monster(DarkForms.base_of(monster_id)))
 		return _cache[monster_id] as MonsterData
 	var data := load(MONSTER_PATHS[monster_id]) as MonsterData
 	if data == null:

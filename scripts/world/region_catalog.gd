@@ -167,14 +167,23 @@ static func _cemetery_encounters() -> EncounterConfig:
 	var config := EncounterConfig.new()
 	config.region_id = CEMETERY_ID
 	var entries: Array[Dictionary] = [
-		EncounterConfig.make_entry(MonsterCatalog.SPECTRION_ID, 35),
-		EncounterConfig.make_entry(MonsterCatalog.MARIONYX_ID, 25),
-		EncounterConfig.make_entry(MonsterCatalog.NOCTALIS_ID, 25),
-		EncounterConfig.make_entry(MonsterCatalog.UMBRAX_ID, 15),
+		EncounterConfig.make_entry(MonsterCatalog.SPECTRION_ID, 22),
+		EncounterConfig.make_entry(MonsterCatalog.MARIONYX_ID, 16),
+		EncounterConfig.make_entry(MonsterCatalog.NOCTALIS_ID, 16),
+		EncounterConfig.make_entry(MonsterCatalog.CORVRAX_ID, 16),
+		EncounterConfig.make_entry(MonsterCatalog.VARKOTH_ID, 12),
+		EncounterConfig.make_entry(MonsterCatalog.NYXUNE_ID, 10),
+		EncounterConfig.make_entry(MonsterCatalog.UMBRAX_ID, 8),
 	]
 	config.daytime_entries = entries
 	config.nighttime_entries = entries.duplicate(true)
 	return config
+
+
+## Linha da tabela da noite para a versao Dark de um Lumon (DarkForms): elas
+## nunca entram na tabela do dia.
+static func _dark_entry(base: StringName, weight: int) -> Dictionary:
+	return EncounterConfig.make_entry(DarkForms.id_of(base), weight)
 
 
 ## A regiao vive de noite, seja qual for a hora?
@@ -230,6 +239,7 @@ static func _build_cabin() -> RegionData:
 
 
 ## Elementos que aparecem no capim da floresta (2026-12-22): so' Grama e Normal.
+## As versoes Dark sao a excecao, e so' de noite.
 ## Um Lumon de dois elementos so' entra se os dois forem daqui (Myrthalis, de
 ## Agua + Grama, e Draeven, de Fogo + Normal, ficam para outros lugares).
 const FOREST_ELEMENTS: Array[int] = [MonsterData.Element.GRASS, MonsterData.Element.NORMAL]
@@ -249,8 +259,10 @@ static func _forest_encounters() -> EncounterConfig:
 		EncounterConfig.make_entry(MonsterCatalog.SYLVANIN_ID, 20),
 	]
 	var nighttime: Array[Dictionary] = [
-		EncounterConfig.make_entry(MonsterCatalog.MORVANE_ID, 55),
-		EncounterConfig.make_entry(MonsterCatalog.RAVOK_ID, 45),
+		EncounterConfig.make_entry(MonsterCatalog.MORVANE_ID, 40),
+		EncounterConfig.make_entry(MonsterCatalog.RAVOK_ID, 32),
+		_dark_entry(MonsterCatalog.RAVOK_ID, 15),
+		_dark_entry(MonsterCatalog.ELARION_ID, 13),
 	]
 	config.daytime_entries = daytime
 	config.nighttime_entries = nighttime
@@ -277,11 +289,13 @@ static func _beach_encounters() -> EncounterConfig:
 		EncounterConfig.make_entry(MonsterCatalog.AQUARION_ID, 10),
 	]
 	var nighttime: Array[Dictionary] = [
-		EncounterConfig.make_entry(MonsterCatalog.MARINIX_ID, 35),
-		EncounterConfig.make_entry(MonsterCatalog.NYMBRYALIS_ID, 25),
-		EncounterConfig.make_entry(MonsterCatalog.MYRTHALIS_ID, 15),
-		EncounterConfig.make_entry(MonsterCatalog.TIDEPUFF_ID, 15),
-		EncounterConfig.make_entry(MonsterCatalog.AQUARION_ID, 10),
+		EncounterConfig.make_entry(MonsterCatalog.MARINIX_ID, 26),
+		EncounterConfig.make_entry(MonsterCatalog.NYMBRYALIS_ID, 19),
+		EncounterConfig.make_entry(MonsterCatalog.MYRTHALIS_ID, 11),
+		EncounterConfig.make_entry(MonsterCatalog.TIDEPUFF_ID, 11),
+		EncounterConfig.make_entry(MonsterCatalog.AQUARION_ID, 7),
+		_dark_entry(MonsterCatalog.TIDEPUFF_ID, 14),
+		_dark_entry(MonsterCatalog.MARINIX_ID, 12),
 	]
 	config.daytime_entries = daytime
 	config.nighttime_entries = nighttime
@@ -303,9 +317,11 @@ static func _volcano_encounters() -> EncounterConfig:
 		EncounterConfig.make_entry(MonsterCatalog.DRAEVEN_ID, 25),
 	]
 	var nighttime: Array[Dictionary] = [
-		EncounterConfig.make_entry(MonsterCatalog.CALDRAK_ID, 45),
-		EncounterConfig.make_entry(MonsterCatalog.DRAEVEN_ID, 35),
-		EncounterConfig.make_entry(MonsterCatalog.ZARVETH_ID, 20),
+		EncounterConfig.make_entry(MonsterCatalog.CALDRAK_ID, 32),
+		EncounterConfig.make_entry(MonsterCatalog.DRAEVEN_ID, 26),
+		EncounterConfig.make_entry(MonsterCatalog.ZARVETH_ID, 14),
+		_dark_entry(MonsterCatalog.CALDRAK_ID, 14),
+		_dark_entry(MonsterCatalog.ZARVETH_ID, 14),
 	]
 	config.daytime_entries = daytime
 	config.nighttime_entries = nighttime

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/monsters/monster_data.gd" id="1_mdata"]
+[ext_resource type="Texture2D" path="res://art/corvrax/corvrax_portrait.png" id="2_retrato"]
+
+[resource]
+script = ExtResource("1_mdata")
+id = &"corvrax"
+display_name = "Corvrax"
+element = 6
+secondary_element = 6
+description = "Pousa nas lápides e decora o nome de cada uma. Quando grasna três vezes, todo o cemitério fica quieto."
+sprite = ExtResource("2_retrato")
+base_hp = 21
+base_attack = 9
+base_sp_attack = 6
+base_defense = 4
+base_sp_defense = 5
+base_speed = 11
+soul_chance = 40

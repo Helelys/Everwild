@@ -7,11 +7,13 @@ extends RefCounted
 
 ## Redesenhados por art_src/lumons/.
 const FINE: Array[StringName] = [
-	&"aquarion", &"caldrak", &"draeven", &"draknid", &"elarion", &"haxe",
-	&"kaedron", &"marinix", &"marionyx", &"morvane", &"myrthalis", &"nerith",
-	&"noctalis", &"nymbryalis", &"ravok", &"rokthar", &"spectrion", &"spectrion_b",
-	&"sylvanin", &"sylvarn", &"terrabell", &"thalassor", &"tidepuff", &"umbrax",
-	&"varkhan", &"verdaryn", &"veydrak", &"zarveth",
+	&"aquarion", &"caldrak", &"caldrak_dark", &"corvrax", &"draeven", &"draknid",
+	&"elarion", &"elarion_dark", &"haxe", &"kaedron", &"marinix", &"marinix_dark",
+	&"marionyx", &"morvane", &"myrthalis", &"nerith", &"noctalis", &"nymbryalis",
+	&"nyxune", &"ravok", &"ravok_dark", &"rokthar", &"rokthar_dark", &"spectrion",
+	&"spectrion_b", &"sylvanin", &"sylvarn", &"terrabell", &"thalassor", &"tidepuff",
+	&"tidepuff_dark", &"umbrax", &"varkhan", &"varkoth", &"verdaryn", &"veydrak",
+	&"veydrak_dark", &"zarveth", &"zarveth_dark",
 ]
 const PORTRAIT_SUFFIX := "_portrait"
 
