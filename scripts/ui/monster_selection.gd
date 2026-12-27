@@ -34,6 +34,8 @@ const ELEMENT_COLORS := {
 	MonsterData.Element.WATER: Palette.ELEM_WATER,
 	MonsterData.Element.NORMAL: Palette.ELEM_NORMAL,
 	MonsterData.Element.STONE: Palette.ROCK_LIGHT,
+	MonsterData.Element.GHOST: Palette.BUSH_BERRY_LIGHT,
+	MonsterData.Element.DARK: Palette.ORE_VIOLET_MID,
 }
 
 @onready var _options_panel: HBoxContainer = $Frame/OptionsPanel
@@ -52,9 +54,9 @@ var _confirmation_pending: bool = false
 func _ready() -> void:
 	visible = false
 	theme = UiTheme.shared()
-	UiTheme.style_button(_confirm_button, UiTheme.FONT_SIZE_BODY, UiTheme.BUTTON_RADIUS_ROUNDED)
-	UiTheme.style_button(_yes_button, UiTheme.FONT_SIZE_BODY, UiTheme.BUTTON_RADIUS_ROUNDED)
-	UiTheme.style_button(_no_button, UiTheme.FONT_SIZE_BODY, UiTheme.BUTTON_RADIUS_ROUNDED)
+	UiTheme.style_button(_confirm_button, UiTheme.FONT_SIZE_BODY)
+	UiTheme.style_button(_yes_button, UiTheme.FONT_SIZE_BODY)
+	UiTheme.style_button(_no_button, UiTheme.FONT_SIZE_BODY)
 	_confirm_button.pressed.connect(_on_confirm_pressed)
 	_yes_button.pressed.connect(_on_yes_pressed)
 	_no_button.pressed.connect(_on_no_pressed)
@@ -243,8 +245,8 @@ func _create_card(monster: MonsterData) -> PanelContainer:
 	sprite.texture = portrait_for(monster)
 	sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	if sprite.texture != monster.sprite and sprite.texture != null:
-		sprite.custom_minimum_size = Vector2(sprite.texture.get_width(), maxf(sprite.texture.get_height(), SPRITE_BOX_HEIGHT))
-		sprite.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		LumonArt.show(sprite, sprite.texture)
+		sprite.custom_minimum_size = Vector2(sprite.size.x, maxf(sprite.size.y, SPRITE_BOX_HEIGHT))
 	else:
 		sprite.custom_minimum_size = Vector2(64, SPRITE_BOX_HEIGHT)
 		sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -352,10 +354,11 @@ func _on_no_pressed() -> void:
 ## Imagem do cartao: o retrato de PORTRAITS, senao o retrato da arte nova
 ## (res://art/<id>/<id>_portrait.png, que todos os Lumons tem desde
 ## 2026-12-21), senao o icone do catalogo.
-static func portrait_for(monster: MonsterData) -> Texture2D:
+static func portrait_for(monster: MonsterData, look: int = 0) -> Texture2D:
 	if monster == null:
 		return null
-	var path: String = PORTRAITS.get(monster.id, "res://art/%s/%s_portrait.png" % [monster.id, monster.id])
+	var art := monster.art_id(look)
+	var path: String = PORTRAITS.get(art, "res://art/%s/%s_portrait.png" % [art, art])
 	if ResourceLoader.exists(path, "Texture2D"):
 		return load(path) as Texture2D
 	return monster.sprite

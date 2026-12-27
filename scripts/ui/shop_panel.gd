@@ -30,6 +30,8 @@ const SHOWCASE_COLUMNS := 2
 const SHOWCASE_CARD := Vector2(134, 50)
 const SHOWCASE_HEIGHT := 208.0
 const SHOWCASE_PICTURE := Vector2(40, 47)
+## Atalhos da vitrine: texto e o tipo do primeiro movel de cada grupo.
+const SHOWCASE_JUMPS := {"Camas": &"bed", "Cadeiras": &"chair", "Armários": &"storage", "Mesas": &"table"}
 
 var _inventory: Inventory
 var _economy: Economy
@@ -228,19 +230,18 @@ func _build_showcase(top: float, height: float) -> void:
 	_scroll.add_child(_rows)
 	for i in _stock.size():
 		_rows.add_child(_build_card(i, _stock[i]))
-	# Atalhos: a lista tem as camas primeiro e depois as cadeiras.
-	var first_seat := 0
-	while first_seat < _stock.size() and FurnitureCatalog.is_bed(_stock[first_seat]):
-		first_seat += 1
-	var jumps := {"Camas": 0, "Cadeiras": first_seat / SHOWCASE_COLUMNS}
+	# Atalhos: a lista vem agrupada em camas, cadeiras, armarios e mesas.
 	var x := 12.0
-	for text: String in jumps:
-		var line: int = jumps[text]
+	for text: String in SHOWCASE_JUMPS:
+		var first := _stock.find_custom(func(id: StringName) -> bool: return FurnitureCatalog.kind_of(id) == SHOWCASE_JUMPS[text])
+		if first < 0:
+			continue
+		var line := first / SHOWCASE_COLUMNS
 		var jump := _button("Jump%s" % text, text, func() -> void: _scroll.scroll_vertical = int(line * SHOWCASE_CARD.y))
 		jump.position = Vector2(x, height - 24)
-		jump.size = Vector2(56, 16)
+		jump.size = Vector2(50, 16)
 		_frame.add_child(jump)
-		x += 60.0
+		x += 53.0
 
 
 func _build_card(index: int, item_id: StringName) -> Control:
@@ -256,8 +257,13 @@ func _build_card(index: int, item_id: StringName) -> Control:
 	picture.name = "Icon"
 	picture.texture = FurnitureCatalog.front_texture(item_id)
 	picture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	picture.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
-	picture.size = SHOWCASE_PICTURE
+	# Pixel fino: metade do tamanho; so' o que nao couber na moldura encolhe mais.
+	var room := SHOWCASE_PICTURE / FineSprite.SCALE
+	var fits := Vector2(picture.texture.get_size()).min(room) == Vector2(picture.texture.get_size())
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED if fits else TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	picture.size = room
+	picture.scale = FineSprite.SCALE
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	slot.add_child(picture)
 	var name_label := BackpackUi.ink_label("NameLabel", ItemData.display_name(item_id), UiTheme.FONT_SIZE_SMALL)
@@ -317,11 +323,10 @@ func _build_row(index: int, item_id: StringName) -> Control:
 	var slot := BackpackUi.make_slot("Slot", Vector2(20, 20))
 	row.add_child(slot)
 	var icon := TextureRect.new()
+	ItemIcon.dress(icon)
 	icon.name = "Icon"
 	icon.texture = ItemData.icon(item_id)
-	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	icon.position = Vector2(2, 2)
-	icon.size = Vector2(16, 16)
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	slot.add_child(icon)
 	var name_label := BackpackUi.ink_label("NameLabel", ItemData.display_name(item_id), UiTheme.FONT_SIZE_BODY)
@@ -393,7 +398,8 @@ func _refresh() -> void:
 				bulk.disabled = not can_buy
 	if _heal_strip != null:
 		var monster := GameState.get_selected_monster()
-		_partner_sprite.texture = MonsterSelectionScript.portrait_for(monster)
+		var lead := GameState.get_lead()
+		_partner_sprite.texture = MonsterSelectionScript.portrait_for(monster, lead.variant if lead != null else 0)
 		_partner_name.text = monster.display_name if monster != null else "Sem parceiro"
 		_partner_hp.text = PartnerCare.hp_text()
 		_heal_button.disabled = monster == null or GameState.is_monster_hp_full()

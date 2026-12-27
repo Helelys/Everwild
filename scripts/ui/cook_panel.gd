@@ -284,9 +284,9 @@ func _on_click(event: InputEvent, action: Callable) -> void:
 
 func _icon(id: StringName, at: Vector2) -> TextureRect:
 	var icon := TextureRect.new()
+	ItemIcon.dress(icon)
 	icon.texture = ItemData.icon(id)
 	icon.position = at
-	icon.size = Vector2(16, 16)
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return icon
 

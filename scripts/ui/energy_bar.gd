@@ -14,14 +14,13 @@ var ratio: float = 1.0:
 var mid_ratio: float = 0.5
 var low_ratio: float = 0.2
 
-## Raio de 5x7 pixels.
-const BOLT := ["..##.", ".##..", "####.", ".####", "..##.", ".##..", ".#..."]
 const TRACK_X := 13
 const SEGMENTS := 10
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	FineBox.dress(self)
 
 
 ## Rampa [luz, base, sombra] do enchimento conforme a energia.
@@ -45,20 +44,11 @@ func _r(x: float, y: float, w: float, h: float, color: Color) -> void:
 func _draw() -> void:
 	var w := size.x
 	var h := size.y
-	# Placa escura com os cantos chanfrados e filete dourado.
-	_r(2, 0, w - 4, h, Palette.INK_DARK)
-	_r(1, 1, w - 2, h - 2, Palette.INK_DARK)
-	_r(0, 2, w, h - 4, Palette.INK_DARK)
-	_r(2, 1, w - 4, 1, Palette.GOLD_SHADE)
-	_r(2, h - 2, w - 4, 1, Palette.GOLD_SHADE)
-	_r(1, 2, 1, h - 4, Palette.GOLD_SHADE)
-	_r(w - 2, 2, 1, h - 4, Palette.GOLD_SHADE)
+	FineBox.paint(get_canvas_item(), &"gauge", Rect2(Vector2.ZERO, size))
 	# Raio, na cor do enchimento.
 	var ramp := get_fill_ramp()
-	for row in BOLT.size():
-		for col in String(BOLT[row]).length():
-			if BOLT[row][col] == "#":
-				_r(5 + col, 3 + row, 1, 1, ramp[0] if row < 3 else ramp[1])
+	var bolt: StringName = &"bolt_low" if ratio <= low_ratio else (&"bolt_mid" if ratio <= mid_ratio else &"bolt_high")
+	FineBox.stamp(get_canvas_item(), bolt, Vector2(5, floorf((h - 8.0) * 0.5)))
 	# Trilho e enchimento da esquerda para a direita, em SEGMENTS gomos.
 	var tx := float(TRACK_X)
 	var ty := 4.0
@@ -68,7 +58,10 @@ func _draw() -> void:
 	var fw := ceilf(tw * ratio)
 	if fw > 0:
 		_r(tx, ty, fw, th, ramp[1])
-		_r(tx, ty, fw, 1, ramp[0])
-		_r(tx, ty + th - 1, fw, 1, ramp[2])
+		_r(tx, ty, fw, 1.5, ramp[0])
+		_r(tx, ty + 0.5, fw, 0.5, ramp[0].lerp(Palette.PETAL_WHITE, 0.55))
+		_r(tx, ty + th - 1.0, fw, 1.0, ramp[2])
+	# Sombra da borda por cima do trilho vazio.
+	_r(tx + fw, ty, tw - fw, 0.5, Palette.INK_DARK)
 	for i in range(1, SEGMENTS):
 		_r(tx + roundf(tw * i / SEGMENTS), ty, 1, th, Palette.INK_DARK)

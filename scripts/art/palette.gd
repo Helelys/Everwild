@@ -324,7 +324,7 @@ const C_BOOT := BARK_BROWN
 const C_BOOT_DARK := Color("48301b")
 
 # --- Tela inicial (2026-12-20): ceu de crepusculo, aurora, montanhas, lago e
-# os botoes do menu. Usadas so' pela arte da tela inicial (tools/title_art.gd).
+# os botoes do menu. Usadas so' pela arte da tela inicial (art_src/scenery/title.mjs).
 const TITLE_SKY_TOP := Color("121838")
 const TITLE_SKY_HIGH := Color("1c2655")
 const TITLE_SKY_MID := Color("2b3b78")

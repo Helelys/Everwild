@@ -170,11 +170,10 @@ func _add_label(parent: Control, label_name: String, text: String, rect: Rect2, 
 
 func _icon(texture: Texture2D, at: Vector2) -> TextureRect:
 	var icon := TextureRect.new()
+	ItemIcon.dress(icon)
 	icon.name = "Icon"
 	icon.texture = texture
-	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	icon.position = at
-	icon.size = ICON_SIZE
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return icon
 

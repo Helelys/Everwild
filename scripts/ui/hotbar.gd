@@ -29,6 +29,7 @@ var _slots: Array[Control] = []
 
 
 func _ready() -> void:
+	FineBox.dress(self)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	size = Vector2(SLOTS * SLOT_SIZE.x + (SLOTS - 1) * SLOT_GAP + PADDING * 2, SLOT_SIZE.y + PADDING * 2)
 	for i in SLOTS:
@@ -36,9 +37,9 @@ func _ready() -> void:
 		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		slot.position = Vector2(PADDING + i * (SLOT_SIZE.x + SLOT_GAP), PADDING)
 		var icon := TextureRect.new()
+		ItemIcon.dress(icon)
 		icon.name = "Icon"
 		icon.position = (SLOT_SIZE - Vector2(16, 16)) / 2.0
-		icon.size = Vector2(16, 16)
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		slot.add_child(icon)
 		var count := Label.new()
@@ -61,11 +62,8 @@ func _ready() -> void:
 
 
 func _draw() -> void:
-	# Moldura de madeira atras dos espacos.
-	draw_rect(Rect2(Vector2.ZERO, size), Palette.INK_DARK)
-	draw_rect(Rect2(Vector2.ONE, size - Vector2(2, 2)), Palette.WOOD_MID)
-	draw_rect(Rect2(1, 1, size.x - 2, 1), Palette.WOOD_LIGHT)
-	draw_rect(Rect2(1, size.y - 2, size.x - 2, 1), Palette.WOOD_SHADE)
+	# Tabua atras dos espacos.
+	FineBox.paint(get_canvas_item(), &"hotbar", Rect2(Vector2.ZERO, size))
 
 
 func bind(inventory: Inventory) -> void:

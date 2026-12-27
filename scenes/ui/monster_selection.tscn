@@ -1,7 +1,6 @@
 [gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/monster_selection.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/ui/panel.png" id="2_panel"]
 
 [node name="MonsterSelection" type="Control"]
 visible = false
@@ -18,7 +17,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.07, 0.1, 0.08, 0.94)
 
-[node name="Frame" type="NinePatchRect" parent="."]
+[node name="Frame" type="Panel" parent="."]
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
@@ -29,11 +28,6 @@ offset_right = 300.0
 offset_bottom = 166.0
 grow_horizontal = 2
 grow_vertical = 2
-texture = ExtResource("2_panel")
-patch_margin_left = 8
-patch_margin_top = 8
-patch_margin_right = 8
-patch_margin_bottom = 8
 
 [node name="Title" type="Label" parent="Frame"]
 offset_left = 20.0

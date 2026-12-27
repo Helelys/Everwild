@@ -1,6 +1,6 @@
 extends RefCounted
 ## Geometria compartilhada da tela inicial: a linha do chao em primeiro plano.
-## A arte (tools/title_art.gd) pinta a grama a partir desta linha e o cenario
+## A arte (art_src/scenery/title.mjs) pinta a grama a partir desta linha e o cenario
 ## animado (scripts/ui/menu_backdrop.gd) apoia os Lumons nela, entao os pes
 ## deles sempre tocam o chao desenhado.
 

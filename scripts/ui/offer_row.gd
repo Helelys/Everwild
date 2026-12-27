@@ -15,7 +15,7 @@ var _detail: Label
 
 
 static func create(row_name: String, picture: Texture2D, picture_size: Vector2, row_size: Vector2,
-		button_text: String, on_pressed: Callable) -> OfferRow:
+		button_text: String, on_pressed: Callable, fine_picture: bool = false) -> OfferRow:
 	var row := OfferRow.new()
 	row.name = row_name
 	row.size = row_size
@@ -25,10 +25,14 @@ static func create(row_name: String, picture: Texture2D, picture_size: Vector2, 
 	row.add_child(slot)
 	var icon := TextureRect.new()
 	icon.name = "Icon"
+	if fine_picture or ItemIcon.is_fine(picture):
+		ItemIcon.dress(icon, picture.get_size() * FineBox.UNIT)
+		icon.position = ((picture_size - icon.size) * 0.5).floor()
+	else:
+		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		icon.size = picture_size
 	icon.texture = picture
-	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
-	icon.size = picture_size
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	slot.add_child(icon)
 	var left := picture_size.x + 6.0

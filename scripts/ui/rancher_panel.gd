@@ -113,8 +113,9 @@ func _build(title: String) -> void:
 	_coins.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_rows.clear()
 	for house: StringName in Ranch.HOUSES:
-		var picture := Ranch.config(house).lumon_frames.get_frame_texture(&"walk_side", 0)
-		var row := OfferRow.create("Row_%s" % house, picture, PICTURE, ROW, "Comprar", func() -> void: buy(house))
+		var frames := Ranch.config(house).lumon_frames
+		var picture := frames.get_frame_texture(&"walk_side", 0)
+		var row := OfferRow.create("Row_%s" % house, picture, PICTURE, ROW, "Comprar", func() -> void: buy(house), FineSprite.is_fine(frames))
 		row.position = Vector2(12, 26 + ROW.y * _rows.size())
 		_frame.add_child(row)
 		_rows[house] = row

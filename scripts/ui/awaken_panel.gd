@@ -166,7 +166,7 @@ func _refresh() -> void:
 			icon.position = Vector2(2, 2)
 			icon.size = Vector2(32, 32)
 			icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			icon.texture = MonsterSelectionScript.portrait_for(MonsterCatalog.get_monster(soul.monster_id))
+			icon.texture = MonsterSelectionScript.portrait_for(MonsterCatalog.get_monster(soul.monster_id), soul.variant)
 			slot.add_child(icon)
 			slot.tooltip_text = soul.display_name
 			slot.gui_input.connect(func(event: InputEvent) -> void:

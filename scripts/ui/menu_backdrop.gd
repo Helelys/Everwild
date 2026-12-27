@@ -1,8 +1,8 @@
 extends Control
 ## Cenario da tela inicial (2026-12-20): crepusculo mistico sobre o vale.
 ##
-## As camadas fixas sao PNGs de 640x360 gerados por tools/title_art.gd
-## (assets/ui/title/). Aqui elas ganham movimento:
+## As camadas fixas sao PNGs de 1280x720 em pixel fino, mostrados pela metade
+## (art/ui/title/, feitos por art_src/scenery/title.mjs). Aqui ganham movimento:
 ##   - estrelas que piscam e a aurora que pulsa e desliza devagar;
 ##   - nuvens atravessando o ceu em duas velocidades (paralaxe);
 ##   - a cachoeira rolando e a espuma no pe dela;
@@ -14,12 +14,12 @@ extends Control
 
 const Palette := preload("res://scripts/art/palette.gd")
 const TitleLayout := preload("res://scripts/ui/title_layout.gd")
-const DIR := "res://assets/ui/title/"
+const DIR := "res://art/ui/title/"
 
 const VIEW_SIZE := Vector2(640, 360)
-const FALL_RECT := Rect2(446, 153, 14, 124)
+const FALL_RECT := Rect2(443, 153, 20, 124)
 const CRYSTAL_CENTER := Vector2(492, 112)
-const LANTERN_CENTER := Vector2(562, 172)
+const LANTERN_CENTER := Vector2(562, 173)
 ## Quanto os pes dos Lumons afundam na grama (px), para nao parecerem flutuar.
 const LUMON_SINK := 2.0
 ## Lumons na pedra: id, centro x, se fica atras (desenhado antes).
@@ -73,6 +73,7 @@ func _ready() -> void:
 	_add_layer("landscape")
 	_fall_texture = load(DIR + "waterfall.png") as Texture2D
 	_fx_fall = _add_fx(_draw_waterfall)
+	FineBox.dress(_fx_fall)
 	_fx_fall.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	_crystal_glow = _add_layer("crystal_glow")
 	_crystal = _add_layer("crystal")
@@ -125,7 +126,9 @@ func _add_layer(file: String) -> TextureRect:
 	rect.name = file.to_pascal_case()
 	rect.texture = load(DIR + file + ".png") as Texture2D
 	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rect.size = rect.texture.get_size()
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.size = rect.texture.get_size() * FineBox.UNIT
+	FineBox.dress(rect)
 	add_child(rect)
 	return rect
 
@@ -145,9 +148,8 @@ func _add_lumon(id: StringName, center_x: float, rng: RandomNumberGenerator) -> 
 		return
 	var rect := TextureRect.new()
 	rect.name = "Lumon" + String(id).capitalize()
-	rect.texture = load(path) as Texture2D
+	LumonArt.show(rect, load(path) as Texture2D)
 	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rect.size = rect.texture.get_size()
 	rect.position = Vector2(roundf(center_x - rect.size.x / 2.0), roundf(TitleLayout.ground_top(center_x) + LUMON_SINK) - rect.size.y)
 	rect.pivot_offset = Vector2(rect.size.x / 2.0, rect.size.y)
 	add_child(rect)
@@ -162,34 +164,38 @@ func get_lumon_count() -> int:
 
 # --- Efeitos desenhados -----------------------------------------------------
 
+## Encaixa no pixel de arte (meio pixel da tela).
+static func _snap(at: Vector2) -> Vector2:
+	return at.snappedf(FineBox.UNIT)
+
 func _draw_stars(layer: Control) -> void:
 	for star: Vector3 in _stars:
 		var a := 0.5 + 0.5 * sin(_time * 1.7 + star.z)
 		if a < 0.35:
 			continue
-		var p := Vector2(star.x, star.y).round()
+		var p := _snap(Vector2(star.x, star.y))
 		var col: Color = Palette.PETAL_WHITE
 		col.a = a
-		layer.draw_rect(Rect2(p, Vector2.ONE), col)
+		layer.draw_rect(Rect2(p, Vector2.ONE * 0.5), col)
 		if a > 0.85:
 			var glow: Color = Palette.BLUEBELL_LIGHT
 			glow.a = a * 0.7
 			for d: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
-				layer.draw_rect(Rect2(p + d, Vector2.ONE), glow)
+				layer.draw_rect(Rect2(p + d * 0.5, Vector2.ONE * 0.5), glow)
 
 
 func _draw_waterfall(layer: Control) -> void:
 	var scroll := fmod(_time * FALL_SPEED, 64.0)
 	layer.draw_texture_rect_region(_fall_texture, FALL_RECT,
-		Rect2(0, -scroll, FALL_RECT.size.x, FALL_RECT.size.y))
+		Rect2(Vector2(0, -scroll) / FineBox.UNIT, FALL_RECT.size / FineBox.UNIT))
 	# Espuma que borbulha no pe da cachoeira.
 	var foam: Color = Palette.PETAL_WHITE
-	for i in 7:
+	for i in 9:
 		var phase := fmod(_time * 1.3 + i * 0.37, 1.0)
 		var x := FALL_RECT.position.x - 6.0 + fmod(i * 5.3, FALL_RECT.size.x + 12.0)
 		var y := FALL_RECT.end.y - 1.0 - phase * 6.0
 		foam.a = 1.0 - phase
-		layer.draw_rect(Rect2(Vector2(x, y).round(), Vector2(2, 1)), foam)
+		layer.draw_rect(Rect2(_snap(Vector2(x, y)), Vector2(1.5, 1)), foam)
 
 
 func _draw_front_fx(layer: Control) -> void:
@@ -199,7 +205,7 @@ func _draw_front_fx(layer: Control) -> void:
 		var p := CRYSTAL_CENTER + Vector2(spark.x + 4.0 * sin(t * TAU + spark.x), 18.0 - t * 70.0)
 		var col: Color = Palette.RUBY_HIGHLIGHT if int(spark.x) % 2 == 0 else Palette.GOLD_BRIGHT
 		col.a = sin(t * PI)
-		layer.draw_rect(Rect2(p.round(), Vector2.ONE), col)
+		layer.draw_rect(Rect2(_snap(p), Vector2.ONE), col)
 	# Petalas caindo da copa da arvore, levadas pelo vento para a esquerda.
 	for petal: Vector3 in _petals:
 		var t := fmod(petal.y + _time * 0.07 * petal.z, 1.0)
@@ -207,7 +213,7 @@ func _draw_front_fx(layer: Control) -> void:
 		var p := start + Vector2(-t * 260.0, t * 270.0 + 6.0 * sin(t * 12.0 + petal.x * 5.0))
 		var col: Color = Palette.FLOWER_PINK if petal.z > 1.0 else Palette.LEAF_LIGHT
 		col.a = 1.0 - smoothstep(0.85, 1.0, t)
-		layer.draw_rect(Rect2(p.round(), Vector2(2, 1) if int(t * 9.0) % 2 == 0 else Vector2(1, 2)), col)
+		layer.draw_rect(Rect2(_snap(p), Vector2(2, 1) if int(t * 9.0) % 2 == 0 else Vector2(1, 2)), col)
 	# Vaga-lumes no capim, piscando devagar.
 	for fly: Vector3 in _fireflies:
 		var a := 0.5 + 0.5 * sin(_time * 1.3 + fly.z)
@@ -216,8 +222,8 @@ func _draw_front_fx(layer: Control) -> void:
 		var p := Vector2(fly.x + 6.0 * sin(_time * 0.4 + fly.z), fly.y + 4.0 * cos(_time * 0.5 + fly.z))
 		var col: Color = Palette.GOLD_BRIGHT
 		col.a = a
-		layer.draw_rect(Rect2(p.round(), Vector2.ONE), col)
+		layer.draw_rect(Rect2(_snap(p), Vector2.ONE), col)
 		if a > 0.8:
 			var halo: Color = Palette.GOLD
 			halo.a = 0.35
-			layer.draw_rect(Rect2(p.round() - Vector2.ONE, Vector2(3, 3)), halo)
+			layer.draw_rect(Rect2(_snap(p) - Vector2.ONE * 0.5, Vector2(2, 2)), halo)

@@ -271,7 +271,7 @@ func _make_icon(member: LumonInstance) -> TextureRect:
 	icon.position = Vector2(2, 2)
 	icon.size = SLOT_SIZE - Vector2(4, 4)
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	icon.texture = MonsterSelectionScript.portrait_for(member.get_monster())
+	icon.texture = MonsterSelectionScript.portrait_for(member.get_monster(), member.variant)
 	icon.modulate = Palette.TEXT_DIM if member.is_fainted() else Color.WHITE
 	return icon
 

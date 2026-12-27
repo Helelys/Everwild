@@ -48,7 +48,7 @@ var _quest_label: Label
 ## aviso comum, no alto da tela. Varias conquistas seguidas fazem fila.
 const ACHIEVEMENT_RECT := Rect2(220, 32, 200, 30)
 const ACHIEVEMENT_DURATION: float = 4.0
-const TROPHY_ICON := preload("res://assets/ui/trophy.png")
+const TROPHY_ICON := preload("res://art/ui/fine/trophy.png")
 var _achievement_plate: Control
 var _achievement_name: Label
 var _achievement_queue: Array[String] = []
@@ -56,6 +56,8 @@ var _achievement_remaining: float = 0.0
 
 
 func _ready() -> void:
+	for icon: String in ["WalletPanel/CoinIcon", "SoulsPanel/RubyIcon"]:
+		FineBox.dress(get_node(icon) as CanvasItem)
 	_coins_label.text = "0"
 	_souls_label.text = "0/%d" % SoulInventory.CAPACITY
 	_notice_label.text = ""
@@ -119,9 +121,9 @@ func _build_achievement_plate() -> void:
 	add_child(_achievement_plate)
 	var icon := TextureRect.new()
 	icon.name = "Trophy"
+	ItemIcon.dress(icon)
 	icon.texture = TROPHY_ICON
 	icon.position = Vector2(6, 7)
-	icon.size = Vector2(16, 16)
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_achievement_plate.add_child(icon)
 	var caption := Label.new()

@@ -239,8 +239,8 @@ func _line_edit(node_name: String, placeholder: String, y: float) -> LineEdit:
 	edit.add_theme_color_override("font_color", Palette.HUD_INK)
 	edit.add_theme_color_override("font_placeholder_color", Palette.TEXT_DIM)
 	edit.add_theme_color_override("caret_color", Palette.HUD_INK)
-	edit.add_theme_stylebox_override("normal", UiTheme.make_button_box(Palette.TEXT_LIGHT))
-	edit.add_theme_stylebox_override("focus", UiTheme.make_button_box(Palette.PETAL_WHITE))
+	edit.add_theme_stylebox_override("normal", FineBox.create(&"field"))
+	edit.add_theme_stylebox_override("focus", FineBox.create(&"field_on"))
 	_tighten(edit, ["normal", "focus"])
 	edit.text_changed.connect(func(_t: String) -> void: _refresh())
 	_frame.add_child(edit)
@@ -297,7 +297,7 @@ func _refresh() -> void:
 	for i in _pronoun_buttons.size():
 		var chosen := i == _pronoun
 		_pronoun_buttons[i].add_theme_stylebox_override("normal",
-			UiTheme.make_button_box(Palette.BUTTON_PRESSED if chosen else Palette.BUTTON_NORMAL))
+			UiTheme.make_button_box(UiTheme.BUTTON_PRESSED if chosen else UiTheme.BUTTON_NORMAL))
 		_tighten(_pronoun_buttons[i], ["normal"])
 		_pronoun_buttons[i].add_theme_color_override("font_color", Palette.TEXT_GOLD if chosen else Palette.TEXT_LIGHT)
 	_preview_atlas.atlas = load(PlayerLook.sheet_path(_look.hair, _look.body)) as Texture2D

@@ -8,7 +8,7 @@ extends Control
 const Palette := preload("res://scripts/art/palette.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const BackpackUi := preload("res://scripts/ui/backpack_ui.gd")
-const TROPHY_ICON := preload("res://assets/ui/trophy.png")
+const TROPHY_ICON := preload("res://art/ui/fine/trophy.png")
 
 const FRAME_SIZE := Vector2(268, 226)
 const ROW_HEIGHT := 26
@@ -107,9 +107,9 @@ func _make_row(id: StringName) -> Control:
 	row.set_meta(&"unlocked", unlocked)
 	var icon := TextureRect.new()
 	icon.name = "Icon"
+	ItemIcon.dress(icon)
 	icon.texture = TROPHY_ICON
 	icon.position = Vector2(4, 5)
-	icon.size = Vector2(16, 16)
 	# Bloqueada: o trofeu vira uma silhueta escura.
 	icon.modulate = Color.WHITE if unlocked else Palette.INK_DARK
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE

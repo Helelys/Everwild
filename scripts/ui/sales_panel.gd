@@ -105,9 +105,9 @@ func _row(line: Dictionary, width: float) -> Control:
 	row.custom_minimum_size = Vector2(width, ROW_HEIGHT)
 	row.mouse_filter = Control.MOUSE_FILTER_PASS
 	var icon := TextureRect.new()
+	ItemIcon.dress(icon)
 	icon.texture = ItemData.icon(line["id"])
 	icon.position = Vector2(0, 2)
-	icon.size = Vector2(16, 16)
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(icon)
 	_label(row, "NameLabel", "%s x%d" % [ItemData.display_name(line["id"]), line["count"]],

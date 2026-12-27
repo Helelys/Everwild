@@ -74,11 +74,8 @@ func _build() -> void:
 	var panel := PanelContainer.new()
 	panel.name = "Panel"
 	panel.custom_minimum_size = PANEL_SIZE
-	var box := UiTheme.panel_stylebox()
-	if box != null:
-		box.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
-		box.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
-		panel.add_theme_stylebox_override("panel", box)
+	FineBox.dress(panel)
+	panel.add_theme_stylebox_override("panel", UiTheme.panel_stylebox())
 	center.add_child(panel)
 	var margin := MarginContainer.new()
 	for side in ["left", "right", "top", "bottom"]:
@@ -148,7 +145,7 @@ func _show_section(section: String) -> void:
 		var tab: Button = _tabs[key]
 		tab.add_theme_color_override("font_color", Palette.TEXT_GOLD if key == section else Palette.TEXT_LIGHT)
 		tab.add_theme_stylebox_override("normal", UiTheme.make_button_box(
-			Palette.BUTTON_HOVER if key == section else Palette.BUTTON_NORMAL))
+			UiTheme.BUTTON_HOVER if key == section else UiTheme.BUTTON_NORMAL))
 	for child in _rows.get_children():
 		_rows.remove_child(child)
 		child.queue_free()
@@ -286,35 +283,21 @@ func _style_button(button: Button, size: Vector2) -> void:
 	UiTheme.style_button(button, UiTheme.FONT_SIZE_BODY)
 	button.custom_minimum_size = size
 	button.focus_mode = Control.FOCUS_ALL
-	button.add_theme_stylebox_override("focus", UiTheme.make_button_box(Palette.BUTTON_HOVER))
+	button.add_theme_stylebox_override("focus", UiTheme.make_button_box(UiTheme.BUTTON_HOVER))
 	button.add_theme_color_override("font_focus_color", Palette.TEXT_GOLD)
 	button.mouse_entered.connect(button.grab_focus)
 
 
-## Trilho escuro, parte cheia em ouro, pegador de madeira e foco em ouro claro.
+## Trilho escuro, parte cheia em ouro, pegador de madeira e brilho no foco.
 func _style_slider(slider: HSlider) -> void:
-	var track := StyleBoxFlat.new()
-	track.bg_color = Palette.UI_SLOT_BG
-	track.border_color = Palette.BUTTON_BORDER
-	track.set_border_width_all(1)
+	FineBox.dress(slider)
+	var track := FineBox.create(&"bar_back", Vector2.ZERO)
 	track.content_margin_top = SLIDER_TRACK_MARGIN
 	track.content_margin_bottom = SLIDER_TRACK_MARGIN
 	slider.add_theme_stylebox_override("slider", track)
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = Palette.GOLD_SHADE
-	fill.border_color = Palette.BUTTON_BORDER
-	fill.set_border_width_all(1)
-	slider.add_theme_stylebox_override("grabber_area", fill)
-	var fill_hot := fill.duplicate() as StyleBoxFlat
-	fill_hot.bg_color = Palette.GOLD
-	slider.add_theme_stylebox_override("grabber_area_highlight", fill_hot)
-	var focus := StyleBoxFlat.new()
-	focus.draw_center = false
-	focus.border_color = Palette.TEXT_GOLD
-	focus.set_border_width_all(1)
-	focus.expand_margin_left = 2.0
-	focus.expand_margin_right = 2.0
-	slider.add_theme_stylebox_override("focus", focus)
+	slider.add_theme_stylebox_override("grabber_area", FineBox.create(&"bar_mid", Vector2.ZERO, Palette.TEXT_DIM))
+	slider.add_theme_stylebox_override("grabber_area_highlight", FineBox.create(&"bar_mid", Vector2.ZERO))
+	slider.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	slider.add_theme_icon_override("grabber", _grabber(Palette.WOOD_LIGHT, Palette.GOLD_SHADE, Palette.WOOD_SHADE))
 	slider.add_theme_icon_override("grabber_highlight", _grabber(Palette.GOLD, Palette.GOLD_LIGHT, Palette.GOLD_SHADE))
 

@@ -469,7 +469,7 @@ func _rebuild() -> void:
 		var member: LumonInstance = team[i] if i < team.size() else null
 		slot.set("highlighted", member != null and _kind == KIND_TEAM and _index == i)
 		var icon := slot.get_node("Sprite") as TextureRect
-		icon.texture = MonsterSelectionScript.portrait_for(member.get_monster()) if member != null else null
+		icon.texture = MonsterSelectionScript.portrait_for(member.get_monster(), member.variant) if member != null else null
 		icon.modulate = Palette.TEXT_DIM if member != null and member.is_fainted() else Color.WHITE
 		if member != null:
 			slot.tooltip_text = "%s Nv. %d  HP %d/%d" % [member.get_display_name(), member.level, member.get_hp(),
@@ -508,7 +508,7 @@ func _create_slot(index: int, soul: SoulData) -> Control:
 	if soul != null:
 		var sprite := _make_icon()
 		var monster: MonsterData = MonsterCatalog.get_monster(soul.monster_id)
-		sprite.texture = MonsterSelectionScript.portrait_for(monster) if monster != null else soul.sprite
+		sprite.texture = MonsterSelectionScript.portrait_for(monster, soul.variant) if monster != null else soul.sprite
 		slot.add_child(sprite)
 		slot.tooltip_text = "%s (%s)" % [soul.display_name, soul.get_element_name()]
 		slot.gui_input.connect(_on_slot_input.bind(index))
@@ -546,7 +546,7 @@ func _show_member_card(member: LumonInstance) -> void:
 	_stats_label.text = "HP %d  ATK %d  ATK SP %d\nSPD %d  DEF %d  DEF SP %d" % [
 		v.call(&"hp"), v.call(&"attack"), v.call(&"sp_attack"),
 		v.call(&"speed"), v.call(&"defense"), v.call(&"sp_defense")]
-	_place_portrait(MonsterSelectionScript.portrait_for(monster))
+	_place_portrait(MonsterSelectionScript.portrait_for(monster, member.variant))
 
 
 ## Icone do espaco: o retrato da arte nova reduzido para caber em 32x32
@@ -566,13 +566,11 @@ func _make_icon() -> TextureRect:
 ## Retrato no tamanho real; os maiores que a janela (Veydrak, Draknid) sao
 ## reduzidos para caber.
 func _place_portrait(texture: Texture2D) -> void:
-	_portrait.texture = texture
-	var tex_size: Vector2 = texture.get_size() if texture != null else Vector2.ZERO
+	LumonArt.show(_portrait, texture)
+	var tex_size := LumonArt.size_of(texture)
 	var room := PORTRAIT_BOX - Vector2(6, 8)
 	if tex_size.x > room.x or tex_size.y > room.y:
 		tex_size = (tex_size * minf(room.x / tex_size.x, room.y / tex_size.y)).floor()
-	_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_portrait.stretch_mode = TextureRect.STRETCH_SCALE
 	_portrait.size = tex_size
 	_portrait.position = Vector2(floor((PORTRAIT_BOX.x - tex_size.x) / 2.0),
 		PORTRAIT_BOX.y - 5 - tex_size.y)
@@ -601,4 +599,4 @@ func _show_card(soul: SoulData) -> void:
 			monster.base_speed, monster.base_defense, monster.base_sp_defense]
 		_description.text = "Rubi de alma: leve à Professora Iara para despertar, ou use no totem da fazenda."
 		_description.tooltip_text = monster.description
-	_place_portrait(MonsterSelectionScript.portrait_for(monster) if monster != null else soul.sprite)
+	_place_portrait(MonsterSelectionScript.portrait_for(monster, soul.variant) if monster != null else soul.sprite)

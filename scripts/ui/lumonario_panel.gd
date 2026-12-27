@@ -1,10 +1,11 @@
 extends Control
-## Aba "Lumonário" (2026-12-22): os 21 Lumons do catalogo no caderno de
+## Aba "Lumonário" (2026-12-22): os Lumons do catalogo no caderno de
 ## madeira (scripts/ui/backpack_ui.gd).
 ## - nunca visto: silhueta escura e "???";
 ## - visto (enfrentado em batalha): nome e elemento;
 ## - despertado (na equipe/reserva, ou foi um dia): a ficha completa, com a
-##   descricao e onde ele vive.
+##   descricao e onde ele vive; clicar no retrato troca a aparencia, se a
+##   especie tiver mais de uma.
 ## So' le GameState (vistos/despertados); nada aqui altera o progresso.
 
 const Palette := preload("res://scripts/art/palette.gd")
@@ -42,6 +43,8 @@ var _habitat_label: Label
 var _description: Label
 var _card: VBoxContainer
 var _selected := 0
+## Aparencia mostrada na ficha.
+var _look := 0
 
 
 func _ready() -> void:
@@ -90,7 +93,17 @@ func get_habitat_text() -> String:
 
 func select(index: int) -> void:
 	_selected = clampi(index, 0, MonsterCatalog.monster_ids().size() - 1)
+	_look = 0
 	refresh()
+
+
+## Mostra a proxima aparencia da especie (so' de quem ja' foi despertado).
+func next_look() -> void:
+	var id := MonsterCatalog.monster_ids()[_selected]
+	if _state(id) != "awakened":
+		return
+	_look = (_look + 1) % MonsterCatalog.get_monster(id).variant_count()
+	_show_card(id)
 
 
 ## Onde o Lumon vive (regioes com ele na tabela de encontros, ou o texto fixo).
@@ -150,7 +163,7 @@ func _show_card(id: StringName) -> void:
 	var monster := MonsterCatalog.get_monster(id)
 	var state := _state(id)
 	var number := MonsterCatalog.monster_ids().find(id) + 1
-	_portrait.texture = MonsterSelectionScript.portrait_for(monster)
+	_portrait.texture = MonsterSelectionScript.portrait_for(monster, _look)
 	_portrait.modulate = Palette.INK_DARK if state == "unknown" else Color.WHITE
 	_name_label.text = "Nº %02d  %s" % [number, UNKNOWN if state == "unknown" else monster.display_name]
 	_element_label.visible = state != "unknown"
@@ -159,6 +172,8 @@ func _show_card(id: StringName) -> void:
 		MonsterSelectionScript.ELEMENT_COLORS.get(monster.element, Palette.TEXT_DIM))
 	_status_label.text = {"unknown": "Ainda não encontrado.", "seen": "Visto em batalha. Desperte um rubi dele com a Iara para a ficha completa.",
 		"awakened": "Despertado."}[state]
+	if state == "awakened" and monster.variant_count() > 1:
+		_status_label.text = "Despertado. Aparência %d/%d: clique no retrato." % [_look + 1, monster.variant_count()]
 	_habitat_label.visible = state == "awakened"
 	_habitat_label.text = "Onde vive: " + habitat(id)
 	_description.visible = state == "awakened"
@@ -202,6 +217,10 @@ func _build() -> void:
 	# Ficha a' direita da grade.
 	var box := BackpackUi.make_portrait_box("Portrait", Vector2(60, 56))
 	box.position = Vector2(CARD_X, 24)
+	box.mouse_filter = Control.MOUSE_FILTER_STOP
+	box.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			next_look())
 	_frame.add_child(box)
 	_portrait = TextureRect.new()
 	_portrait.name = "Sprite"

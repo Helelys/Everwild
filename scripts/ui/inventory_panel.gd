@@ -20,7 +20,7 @@ const SLOT_SIZE := Vector2(22, 22)
 const SLOT_GAP := 2
 const ICON_OFFSET := Vector2(3, 3)
 const GRID_TOP := 14
-const COIN_ICON := "res://assets/ui/coin.png"
+const COIN_ICON := "res://art/ui/fine/coin.png"
 ## Margem do numero da pilha dentro do espaco (mesma regra dos espacos V1).
 const COUNT_MARGIN := UiTheme.SLOT_MARGIN - 3
 
@@ -165,6 +165,7 @@ func _build() -> void:
 	_frame.add_child(_day_label)
 	var coin := TextureRect.new()
 	coin.name = "CoinIcon"
+	ItemIcon.dress(coin, Vector2(12, 12))
 	coin.texture = load(COIN_ICON) as Texture2D
 	coin.position = Vector2(70, DIVIDER_Y + 35)
 	coin.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -210,9 +211,9 @@ func _build() -> void:
 func _create_slot(index: int) -> Control:
 	var slot := BackpackUi.make_slot("Slot_%d" % (index + 1), SLOT_SIZE)
 	var icon := TextureRect.new()
+	ItemIcon.dress(icon)
 	icon.name = "Icon"
 	icon.position = ICON_OFFSET
-	icon.size = Vector2(16, 16)
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	slot.add_child(icon)
 	var count_label := Label.new()
@@ -239,6 +240,7 @@ func _drag_slot(_at: Vector2, index: int) -> Variant:
 	if slot == null:
 		return null
 	var preview := TextureRect.new()
+	ItemIcon.dress(preview)
 	preview.texture = ItemData.icon(slot["id"])
 	preview.modulate.a = 0.8
 	set_drag_preview(preview)

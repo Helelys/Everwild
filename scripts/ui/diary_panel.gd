@@ -165,7 +165,7 @@ func _add_text(label_name: String, text: String, rect: Rect2, font_size: int, co
 func _refresh() -> void:
 	for index in _tabs.size():
 		for state: String in ["normal", "hover", "pressed"]:
-			_tabs[index].add_theme_stylebox_override(state, _tab_box(index == _selected, state != "normal"))
+			_tabs[index].add_theme_stylebox_override(state, UiTheme.paper_card_box(index == _selected, state != "normal"))
 	if _detail != null:
 		_frame.remove_child(_detail)
 		_detail.queue_free()
@@ -192,12 +192,6 @@ func _refresh() -> void:
 		_add_label(_detail, "FisherLabel", "Também: %s" % fisher, Rect2(0, 202, DETAIL_WIDTH, 10), UiTheme.FONT_SIZE_SMALL, Palette.WOOD_MID)
 
 
-func _tab_box(selected: bool, hovered: bool) -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	box.bg_color = Palette.HUD_PAPER_LIGHT if selected or hovered else Palette.HUD_PAPER
-	box.border_color = Palette.GOLD_SHADE if selected else Palette.WOOD_MID
-	box.set_border_width_all(2 if selected else 1)
-	return box
 
 
 func _show_done() -> void:

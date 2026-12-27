@@ -24,12 +24,11 @@ const FRAME_SIZE := Vector2(PANEL_MARGIN * 2 + GRID_WIDTH * 2 + COLUMN_GAP, 150)
 
 var _inventory: Inventory
 var _chest: Chest
-var _frame: NinePatchRect
+var _frame: Panel
 var _backpack_grid: GridContainer
 var _chest_grid: GridContainer
 var _backpack_empty: Label
 var _chest_empty: Label
-var _slot_texture: Texture2D
 
 
 func _ready() -> void:
@@ -37,7 +36,6 @@ func _ready() -> void:
 	theme = UiTheme.shared()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_slot_texture = load(UiTheme.SLOT_TEXTURE_PATH)
 	_build()
 
 
@@ -111,14 +109,9 @@ func _set_chest(chest: Chest) -> void:
 # ---------------------------------------------------------------- montagem
 
 func _build() -> void:
-	_frame = NinePatchRect.new()
+	_frame = Panel.new()
 	_frame.name = "Frame"
-	_frame.texture = load(UiTheme.PANEL_TEXTURE_PATH)
-	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
-		_frame.set_patch_margin(side, UiTheme.PANEL_MARGIN)
-	# O miolo do panel.png tem textura: repetir (e nao esticar) evita manchas.
-	_frame.axis_stretch_horizontal = NinePatchRect.AXIS_STRETCH_MODE_TILE_FIT
-	_frame.axis_stretch_vertical = NinePatchRect.AXIS_STRETCH_MODE_TILE_FIT
+	FineBox.dress(_frame)
 	_frame.set_anchors_preset(Control.PRESET_CENTER)
 	_frame.size = FRAME_SIZE
 	_frame.position = -FRAME_SIZE * 0.5
@@ -207,21 +200,14 @@ func _fill(grid: GridContainer, empty: Label, source: Inventory, from_backpack: 
 			grid.add_child(_slot(entry["id"], entry["count"], from_backpack))
 
 
-func _slot_style() -> StyleBoxTexture:
-	var normal := StyleBoxTexture.new()
-	normal.texture = _slot_texture
-	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
-		normal.set_texture_margin(side, UiTheme.SLOT_MARGIN)
-	return normal
-
-
 ## Espaco vazio: so' a moldura, sem clique.
 func _empty_slot(index: int) -> Panel:
 	var slot := Panel.new()
 	slot.name = "Empty_%d" % index
 	slot.custom_minimum_size = SLOT_SIZE
 	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	slot.add_theme_stylebox_override("panel", _slot_style())
+	FineBox.dress(slot)
+	slot.add_theme_stylebox_override("panel", FineBox.create(&"slot_dark"))
 	return slot
 
 
@@ -231,16 +217,15 @@ func _slot(item_id: StringName, count: int, from_backpack: bool) -> Button:
 	button.custom_minimum_size = SLOT_SIZE
 	button.focus_mode = Control.FOCUS_NONE
 	button.tooltip_text = ItemData.display_name(item_id)
-	var normal := _slot_style()
-	button.add_theme_stylebox_override("normal", normal)
-	var hover := normal.duplicate() as StyleBoxTexture
-	hover.modulate_color = Palette.GOLD_LIGHT
+	FineBox.dress(button)
+	button.add_theme_stylebox_override("normal", FineBox.create(&"slot_dark"))
+	var hover := FineBox.create(&"slot_dark_lit")
 	button.add_theme_stylebox_override("hover", hover)
 	button.add_theme_stylebox_override("pressed", hover)
 	var icon := TextureRect.new()
+	ItemIcon.dress(icon)
 	icon.texture = ItemData.icon(item_id)
 	icon.position = Vector2(3, 3)
-	icon.size = Vector2(16, 16)
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	button.add_child(icon)
 	var count_label := Label.new()
@@ -255,6 +240,8 @@ func _slot(item_id: StringName, count: int, from_backpack: bool) -> Button:
 	count_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UiTheme.style_slot_count(count_label)
 	button.add_child(count_label)
+	# A letra e' mais alta que a caixa: encosta o numero no pe' do quadrinho.
+	count_label.position.y = 22.0 - maxf(count_label.size.y, count_label.get_minimum_size().y)
 	button.pressed.connect(func() -> void:
 		var amount := count if Input.is_key_pressed(KEY_SHIFT) else 1
 		if from_backpack:

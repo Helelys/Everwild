@@ -9,7 +9,7 @@ extends RefCounted
 ## Uso:
 ##   const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 ##   theme = UiTheme.shared()                                   # raiz de UI
-##   UiTheme.style_button(button, 9, UiTheme.BUTTON_RADIUS_ROUNDED)
+##   UiTheme.style_button(button, 9)
 ##
 ## O que a V1 NAO muda (ver docs/ART_AUDIT.md §11 V1): nenhuma dimensao,
 ## posicao, cor efetiva nem layout das telas existentes muda — os helpers
@@ -19,10 +19,8 @@ extends RefCounted
 
 const Palette := preload("res://scripts/art/palette.gd")
 
-# --- Arte de interface (9-patch) ---
-const PANEL_TEXTURE_PATH := "res://assets/ui/panel.png"
-const PANEL_MARGIN := 8
-const SLOT_TEXTURE_PATH := "res://assets/ui/slot.png"
+# --- Arte de interface (pecas de FineBox, em art/ui/fine) ---
+const PANEL_PIECE: StringName = &"panel_dark"
 const SLOT_MARGIN := 5
 
 # --- Tipografia (padrao V1; ver ART_GUIDELINES.md secao 10.1) ---
@@ -45,11 +43,11 @@ const ROLE_BODY := "body"
 const ROLE_SMALL := "small"
 const ROLE_HUD := "hud"
 
-# --- Raio de canto dos botoes ---
-## Botoes das telas de venda e almas (hoje sem canto arredondado).
-const BUTTON_RADIUS_FLAT := 0
-## Botoes de batalha e selecao (hoje com canto 2 px; some na V4 — D-07).
-const BUTTON_RADIUS_ROUNDED := 2
+# --- Estados do botao (pecas) ---
+const BUTTON_NORMAL: StringName = &"button"
+const BUTTON_HOVER: StringName = &"button_hover"
+const BUTTON_PRESSED: StringName = &"button_pressed"
+const BUTTON_DISABLED: StringName = &"button_disabled"
 
 static var _shared_theme: Theme = null
 
@@ -72,41 +70,39 @@ static func build_theme() -> Theme:
 	theme.set_color("font_pressed_color", "Button", Palette.TEXT_GOLD)
 	theme.set_color("font_focus_color", "Button", Palette.TEXT_LIGHT)
 	theme.set_color("font_hover_pressed_color", "Button", Palette.TEXT_GOLD)
-	theme.set_color("font_disabled_color", "Button", Palette.TEXT_DISABLED)
-	theme.set_stylebox("normal", "Button", make_button_box(Palette.BUTTON_NORMAL))
-	theme.set_stylebox("hover", "Button", make_button_box(Palette.BUTTON_HOVER))
-	theme.set_stylebox("pressed", "Button", make_button_box(Palette.BUTTON_PRESSED))
-	theme.set_stylebox("disabled", "Button", make_button_box(Palette.BUTTON_DISABLED))
+	theme.set_color("font_disabled_color", "Button", Palette.TEXT_DIM)
+	theme.set_stylebox("normal", "Button", make_button_box(BUTTON_NORMAL))
+	theme.set_stylebox("hover", "Button", make_button_box(BUTTON_HOVER))
+	theme.set_stylebox("pressed", "Button", make_button_box(BUTTON_PRESSED))
+	theme.set_stylebox("disabled", "Button", make_button_box(BUTTON_DISABLED))
 	theme.set_stylebox("focus", "Button", StyleBoxEmpty.new())
 	# Texto: corpo claro sobre painel escuro, sem contorno (UI-03/UI-04).
 	theme.set_font_size("font_size", "Label", FONT_SIZE_BODY)
 	theme.set_color("font_color", "Label", Palette.TEXT_LIGHT)
 	theme.set_color("font_outline_color", "Label", Palette.TEXT_OUTLINE)
 	theme.set_constant("outline_size", "Label", OUTLINE_ON_PANEL)
-	# Painel 9-patch (mesma arte e margens dos NinePatchRect das cenas).
-	var panel_box := panel_stylebox()
-	if panel_box != null:
-		theme.set_stylebox("panel", "PanelContainer", panel_box)
-		theme.set_stylebox("panel", "Panel", panel_box)
+	# Painel de madeira com miolo escuro.
+	theme.set_stylebox("panel", "PanelContainer", panel_stylebox())
+	theme.set_stylebox("panel", "Panel", panel_stylebox())
+	# Barra de rolagem e a dica que aparece com o mouse parado.
+	for bar: String in ["VScrollBar", "HScrollBar"]:
+		theme.set_stylebox("scroll", bar, FineBox.create(&"scroll", Vector2(4, 0)))
+		theme.set_stylebox("scroll_focus", bar, FineBox.create(&"scroll", Vector2(4, 0)))
+		theme.set_stylebox("grabber", bar, FineBox.create(&"scroll_grab", Vector2(4, 4)))
+		theme.set_stylebox("grabber_highlight", bar, FineBox.create(&"scroll_grab_lit", Vector2(4, 4)))
+		theme.set_stylebox("grabber_pressed", bar, FineBox.create(&"scroll_grab_lit", Vector2(4, 4)))
+	theme.set_stylebox("panel", "TooltipPanel", FineBox.create(&"tooltip", Vector2(6, 3)))
+	theme.set_font_size("font_size", "TooltipLabel", FONT_SIZE_SMALL)
+	theme.set_color("font_color", "TooltipLabel", Palette.TEXT_LIGHT)
 	# Barra de vida (UI-09).
 	theme.set_stylebox("background", "ProgressBar", hp_background())
 	theme.set_stylebox("fill", "ProgressBar", hp_fill(1.0))
 	return theme
 
 
-## Caixa 9-patch do painel (panel.png, margem 8). null se a textura ainda nao
-## estiver importada (execucao antes do primeiro import do projeto).
-static func panel_stylebox() -> StyleBoxTexture:
-	var texture := load(PANEL_TEXTURE_PATH) as Texture2D
-	if texture == null:
-		return null
-	var box := StyleBoxTexture.new()
-	box.texture = texture
-	box.texture_margin_left = PANEL_MARGIN
-	box.texture_margin_top = PANEL_MARGIN
-	box.texture_margin_right = PANEL_MARGIN
-	box.texture_margin_bottom = PANEL_MARGIN
-	return box
+## Painel de madeira com miolo escuro.
+static func panel_stylebox() -> FineBox:
+	return FineBox.create(PANEL_PIECE, Vector2(8, 8))
 
 
 ## LabelSettings de um papel tipografico (ROLE_*). null para papel desconhecido.
@@ -140,63 +136,43 @@ static func label_settings(role: String) -> LabelSettings:
 	return settings
 
 
-## Caixa de botao: madeira do token + contorno de 1 px (UI-06/UI-07).
-static func make_button_box(color: Color, corner_radius: int = BUTTON_RADIUS_FLAT) -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	box.bg_color = color
-	box.border_color = Palette.BUTTON_BORDER
-	box.set_border_width_all(1)
-	if corner_radius > 0:
-		box.set_corner_radius_all(corner_radius)
-	box.content_margin_left = 2.0
-	box.content_margin_right = 2.0
-	box.content_margin_top = 1.0
-	box.content_margin_bottom = 1.0
-	return box
+## Caixa de botao: tabua de madeira no estado pedido (UI-06/UI-07).
+static func make_button_box(state: StringName) -> FineBox:
+	return FineBox.create(state)
 
 
 ## Aplica ao botao os 4 estados visuais + foco invisivel (substitui os antigos
 ## _style_button/_make_box repetidos em 5 scripts).
-static func style_button(button: Button, font_size: int = FONT_SIZE_BODY,
-		corner_radius: int = BUTTON_RADIUS_FLAT) -> void:
+static func style_button(button: Button, font_size: int = FONT_SIZE_BODY) -> void:
 	if button == null:
 		return
 	button.focus_mode = Control.FOCUS_NONE
+	FineBox.dress(button)
 	button.add_theme_font_size_override("font_size", font_size)
 	button.add_theme_color_override("font_color", Palette.TEXT_LIGHT)
 	button.add_theme_color_override("font_hover_color", Palette.TEXT_GOLD)
 	button.add_theme_color_override("font_pressed_color", Palette.TEXT_GOLD)
-	button.add_theme_color_override("font_disabled_color", Palette.TEXT_DISABLED)
-	button.add_theme_stylebox_override("normal", make_button_box(Palette.BUTTON_NORMAL, corner_radius))
-	button.add_theme_stylebox_override("hover", make_button_box(Palette.BUTTON_HOVER, corner_radius))
-	button.add_theme_stylebox_override("pressed", make_button_box(Palette.BUTTON_PRESSED, corner_radius))
-	button.add_theme_stylebox_override("disabled", make_button_box(Palette.BUTTON_DISABLED, corner_radius))
+	button.add_theme_color_override("font_disabled_color", Palette.TEXT_DIM)
+	button.add_theme_stylebox_override("normal", make_button_box(BUTTON_NORMAL))
+	button.add_theme_stylebox_override("hover", make_button_box(BUTTON_HOVER))
+	button.add_theme_stylebox_override("pressed", make_button_box(BUTTON_PRESSED))
+	button.add_theme_stylebox_override("disabled", make_button_box(BUTTON_DISABLED))
 	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 
 
-## Cartao da selecao de monstro: 3 fundos + borda de destaque (UI-06).
-static func card_box(selected: bool, hovered: bool) -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	if selected:
-		box.bg_color = Palette.CARD_BG_SELECTED
-	elif hovered:
-		box.bg_color = Palette.CARD_BG_HOVER
-	else:
-		box.bg_color = Palette.CARD_BG
-	box.border_color = Palette.CARD_BORDER_SELECTED if selected else Palette.CARD_BORDER
-	box.set_border_width_all(2 if selected else 1)
-	box.set_corner_radius_all(2)
-	return box
+## Cartao escuro da selecao de Lumon (UI-06).
+static func card_box(selected: bool, hovered: bool) -> FineBox:
+	return FineBox.create(&"card_dark_on" if selected else (&"card_dark_hover" if hovered else &"card_dark"), Vector2.ZERO)
+
+
+## Cartao de pergaminho (diario, quadro de projetos).
+static func paper_card_box(selected: bool, hovered: bool) -> FineBox:
+	return FineBox.create(&"card_on" if selected else (&"card_hover" if hovered else &"card"))
 
 
 ## Fundo da barra de vida (UI-09).
-static func hp_background() -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	box.bg_color = Palette.HP_BG
-	box.border_color = Palette.HP_BORDER
-	box.set_border_width_all(1)
-	box.set_corner_radius_all(2)
-	return box
+static func hp_background() -> FineBox:
+	return FineBox.create(&"bar_back", Vector2.ZERO)
 
 
 ## Cor do preenchimento da barra de vida conforme a faixa (UI-09).
@@ -209,11 +185,8 @@ static func hp_color(ratio: float) -> Color:
 
 
 ## Preenchimento da barra de vida na faixa correspondente.
-static func hp_fill(ratio: float) -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	box.bg_color = hp_color(ratio)
-	box.set_corner_radius_all(1)
-	return box
+static func hp_fill(ratio: float) -> FineBox:
+	return FineBox.create(&"bar_low" if ratio <= 0.25 else (&"bar_mid" if ratio <= 0.5 else &"bar_high"), Vector2.ZERO)
 
 
 ## Contador numerico do slot de inventario (contorno 2 px legado — D-06).

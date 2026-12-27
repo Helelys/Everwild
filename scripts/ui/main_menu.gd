@@ -2,7 +2,7 @@ extends Control
 ## Menu principal: primeira tela do jogo (Novo jogo / Continuar / Opcoes / Sair).
 ##
 ## Visual (2026-12-20): crepusculo mistico sobre o vale (menu_backdrop.gd),
-## logotipo "Everwild" em ouro com o Rubi de Alma (assets/ui/title/logo.png)
+## logotipo "Everwild" em ouro com o Rubi de Alma (art/ui/title/logo.png)
 ## no alto a esquerda, e os botoes em placas azul-noite com friso dourado,
 ## cada um com seu icone, numa coluna abaixo do logotipo. Uma seta dourada
 ## aponta o botao em foco. Nenhuma cor literal: tudo vem de Palette.
@@ -21,13 +21,10 @@ const Palette := preload("res://scripts/art/palette.gd")
 const GAME_SCENE_PATH := "res://scenes/main.tscn"
 ## "Novo jogo" passa pela criacao de personagem (2026-12-21), que abre o jogo.
 const CREATOR_SCENE_PATH := "res://scenes/ui/character_creator.tscn"
-const TITLE_DIR := "res://assets/ui/title/"
 const SlotPanelScript := preload("res://scripts/ui/slot_panel.gd")
 
 const BUTTON_SIZE := Vector2(160, 26)
 const BUTTON_SEPARATION := 6
-## Margens do 9-patch dos botoes (assets/ui/title/button*.png).
-const BUTTON_PATCH := 8
 const ICON_GAP := 8
 const POINTER_GAP := 4
 const POINTER_SWAY := 2.0
@@ -56,8 +53,8 @@ func _ready() -> void:
 	theme = UiTheme.shared()
 	_apply_style()
 	_continue.disabled = not _has_saved_game()
-	var icons := {_new_game: "icon_new", _continue: "icon_continue",
-		_options_button: "icon_options", _quit: "icon_quit"}
+	var icons := {_new_game: &"title_new", _continue: &"title_continue",
+		_options_button: &"tab_system", _quit: &"title_quit"}
 	for button: Button in _menu_buttons():
 		_style_menu_button(button, icons[button])
 	_new_game.pressed.connect(_on_new_game_pressed)
@@ -90,7 +87,9 @@ func _process(delta: float) -> void:
 
 func _apply_style() -> void:
 	_buttons_box.add_theme_constant_override("separation", BUTTON_SEPARATION)
-	_pointer.texture = load(TITLE_DIR + "pointer.png") as Texture2D
+	_pointer.texture = FineBox.texture(&"title_pointer")
+	for art: CanvasItem in [_logo, _pointer]:
+		FineBox.dress(art)
 	var version: String = ProjectSettings.get_setting("application/config/version", "")
 	_version.visible = not version.is_empty()
 	_version.text = "v" + version
@@ -104,30 +103,26 @@ func _apply_style() -> void:
 	tagline.font_color = Palette.GOLD_LIGHT
 
 
-func _button_box(file: String) -> StyleBoxTexture:
-	var box := StyleBoxTexture.new()
-	box.texture = load(TITLE_DIR + file + ".png") as Texture2D
-	box.texture_margin_left = BUTTON_PATCH
-	box.texture_margin_right = BUTTON_PATCH
-	box.texture_margin_top = BUTTON_PATCH
-	box.texture_margin_bottom = BUTTON_PATCH
+func _button_box(piece: StringName) -> FineBox:
+	var box := FineBox.create(piece)
 	box.content_margin_left = 14.0
 	box.content_margin_right = 10.0
 	return box
 
 
 ## Botao do menu: placa azul-noite com icone; foco igual ao hover.
-func _style_menu_button(button: Button, icon_file: String) -> void:
+func _style_menu_button(button: Button, symbol: StringName) -> void:
 	UiTheme.style_button(button, UiTheme.FONT_SIZE_TITLE)
 	button.custom_minimum_size = BUTTON_SIZE
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	button.icon = load(TITLE_DIR + icon_file + ".png") as Texture2D
+	button.icon = FineBox.texture(symbol)
+	button.add_theme_constant_override("icon_max_width", 16)
 	button.add_theme_constant_override("h_separation", ICON_GAP)
-	button.add_theme_stylebox_override("normal", _button_box("button"))
-	button.add_theme_stylebox_override("hover", _button_box("button_hover"))
-	button.add_theme_stylebox_override("pressed", _button_box("button_hover"))
-	button.add_theme_stylebox_override("focus", _button_box("button_hover"))
-	button.add_theme_stylebox_override("disabled", _button_box("button_disabled"))
+	button.add_theme_stylebox_override("normal", _button_box(&"title_button"))
+	button.add_theme_stylebox_override("hover", _button_box(&"title_button_hover"))
+	button.add_theme_stylebox_override("pressed", _button_box(&"title_button_hover"))
+	button.add_theme_stylebox_override("focus", _button_box(&"title_button_hover"))
+	button.add_theme_stylebox_override("disabled", _button_box(&"title_button_disabled"))
 	button.add_theme_color_override("font_color", Palette.TITLE_SNOW)
 	button.add_theme_color_override("font_focus_color", Palette.TEXT_GOLD)
 	button.add_theme_color_override("font_outline_color", Palette.TITLE_BUTTON_EDGE)

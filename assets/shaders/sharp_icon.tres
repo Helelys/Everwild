@@ -1,0 +1,6 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/sharp_icon.gdshader" id="1_icon"]
+
+[resource]
+shader = ExtResource("1_icon")

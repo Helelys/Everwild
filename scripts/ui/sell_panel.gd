@@ -146,9 +146,9 @@ func _box_slot(id: StringName, count: int) -> Control:
 	slot.mouse_filter = Control.MOUSE_FILTER_PASS
 	slot.tooltip_text = "%s: clique para tirar" % ItemData.display_name(id)
 	var icon := TextureRect.new()
+	ItemIcon.dress(icon)
 	icon.texture = ItemData.icon(id)
 	icon.position = Vector2(3, 3)
-	icon.size = Vector2(16, 16)
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	slot.add_child(icon)
 	if count > 1:
@@ -217,10 +217,10 @@ func _create_row(item_id: StringName, owned: int, price: int) -> Control:
 	row.custom_minimum_size = Vector2(0, ROW_HEIGHT)
 
 	var icon := TextureRect.new()
+	ItemIcon.dress(icon)
 	icon.name = "Icon"
 	icon.texture = ItemData.icon(item_id)
 	icon.custom_minimum_size = Vector2(16, 16)
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(icon)
 

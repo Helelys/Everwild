@@ -321,12 +321,11 @@ func _button(button_name: String, text: String, action: Callable) -> Button:
 
 func _icon(item_id: StringName, at: Vector2) -> TextureRect:
 	var icon := TextureRect.new()
+	ItemIcon.dress(icon)
 	icon.name = "Icon_%s" % item_id
 	icon.texture = ItemData.icon(item_id)
-	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	icon.position = at
-	icon.size = Vector2(16, 16)
 	return icon
 
 
@@ -340,7 +339,7 @@ func _refresh() -> void:
 	if _frame == null or _totem == null or not is_instance_valid(_totem):
 		return
 	var monster := _totem.get_monster()
-	_soul_sprite.texture = MonsterSelectionScript.portrait_for(monster)
+	_soul_sprite.texture = MonsterSelectionScript.portrait_for(monster, _totem.get_soul_look())
 	if monster != null:
 		_soul_name.text = "%s (%s)" % [monster.display_name, monster.get_element_name()]
 		_soul_work.text = "Cuida do campo: %s." % FarmTotem.describe_abilities(monster)

@@ -177,7 +177,7 @@ func _refresh() -> void:
 	for id: StringName in _cards:
 		var card := _cards[id] as Button
 		for state: String in ["normal", "hover", "pressed"]:
-			card.add_theme_stylebox_override(state, _card_box(id == _selected, state != "normal"))
+			card.add_theme_stylebox_override(state, UiTheme.paper_card_box(id == _selected, state != "normal"))
 		var stage := VillageProjects.stage(id)
 		(card.get_node("StageLabel") as Label).text = STAGE_NAMES[stage] if stage != VillageProjects.Stage.OPEN \
 			else "%d%% entregue" % _percent(id)
@@ -185,12 +185,6 @@ func _refresh() -> void:
 	_show_detail()
 
 
-func _card_box(selected: bool, hovered: bool) -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	box.bg_color = Palette.HUD_PAPER_LIGHT if selected or hovered else Palette.HUD_PAPER
-	box.border_color = Palette.GOLD_SHADE if selected else Palette.WOOD_MID
-	box.set_border_width_all(2 if selected else 1)
-	return box
 
 
 func _percent(id: StringName) -> int:

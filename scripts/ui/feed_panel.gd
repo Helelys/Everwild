@@ -110,6 +110,7 @@ func _build() -> void:
 	close_button.pressed.connect(close)
 	_frame.add_child(close_button)
 	var icon := TextureRect.new()
+	ItemIcon.dress(icon)
 	icon.name = "FoodIcon"
 	icon.texture = ItemData.icon(_item)
 	icon.position = Vector2(12, 10)
@@ -127,7 +128,7 @@ func _build() -> void:
 	((_rows[PLAYER_ROW] as Control).get_node("Slot/Icon") as TextureRect).material = look.make_material()
 	var team := GameState.get_team()
 	for i in team.size():
-		_add_row(i, MonsterSelectionScript.portrait_for(team[i].get_monster()), "Dar", feed.bind(i))
+		_add_row(i, MonsterSelectionScript.portrait_for(team[i].get_monster(), team[i].variant), "Dar", feed.bind(i))
 	_message = _add_label("MessageLabel", Rect2(12, height - 30, 276, 10), UiTheme.FONT_SIZE_SMALL, Palette.GOLD_SHADE)
 	var footer := _add_label("FooterHint", Rect2(12, height - 17, 276, 10), UiTheme.FONT_SIZE_SMALL, Palette.WOOD_MID)
 	footer.text = "E / Esc: fechar"

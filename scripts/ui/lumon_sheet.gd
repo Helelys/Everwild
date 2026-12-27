@@ -169,10 +169,9 @@ func refresh() -> void:
 		if GameState.knows_favorite(_member.species_id) else "???")
 	_meal_label.text = "%s +%d%% hoje" % [STAT_NAMES[_member.meal_stat], roundi(_member.meal_bonus * 100.0)] \
 		if _member.meal_stat != &"" else ""
-	var texture: Texture2D = MonsterSelectionScript.portrait_for(monster)
-	_portrait.texture = texture
-	var tex_size: Vector2 = texture.get_size() if texture != null else Vector2.ZERO
-	_portrait.size = tex_size
+	var texture: Texture2D = MonsterSelectionScript.portrait_for(monster, _member.variant)
+	LumonArt.show(_portrait, texture)
+	var tex_size := _portrait.size
 	_portrait.position = Vector2(floor((PORTRAIT_BOX.x - tex_size.x) / 2.0), PORTRAIT_BOX.y - 5 - tex_size.y)
 	_refresh_radar(monster, level)
 	_rebuild_rows()
@@ -406,14 +405,12 @@ class RowArt:
 	var in_battle := true
 	var picked := false
 
+	func _ready() -> void:
+		FineBox.dress(self)
+
 	func _draw() -> void:
-		var border: Color = Palette.GOLD_SHADE if picked else Palette.HUD_PAPER_SHADE
-		draw_rect(Rect2(Vector2.ZERO, size), border)
-		var inner := Palette.HUD_PAPER_LIGHT if in_battle else Palette.HUD_PAPER
-		var width := 2.0 if picked else 1.0
-		draw_rect(Rect2(Vector2(width, width), size - Vector2(width, width) * 2.0), inner)
-		if in_battle:
-			draw_rect(Rect2(Vector2(width, width), Vector2(2, size.y - width * 2.0)), Palette.GOLD)
+		var piece: StringName = &"row_battle" if in_battle else &"row_reserve"
+		FineBox.paint(get_canvas_item(), &"card_on" if picked else piece, Rect2(Vector2.ZERO, size))
 
 
 ## Seta pequena (subir/descer) desenhada, sem depender de glifos da fonte.
@@ -423,22 +420,9 @@ class ArrowArt:
 	var up := true
 
 	func _ready() -> void:
-		flat = true
-		text = ""
 		focus_mode = Control.FOCUS_NONE
-		for state: String in ["normal", "hover", "pressed", "focus", "disabled"]:
-			add_theme_stylebox_override(state, StyleBoxEmpty.new())
-		mouse_entered.connect(queue_redraw)
-		mouse_exited.connect(queue_redraw)
+		FineBox.bare(self)
 
 	func _draw() -> void:
-		draw_rect(Rect2(Vector2.ZERO, size), Palette.INK_DARK)
-		var body: Color = Palette.WOOD_DEEP if disabled else (Palette.WOOD_LIGHT if is_hovered() else Palette.WOOD_MID)
-		draw_rect(Rect2(Vector2(1, 1), size - Vector2(2, 2)), body)
-		var mark: Color = Palette.TEXT_DISABLED if disabled else Palette.GOLD_BRIGHT
-		var cx := size.x / 2.0
-		var top := 2.0
-		var bottom := size.y - 2.0
-		var tri := PackedVector2Array([Vector2(cx, top), Vector2(cx + 4, bottom), Vector2(cx - 4, bottom)]) if up \
-			else PackedVector2Array([Vector2(cx - 4, top), Vector2(cx + 4, top), Vector2(cx, bottom)])
-		draw_colored_polygon(tri, mark)
+		var state := "_disabled" if disabled else ("_hover" if is_hovered() else "")
+		FineBox.stamp(get_canvas_item(), StringName("arrow_%s%s" % ["up" if up else "down", state]), Vector2.ZERO)
