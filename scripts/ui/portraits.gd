@@ -1,10 +1,10 @@
 class_name Portraits
 extends RefCounted
 ## Retratos da caixa de dialogo (2026-12-26), pelo nome de quem fala. Quem nao
-## esta' na tabela conversa sem retrato. Sao pinturas de 480x576
-## (4x SIZE), feitas em art_src/portraits/painted: node <nome>.mjs <saida.png>.
+## esta' na tabela conversa sem retrato. Pixel art de 120x144, um pixel de arte por
+## pixel da interface (2026-12-27): art_src/portraits/novo, node todos.mjs <pasta>.
 
-## Tamanho na tela, em pixels da interface.
+## Tamanho da arte e na tela, em pixels da interface.
 const SIZE := Vector2(120, 144)
 const BY_SPEAKER: Dictionary[String, Texture2D] = {
 	ThalassorQuest.FISHER_NAME: preload("res://art/portraits/anselmo.png"),
@@ -22,6 +22,16 @@ const BY_SPEAKER: Dictionary[String, Texture2D] = {
 	"Fazendeiro Tião": preload("res://art/portraits/tiao.png"),
 	"Mascate Zuri": preload("res://art/portraits/zuri.png"),
 	"Aurora": preload("res://art/portraits/aurora.png"),
+	# Jovens da vila e o Valentim: node jovens.mjs <pasta>.
+	"Sandy": preload("res://art/portraits/sandy.png"),
+	"Emily": preload("res://art/portraits/emily.png"),
+	"Jheny": preload("res://art/portraits/jheny.png"),
+	"Alana": preload("res://art/portraits/alana.png"),
+	"Martim": preload("res://art/portraits/martim.png"),
+	"Caíque": preload("res://art/portraits/caique.png"),
+	"Davi": preload("res://art/portraits/davi.png"),
+	"Ravi": preload("res://art/portraits/ravi.png"),
+	"Alfaiate Valentim": preload("res://art/portraits/valentim.png"),
 }
 
 
