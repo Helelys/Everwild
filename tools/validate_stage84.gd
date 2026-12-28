@@ -146,6 +146,19 @@ func _check_sides() -> void:
 	_check(left == 8, "segurar o botão não sai quebrando os outros (%d)" % left)
 	await _photo("picareta_depois")
 	await _check_sprinkler(c)
+	# Sem nenhum lote por perto, os cantos dourados somem junto com o ultimo.
+	(_main.call("get_energy") as PlayerEnergy).refill()
+	_select(ItemData.PICKAXE)
+	var stuck := 0
+	for side in around:
+		if _field.call("get_plot_at", c + side) == null:
+			continue
+		await _click(MOUSE_BUTTON_LEFT, _center(c + side))
+		await _wait(CONFIG.swing_duration + 0.1)
+		stuck += int(_field.call("get_target_plot") == null and (_field.get_node("Cursor") as Sprite2D).visible)
+	_check(around.all(func(at: Vector2i) -> bool: return _field.call("get_plot_at", c + at) == null), "a picareta limpa os lotes que sobraram")
+	_check(stuck == 0 and not (_field.get_node("Cursor") as Sprite2D).visible, "a marca dourada some com o lote")
+	await _photo("picareta_sem_marca")
 	await _point(_center(c + Vector2i(6, 0)))
 	sprite.set_facing(Vector2.UP)
 	_check(_main.call("get_front_line", 1) == _line(c, Vector2i.UP), "mouse longe: vale para onde ele olha")

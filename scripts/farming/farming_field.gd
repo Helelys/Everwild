@@ -86,6 +86,7 @@ func bind_player(player: Node2D) -> void:
 	_animator = player.get_node_or_null("Sprite") if player != null else null
 	_target_plot = null
 	_update_selection()
+	_refresh_cursor()
 
 
 func _physics_process(_delta: float) -> void:
@@ -122,6 +123,7 @@ func add_plot(cell: Vector2i, prepared: bool = true) -> Node2D:
 		plot.call("prepare")
 	_plots[cell] = plot
 	_target_plot = null
+	_refresh_cursor()
 	return plot
 
 
@@ -137,6 +139,8 @@ func remove_plot(cell: Vector2i) -> bool:
 	remove_child(plot)
 	plot.queue_free()
 	_update_selection()
+	# Sempre: sem outro lote por perto o alvo segue null e a marca ficaria no chao.
+	_refresh_cursor()
 	return true
 
 
