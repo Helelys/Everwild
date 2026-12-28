@@ -6,7 +6,7 @@ extends SceneTree
 const FINE := "res://art/farm/"
 const ROOMS := {&"shop": "shop_room", &"smithy": "smithy_room", &"hospital": "hospital_room", &"furniture_shop": "furniture_shop_room",
 	&"carpentry": "carpentry_room", &"tavern": "tavern_room", &"house_a": "house_a_room", &"house_b": "house_b_room",
-	&"house_c": "lab_room", &"greenhouse": "greenhouse_room"}
+	&"house_c": "lab_room", &"greenhouse": "greenhouse_room", &"atelier": "atelier_room"}
 ## Pastas da arte antiga: nada delas pode sobrar visivel dentro das salas.
 const OLD: Array[String] = ["res://assets/town", "res://assets/objects", "res://art/tavern", "res://art/village/sprites"]
 

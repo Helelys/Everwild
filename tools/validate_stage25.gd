@@ -168,21 +168,22 @@ func _check_routes() -> void:
 		if not grid.is_free(marker.position):
 			missing.append("%s (ocupado)" % spot)
 		for id: StringName in NpcSchedule.HOMES:
-			var door := town.get_spawn_position(StringName("from_%s" % NpcSchedule.home_of(id)))
+			var door := town.get_spawn_position(NpcSchedule.town_door(NpcSchedule.home_of(id)))
 			if grid.path(door, marker.position).is_empty():
 				missing.append("%s até %s" % [id, spot])
 	_check(missing.is_empty(), "todas as portas ligam a todos os lugares %s" % [missing])
 	var stuck: Array[String] = []
 	for id: StringName in NpcSchedule.HOMES:
 		_clock.set_time(1, 370)
-		_regions.change_region(NpcSchedule.home_of(id), &"from_town")
+		var way_out := NpcSchedule.exit_spawn(NpcSchedule.home_of(id))
+		_regions.change_region(NpcSchedule.home_of(id), way_out)
 		await _physics(2)
 		var inside := _regions.get_current_instance() as RegionBase
 		var npc := _npc(id)
 		if npc == null or not npc.is_present():
 			stuck.append("%s ausente" % id)
 			continue
-		var route := WalkGrid.build(inside).path(npc.home_position, inside.get_spawn_position(&"from_town"))
+		var route := WalkGrid.build(inside).path(npc.home_position, inside.get_spawn_position(way_out))
 		if route.is_empty() or route[0].distance_to(npc.home_position) > 16.0:
 			stuck.append(String(id))
 	_check(stuck.is_empty(), "todos saem de dentro de casa andando %s" % [stuck])

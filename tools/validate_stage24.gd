@@ -56,6 +56,7 @@ func _run() -> void:
 	await _physics(80)
 	await _check_move_bed()
 	await _check_rotate()
+	await _check_old_saves()
 	await _check_blocked()
 	await _check_sleep()
 	await _check_full_bag()
@@ -100,14 +101,14 @@ func _check_move_bed() -> void:
 	var slot = _inventory.get_slot(1)
 	_check(_bed() == null and slot != null and slot["id"] == BED, "um clique: a cama vai para o primeiro espaco vazio")
 	_check(_placer.get_held_item() == BED, "a cama fica na mão")
-	await _move(Vector2(216, 112))
+	await _move(Vector2(216, 104))
 	_check(_placer.get_ghost().visible, "a prévia aparece sob o mouse")
-	_check_grid(true, Vector2i(1, 2), "a cama de solteiro")
+	_check_grid(true, Vector2i(1, 3), "a cama de solteiro")
 	await _move(Vector2(160, 104))
-	_check_grid(false, Vector2i(1, 2), "a cama sobre a mesa")
-	await _move(Vector2(216, 112))
-	await _click(Vector2(216, 112))
-	_check(_bed() != null and _middle(_bed()).distance_to(Vector2(216, 112)) <= 4.0 and _inventory.get_count(BED) == 0,
+	_check_grid(false, Vector2i(1, 3), "a cama sobre a mesa")
+	await _move(Vector2(216, 104))
+	await _click(Vector2(216, 104))
+	_check(_bed() != null and _middle(_bed()).distance_to(Vector2(216, 104)) <= 4.0 and _inventory.get_count(BED) == 0,
 		"outro clique: a cama é colocada ali e sai da mochila")
 	await _physics(2)
 	_check(not _placer.get_ghost().visible and not _placer.get_grid().visible, "sem móvel na mão, sem prévia e sem grade")
@@ -137,6 +138,56 @@ func _check_rotate() -> void:
 	_check(placed != null and placed.orientation == (before + 2) % 4, "girar com o móvel na mão vale ao colocar")
 
 
+## Jogos salvos com as camas de duas casas (antes de 2026-12-27).
+func _check_old_saves() -> void:
+	print("--- Camas de jogos antigos ---")
+	var bed := _bed()
+	var home := bed.position
+	var cabin := _region() as Node2D
+	bed.position = Vector2(72, 80)
+	_placer.refit_beds(cabin)
+	_check(bed.position == Vector2(72, 96) and bed.orientation == 0, "a cama antiga cresce para baixo, com a cabeceira no lugar")
+	var chair := _chair()
+	var chair_at := chair.position
+	bed.position = Vector2(72, 80)
+	chair.position = Vector2(72, 96)
+	_placer.refit_beds(cabin)
+	_check(_placer.get_blocker(cabin, BED, bed.orientation, bed.position, bed, false).is_empty() and chair.position == Vector2(72, 96),
+		"com uma cadeira no caminho, a cama vai para um lugar livre %s" % bed.position)
+	chair.position = chair_at
+	# O caminho inteiro: arquivo da versao 1 e retrato da cabana.
+	bed.position = Vector2(72, 80)
+	bed.set_orientation(0)
+	var dir := SaveGame.base_dir
+	SaveGame.base_dir = "user://saves_test_beds"
+	SaveGame.write_slot(0, {"regioes": {"cabin": SaveGame.snapshot_region(cabin, cabin.scene_file_path)}}, 1, 0)
+	var data := SaveGame.read_slot(0)
+	_check(int(data["versao"]) == SaveGame.VERSION, "o jogo salvo agora e' da versão %d" % SaveGame.VERSION)
+	SaveGame.load_slot(0)
+	_check(not ((SaveGame.pending_world["regioes"] as Dictionary)["cabin"] as Dictionary).has(SaveGame.SHORT_BEDS),
+		"jogo novo não passa pelo ajuste")
+	data["versao"] = 1
+	var file := FileAccess.open(SaveGame.slot_path(0), FileAccess.WRITE)
+	file.store_string(JSON.stringify(data))
+	file.close()
+	SaveGame.load_slot(0)
+	(_main.get("_saved_regions") as Dictionary)["cabin"] = (SaveGame.pending_world["regioes"] as Dictionary)["cabin"]
+	# Ao carregar, a cabana nasce so' com os moveis da cena original.
+	var authored := SaveGame.baseline_entities(cabin.scene_file_path)
+	for piece in _pieces():
+		if not authored.has(String(piece.name)):
+			piece.free()
+	_main.call("_on_region_instance_created", RegionCatalog.CABIN_ID, cabin)
+	_check(_bed() != null and _bed().position == Vector2(72, 96), "carregar um jogo antigo arruma a cama %s" % _bed().position)
+	SaveGame.delete_slot(0)
+	DirAccess.remove_absolute(SaveGame.base_dir)
+	SaveGame.base_dir = dir
+	SaveGame.pending_world = {}
+	SaveGame.current_slot = -1
+	_bed().position = home
+	await _physics(2)
+
+
 func _check_blocked() -> void:
 	print("--- Lugares proibidos ---")
 	await _click(_middle(_piece_near(Vector2(110, 136))))
@@ -155,7 +206,7 @@ func _check_blocked() -> void:
 		"fora de casa o móvel não é colocado")
 	_regions.change_region(RegionCatalog.CABIN_ID, &"from_farm")
 	await _physics(80)
-	_check(_bed() != null and _middle(_bed()).distance_to(Vector2(216, 112)) <= 20.0, "a arrumação continua ao sair e voltar")
+	_check(_bed() != null and _middle(_bed()).distance_to(Vector2(216, 104)) <= 20.0, "a arrumação continua ao sair e voltar")
 	await _click(Vector2(110, 136))
 	_check(_inventory.get_count(CHAIR) == 0, "de volta em casa, a cadeira é colocada")
 
@@ -186,7 +237,7 @@ func _check_sleep() -> void:
 	_player.global_position = Vector2(160, 150)
 	await _physics(80)
 	_select(BED)
-	await _click(Vector2(216, 112))
+	await _click(Vector2(216, 104))
 	_check(_bed() != null, "a cama volta para o lugar")
 
 
@@ -207,7 +258,7 @@ func _check_lower_slot() -> void:
 	await _click(_middle(_bed()))
 	_check(_placer.get_held_slot() == expected and _placer.get_held_item() == BED,
 		"a cama vai para baixo e mesmo assim fica na mão")
-	await _click(Vector2(216, 112))
+	await _click(Vector2(216, 104))
 	_check(_bed() != null and _inventory.get_count(BED) == 0, "e o próximo clique coloca")
 	_inventory.remove_item(ItemData.CARROT, _inventory.get_count(ItemData.CARROT))
 

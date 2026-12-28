@@ -100,7 +100,7 @@ func _check_tables() -> void:
 	_check(single.is_empty(), "nenhum lugar com uma musica so' %s" % [single])
 	for song: StringName in Soundscape.BATTLES:
 		used[song] = true
-	_check(used.size() == MusicPlayer.TRACKS.size() - 2, "nenhuma musica esquecida (fora menu e chefe)")
+	_check(used.size() == MusicPlayer.TRACKS.size() - 3, "nenhuma musica esquecida (fora menu, chefe e a cena da Sandy)")
 
 
 func _check_player() -> void:

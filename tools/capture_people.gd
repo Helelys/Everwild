@@ -1,7 +1,8 @@
 extends SceneTree
 ## Fotografa os personagens em pixel fino no jogo. Com janela:
 ##   godot --path . --script res://tools/capture_people.gd -- <parte> [pasta]
-## Partes: vila (os 14 moradores + jogador), golpes, criador, telas, poca, taverna.
+## Partes: vila (os 14 moradores + jogador), golpes, criador, telas, poca, taverna,
+## predios (portas da vila), lojas, casas, foras (praia, fazenda e floresta).
 
 const NPC_DIR := "res://assets/characters/npc/"
 const PEOPLE: Array[String] = [NPC_DIR + "lauro", NPC_DIR + "bras", NPC_DIR + "clara", NPC_DIR + "lena", NPC_DIR + "dalva",
@@ -104,6 +105,60 @@ func _taverna() -> void:
 	await _save("taverna")
 
 
+## O jogador na frente de cada porta da vila, com um morador ao lado.
+func _predios() -> void:
+	_regions.change_region(&"town")
+	await _frames(20)
+	var town := _regions.get_current_instance() as RegionBase
+	for id: String in ["Shop", "Smithy", "Hospital", "FurnitureShop", "Carpentry", "Tavern", "HouseA", "HouseB", "HouseC", "Atelier"]:
+		var door := town.get_entities().get_node(id + "/Door") as Node2D
+		_player.global_position = door.global_position + Vector2(0, 8)
+		_player.get_animator().set_facing(Vector2.UP)
+		await _frames(45)
+		await _save("porta-" + id.to_lower())
+
+
+func _lojas() -> void:
+	await _visit([&"shop", &"smithy", &"hospital", &"furniture_shop", &"carpentry", &"house_c"])
+
+
+func _casas() -> void:
+	await _visit([&"house_a", &"house_b", &"cabin", &"coop", &"barn", &"greenhouse"])
+
+
+## Entra em cada interior e fotografa perto do morador ou da cama de la'.
+func _visit(ids: Array[StringName]) -> void:
+	for id in ids:
+		_regions.change_region(id)
+		await _frames(30)
+		await _save(String(id))
+		var target: Node2D = null
+		for node in _regions.get_current_instance().find_children("*", "", true, false):
+			if (node is Npc and (node as Npc).is_visible_in_tree()) or (target == null and node is Bed):
+				target = node as Node2D
+		if target != null:
+			_player.global_position = target.global_position + Vector2(0, 26 if target is Npc else 12)
+			_player.get_animator().set_facing(Vector2.UP)
+			await _frames(45)
+			await _save(String(id) + "-perto")
+
+
+func _foras() -> void:
+	_player.global_position = (_regions.get_current_instance().find_child("Cabin", true, false) as Node2D).global_position + Vector2(0, 10)
+	_player.get_animator().set_facing(Vector2.UP)
+	await _frames(45)
+	await _save("cabana")
+	for id: StringName in [&"beach", &"forest"]:
+		_regions.change_region(id)
+		await _frames(20)
+		for node in _regions.get_current_instance().find_children("*", "", true, false):
+			if node is Npc:
+				_player.global_position = (node as Node2D).global_position + Vector2(24, 0)
+				_player.get_animator().set_facing(Vector2.LEFT)
+		await _frames(50)
+		await _save(String(id))
+
+
 func _poca() -> void:
 	_regions.change_region(&"beach", &"from_boat")
 	await _frames(10)
@@ -127,6 +182,11 @@ func _creator() -> void:
 		creator.call("cycle", &"shirt", 1)
 	await _frames(20)
 	await _save("criador-cores")
+	creator.call("set_names", "", "Recanto")
+	creator.call("set_pronoun", 2)
+	creator.call("randomize_look")
+	await _frames(20)
+	await _save("criador-sem-nome")
 
 
 func _actor(stage: Node, frames: SpriteFrames, at: Vector2, facing: Vector2, walking: bool) -> CutsceneActor:
@@ -146,4 +206,4 @@ func _frames(count: int) -> void:
 
 func _save(file: String) -> void:
 	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png("%s/2026-12-26-personagens-%s.png" % [_out, file])
+	root.get_texture().get_image().save_png("%s/2026-12-27-personagens-%s.png" % [_out, file])

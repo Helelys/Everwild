@@ -4,9 +4,12 @@ extends SceneTree
 
 const FRAMES := "res://art/beach/anselmo_frames.tres"
 const NPC_DIR := "res://assets/characters/npc/"
+const YOUTH_DIR := "res://art/village/youth/"
 const PEOPLE: Array[String] = [NPC_DIR + "lauro", NPC_DIR + "bras", NPC_DIR + "clara", NPC_DIR + "lena", NPC_DIR + "dalva",
 	NPC_DIR + "rosa", NPC_DIR + "tito", NPC_DIR + "iara", NPC_DIR + "lia", NPC_DIR + "joca", "res://art/tavern/nilo",
-	"res://art/ranch/tiao", "res://art/village/mascate", "res://art/heart/aurora", "res://assets/characters/player/player"]
+	"res://art/ranch/tiao", "res://art/village/mascate", "res://art/heart/aurora", "res://assets/characters/player/player",
+	YOUTH_DIR + "sandy", YOUTH_DIR + "emily", YOUTH_DIR + "jheny", YOUTH_DIR + "alana", YOUTH_DIR + "martim",
+	YOUTH_DIR + "caique", YOUTH_DIR + "davi", YOUTH_DIR + "ravi", YOUTH_DIR + "valentim"]
 
 var _failures := 0
 
@@ -42,7 +45,7 @@ func _check_frames() -> void:
 	for direction: String in ["down", "left", "right", "up"]:
 		for i in 2:
 			var used := frames.get_frame_texture("idle_" + direction, i).get_image().get_used_rect()
-			standing = standing and absf(used.end.y - 34.0 + (frames.get_meta(FineSprite.META_OFFSET) as Vector2).y) <= 1.0
+			standing = standing and absf(used.end.y - 44.0 + (frames.get_meta(FineSprite.META_OFFSET) as Vector2).y) <= 1.0
 	_check(standing, "os pés ficam no chão nos quatro lados")
 
 	var sprite := AnimatedSprite2D.new()
@@ -64,7 +67,7 @@ func _check_people() -> void:
 				ok = ok and frames.has_animation(anim) and _solid(frames, anim)
 				if ok and prefix == "idle_":
 					var used := frames.get_frame_texture(anim, 0).get_image().get_used_rect()
-					ok = absi(used.end.y - 66) <= 1
+					ok = absi(used.end.y - 85) <= 1
 		_check(ok, "%s em pixel fino, com todas as poses e os pés no chão" % path.get_file())
 
 
@@ -72,11 +75,11 @@ func _check_people() -> void:
 func _check_player_colors() -> void:
 	var tones: Array[Color] = []
 	for group in PlayerLook.COLOR_GROUPS:
-		tones.append_array(PlayerLook.ramp((PlayerLook.OPTIONS[group] as Array)[0][1]))
+		tones.append_array(PlayerLook.ramp(group, 0))
 	var unique := {}
 	for tone in tones:
 		unique[tone.to_html(false)] = true
-	_check(unique.size() == 16, "pele, cabelo, camiseta e calça têm 16 tons diferentes")
+	_check(unique.size() == 20, "pele, cabelo, camiseta e calça têm 20 tons diferentes")
 	for body in PlayerLook.BODY_IDS.size():
 		for hair in PlayerLook.HAIR_IDS.size():
 			for swing: bool in [false, true]:
@@ -85,8 +88,14 @@ func _check_player_colors() -> void:
 				for y in img.get_height():
 					for x in img.get_width():
 						found[img.get_pixel(x, y).to_html(false)] = true
-				var missing := unique.keys().filter(func(tone: String) -> bool: return not found.has(tone))
-				_check(missing.is_empty(), "%s: as cores trocáveis estão na arte %s" % [PlayerLook.sheet_path(hair, body, swing).get_file(), missing])
+				# O brilho da camiseta fica atras dos bracos em todos os golpes.
+				var glint := PlayerLook.ramp(&"shirt", 0)[4].to_html(false) if swing else ""
+				var missing := unique.keys().filter(func(tone: String) -> bool: return tone != glint and not found.has(tone))
+				# O corte das roupas do atelie pode esconder um tom das pecas, nunca de pele ou cabelo.
+				var clothes := PlayerLook.ramp(&"shirt", 0) + PlayerLook.ramp(&"pants", 0)
+				var hidden_by_cut := body >= PlayerLook.STARTER_BODIES and missing.size() == 1 \
+					and clothes.any(func(tone: Color) -> bool: return tone.to_html(false) == missing[0])
+				_check(missing.is_empty() or hidden_by_cut, "%s: as cores trocáveis estão na arte %s" % [PlayerLook.sheet_path(hair, body, swing).get_file(), missing])
 
 
 func _solid(frames: SpriteFrames, anim: StringName) -> bool:
@@ -119,10 +128,10 @@ func _check_game() -> void:
 	await _physics(3)
 	_check(box.call("is_open") and sprite.animation == &"idle_up" and not rod.visible, "na conversa ele recolhe a vara e olha para o jogador")
 	_check(box.call("has_portrait"), "o retrato do Anselmo aparece na conversa")
-	var painted := true
+	var crisp := true
 	for art: Texture2D in Portraits.BY_SPEAKER.values():
-		painted = painted and art.get_size() == Portraits.SIZE * 4.0 and art.get_image().has_mipmaps()
-	_check(painted, "todo retrato é uma pintura em alta resolução, com redução suave")
+		crisp = crisp and art.get_size() == Portraits.SIZE and not art.get_image().has_mipmaps()
+	_check(crisp, "todo retrato é pixel art no tamanho da tela, sem suavização")
 	var portrait := box.find_child("PortraitFrame", true, false) as Control
 	var screen := Rect2(Vector2.ZERO, Vector2(640, 360))
 	_check(screen.encloses(portrait.get_global_rect()) and not portrait.get_global_rect().intersects(
@@ -134,7 +143,8 @@ func _check_game() -> void:
 	_check(hint.is_visible_in_tree(), "e volta depois dela")
 	_check(sprite.animation == &"fish_down" and rod.visible, "depois da conversa ele volta a pescar")
 	for speaker: String in ["Professora Iara", "Seu Lauro", "Mestre Bras", "Enfermeira Clara", "Lia",
-			"Moveleira Lena", "Marceneira Dalva", "Dona Rosa", "Tito", "Seu Joca", "Taverneiro Nilo", "Fazendeiro Tião", "Mascate Zuri", "Aurora"]:
+			"Moveleira Lena", "Marceneira Dalva", "Dona Rosa", "Tito", "Seu Joca", "Taverneiro Nilo", "Fazendeiro Tião", "Mascate Zuri", "Aurora",
+			"Sandy", "Emily", "Jheny", "Alana", "Martim", "Caíque", "Davi", "Ravi", "Alfaiate Valentim"]:
 		box.call("open", speaker, PackedStringArray(["Olá!"]))
 		_check(box.call("has_portrait"), "o retrato aparece na conversa: " + speaker)
 		box.call("close")

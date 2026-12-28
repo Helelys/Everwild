@@ -114,8 +114,8 @@ func _check_animations() -> void:
 	_check(before == 0 and water >= 4, "o regador derrama água no quadro de impacto (%d px)" % water)
 
 
-## Azul da agua do regador em art_src/characters/protagonista.mjs.
-const WATER := Color("8fd0f4")
+## Azul da agua do regador em art_src/characters/novo/golpes.mjs.
+const WATER := Color("8fbfd8")
 
 
 func _impact_image(frames: SpriteFrames, anim: StringName) -> Image:

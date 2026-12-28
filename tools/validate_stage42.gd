@@ -5,7 +5,7 @@ extends SceneTree
 ## Uso: godot --headless --path . --script res://tools/validate_stage42.gd
 
 const NIGHT := 1290
-const ROOMS: Array[StringName] = [&"shop", &"smithy", &"hospital", &"furniture_shop", &"house_c", &"carpentry", &"tavern", &"cabin", &"house_a", &"house_b", &"greenhouse"]
+const ROOMS: Array[StringName] = [&"shop", &"smithy", &"hospital", &"furniture_shop", &"house_c", &"carpentry", &"tavern", &"cabin", &"house_a", &"house_b", &"greenhouse", &"atelier"]
 
 var _failures := 0
 var _main: Node
@@ -88,7 +88,7 @@ func _check_shop() -> void:
 	await _wait(4)
 	var keeper := _regions.get_current_instance().find_child("Npc_Nilo", true, false) as Npc
 	_check(keeper != null and keeper.is_present() and keeper.service == Npc.SERVICE_TAVERN, "o Nilo atende de dia")
-	_check(_residents().is_empty(), "de dia as mesas estão vazias")
+	_check(not _residents().any(func(n: Npc) -> bool: return n.is_sitting()), "de dia as mesas estão vazias")
 	_player.global_position = Vector2(224, 118)
 	await _wait(4)
 	await _press(&"interact")
@@ -126,8 +126,10 @@ func _check_night() -> void:
 	_check(_residents().is_empty(), "às 21:30 não há ninguém na rua")
 	_regions.change_region(RegionCatalog.TAVERN_ID, &"from_town")
 	await _wait(4)
-	var here := _residents()
-	_check(here.size() == NpcSchedule.HOMES.size(), "todos os %d moradores estão na taverna" % here.size())
+	var here := _residents().filter(func(n: Npc) -> bool: return n.routine_spot != NpcSchedule.HOME)
+	var expected := NpcSchedule.HOMES.keys().filter(func(id: StringName) -> bool:
+		return String(NpcSchedule.entry_at(id, NIGHT)["spot"]).begins_with(NpcSchedule.TAVERN_PREFIX))
+	_check(here.size() == expected.size() and here.size() == 14, "os %d que jantam fora estão na taverna" % here.size())
 	_check(here.all(func(n: Npc) -> bool: return n.is_sitting()), "e todos sentados")
 	var tavern := _regions.get_current_instance() as TavernInterior
 	var seated := 0
@@ -175,6 +177,9 @@ func _check_walk() -> void:
 	_regions.change_region(RegionCatalog.TOWN_ID, &"from_tavern")
 	var stuck: Array[String] = []
 	for id: StringName in NpcSchedule.HOMES:
+		var dines: bool = NpcSchedule.DAYS[id].any(func(step: Array) -> bool: return String(step[1]).begins_with(NpcSchedule.TAVERN_PREFIX))
+		if not dines or NpcSchedule.home_of(id) == RegionCatalog.TAVERN_ID:
+			continue
 		var leave := 0
 		for step: Array in NpcSchedule.DAYS[id]:
 			if step[1] == NpcSchedule.HOME:
@@ -214,7 +219,7 @@ func _check_walk() -> void:
 		var marker := tavern.get_node_or_null("Spots/%s" % spot) as Marker2D
 		if marker == null or grid.path(tavern.get_spawn_position(&"from_town"), marker.position).is_empty():
 			lost.append(String(spot))
-	_check(lost.is_empty() and NpcSchedule.spots(RegionCatalog.TAVERN_ID).size() == 10, "10 cadeiras com caminho desde a porta %s" % [lost])
+	_check(lost.is_empty() and NpcSchedule.spots(RegionCatalog.TAVERN_ID).size() == 14, "14 lugares com caminho desde a porta %s" % [lost])
 
 
 func _check_windows() -> void:

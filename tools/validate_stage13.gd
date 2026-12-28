@@ -12,9 +12,9 @@ extends SceneTree
 const MAIN_SCENE_PATH := "res://scenes/main.tscn"
 const BATTLE_SCENE_PATH := "res://scenes/combat/battle_scene.tscn"
 const ItemData := preload("res://scripts/inventory/item_data.gd")
-const INTERIORS: Array[StringName] = [&"shop", &"smithy", &"hospital", &"furniture_shop", &"house_a", &"house_b", &"house_c"]
+const INTERIORS: Array[StringName] = [&"shop", &"smithy", &"hospital", &"furniture_shop", &"house_a", &"house_b", &"house_c", &"atelier"]
 const BUILDINGS := {&"shop": "Shop", &"smithy": "Smithy", &"hospital": "Hospital", &"furniture_shop": "FurnitureShop", &"house_a": "HouseA", &"house_b": "HouseB",
-	&"house_c": "HouseC"}
+	&"house_c": "HouseC", &"atelier": "Atelier"}
 
 var _failures := 0
 var _main: Node

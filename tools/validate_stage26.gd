@@ -66,7 +66,7 @@ func _check_look() -> void:
 	_check(missing == 0, "folhas de todos os penteados e corpos existem (andar e golpe)")
 	look.colors[&"hair"] = 3
 	look.colors[&"skin"] = 2
-	_check(look.swap_pairs().size() == 8 and look.make_material() != null, "cabelo e pele trocam 8 cores no shader")
+	_check(look.swap_pairs().size() == 10 and look.make_material() != null, "cabelo e pele trocam 10 cores no shader")
 	look.hair = 1
 	look.body = 1
 	var base := load("res://assets/characters/player/player_frames.tres") as SpriteFrames
@@ -101,8 +101,32 @@ func _check_creator() -> void:
 	_check((creator.call("get_look") as PlayerLook).body != body_before, "trocar corpo muda o corpo")
 	_check(creator.find_child("StartButton", true, false) != null and creator.find_child("NameEdit", true, false) != null,
 		"botão Começar e campo de nome existem")
+	for group: StringName in PlayerLook.COLOR_GROUPS:
+		var last := PlayerLook.option_count(group) - 1
+		creator.call("pick_color", group, 0)
+		await _click(creator.find_child("Swatch_%s_%d" % [group, last], true, false) as Control)
+		_check(int((creator.call("get_look") as PlayerLook).colors[group]) == last, "clicar na amostra escolhe a cor: %s" % group)
+	await _click(creator.find_child("Pronoun2", true, false) as Control)
+	_check(int(creator.call("get_pronoun")) == PlayerProfile.PRONOUN_NEUTRAL, "clicar no pronome escolhe")
+	var hair_before := (creator.call("get_look") as PlayerLook).hair
+	await _click(creator.find_child("Next_style_hair", true, false) as Control)
+	_check((creator.call("get_look") as PlayerLook).hair == (hair_before + 1) % PlayerLook.HAIR_IDS.size(), "seta troca o penteado")
+	creator.call("set_names", "", "Recanto")
+	_check((creator.find_child("StartButton", true, false) as Button).disabled, "Começar fica apagado sem o nome")
 	creator.queue_free()
 	await process_frame
+
+
+## Clique de verdade, no meio do controle: confere tambem que nada o cobre.
+func _click(target: Control) -> void:
+	for down: bool in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = down
+		event.position = target.get_global_rect().get_center()
+		event.global_position = event.position
+		root.push_input(event, true)
+		await process_frame
 
 
 func _check_city() -> void:

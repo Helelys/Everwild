@@ -13,6 +13,7 @@ const DOORS: Array = [
 	[&"town", &"house_a", &"from_town"],
 	[&"town", &"house_b", &"from_town"],
 	[&"town", &"house_c", &"from_town"],
+	[&"town", &"atelier", &"from_town"],
 	[&"farm", &"cabin", &"from_farm"],
 ]
 

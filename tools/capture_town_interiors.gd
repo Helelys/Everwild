@@ -3,7 +3,7 @@ extends SceneTree
 ##   godot --path . --script res://tools/capture_town_interiors.gd -- <prefixo> <dia|noite> [salas...]
 ## Grava <prefixo>-<sala>-<dia|noite>.png (sem lista de salas, todas).
 
-const ROOMS: Array[StringName] = [&"shop", &"smithy", &"hospital", &"furniture_shop", &"carpentry", &"tavern", &"house_a", &"house_b", &"house_c", &"greenhouse"]
+const ROOMS: Array[StringName] = [&"shop", &"smithy", &"hospital", &"furniture_shop", &"carpentry", &"tavern", &"house_a", &"house_b", &"house_c", &"greenhouse", &"atelier"]
 
 
 func _initialize() -> void:

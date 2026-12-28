@@ -6,7 +6,7 @@ extends SceneTree
 const FINE := "res://art/farm/"
 const ART := "res://art/town/"
 const BUILDINGS := {"Shop": &"shop", "Smithy": &"smithy", "Hospital": &"hospital", "FurnitureShop": &"furniture_shop",
-	"Carpentry": &"carpentry", "Tavern": &"tavern", "HouseA": &"house_a", "HouseB": &"house_b", "HouseC": &"house_c"}
+	"Carpentry": &"carpentry", "Tavern": &"tavern", "HouseA": &"house_a", "HouseB": &"house_b", "HouseC": &"house_c", "Atelier": &"atelier"}
 const PROJECTS: Array[StringName] = [VillageProjects.GREENHOUSE, VillageProjects.RESEARCH, VillageProjects.FESTIVAL]
 
 var _failures := 0
