@@ -45,7 +45,7 @@ const INTERIOR_SPAWN_FACING := -PI * 0.5  # entrando, olhando para cima
 const INTERIOR_EXIT := Vector2(160, 166)
 ## Faixa da porta de dentro: encostar nela (andando para baixo) sai da casa.
 const INTERIOR_EXIT_TRIGGER := Vector2(28, 18)
-const BED_POSITION := Vector2(72, 80)
+const BED_POSITION := Vector2(72, 96)
 const BED_PIECE := &"bed_blue_diamond"
 ## Cadeiras da mesa: [posicao, movel, direcao] (ver furniture_catalog.gd).
 const CHAIRS: Array = [[Vector2(136, 112), &"chair_wood", 3], [Vector2(184, 112), &"chair_wood", 1]]

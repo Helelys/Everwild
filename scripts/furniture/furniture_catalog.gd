@@ -23,48 +23,52 @@ const VIEW_BACK := 2
 ## a direita (1), embaixo (2) ou a esquerda (3).
 const ORIENTATIONS := 4
 const ORIENTATION_VIEWS: Array[int] = [VIEW_FRONT, VIEW_SIDE, VIEW_BACK, VIEW_SIDE]
-## Camas que ocupam 2x2 casas da grade; as outras, 1x2.
+## Comprimento das camas em casas (2026-12-27: eram 2, curtas para os personagens
+## de 38 px). Os jogos salvos antes disso passam por FurniturePlacer.refit_beds.
+const BED_LENGTH := 3
+const OLD_BED_LENGTH := 2
+## Camas com duas casas de largura; as outras tem uma.
 const DOUBLE_BEDS: Array[StringName] = [&"bed_double_blue", &"bed_royal"]
 ## Folga entre a colisao e a borda das casas, e fundo dos assentos (px).
 const CELL_MARGIN := 1
 const ARMCHAIR_DEPTH := 12
 const SEAT_DEPTH := 10
 ## Sobra (px de arte) em volta do movel na vitrine: contorno e sombra.
-const FRONT_MARGIN := Vector2(6, 4)
+const FRONT_MARGIN := Vector2(10, 4)
 
 const PIECES := {
 	&"bed_blue_diamond": {"name": "Cama de losangos", "kind": &"bed", "price": 180,
-		"views": [Vector2i(16, 31), Vector2i(26, 25), Vector2i(16, 27)]},
+		"views": [Vector2i(16, 47), Vector2i(45, 26), Vector2i(16, 44)]},
 	&"bed_green": {"name": "Cama verde", "kind": &"bed", "price": 150,
-		"views": [Vector2i(16, 30), Vector2i(25, 25), Vector2i(16, 27)]},
+		"views": [Vector2i(16, 47), Vector2i(45, 26), Vector2i(16, 44)]},
 	&"bed_red": {"name": "Cama vermelha", "kind": &"bed", "price": 150,
-		"views": [Vector2i(16, 31), Vector2i(27, 25), Vector2i(16, 28)]},
+		"views": [Vector2i(16, 47), Vector2i(45, 26), Vector2i(16, 44)]},
 	&"bed_cream": {"name": "Cama creme", "kind": &"bed", "price": 160,
-		"views": [Vector2i(16, 31), Vector2i(26, 25), Vector2i(16, 28)]},
+		"views": [Vector2i(16, 47), Vector2i(45, 26), Vector2i(16, 44)]},
 	&"bed_iron_blue": {"name": "Cama de ferro azul", "kind": &"bed", "price": 220,
-		"views": [Vector2i(16, 32), Vector2i(28, 25), Vector2i(16, 29)]},
+		"views": [Vector2i(16, 47), Vector2i(45, 26), Vector2i(16, 44)]},
 	&"bed_iron_purple": {"name": "Cama de ferro roxa", "kind": &"bed", "price": 240,
-		"views": [Vector2i(16, 31), Vector2i(26, 25), Vector2i(16, 29)]},
+		"views": [Vector2i(16, 47), Vector2i(45, 26), Vector2i(16, 44)]},
 	&"bed_double_blue": {"name": "Cama de casal", "kind": &"bed", "price": 450,
-		"views": [Vector2i(32, 37), Vector2i(29, 41), Vector2i(32, 35)]},
+		"views": [Vector2i(32, 48), Vector2i(45, 39), Vector2i(32, 44)]},
 	&"bed_royal": {"name": "Cama real", "kind": &"bed", "price": 900,
-		"views": [Vector2i(32, 40), Vector2i(29, 41), Vector2i(32, 35)]},
+		"views": [Vector2i(32, 49), Vector2i(45, 39), Vector2i(32, 44)]},
 	&"bed_leaf": {"name": "Cama da floresta", "kind": &"bed", "price": 260,
-		"views": [Vector2i(16, 28), Vector2i(25, 25), Vector2i(16, 25)]},
+		"views": [Vector2i(16, 47), Vector2i(45, 26), Vector2i(16, 44)]},
 	&"bed_cream_stripe": {"name": "Cama listrada", "kind": &"bed", "price": 200,
-		"views": [Vector2i(16, 28), Vector2i(25, 25), Vector2i(16, 26)]},
+		"views": [Vector2i(16, 47), Vector2i(45, 26), Vector2i(16, 44)]},
 	&"bed_pine": {"name": "Cama do pinheiro", "kind": &"bed", "price": 260,
-		"views": [Vector2i(16, 29), Vector2i(26, 25), Vector2i(16, 26)]},
+		"views": [Vector2i(16, 47), Vector2i(45, 26), Vector2i(16, 44)]},
 	&"bed_iron_violet": {"name": "Cama trancada roxa", "kind": &"bed", "price": 280,
-		"views": [Vector2i(16, 27), Vector2i(24, 25), Vector2i(16, 24)]},
+		"views": [Vector2i(16, 47), Vector2i(45, 26), Vector2i(16, 44)]},
 	&"bed_canopy_cream": {"name": "Dossel claro", "kind": &"bed", "price": 650,
-		"views": [Vector2i(16, 44), Vector2i(28, 44), Vector2i(16, 43)]},
+		"views": [Vector2i(16, 59), Vector2i(45, 59), Vector2i(16, 58)]},
 	&"bed_canopy_dark": {"name": "Dossel sombrio", "kind": &"bed", "price": 700,
-		"views": [Vector2i(16, 44), Vector2i(28, 44), Vector2i(16, 43)]},
+		"views": [Vector2i(16, 59), Vector2i(45, 59), Vector2i(16, 58)]},
 	&"bed_gold_green": {"name": "Cama nobre verde", "kind": &"bed", "price": 380,
-		"views": [Vector2i(16, 26), Vector2i(23, 25), Vector2i(16, 24)]},
+		"views": [Vector2i(16, 47), Vector2i(45, 26), Vector2i(16, 44)]},
 	&"bed_gold_star": {"name": "Cama da estrela", "kind": &"bed", "price": 400,
-		"views": [Vector2i(16, 25), Vector2i(25, 25), Vector2i(16, 23)]},
+		"views": [Vector2i(16, 47), Vector2i(45, 26), Vector2i(16, 44)]},
 	&"chair_wood": {"name": "Cadeira simples", "kind": &"chair", "price": 40,
 		"views": [Vector2i(14, 23), Vector2i(13, 23), Vector2i(14, 20)]},
 	&"chair_red": {"name": "Cadeira vermelha", "kind": &"chair", "price": 60,
@@ -197,7 +201,7 @@ static func cells(id: StringName, orientation: int) -> Vector2i:
 	var size: Vector2i = (PIECES[id] as Dictionary).get("cells", Vector2i.ONE)
 	match kind_of(id):
 		KIND_BED:
-			size = Vector2i(2, 2) if DOUBLE_BEDS.has(id) else Vector2i(1, 2)
+			size = Vector2i(2 if DOUBLE_BEDS.has(id) else 1, BED_LENGTH)
 		KIND_BENCH:
 			size = Vector2i(2, 1)
 	return Vector2i(size.y, size.x) if orientation % 2 == 1 else size

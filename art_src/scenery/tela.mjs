@@ -11,11 +11,12 @@ export const acaso = (x, y, s) => { let n = Math.imul(x, 374761393) + Math.imul(
 export function ruido(x, y, e, s) { const u = x / e, v = y / e, a = Math.floor(u), b = Math.floor(v); let f = u - a, g = v - b; f = f * f * (3 - 2 * f); g = g * g * (3 - 2 * g)
   const p = acaso(a, b, s), q = acaso(a + 1, b, s), r = acaso(a, b + 1, s), t = acaso(a + 1, b + 1, s); return (p + (q - p) * f) * (1 - g) + (r + (t - r) * f) * g }
 
+/** `oy` desloca para baixo o que se pinta: as fachadas altas usam para descer a parede sem mexer no telhado. */
 export class Tela {
-  constructor(w, h) { this.w = w; this.h = h; this.d = Buffer.alloc(w * h * 4) }
+  constructor(w, h) { this.w = w; this.h = h; this.oy = 0; this.d = Buffer.alloc(w * h * 4) }
   dentro(x, y) { return x >= 0 && y >= 0 && x < this.w && y < this.h }
-  p(x, y, c) { x = Math.round(x); y = Math.round(y); if (!this.dentro(x, y)) return; const v = typeof c === "string" ? h2(c) : c, i = (y * this.w + x) * 4; this.d[i] = v[0]; this.d[i + 1] = v[1]; this.d[i + 2] = v[2]; this.d[i + 3] = 255 }
-  tem(x, y) { return this.dentro(x, y) && this.d[(y * this.w + x) * 4 + 3] > 0 }
+  p(x, y, c) { x = Math.round(x); y = Math.round(y) + this.oy; if (!this.dentro(x, y)) return; const v = typeof c === "string" ? h2(c) : c, i = (y * this.w + x) * 4; this.d[i] = v[0]; this.d[i + 1] = v[1]; this.d[i + 2] = v[2]; this.d[i + 3] = 255 }
+  tem(x, y) { y += this.oy; return this.dentro(x, y) && this.d[(y * this.w + x) * 4 + 3] > 0 }
   /** Desenho em letras: cada letra e' uma cor de `cores`. */
   grade(x, y, linhas, cores) { linhas.trim().split("\n").forEach((l, j) => [...l.trim()].forEach((c, i) => { if (cores[c]) this.p(x + i, y + j, cores[c]) })) }
   cola(o, ox, oy) { for (let y = 0; y < o.h; y++) for (let x = 0; x < o.w; x++) if (o.tem(x, y)) { const i = (y * o.w + x) * 4; this.p(ox + x, oy + y, [o.d[i], o.d[i + 1], o.d[i + 2]]) } }

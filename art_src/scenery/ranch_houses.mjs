@@ -14,21 +14,23 @@ function palha(t, a, b, s, camada = 18) { const H = b[2] - a[2]
   for (let x = a[0] - 5; x <= a[1] + 5; x++) for (let k = 0; k < 11; k++) { const m = (x - a[0] + 5) % 24, amarra = m > 9 && m < 13; if ((x < a[0] - 3 || x > a[1] + 3) && (k < 2 || k > 8)) continue; t.p(x, a[2] - 5 + k, amarra ? TOM.escura[m === 10 ? 4 : 2] : PALHA[lim(k < 2 ? 5 : k < 5 ? 4 : k < 8 ? 3 : 1.6 + acaso(x, k, s))]) } }
 /** Fardo de feno. */
 function fardo(t, x, y, w, h, s) { P.caixa(t, x, y, w, h, (i, j) => i === 0 || j === 0 || i === w - 1 || j === h - 1 ? PALHA[0] : j < h * 0.36 ? PALHA[lim(4.4 + ruido((x + i), (y + j) * 4, 5, s) - 0.5)] : (i === (w * 0.3 | 0) || i === (w * 0.7 | 0)) ? "#8c4a34" : PALHA[lim(3.1 + (ruido(x + i, (y + j) * 4, 5, s) - 0.5) * 3 - i / w)]) }
+/** Quanto a parede do galinheiro cresceu (2026-12-27) para a porta dos personagens de 76 px. */
+const E = 24
 function galinheiro() {
-  const t = new Tela(188 + G * 2, 172), g = G
-  P.tabuas(t, g + 18, g + 169, 80, 158, 4); P.viga(t, g + 14, 82, 9, 78, 3); P.viga(t, g + 165, 82, 9, 78, 6)
+  const t = new Tela(188 + G * 2, 172 + E), g = G
+  t.oy = E; P.tabuas(t, g + 18, g + 169, 80 - E, 158, 4); P.viga(t, g + 14, 82 - E, 9, 78 + E, 3); P.viga(t, g + 165, 82 - E, 9, 78 + E, 6)
   P.base(t, g + 14, g + 173, 158, 171, 5)
-  for (const x of [34, 128]) { P.caixa(t, g + x, 102, 27, 24, (i, j) => i === 0 || j === 0 || i === 26 || j === 23 ? TOM.escura[0] : i < 3 || j < 3 ? TOM.escura[4] : i > 23 || j > 20 ? TOM.escura[2] : i % 5 === 3 ? TOM.ferro[4] : j === 11 ? TOM.ferro[3] : j < 10 ? "#e8a848" : "#8a5a24"); P.caixa(t, g + x - 3, 126, 33, 4, (i, j) => TOM.escura[[5, 3, 2, 0][j]]) }
+  for (const x of [34, 128]) { P.caixa(t, g + x, 88, 27, 24, (i, j) => i === 0 || j === 0 || i === 26 || j === 23 ? TOM.escura[0] : i < 3 || j < 3 ? TOM.escura[4] : i > 23 || j > 20 ? TOM.escura[2] : i % 5 === 3 ? TOM.ferro[4] : j === 11 ? TOM.ferro[3] : j < 10 ? "#e8a848" : "#8a5a24"); P.caixa(t, g + x - 3, 112, 33, 4, (i, j) => TOM.escura[[5, 3, 2, 0][j]]) }
   // portinhola com rampa
   P.caixa(t, g + 32, 134, 30, 25, (i, j) => i === 0 || i === 29 || j === 0 ? TOM.escura[0] : i < 4 || j < 4 ? TOM.escura[4] : i > 25 ? TOM.escura[2] : j > 21 ? PALHA[3 + (i % 3 === 0)] : "#1c1210")
   for (let j = 0; j < 15; j++) for (let i = 0; i < 24; i++) t.p(g + 35 + i - j * 0.5, 156 + j, i === 0 || i === 23 ? TOM.tabua[0] : j % 5 === 0 ? TOM.tabua[5] : j % 5 === 1 ? TOM.tabua[1] : TOM.tabua[i < 12 ? 4 : 3])
-  P.sombraEm(t, g + 14, g + 173, 80, 14)
-  P.porta(t, g + 74, 102, 40, 58, TOM.tabua, { s: 6 }); P.degrau(t, g + 64, g + 124, 162, 9)
-  palha(t, [g + 26, g + 160, 9], [g, g + 187, 80], 7)
+  P.sombraEm(t, g + 14, g + 173, 80 - E, 14)
+  P.porta(t, g + 74, 102 - E, 40, 58 + E, TOM.tabua, { s: 6 }); P.degrau(t, g + 64, g + 124, 162, 9)
+  t.oy = 0; palha(t, [g + 26, g + 160, 9], [g, g + 187, 80], 7)
   // placa do ovo, pendurada no beiral
   P.caixa(t, g + 76, 74, 36, 26, (i, j) => (i < 2 || i > 33) && (j < 2 || j > 23) ? null : i === 0 || j === 0 || i === 35 || j === 25 ? TOM.escura[0] : i < 3 || j < 3 ? TOM.escura[5] : i > 32 || j > 22 ? TOM.escura[2] : ruido((g + i), j * 5, 8, 4) > 0.6 ? TOM.escura[4] : TOM.escura[3])
   for (let j = -8; j <= 8; j++) for (let i = -7; i <= 7; i++) { const m = j < 0 ? 5.4 + j * 0.22 : 5.8; const d = (i / m) ** 2 + (j / 8.2) ** 2; if (d <= 1) t.p(g + 94 + i, 87 + j, d > 0.8 ? "#b08c78" : (acaso(i >> 1, j >> 1, 5) < 0.12 && d < 0.6) ? "#e88a6c" : BRANCO[i * 0.6 + j * 0.8 < -2 ? 5 : i + j < 4 ? 4 : 3]) }
-  t.contorno("#2b1712"); fardo(t, g + 134, 144, 32, 24, 8); P.sombraChao(t, g - 4, g + 192, 154, 180); return t }
+  t.contorno("#2b1712"); fardo(t, g + 134, 144 + E, 32, 24, 8); P.sombraChao(t, g - 4, g + 192, 154 + E, 180 + E); return t }
 function celeiro() {
   const t = new Tela(236 + G * 2, 224), cx = G + 118, pts = [[0, 0], [50, 20], [92, 60], [118, 112]]
   const larg = (y) => { if (y < 0) return -1; for (let i = 1; i < 4; i++) if (y <= pts[i][1]) { const [a, b] = [pts[i - 1], pts[i]]; return a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) } return -1 }

@@ -269,15 +269,15 @@ func base_for(id: StringName, facing: int, point: Vector2) -> Vector2:
 
 
 ## Motivo para o movel nao caber em `base` ("" = cabe).
-func get_blocker(region: Node2D, id: StringName, facing: int, base: Vector2, ignore: Node2D = null) -> String:
+func get_blocker(region: Node2D, id: StringName, facing: int, base: Vector2, ignore: Node2D = null, avoid_player: bool = true) -> String:
 	for cell in PlacementGrid.cells_in(PlacementGrid.cells_of_base(base, FurnitureCatalog.cells(id, facing))):
-		if not is_cell_free(region, cell, ignore):
+		if not is_cell_free(region, cell, ignore, avoid_player):
 			return BLOCKED_NOTICE
 	return ""
 
 
 ## True se nada ocupa a casa: piso da casa, moveis, porta e jogador.
-func is_cell_free(region: Node2D, cell: Vector2i, ignore: Node2D = null) -> bool:
+func is_cell_free(region: Node2D, cell: Vector2i, ignore: Node2D = null, avoid_player: bool = true) -> bool:
 	var area := PlacementGrid.cell_rect(cell)
 	if not in_home(region, area):
 		return false
@@ -289,9 +289,53 @@ func is_cell_free(region: Node2D, cell: Vector2i, ignore: Node2D = null) -> bool
 				and Rect2((marker as Node2D).position - DOOR_CLEARANCE * 0.5, DOOR_CLEARANCE).intersects(area):
 			return false
 	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Node2D
-	if player != null and Rect2(player.global_position + PLAYER_BODY.position, PLAYER_BODY.size).intersects(area):
+	if avoid_player and player != null and Rect2(player.global_position + PLAYER_BODY.position, PLAYER_BODY.size).intersects(area):
 		return false
 	return true
+
+
+## Jogo salvo com as camas curtas (FurnitureCatalog.OLD_BED_LENGTH): estica cada
+## uma a partir da casa de cima a esquerda. Se bater em algo, vai para o lugar
+## livre mais perto, girando se preciso; sem lugar nenhum, volta para a mochila.
+func refit_beds(region: Node2D) -> void:
+	if not has_area(region):
+		return
+	var beds: Array[Furniture] = []
+	var corners: Array[Vector2i] = []
+	for piece in _pieces(region):
+		if not FurnitureCatalog.is_bed(piece.piece_id):
+			continue
+		var size := FurnitureCatalog.cells(piece.piece_id, piece.orientation)
+		var old := Vector2i(FurnitureCatalog.OLD_BED_LENGTH, size.y) if piece.orientation % 2 == 1 \
+			else Vector2i(size.x, FurnitureCatalog.OLD_BED_LENGTH)
+		var corner := PlacementGrid.cells_of_base(piece.position, old).position
+		piece.position = PlacementGrid.base_of(Rect2i(corner, size))
+		beds.append(piece)
+		corners.append(corner)
+	for i in beds.size():
+		if _refit(region, beds[i], corners[i]):
+			continue
+		if _inventory.first_empty_slot() >= 0:
+			_inventory.add_item(beds[i].piece_id, 1)
+			beds[i].get_parent().remove_child(beds[i])
+			beds[i].queue_free()
+
+
+func _refit(region: Node2D, bed: Furniture, corner: Vector2i) -> bool:
+	var spots: Array[Vector2i] = []
+	for room in home_areas(region):
+		spots.append_array(PlacementGrid.cells_in(Rect2i(room.position / PlacementGrid.CELL, room.size / PlacementGrid.CELL)))
+	spots.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		return a.distance_squared_to(corner) < b.distance_squared_to(corner))
+	for turn in FurnitureCatalog.ORIENTATIONS:
+		var facing := (bed.orientation + turn) % FurnitureCatalog.ORIENTATIONS
+		for spot in spots:
+			var base := PlacementGrid.base_of(Rect2i(spot, FurnitureCatalog.cells(bed.piece_id, facing)))
+			if get_blocker(region, bed.piece_id, facing, base, bed, false).is_empty():
+				bed.position = base
+				bed.set_orientation(facing)
+				return true
+	return false
 
 
 ## Onde o jogador acorda: ao lado da cama, onde quer que ela esteja. Sem cama

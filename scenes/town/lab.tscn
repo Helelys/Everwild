@@ -28,9 +28,9 @@ target_spawn = &"from_town"
 
 [node name="SignLabel" type="Label" parent="." unique_id=782744641]
 offset_left = -32.0
-offset_top = -52.0
+offset_top = -66.0
 offset_right = 32.0
-offset_bottom = -26.0
+offset_bottom = -40.0
 theme_override_font_sizes/font_size = 6
 theme_override_colors/font_color = Color(0.2901961, 0.18431373, 0.10980392, 1)
 text = "PESQUISA"

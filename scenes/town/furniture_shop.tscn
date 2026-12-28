@@ -28,9 +28,9 @@ target_spawn = &"from_town"
 
 [node name="SignLabel" type="Label" parent="." unique_id=1301147825]
 offset_left = -12.0
-offset_top = -48.5
+offset_top = -62.5
 offset_right = 52.0
-offset_bottom = -22.5
+offset_bottom = -36.5
 theme_override_font_sizes/font_size = 6
 theme_override_colors/font_color = Color(0.2901961, 0.18431373, 0.10980392, 1)
 text = "MOVEIS"

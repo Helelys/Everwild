@@ -31,7 +31,7 @@ export function telhado(t, a, b, C, s, { fiada = 10, larg = 12, musgo = 0 } = {}
   for (let x = b[0] + 12; x < b[1] - 4; x += 26) { t.p(x, b[2] + 2, M[0]); t.p(x + 1, b[2] + 2, M[1]) } // pregos
 }
 /** Sombra do beiral numa parede ja' pintada. */
-export function sombraEm(t, x0, x1, y0, n, k = 0.55) { for (let y = y0; y < y0 + n; y++) for (let x = x0; x <= x1; x++) if (t.tem(x, y)) { const i = (y * t.w + x) * 4, f = y < y0 + n - 3 ? k : k + (1 - k) * 0.5; t.d[i] *= f; t.d[i + 1] *= f; t.d[i + 2] = Math.min(255, t.d[i + 2] * (f + 0.08)) } }
+export function sombraEm(t, x0, x1, y0, n, k = 0.55) { for (let y = y0; y < y0 + n; y++) for (let x = x0; x <= x1; x++) if (t.tem(x, y)) { const i = ((y + t.oy) * t.w + x) * 4, f = y < y0 + n - 3 ? k : k + (1 - k) * 0.5; t.d[i] *= f; t.d[i + 1] *= f; t.d[i + 2] = Math.min(255, t.d[i + 2] * (f + 0.08)) } }
 /** Parede de troncos deitados. */
 export function troncos(t, x0, x1, y0, y1, s, C = TOM.tronco) { const h = 12
   for (let y = y0; y < y1; y++) for (let x = x0; x <= x1; x++) { const v = (y - y0) % h, q = (y - y0) / h | 0, fib = ruido(x + q * 91, y * 5, 11, s + q), fino = ruido(x + q * 37, y * 7, 5, s + 9 + q)
@@ -72,8 +72,8 @@ export function porta(t, x, y, w, h, C, { vidro = false, dupla = false, s = 1 } 
   const E = TOM.escura; caixa(t, x - 5, y - 5, w + 10, h + 5, (i, j) => i === 0 || j === 0 || i === w + 9 ? E[0] : i < 5 && j >= i ? E[[0, 5, 4, 3, 1][i]] : i > w + 4 && j >= w + 9 - i ? E[[1, 2, 3, 2, 0][i - w - 5]] : E[[0, 5, 4, 3, 1][Math.min(4, j)]])
   const folhas = dupla ? 2 : 1, L = w / folhas
   for (let f = 0; f < folhas; f++) { const X = x + f * L; caixa(t, X, y, L, h, (i, j) => { if (i === 0 || i === L - 1 || j === 0) return C[0]; const v = i % 7, n = ruido((X + i) * 5, y + j, 9, s); let l = v === 0 ? 1 : v === 1 ? 4 : 3; if (v > 1) { if (n > 0.66) l++; else if (n < 0.3) l-- } if (j < 5) l = Math.max(1, l - 1); return C[l] })
-    for (const j of [13, h - 14]) if (!vidro || j > 20) caixa(t, X + 1, y + j, L - 2, 5, (i, k) => C[k === 0 ? 5 : k === 4 ? 0 : i % 6 === 2 && k === 2 ? 0 : 2])
-    if (vidro) caixa(t, X + 5, y + 6, L - 10, 15, (i, j) => i === 0 || j === 0 || i === L - 11 || j === 14 ? C[0] : (i === (L - 10 >> 1) && !dupla) ? C[1] : (i + j) % 13 < 3 ? "#fffbe0" : j < 7 ? A : B)
+    const vh = h > 66 ? 26 : 15; for (const j of h > 66 ? [13, (h >> 1) + 6, h - 14] : [13, h - 14]) if (!vidro || j > vh + 5) caixa(t, X + 1, y + j, L - 2, 5, (i, k) => C[k === 0 ? 5 : k === 4 ? 0 : i % 6 === 2 && k === 2 ? 0 : 2])
+    if (vidro) caixa(t, X + 5, y + 6, L - 10, vh, (i, j) => i === 0 || j === 0 || i === L - 11 || j === vh - 1 ? C[0] : (i === (L - 10 >> 1) && !dupla) ? C[1] : (i + j) % 13 < 3 ? "#fffbe0" : j < vh >> 1 ? A : B)
     const mx = dupla ? (f ? X + 3 : X + L - 6) : X + L - 8; t.grade(mx, y + (h >> 1), ".aa.\nabbc\n.cc.", { a: "#fff0a4", b: "#e8b848", c: "#8a5a24" }) } }
 /** Chamine' de pedra: a base entra no telhado. */
 export function chamine(t, x, y, w, h, s) { pedras(t, x + 2, x + w - 3, y + 7, y + h, s, { h: 8, w: 12 }); caixa(t, x, y, w, 7, (i, j) => { const C = TOM.pedra; return i === 0 || i === w - 1 || j === 0 || j === 6 ? C[0] : j === 1 ? C[5] : j < 4 ? C[4] : C[i % 11 === 0 ? 1 : 2] }); for (let j = 7; j < h; j++) { t.p(x + 1, y + j, TOM.pedra[0]); t.p(x + w - 2, y + j, TOM.pedra[0]); t.p(x + w - 3, y + j, TOM.pedra[1]); t.p(x + w - 4, y + j, TOM.pedra[1]) } caixa(t, x + 1, y + h, w - 2, 3, (i, j) => TOM.escura[j < 2 ? 1 : 0]) }

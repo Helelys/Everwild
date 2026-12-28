@@ -31,9 +31,9 @@ target_spawn = &"from_town"
 
 [node name="SignLabel" type="Label" parent="." unique_id=871194914]
 offset_left = -18.0
-offset_top = -48.0
+offset_top = -62.0
 offset_right = 46.0
-offset_bottom = -22.0
+offset_bottom = -36.0
 theme_override_font_sizes/font_size = 6
 theme_override_colors/font_color = Color(0.2901961, 0.18431373, 0.10980392, 1)
 text = "FERREIRO"
@@ -41,7 +41,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Smoke" type="CPUParticles2D" parent="." unique_id=344333289]
-position = Vector2(-29, -90)
+position = Vector2(-29, -104)
 amount = 10
 lifetime = 3.2
 preprocess = 3.0

@@ -177,7 +177,7 @@ func _prop(name: String, texture_path: String, shape_size: Vector2, shape_pos: V
 
 
 func _build_furniture() -> void:
-	var bed := _prop("Bed", BED_PNG, Vector2(14, 28), Vector2(0, -14))
+	var bed := _prop("Bed", BED_PNG, Vector2(16, 44), Vector2(0, -22))
 	_own(bed, bed)
 	_save_scene(bed, BED_SCENE)
 	var table := _prop("Table", TABLE_PNG, Vector2(30, 12), Vector2(0, -6))

@@ -31,9 +31,9 @@ target_spawn = &"from_town"
 
 [node name="SignLabel" type="Label" parent="." unique_id=635130907]
 offset_left = -32.0
-offset_top = -53.5
+offset_top = -67.5
 offset_right = 32.0
-offset_bottom = -27.5
+offset_bottom = -41.5
 theme_override_font_sizes/font_size = 6
 theme_override_colors/font_color = Color(0.2901961, 0.18431373, 0.10980392, 1)
 text = "TAVERNA"
@@ -41,7 +41,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Smoke" type="CPUParticles2D" parent="." unique_id=1021086023]
-position = Vector2(32, -103)
+position = Vector2(32, -117)
 amount = 10
 lifetime = 3.2
 preprocess = 3.0

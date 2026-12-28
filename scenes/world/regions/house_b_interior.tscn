@@ -45,7 +45,7 @@ centered = false
 y_sort_enabled = true
 
 [node name="Bed" type="StaticBody2D" parent="Entities" unique_id=1467217043 instance=ExtResource("4_e0x7g")]
-position = Vector2(72, 82)
+position = Vector2(72, 98)
 collision_mask = 0
 script = ExtResource("5_otsyh")
 
