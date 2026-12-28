@@ -45,6 +45,8 @@ const OPTIONS: Array[Dictionary] = [
 		"default": 0.8},
 	{"key": &"sfx_volume", "section": "audio", "label": "Efeitos sonoros", "type": "percent",
 		"default": 1.0},
+	{"key": &"confine_mouse", "section": "game", "label": "Prender o mouse na janela", "type": "toggle",
+		"default": true},
 	{"key": &"show_hints", "section": "game", "label": "Mostrar dicas de teclas", "type": "toggle",
 		"default": true},
 	{"key": &"show_fps", "section": "game", "label": "Mostrar FPS", "type": "toggle",
@@ -56,6 +58,8 @@ var _values: Dictionary = {}
 var _path: String = SETTINGS_PATH
 var _fps_layer: CanvasLayer
 var _fps_label: Label
+## Mouse solto por enquanto (jogo em pausa, FocusPause).
+var _mouse_free := false
 
 
 ## Troca o arquivo de opcoes; chame antes de adicionar o no' a arvore (testes).
@@ -255,9 +259,34 @@ func _apply(key: StringName) -> void:
 			_apply_bus(&"Master", float(value))
 		&"sfx_volume":
 			_apply_bus(&"SFX", float(value))
+		&"confine_mouse":
+			_apply_mouse()
 		&"show_fps":
 			if _fps_layer != null:
 				_fps_layer.visible = bool(value)
+
+
+## Solta o mouse durante a pausa, seja qual for a opcao.
+func set_mouse_free(free: bool) -> void:
+	_mouse_free = free
+	_apply_mouse()
+
+
+## O mouse nao sai da janela do jogo (Alt+Tab solta: o Windows so' prende na
+## janela em foco).
+func _apply_mouse() -> void:
+	if is_inside_tree() and owns_window(get_tree()):
+		Input.mouse_mode = mouse_mode()
+
+
+func mouse_mode() -> Input.MouseMode:
+	return Input.MOUSE_MODE_CONFINED if bool(get_value(&"confine_mouse")) and not _mouse_free else Input.MOUSE_MODE_VISIBLE
+
+
+## True no jogo de verdade. Nos testes (SceneTree com script) a janela nao prende
+## o mouse nem pausa: ela fica aberta enquanto se usa o computador.
+static func owns_window(tree: SceneTree) -> bool:
+	return tree != null and tree.get_script() == null and DisplayServer.get_name() != "headless"
 
 
 func _apply_window() -> void:

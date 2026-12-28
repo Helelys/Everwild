@@ -59,7 +59,7 @@ func _check_settings_unit() -> void:
 	_check(settings.get_value(&"show_hints") == true and settings.get_value(&"show_fps") == false,
 		"padrão: dicas ligadas, FPS desligado")
 	_check(settings.keys_in("video").size() == 5 and settings.keys_in("audio").size() == 3
-		and settings.keys_in("game").size() == 2, "5 opções de vídeo, 3 de áudio, 2 de jogo")
+		and settings.keys_in("game").size() == 3, "5 opções de vídeo, 3 de áudio, 3 de jogo")
 
 	settings.set_value(&"max_fps", 60)
 	_check(Engine.max_fps == 60, "limite de FPS aplicado (60)")

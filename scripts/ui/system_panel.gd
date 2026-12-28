@@ -1,6 +1,6 @@
 extends Control
 ## Aba "Menu" (2026-12-21): voltar ao jogo, opcoes, tela inicial e sair, no
-## mesmo caderno das outras abas. Como a partida ainda nao e' salva, sair pede
+## mesmo caderno das outras abas. A partida so' e' salva ao dormir, entao sair pede
 ## um segundo clique.
 
 const Palette := preload("res://scripts/art/palette.gd")
@@ -10,7 +10,7 @@ const BackpackUi := preload("res://scripts/ui/backpack_ui.gd")
 const FRAME_SIZE := Vector2(268, 226)
 const TITLE_SCENE := "res://scenes/ui/main_menu.tscn"
 const BUTTON_SIZE := Vector2(150, 30)
-const WARNING := "O jogo ainda não salva: o progresso será perdido. Clique de novo para confirmar."
+const WARNING := "O jogo salva ao dormir: o que você fez hoje será perdido. Clique de novo para confirmar."
 const ACTIONS := {&"resume": "Voltar ao jogo", &"options": "Opções", &"title": "Tela inicial", &"quit": "Sair do jogo"}
 
 signal tab_requested(tab: StringName)
