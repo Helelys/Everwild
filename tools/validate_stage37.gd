@@ -183,6 +183,8 @@ func _check_battle_scene() -> void:
 	manager = battle.call("get_manager")
 	if not manager.has_started():
 		battle.call("start_from_game_state")
+	# Vida de sobra: um critico no 1o golpe derrubava o Varkhan e a vez nunca chegava.
+	manager.get_player().hp = 999
 	while not manager.is_player_turn():
 		await process_frame
 		await process_frame
