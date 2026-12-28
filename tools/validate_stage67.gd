@@ -45,6 +45,13 @@ func _check_title() -> void:
 		var button := menu.get_node(path) as Button
 		_check(button.get_theme_stylebox("normal") is FineBox and button.icon != null \
 				and button.get_theme_constant("icon_max_width") == 16 and button.size.y < 30.0, "botão %s com placa e símbolo" % button.text)
+	var version := menu.get_node("%Version") as Label
+	var place := version.get_global_rect()
+	var screen := menu.get_viewport_rect().size
+	_check(version.visible and version.text == "Versão " + str(ProjectSettings.get_setting("application/config/version")),
+		"mostra a versão do projeto (%s)" % version.text)
+	_check(place.end.x <= screen.x and place.position.x > screen.x * 0.5 and place.position.y >= 0.0 and place.end.y < 40.0,
+		"versão no canto superior direito %s" % place)
 	var logo := menu.get_node("%Logo") as TextureRect
 	_check(logo.size.is_equal_approx(logo.texture.get_size() * 0.5), "logotipo sem deformar")
 	menu.queue_free()

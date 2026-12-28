@@ -92,7 +92,7 @@ func _apply_style() -> void:
 		FineBox.dress(art)
 	var version: String = ProjectSettings.get_setting("application/config/version", "")
 	_version.visible = not version.is_empty()
-	_version.text = "v" + version
+	_version.text = "Versão " + version
 	for label: Label in [_version, _tagline]:
 		var footer := UiTheme.label_settings(UiTheme.ROLE_SMALL)
 		footer.font_color = Palette.TITLE_SNOW
@@ -101,6 +101,9 @@ func _apply_style() -> void:
 		label.label_settings = footer
 	var tagline: LabelSettings = _tagline.label_settings
 	tagline.font_color = Palette.GOLD_LIGHT
+	# A versao fica sobre as folhas da arvore: contorno mais grosso para ler bem.
+	_version.label_settings.font_color = Palette.GOLD_LIGHT
+	_version.label_settings.outline_size = UiTheme.OUTLINE_OVER_WORLD * 2
 
 
 func _button_box(piece: StringName) -> FineBox:
