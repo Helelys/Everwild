@@ -48,24 +48,29 @@ func _check(condition: bool, description: String) -> void:
 func _check_energy_rules() -> void:
 	print("--- Regras da energia ---")
 	var cfg := load(ENERGY_CONFIG) as EnergyConfig
-	_check(cfg != null and cfg.max_energy == 100 and cfg.starting_energy == 100,
-		"energy.tres: máximo 100, começa cheia")
+	_check(cfg != null and cfg.max_energy == 300 and cfg.starting_energy == 300,
+		"energy.tres: máximo 300, começa cheia")
 	var energy := PlayerEnergy.new()
 	var seen: Array = []
 	energy.energy_changed.connect(func(current: int, maximum: int) -> void: seen.append([current, maximum]))
-	_check(energy.get_energy() == 100 and energy.get_max() == 100 and is_equal_approx(energy.get_ratio(), 1.0),
-		"energia nova: 100/100")
-	_check(energy.spend(30) and energy.get_energy() == 70 and seen == [[70, 100]], "gastar 30 -> 70 e avisa a HUD")
-	_check(not energy.spend(80) and energy.get_energy() == 70, "sem energia suficiente não gasta nada")
-	_check(not energy.spend(-5) and energy.get_energy() == 70, "gasto negativo é recusado")
+	_check(energy.get_energy() == 300 and energy.get_max() == 300 and is_equal_approx(energy.get_ratio(), 1.0),
+		"energia nova: 300/300")
+	_check(energy.spend(30) and energy.get_energy() == 270 and seen == [[270, 300]], "gastar 30 -> 270 e avisa a HUD")
+	_check(not energy.spend(280) and energy.get_energy() == 270, "sem energia suficiente não gasta nada")
+	_check(not energy.spend(-5) and energy.get_energy() == 270, "gasto negativo é recusado")
 	energy.restore(50)
-	_check(energy.get_energy() == 100, "recuperar não passa do máximo")
+	_check(energy.get_energy() == 300, "recuperar não passa do máximo")
 	energy.set_energy(-10)
 	_check(energy.get_energy() == 0 and energy.is_exhausted() and energy.can_spend(0), "energia não fica negativa")
 	energy.restore_after_pass_out()
-	_check(energy.get_energy() == 50, "desmaio devolve metade da energia (50)")
+	_check(energy.get_energy() == 150, "desmaio devolve metade da energia (150)")
 	energy.refill()
-	_check(energy.get_energy() == 100, "dormir enche a barra")
+	_check(energy.get_energy() == 300, "dormir enche a barra")
+	energy.load_saved(80, 0)
+	_check(energy.get_energy() == 240, "jogo salvo antigo (80 de 100) volta com a mesma fração")
+	energy.load_saved(80, 300)
+	_check(energy.get_energy() == 80, "jogo salvo novo volta com o mesmo valor")
+	energy.refill()
 	var count := seen.size()
 	energy.refill()
 	_check(seen.size() == count, "sem mudanca, sem aviso repetido")
@@ -86,18 +91,18 @@ func _check_main() -> void:
 	var hud: Control = ui.get_hud()
 	var energy := _main.call("get_energy") as PlayerEnergy
 	var bar: Control = hud.call("get_energy_bar")
-	_check(energy != null and energy.get_energy() == 100, "partida começa com a energia cheia")
-	_check(bar != null and bar.visible and String(hud.call("get_displayed_energy")) == "100/100",
-		"barra de energia na HUD: 100/100")
+	_check(energy != null and energy.get_energy() == 300, "partida começa com a energia cheia")
+	_check(bar != null and bar.visible and String(hud.call("get_displayed_energy")) == "300/300",
+		"barra de energia na HUD: 300/300")
 	_check(bar.size.x > bar.size.y * 5.0 and bar.position.y + bar.size.y < 60, "barra horizontal no topo da tela")
 	for other_name: String in ["WalletPanel", "SoulsPanel", "NoticePlate"]:
 		var other := hud.get_node(other_name) as Control
 		_check(not bar.get_rect().intersects(other.get_rect()), "barra não cobre %s" % other_name)
-	energy.spend(60)
-	_check(String(hud.call("get_displayed_energy")) == "40/100" and is_equal_approx(float(bar.get("ratio")), 0.4),
-		"gastar 60 atualiza a barra (40/100)")
+	energy.spend(180)
+	_check(String(hud.call("get_displayed_energy")) == "120/300" and is_equal_approx(float(bar.get("ratio")), 0.4),
+		"gastar 180 atualiza a barra (120/300)")
 	_check(bar.call("get_fill_color") == Palette.FLOWER_YELLOW, "40% de energia: barra amarela")
-	energy.set_energy(10)
+	energy.set_energy(30)
 	_check(bar.call("get_fill_color") == Palette.BERRY, "10% de energia: barra vermelha")
 	energy.refill()
 	_check(bar.call("get_fill_color") == Palette.LEAF_LIGHT, "cheia: barra verde")
@@ -113,7 +118,7 @@ func _check_main() -> void:
 	Input.action_release(&"run")
 	Input.action_release(&"move_right")
 	_check(player.global_position.x > start.x + 20.0, "jogador correu pela fazenda")
-	_check(energy.get_energy() == 100, "correr não gasta energia")
+	_check(energy.get_energy() == 300, "correr não gasta energia")
 
 	# Dormir enche, desmaiar devolve metade.
 	energy.set_energy(15)
@@ -121,12 +126,12 @@ func _check_main() -> void:
 	await _physics(2)
 	_main.call("sleep")
 	await _wait_sleep()
-	_check(energy.get_energy() == 100 and String(hud.call("get_displayed_energy")) == "100/100",
+	_check(energy.get_energy() == 300 and String(hud.call("get_displayed_energy")) == "300/300",
 		"dormir na cama enche a energia")
 	energy.set_energy(15)
 	_main.call("pass_out")
 	await _wait_sleep()
-	_check(energy.get_energy() == 50, "desmaiar acorda com metade da energia")
+	_check(energy.get_energy() == 150, "desmaiar acorda com metade da energia")
 
 	# Som do capim alto.
 	regions.change_region(RegionCatalog.FOREST_ID)
@@ -180,7 +185,7 @@ func _check_main() -> void:
 	player.global_position = Vector2(-500, -500)
 	await _physics(30)
 	_check(grass.get_rustle_count() == stopped, "fora do capim: sem som")
-	_check(energy.get_energy() == 50, "andar no capim não gasta energia")
+	_check(energy.get_energy() == 150, "andar no capim não gasta energia")
 
 
 func _wait_sleep() -> void:

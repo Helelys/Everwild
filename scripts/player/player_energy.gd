@@ -71,6 +71,13 @@ func restore_after_pass_out() -> void:
 	_set_energy(int(round(float(get_max()) * config.pass_out_restore_ratio)))
 
 
+## Energia de um jogo salvo: se o maximo mudou desde entao, a barra volta com a
+## mesma fracao cheia. saved_max 0 = salvo antigo, sem o maximo guardado.
+func load_saved(value: int, saved_max: int) -> void:
+	var from := saved_max if saved_max > 0 else config.old_save_max
+	_set_energy(roundi(float(value) * get_max() / maxi(1, from)))
+
+
 ## Define a energia direto (partida nova, testes).
 func set_energy(value: int) -> void:
 	_set_energy(value)
