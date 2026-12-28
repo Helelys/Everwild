@@ -619,6 +619,8 @@ func set_gather_seed(value: int) -> void:
 ## Fora da fazenda nada e' cortado nem quebrado (2026-12-22): arvores so' na
 ## fazenda, pedras na fazenda e na caverna (que existe para minerar). Pedrinhas
 ## quebram com a picareta em todo lugar.
+## Arbustos so' contam com o machado na mao, na fazenda: com as outras
+## ferramentas nao atrapalham a pedra ou o lote ao lado.
 func get_gather_target() -> Node2D:
 	var on_farm := _current_farming_field() != null
 	# Na caverna e no vulcao as pedras quebram (minerar); no resto, so' na fazenda.
@@ -628,6 +630,8 @@ func get_gather_target() -> Node2D:
 	for body: Node2D in _bodies_in_front():
 		var kind := Gathering.kind_of(body)
 		if kind == &"" or (kind == Gathering.KIND_WOOD and not on_farm):
+			continue
+		if kind == Gathering.KIND_BUSH and (not on_farm or get_selected_tool() != ToolSwing.TOOL_AXE):
 			continue
 		if kind == Gathering.KIND_STONE and not on_farm and not in_cave and not Gathering.is_pebble(body):
 			continue
@@ -694,7 +698,7 @@ func use_tool() -> Dictionary:
 		player.swing_tool(tool, config.swing_duration, func() -> void: _on_boulder_impact(player, target))
 		return {"performed": true, "message": TOO_HARD_NOTICE, "kind": kind, "target": target, "tool": tool,
 			"too_hard": true}
-	var needed := ToolSwing.TOOL_AXE if kind == Gathering.KIND_WOOD else ToolSwing.TOOL_PICKAXE
+	var needed := ToolSwing.TOOL_PICKAXE if kind == Gathering.KIND_STONE else ToolSwing.TOOL_AXE
 	if tool != needed:
 		return {"performed": false, "tool": tool,
 			"message": NEED_AXE_NOTICE if kind == Gathering.KIND_WOOD else NEED_PICKAXE_NOTICE}
@@ -1193,6 +1197,12 @@ func _on_tool_impact(target: Node2D) -> void:
 	if target.has_meta(CaveFloor.SLEEPER_META) and _wake_sleeper(target):
 		return
 	var result := Gathering.hit(target, _gathering)
+	if StringName(result["kind"]) == Gathering.KIND_BUSH:
+		SfxPlayer.play(&"harvest")
+		ToolFx.spawn(target.get_parent(), target.global_position + Vector2(0, -6), ToolFx.KIND_LEAF)
+		if bool(result["broken"]):
+			_break_gatherable(target, Gathering.KIND_BUSH)
+		return
 	var wood := StringName(result.get("kind", &"")) == Gathering.KIND_WOOD
 	SfxPlayer.play(&"axe_hit" if wood else &"pick_hit")
 	if bool(result.get("broken", false)):
@@ -1209,7 +1219,7 @@ func _on_tool_impact(target: Node2D) -> void:
 	_break_gatherable(target, StringName(result["kind"]))
 
 
-## Arvore ou pedra quebrada: some (sem renascer) e deixa os materiais no chao.
+## Arvore, pedra ou arbusto quebrado: some (sem renascer) e deixa os materiais no chao.
 func _break_gatherable(target: Node2D, kind: StringName) -> void:
 	var shape := target.get_node_or_null("CollisionShape2D") as CollisionShape2D
 	if shape != null:

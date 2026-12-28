@@ -5,6 +5,8 @@ extends Resource
 
 ## Golpes para derrubar uma arvore (qualquer tamanho).
 @export var tree_hits: int = 4
+## Machadadas para quebrar um arbusto da fazenda (nao cai nada).
+@export var bush_hits: int = 1
 ## Pedras (2026-12-21): golpes e pedras que caem das pedrinhas (linha 1),
 ## das pequenas (linha 2) e das medias (linha 3). Rochedos nao quebram.
 @export var pebble_hits: int = 1

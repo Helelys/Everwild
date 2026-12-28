@@ -15,6 +15,8 @@ const ItemData := preload("res://scripts/inventory/item_data.gd")
 
 const KIND_WOOD: StringName = &"wood"
 const KIND_STONE: StringName = &"stone"
+## Arbusto (2026-12-28): o machado quebra na fazenda e nao cai nada.
+const KIND_BUSH: StringName = &"bush"
 const WOOD_SCENES := [
 	"res://scenes/world/props/tree.tscn",
 	"res://scenes/world/props/tree_big.tscn",
@@ -24,11 +26,12 @@ const STONE_SCENES := [
 	"res://scenes/world/props/rock.tscn",
 	"res://scenes/world/props/rock_mossy.tscn",
 ]
+const BUSH_SCENE := "res://scenes/world/props/bush.tscn"
 const HITS_META: StringName = &"gather_hits"
 const BROKEN_META: StringName = &"gather_broken"
 
 
-## &"wood", &"stone" ou &"" (nao e' coletavel).
+## &"wood", &"stone", &"bush" ou &"" (nao e' coletavel).
 static func kind_of(node: Node) -> StringName:
 	if node == null or not is_instance_valid(node) or node.has_meta(BROKEN_META):
 		return &""
@@ -37,6 +40,8 @@ static func kind_of(node: Node) -> StringName:
 		return KIND_WOOD
 	if path in STONE_SCENES:
 		return KIND_STONE
+	if path == BUSH_SCENE:
+		return KIND_BUSH
 	return &""
 
 
@@ -57,6 +62,8 @@ static func is_unbreakable(node: Node, config: GatheringConfig = null) -> bool:
 
 ## Golpes necessarios para quebrar `node`.
 static func hits_needed(node: Node, config: GatheringConfig) -> int:
+	if node.scene_file_path == BUSH_SCENE:
+		return maxi(1, config.bush_hits)
 	match rock_row(node):
 		0:
 			return maxi(1, config.tree_hits)
@@ -116,6 +123,8 @@ static func hit(node: Node, config: GatheringConfig) -> Dictionary:
 
 ## Quantos itens caem ao quebrar `node`.
 static func roll_drop_count(node: Node, config: GatheringConfig, rng: RandomNumberGenerator) -> int:
+	if node.scene_file_path == BUSH_SCENE:
+		return 0
 	if node is WorldRock and (node as WorldRock).ore != &"":
 		match rock_row(node):
 			2:

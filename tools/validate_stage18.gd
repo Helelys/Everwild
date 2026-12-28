@@ -41,6 +41,7 @@ func _run() -> void:
 	_check_farm_stones()
 	await _check_tree()
 	await _check_stone()
+	await _check_bush()
 	await _check_hold()
 	await _check_tired()
 	await _check_outside_farm()
@@ -95,7 +96,8 @@ func _check_static() -> void:
 	var rock := (load("res://scenes/world/props/rock.tscn") as PackedScene).instantiate()
 	var bush := (load("res://scenes/world/props/bush.tscn") as PackedScene).instantiate()
 	_check(Gathering.kind_of(tree) == Gathering.KIND_WOOD and Gathering.kind_of(rock) == Gathering.KIND_STONE
-		and Gathering.kind_of(bush) == &"", "árvore da madeira, pedra da pedra, arbusto nada")
+		and Gathering.kind_of(bush) == Gathering.KIND_BUSH
+		and Gathering.roll_drop_count(bush, CONFIG, RandomNumberGenerator.new()) == 0, "árvore dá madeira, pedra dá pedra, arbusto nada")
 	(rock as WorldRock).row = 3
 	var broken: Array[bool] = []
 	for i in 3:
@@ -104,6 +106,41 @@ func _check_static() -> void:
 		"pedra média quebra no terceiro golpe e deixa de ser alvo")
 	for n in [tree, rock, bush]:
 		n.free()
+
+
+## Arbusto da fazenda: uma machadada, nada cai; com a picareta ele nao e' alvo.
+func _check_bush() -> void:
+	print("--- Arbusto ---")
+	var bush := _find(Gathering.KIND_BUSH, "Bush_")
+	_check(bush != null, "há arbustos na fazenda")
+	var where := bush.global_position
+	await _stand_below(bush)
+	_equip(ItemData.PICKAXE)
+	_check(_main.call("get_gather_target") != bush, "com a picareta o arbusto não é alvo")
+	_equip(ItemData.AXE)
+	_check(_main.call("get_gather_target") == bush, "com o machado, sim")
+	var pack := _inventory.get_slots().duplicate(true)
+	var before := _energy.get_energy()
+	var bush_name := String(bush.name)
+	_check(_main.call("use_tool")["performed"], "o machado golpeia o arbusto")
+	if "foto" in OS.get_cmdline_user_args():
+		await _wait_seconds(CONFIG.swing_duration * 0.75)
+		await _photo("arbusto_machadada")
+	await _wait_seconds(CONFIG.swing_duration + 0.5)
+	_check(not is_instance_valid(bush) and before - _energy.get_energy() == CONFIG.energy_per_hit, "some com 1 golpe, pela energia de sempre")
+	var drops := _regions.get_current_instance().find_children("*", "ItemDrop", true, false).filter(func(drop: Node) -> bool:
+		return (drop as Node2D).global_position.distance_to(where) < 40.0)
+	_check(drops.is_empty() and _inventory.get_slots() == pack, "não cai nada")
+	var farm := _regions.get_current_instance()
+	_check(bush_name in SaveGame.snapshot_region(farm, farm.scene_file_path).get("removidos", []), "e não volta no jogo salvo")
+	await _photo("arbusto_quebrado")
+
+
+func _photo(tag: String) -> void:
+	if not "foto" in OS.get_cmdline_user_args():
+		return
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png("res://production/qa/evidence/%s.png" % tag)
 
 
 func _check_farm_stones() -> void:
