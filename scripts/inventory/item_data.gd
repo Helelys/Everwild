@@ -74,7 +74,7 @@ const ICON_DIR := "res://art/icons/"
 const ITEMS := {
 	CARROT: {
 		"display_name": "Cenoura",
-		"sell_price": 20,
+		"sell_price": 45,
 	},
 	CARROT_SEEDS: {
 		"display_name": "Sementes de cenoura",
@@ -115,7 +115,7 @@ const ITEMS := {
 	},
 	TERRABELL_MILK: {
 		"display_name": "Leite de Terrabell",
-		"sell_price": 45,
+		"sell_price": 100,
 	},
 	POTION: {
 		"display_name": "Poção",
@@ -139,7 +139,7 @@ const ITEMS := {
 	},
 	EMERALD_ORE: {
 		"display_name": "Esmeralda",
-		"sell_price": 25,
+		"sell_price": 50,
 		"buy_price": 120,
 	},
 	OBSIDIAN_ORE: {

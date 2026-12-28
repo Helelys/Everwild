@@ -44,7 +44,7 @@ dishes = Array[Dictionary]([{
 "heal": 30,
 "xp": 0,
 "stat": &"",
-"sell": 95
+"sell": 230
 }, {
 "id": &"veggie_soup",
 "name": "Sopa de legumes",
@@ -54,7 +54,7 @@ dishes = Array[Dictionary]([{
 "heal": 40,
 "xp": 0,
 "stat": &"",
-"sell": 110
+"sell": 240
 }, {
 "id": &"omelet",
 "name": "Omelete",
@@ -64,7 +64,7 @@ dishes = Array[Dictionary]([{
 "heal": 30,
 "xp": 0,
 "stat": &"",
-"sell": 70
+"sell": 155
 }, {
 "id": &"grilled_corn",
 "name": "Milho na brasa",
@@ -74,7 +74,7 @@ dishes = Array[Dictionary]([{
 "heal": 35,
 "xp": 0,
 "stat": &"",
-"sell": 140
+"sell": 480
 }, {
 "id": &"strawberry_shake",
 "name": "Vitamina de morango",
@@ -84,7 +84,7 @@ dishes = Array[Dictionary]([{
 "heal": 30,
 "xp": 0,
 "stat": &"",
-"sell": 90
+"sell": 210
 }, {
 "id": &"green_salad",
 "name": "Salada verde",
@@ -94,7 +94,7 @@ dishes = Array[Dictionary]([{
 "heal": 30,
 "xp": 0,
 "stat": &"",
-"sell": 100
+"sell": 230
 }, {
 "id": &"coconut_candy",
 "name": "Doce de coco",
@@ -104,7 +104,7 @@ dishes = Array[Dictionary]([{
 "heal": 25,
 "xp": 0,
 "stat": &"",
-"sell": 65
+"sell": 130
 }, {
 "id": &"fruit_salad",
 "name": "Salada de frutas",
@@ -114,7 +114,7 @@ dishes = Array[Dictionary]([{
 "heal": 30,
 "xp": 0,
 "stat": &"",
-"sell": 80
+"sell": 185
 }, {
 "id": &"carrot_cake",
 "name": "Bolo de cenoura",
@@ -124,7 +124,7 @@ dishes = Array[Dictionary]([{
 "heal": 40,
 "xp": 40,
 "stat": &"",
-"sell": 115
+"sell": 235
 }, {
 "id": &"pumpkin_pie",
 "name": "Torta de abóbora",
@@ -134,7 +134,7 @@ dishes = Array[Dictionary]([{
 "heal": 50,
 "xp": 90,
 "stat": &"",
-"sell": 270
+"sell": 575
 }, {
 "id": &"corn_chowder",
 "name": "Creme de milho",
@@ -144,7 +144,7 @@ dishes = Array[Dictionary]([{
 "heal": 40,
 "xp": 0,
 "stat": &"hp",
-"sell": 180
+"sell": 475
 }, {
 "id": &"eggplant_lasagna",
 "name": "Lasanha de berinjela",
@@ -154,7 +154,7 @@ dishes = Array[Dictionary]([{
 "heal": 40,
 "xp": 0,
 "stat": &"attack",
-"sell": 125
+"sell": 305
 }, {
 "id": &"grape_tart",
 "name": "Torta de uva",
@@ -164,7 +164,7 @@ dishes = Array[Dictionary]([{
 "heal": 40,
 "xp": 0,
 "stat": &"sp_attack",
-"sell": 130
+"sell": 275
 }, {
 "id": &"potato_gratin",
 "name": "Gratinado de batata",
@@ -174,7 +174,7 @@ dishes = Array[Dictionary]([{
 "heal": 40,
 "xp": 0,
 "stat": &"defense",
-"sell": 145
+"sell": 305
 }, {
 "id": &"cabbage_stew",
 "name": "Ensopado roxo",
@@ -184,7 +184,7 @@ dishes = Array[Dictionary]([{
 "heal": 40,
 "xp": 0,
 "stat": &"sp_defense",
-"sell": 225
+"sell": 460
 }, {
 "id": &"melon_sorbet",
 "name": "Sorvete de melão",
@@ -194,7 +194,7 @@ dishes = Array[Dictionary]([{
 "heal": 40,
 "xp": 0,
 "stat": &"speed",
-"sell": 215
+"sell": 480
 }, {
 "id": &"grilled_sardine",
 "name": "Sardinha na brasa",
@@ -214,7 +214,7 @@ dishes = Array[Dictionary]([{
 "heal": 45,
 "xp": 0,
 "stat": &"",
-"sell": 135
+"sell": 260
 }, {
 "id": &"catfish_broth",
 "name": "Caldo de bagre",
@@ -224,7 +224,7 @@ dishes = Array[Dictionary]([{
 "heal": 40,
 "xp": 0,
 "stat": &"attack",
-"sell": 190
+"sell": 380
 }, {
 "id": &"fish_stew",
 "name": "Moqueca",
@@ -234,7 +234,7 @@ dishes = Array[Dictionary]([{
 "heal": 40,
 "xp": 0,
 "stat": &"speed",
-"sell": 150
+"sell": 210
 }, {
 "id": &"mush",
 "name": "Gororoba",
@@ -283,4 +283,4 @@ favorite_multiplier = 1.5
 stat_bonus = 0.1
 pan_size = 3
 recipes_per_day = 5
-recipe_price_factor = 4.0
+recipe_price_factor = 2.1

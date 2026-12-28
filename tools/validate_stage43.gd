@@ -214,28 +214,28 @@ func _check_box() -> void:
 	var panel: Control = _ui.get_node("SellPanel")
 	panel.call("ship_all", &"carrot")
 	panel.call("ship_all", &"carrot_gold")
-	_check(_economy.get_coins() == coins and _economy.shipped_total() == 160 and _inventory.get_count(&"carrot") == 0,
-		"5 cenouras e 2 de ouro esperam na caixa (160)")
-	_check(String(panel.call("get_total_text")).contains("160") and panel.get_node_or_null("Frame/BoxScroll/Box/Box_carrot_gold") != null, "o painel mostra o que está na caixa")
+	_check(_economy.get_coins() == coins and _economy.shipped_total() == 361 and _inventory.get_count(&"carrot") == 0,
+		"5 cenouras e 2 de ouro esperam na caixa (361)")
+	_check(String(panel.call("get_total_text")).contains("361") and panel.get_node_or_null("Frame/BoxScroll/Box/Box_carrot_gold") != null, "o painel mostra o que está na caixa")
 	panel.call("take_back", &"carrot")
-	_check(_inventory.get_count(&"carrot") == 5 and _economy.shipped_total() == 60, "dá para tirar de volta")
+	_check(_inventory.get_count(&"carrot") == 5 and _economy.shipped_total() == 136, "dá para tirar de volta")
 	panel.call("ship_all", &"carrot")
 	var world: Dictionary = JSON.parse_string(JSON.stringify(_main.call("build_save_world")))
 	_economy.load_shipped({})
 	_check(_economy.shipped_total() == 0, "caixa esvaziada para o teste")
 	_economy.load_shipped(world["caixa"])
-	_check(_economy.shipped_total() == 160, "a caixa volta do jogo salvo")
+	_check(_economy.shipped_total() == 361, "a caixa volta do jogo salvo")
 	await _main.call("_end_day", false)
 	_clock.paused = true
 	var sales: Control = _ui.call("get_sales_panel")
-	_check(_economy.get_coins() == coins + 160 and _economy.get_shipped().is_empty(), "de manhã ela paga tudo")
-	_check(sales.is_open() and String(sales.call("get_total_text")).contains("160") and sales.call("get_row", &"carrot_gold") != null, "e aparece o resumo das vendas")
+	_check(_economy.get_coins() == coins + 361 and _economy.get_shipped().is_empty(), "de manhã ela paga tudo")
+	_check(sales.is_open() and String(sales.call("get_total_text")).contains("361") and sales.call("get_row", &"carrot_gold") != null, "e aparece o resumo das vendas")
 	_press()
 	await _wait(2)
 	_check(not sales.is_open(), "E fecha o resumo")
 	await _main.call("_end_day", false)
 	_clock.paused = true
-	_check(not sales.is_open() and _economy.get_coins() == coins + 160, "sem vendas não aparece nada")
+	_check(not sales.is_open() and _economy.get_coins() == coins + 361, "sem vendas não aparece nada")
 
 
 func _check_feed() -> void:
