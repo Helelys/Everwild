@@ -114,6 +114,18 @@ func wither() -> bool:
 func clear_withered() -> Dictionary:
 	if state != State.WITHERED:
 		return _fail("Não há planta seca aqui.")
+	clear_plant()
+	SfxPlayer.play(&"harvest", -4.0, 0.8)
+	return _ok(&"clear", "Planta seca removida.")
+
+
+## True com qualquer planta no lote (crescendo, madura ou seca).
+func has_plant() -> bool:
+	return state in [State.PLANTED, State.MATURE, State.WITHERED]
+
+
+## Arranca a planta, sem colher: o lote volta a ficar preparado e sem adubo.
+func clear_plant() -> void:
 	state = State.PREPARED
 	watered = false
 	fertilizer = &""
@@ -121,8 +133,6 @@ func clear_withered() -> Dictionary:
 	growth_elapsed = 0.0
 	_refresh_visuals()
 	state_changed.emit(self)
-	SfxPlayer.play(&"harvest", -4.0, 0.8)
-	return _ok(&"clear", "Planta seca removida.")
 
 
 ## Poe adubo no lote arado e vazio, antes de plantar.

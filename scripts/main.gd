@@ -98,6 +98,8 @@ const TOTEM_DISTANCE: int = FarmTotemScript.RADIUS + 1
 const TOTEM_TILE: int = 16
 ## Centro dos pes do jogador em relacao a' posicao dele.
 const FEET_CENTER := Vector2(0, -3)
+## Area clicavel de moradores e objetos, a partir dos pes deles.
+const POINT_AREA := Rect2(-12, -40, 24, 46)
 const SELL_BOX_GROUP: StringName = &"sell_boxes"
 const CHEST_GROUP: StringName = &"chests"
 const FARM_FIELD_NODE: String = "FarmingField"
@@ -186,6 +188,9 @@ var _talking_npc: Npc
 var _gather_rng := RandomNumberGenerator.new()
 ## F segurado: o golpe se repete sozinho.
 var _tool_held: bool = false
+## Mira do mouse (2026-12-28): vale desde que ele se mexe ate' o jogador andar.
+var _mouse_screen := Vector2.ZERO
+var _mouse_aims: bool = false
 var _fishing: Fishing
 ## Sorteio do nivel dos Lumons selvagens (LumonProgression.roll_wild_level).
 var _wild_rng := RandomNumberGenerator.new()
@@ -231,6 +236,7 @@ func _ready() -> void:
 	_regions.process_mode = Node.PROCESS_MODE_PAUSABLE
 	_wild_rng.randomize()
 	_regions.instance_created.connect(_on_region_instance_created)
+	add_child(FocusPause.new())
 	_energy = PlayerEnergy.new()
 	_energy.name = "Energy"
 	add_child(_energy)
@@ -332,10 +338,18 @@ func _on_achievement_unlocked(id: StringName) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouse:
+		_mouse_screen = (event as InputEventMouse).position
+		_mouse_aims = _mouse_aims or event is InputEventMouseMotion
 	if _handle_hotbar_input(event):
 		get_viewport().set_input_as_handled()
 		return
 	if _handle_totem_hotbar(event):
+		get_viewport().set_input_as_handled()
+		return
+	if _is_right_click(event):
+		if _can_right_click():
+			_right_click()
 		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed(USE_TOOL_ACTION) and not event.is_echo():
@@ -348,6 +362,105 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(INTERACT_ACTION) and not event.is_echo() and _seating.toggle():
 		# Os objetos do mapa recebem a tecla antes; sentar fica por ultimo.
 		get_viewport().set_input_as_handled()
+
+
+func _mouse_world() -> Vector2:
+	return get_viewport().get_canvas_transform().affine_inverse() * _mouse_screen
+
+
+## Botao direito como o E (2026-12-28): conversa com o morador, abre o bau, a
+## porta... que estiver sob o mouse em `point`, virando o jogador para ele. So'
+## o que ja' responderia ao E dali. Devolve false se nao havia nada.
+func _use_pointed(point: Vector2) -> bool:
+	var region := _regions.get_current_instance()
+	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Player
+	if region == null or player == null or player.is_sitting():
+		return false
+	var best: Node2D = null
+	for node in region.find_children("*", "Node2D", true, false):
+		if _interact_check(node) == &"" or not (node as Node2D).is_visible_in_tree():
+			continue
+		if Rect2((node as Node2D).global_position + POINT_AREA.position, POINT_AREA.size).has_point(point) \
+				and (best == null or (node as Node2D).global_position.y > best.global_position.y):
+			best = node as Node2D
+	if best == null:
+		return false
+	var animator := player.get_animator()
+	var before := animator.get_facing_vector()
+	animator.set_facing(best.global_position - player.global_position)
+	if not bool(best.call(_interact_check(best))):
+		animator.set_facing(before)
+		return false
+	best.call("_unhandled_input", _interact_event())
+	return true
+
+
+## Metodo que diz se o objeto responde ao E agora (&"" = nao e' interativo).
+static func _interact_check(node: Node) -> StringName:
+	for method: StringName in [&"can_talk", &"can_interact", &"is_player_in_range"]:
+		if node.has_method(method) and node.has_method("_unhandled_input"):
+			return method
+	return &""
+
+
+static func _interact_event() -> InputEventAction:
+	var press := InputEventAction.new()
+	press.action = INTERACT_ACTION
+	press.pressed = true
+	return press
+
+
+## Aperta E pelo jogador. True se alguma coisa respondeu.
+func _press_interact() -> bool:
+	get_viewport().push_input(_interact_event())
+	return get_viewport().is_input_handled()
+
+
+## Botao direito (2026-12-28): 1) o que esta' sob o mouse, 2) colher o
+## coco a' frente, 3) comer ou usar o item da mao (o "Usar" da mochila), 4) o
+## mesmo que apertar E. Devolve false se nada respondeu.
+func _right_click() -> bool:
+	if _use_pointed(_mouse_world()):
+		return true
+	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Player
+	if player != null and player.is_sitting():
+		return _press_interact()
+	var hotbar := get_hotbar()
+	var held: StringName = hotbar.get_selected_item() if hotbar != null else &""
+	var palm := get_palm_in_front()
+	if palm != null and palm.has_coconut(_clock.day):
+		_try_use_tool()
+		return true
+	if CookingConfig.shared().is_food(held) or held == ItemData.POTION:
+		_on_item_use_requested(held)
+		return true
+	return _press_interact()
+
+
+## True com o jogador livre no mapa (sentado tambem conta: o botao levanta).
+func _can_right_click() -> bool:
+	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Player
+	return player != null and not player.is_puppet() and not player.is_swinging() and not _sleeping \
+		and not has_active_battle() and not _ui.is_panel_open() and not _ui.is_monster_selection_open()
+
+
+static func _is_right_click(event: InputEvent) -> bool:
+	var click := event as InputEventMouseButton
+	return click != null and click.pressed and click.button_index == MOUSE_BUTTON_RIGHT
+
+
+## True se a ferramenta da lavoura tem o que fazer no lado da mira (as outras,
+## sempre): segurar o botao so' golpeia onde ha' servico.
+func _farm_tool_has_work(tool: StringName) -> bool:
+	match tool:
+		ToolSwing.TOOL_WATERING_CAN:
+			return get_well_target() != null or get_water_plots().any(func(plot: Node2D) -> bool:
+				return int(plot.get("state")) in [PlotScript.State.PREPARED, PlotScript.State.PLANTED] and not bool(plot.get("watered")))
+		ToolSwing.TOOL_HOE:
+			return get_hoe_cells().any(can_till)
+		ToolSwing.TOOL_SICKLE:
+			return not _ripe_plots().is_empty()
+	return true
 
 
 ## Golpeia e mostra o aviso, se houver. Sem energia, para de repetir (o aviso
@@ -364,10 +477,10 @@ func _try_use_tool() -> void:
 			SfxPlayer.play(&"ui_error")
 
 
-## Totem escolhido na barra (2026-12-22): o botao direito (ou F) mostra a
+## Totem escolhido na barra (2026-12-22): um clique (ou F) mostra a
 ## area 5x5 no mouse; o segundo finca (quem finca e' a mira, TotemAim).
 func _handle_totem_hotbar(event: InputEvent) -> bool:
-	if not event.is_action_pressed(USE_TOOL_ACTION) or event.is_echo():
+	if not (event.is_action_pressed(USE_TOOL_ACTION) or _is_right_click(event)) or event.is_echo():
 		return false
 	var hotbar := get_hotbar()
 	if hotbar == null or hotbar.get_selected_item() != ItemData.FARM_TOTEM or _totem_aim == null:
@@ -385,7 +498,7 @@ func _start_totem_aim() -> void:
 		return
 	_ui.close_panels()
 	_totem_aim.start()
-	_ui.show_notice("Botão direito onde quer fincar o totem (Esc cancela).")
+	_ui.show_notice("Clique onde quer fincar o totem (Esc cancela).")
 
 
 ## Teclas 1 a 0 e a roda do mouse escolhem o espaco da barra (fora das telas).
@@ -537,7 +650,10 @@ func use_tool() -> Dictionary:
 		return {"performed": false, "message": ""}
 	if _fishing.is_active():
 		return _pull_line()
-	var target := get_gather_target()
+	var aim := _tool_aim(player)
+	if aim != Vector2i.ZERO:
+		player.get_animator().set_facing(Vector2(aim))
+	var target := get_gather_target() if aim != Vector2i.ZERO else null
 	var palm := get_palm_in_front()
 	if palm != null:
 		return _pick_coconut(palm)
@@ -556,15 +672,19 @@ func use_tool() -> Dictionary:
 	if tool == &"":
 		return {"performed": false, "message": ""}
 	var config: GatheringConfig = _gathering
+	# Apontar um lote ou irrigador com o mouse vale mais que a pedra ao lado dele.
+	if tool == ToolSwing.TOOL_PICKAXE and (target == null or _mouse_aims):
+		var sprinkler := _sprinkler_at(_tool_spot(player)["cell"])
+		if sprinkler != null:
+			return _break_sprinkler(player, sprinkler)
+	if tool == ToolSwing.TOOL_PICKAXE and (target == null or _mouse_aims) and _can_break_plot():
+		return _break_plot(player)
 	if target == null:
 		match tool:
 			ToolSwing.TOOL_HOE:
 				return _use_hoe(player)
 			ToolSwing.TOOL_SICKLE:
 				return _use_sickle(player)
-			ToolSwing.TOOL_PICKAXE:
-				if _can_untill():
-					return _untill(player)
 		player.swing_tool(tool, config.swing_duration, func() -> void: pass)
 		return {"performed": false, "message": "", "tool": tool}
 	var kind := Gathering.kind_of(target)
@@ -592,6 +712,64 @@ func get_front_cell() -> Vector2i:
 	return Vector2i(((player.global_position + FEET_CENTER) / PlacementGrid.CELL).floor()) + _player_facing_cell(player)
 
 
+func _feet_cell(player: Node2D) -> Vector2i:
+	return Vector2i(((player.global_position + FEET_CENTER) / PlacementGrid.CELL).floor())
+
+
+## Lado em que a ferramenta da lavoura age (ver _tool_spot).
+func _tool_aim(player: Node2D) -> Vector2i:
+	return _tool_spot(player)["aim"]
+
+
+## Mira da ferramenta da lavoura (2026-12-28), sem precisar virar o personagem:
+## {"cell": a casa apontada pelo mouse em volta do jogador (diagonais e a que ele
+## pisa tambem valem), "aim": o lado dela (ZERO = a que ele pisa)}. Com as outras
+## ferramentas, ou o mouse longe ou parado, e' a casa para onde ele olha.
+func _tool_spot(player: Node2D) -> Dictionary:
+	var facing := _player_facing_cell(player)
+	var feet := _feet_cell(player)
+	var ahead := {"aim": facing, "cell": feet + facing}
+	var tool := get_selected_tool()
+	if not _mouse_aims or not tool in [ToolSwing.TOOL_HOE, ToolSwing.TOOL_WATERING_CAN, ToolSwing.TOOL_SICKLE, ToolSwing.TOOL_PICKAXE]:
+		return ahead
+	var point := _mouse_world()
+	var offset := point - _cell_center(feet)
+	if offset.length() > _gathering.aim_radius:
+		return ahead
+	var side := Vector2i.ZERO
+	var cell := Vector2i((point / PlacementGrid.CELL).floor())
+	if cell != feet:
+		side = Vector2i(int(signf(offset.x)), 0) if absf(offset.x) > absf(offset.y) else Vector2i(0, int(signf(offset.y)))
+	# Mais longe que as casas vizinhas, vale a vizinha daquele lado.
+	if maxi(absi(cell.x - feet.x), absi(cell.y - feet.y)) > 1:
+		cell = feet + side
+	if tool == ToolSwing.TOOL_PICKAXE:
+		# So' os lotes e irrigadores seguem o mouse; nas pedras vale para onde ele olha.
+		var plots := _current_farming_field()
+		if _sprinkler_at(cell) == null and (plots == null or not bool(plots.call("can_break", cell))):
+			return ahead
+	elif tool != ToolSwing.TOOL_HOE:
+		# Sem lote ali, a mira nao tira o regador do poco a' frente.
+		var field := _current_farming_field()
+		var width := _gathering.water_side_plots if tool == ToolSwing.TOOL_WATERING_CAN else _gathering.sickle_side_plots
+		var cells: Array[Vector2i] = [cell]
+		if width > 0:
+			cells = _line_cells(feet, side, facing, width)
+		if field == null or not cells.any(func(at: Vector2i) -> bool: return field.call("get_plot_at", at) != null):
+			return ahead
+	return {"aim": side, "cell": cell}
+
+
+## A casa a `aim` dos pes e as `side` vizinhas de cada lado dela.
+static func _line_cells(feet: Vector2i, aim: Vector2i, facing: Vector2i, side: int) -> Array[Vector2i]:
+	var along := aim if aim != Vector2i.ZERO else facing
+	var across := Vector2i(along.y, along.x).abs()
+	var cells: Array[Vector2i] = []
+	for i in range(-side, side + 1):
+		cells.append(feet + aim + across * i)
+	return cells
+
+
 static func _cell_center(cell: Vector2i) -> Vector2:
 	return PlacementGrid.cell_rect(cell).get_center()
 
@@ -609,19 +787,39 @@ func can_till(cell: Vector2i) -> bool:
 	return _placer.is_cell_free(_regions.get_current_instance(), cell, true)
 
 
-## Casas que a enxada alcanca, em linha para a frente (uma, ou mais com as
-## melhorias). Para no primeiro obstaculo; lote ja' arado nao interrompe.
+## Sem vizinhas (`side` 0), so' a casa na mira do jogador. Senao, a do lado da
+## mira e as `side` vizinhas (mirando para o lado, uma coluna; para cima ou para
+## baixo, uma fileira).
+func get_front_line(side: int) -> Array[Vector2i]:
+	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Node2D
+	if player == null:
+		return []
+	if side == 0:
+		return [_tool_spot(player)["cell"]]
+	return _line_cells(_feet_cell(player), _tool_aim(player), _player_facing_cell(player), side)
+
+
+## Casas que a enxada alcanca: a da mira e, nas melhorias, as seguintes em
+## linha. Para no primeiro obstaculo; lote ja' arado nao interrompe.
 func get_hoe_cells() -> Array[Vector2i]:
 	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Node2D
 	var field := _current_farming_field()
 	var cells: Array[Vector2i] = []
 	if player == null or field == null:
 		return cells
-	for i in _gathering.hoe_length:
-		var cell := get_front_cell() + _player_facing_cell(player) * i
-		if i > 0 and not can_till(cell) and field.call("get_plot_at", cell) == null:
-			break
-		cells.append(cell)
+	var aim := _tool_aim(player)
+	var line := get_front_line(_gathering.hoe_side_plots)
+	var middle := line[line.size() / 2]
+	for first in line:
+		# Na casa em que o jogador pisa nao ha' "para a frente": so' uma fileira.
+		for i in (_gathering.hoe_length if aim != Vector2i.ZERO else 1):
+			var cell := first + aim * i
+			if not can_till(cell) and field.call("get_plot_at", cell) == null:
+				# A casa bem a frente aparece em vermelho mesmo com obstaculo.
+				if cell == middle:
+					cells.append(cell)
+				break
+			cells.append(cell)
 	return cells
 
 
@@ -630,10 +828,10 @@ func _use_hoe(player: Player) -> Dictionary:
 	var field := _current_farming_field()
 	if field == null:
 		return {"performed": false, "message": ONLY_FARM_NOTICE, "tool": ToolSwing.TOOL_HOE}
-	var cell := get_front_cell()
-	if not can_till(cell) and field.call("get_plot_at", cell) == null:
-		return {"performed": false, "message": CANT_TILL_NOTICE, "tool": ToolSwing.TOOL_HOE}
+	var cell: Vector2i = _tool_spot(player)["cell"]
 	var cells := get_hoe_cells().filter(can_till)
+	if cells.is_empty() and field.call("get_plot_at", cell) == null:
+		return {"performed": false, "message": CANT_TILL_NOTICE, "tool": ToolSwing.TOOL_HOE}
 	if cells.is_empty():
 		player.swing_tool(ToolSwing.TOOL_HOE, _gathering.swing_duration, func() -> void: pass)
 		return {"performed": false, "message": "", "tool": ToolSwing.TOOL_HOE}
@@ -647,20 +845,31 @@ func _use_hoe(player: Player) -> Dictionary:
 	return {"performed": true, "message": "", "tool": ToolSwing.TOOL_HOE, "cell": cell}
 
 
+## Casas que a foice alcanca, no lado da mira.
+func _sickle_cells() -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Node2D
+	if player == null:
+		return cells
+	var aim := _tool_aim(player)
+	for row in (_gathering.sickle_rows if aim != Vector2i.ZERO else 1):
+		for cell in get_front_line(_gathering.sickle_side_plots):
+			cells.append(cell + aim * row)
+	return cells
+
+
+func _ripe_plots() -> Array[Node2D]:
+	var field := _current_farming_field()
+	return field.call("get_mature_plots", _sickle_cells()) if field != null else ([] as Array[Node2D])
+
+
 ## Foice: colhe o lote maduro a frente e os dos lados (e as fileiras seguintes,
 ## com as melhorias). Golpe sem nada maduro
 ## nao gasta energia.
 func _use_sickle(player: Player) -> Dictionary:
 	var field := _current_farming_field()
-	var cells: Array[Vector2i] = []
-	if field != null:
-		var facing := _player_facing_cell(player)
-		var side := Vector2i(facing.y, facing.x).abs()
-		var reach: int = _gathering.sickle_side_plots
-		for row in _gathering.sickle_rows:
-			for i in range(-reach, reach + 1):
-				cells.append(get_front_cell() + facing * row + side * i)
-	var ripe := field != null and not (field.call("get_mature_plots", cells) as Array).is_empty()
+	var cells := _sickle_cells()
+	var ripe := not _ripe_plots().is_empty()
 	if ripe and not _energy.spend(_gathering.sickle_energy):
 		return {"performed": false, "message": TIRED_NOTICE}
 	player.swing_tool(ToolSwing.TOOL_SICKLE, _gathering.swing_duration, func() -> void:
@@ -671,22 +880,52 @@ func _use_sickle(player: Player) -> Dictionary:
 	return {"performed": ripe, "message": "", "tool": ToolSwing.TOOL_SICKLE}
 
 
-## A picareta desfaz um lote vazio aberto com a enxada (o chao volta ao normal).
-func _can_untill() -> bool:
+## Irrigador colocado na casa, na regiao atual, ou null.
+func _sprinkler_at(cell: Vector2i) -> Sprinkler:
+	var region := _regions.get_current_instance()
+	for node in get_tree().get_nodes_in_group(Sprinkler.GROUP):
+		if region != null and region.is_ancestor_of(node) and (node as Sprinkler).get_cell() == cell:
+			return node as Sprinkler
+	return null
+
+
+## Picareta num irrigador (2026-12-28): ele sai do chao e volta para a mochila.
+func _break_sprinkler(player: Player, sprinkler: Sprinkler) -> Dictionary:
+	if not _energy.spend(_gathering.hoe_energy):
+		return {"performed": false, "message": TIRED_NOTICE}
+	_tool_held = false
+	var place := _cell_center(sprinkler.get_cell())
+	player.swing_tool(ToolSwing.TOOL_PICKAXE, _gathering.swing_duration, func() -> void:
+		if not is_instance_valid(sprinkler) or not sprinkler.is_inside_tree():
+			return
+		var result := _placer.take(sprinkler)
+		_ui.show_notice(String(result.get("message", "")))
+		if result.get("action", "") == "taken":
+			ToolFx.spawn(player.get_parent(), place, ToolFx.KIND_STONE)
+		else:
+			# Mochila cheia: ele fica no lugar e a energia volta.
+			_energy.restore(_gathering.hoe_energy)
+			SfxPlayer.play(&"ui_error"))
+	return {"performed": true, "message": "", "tool": ToolSwing.TOOL_PICKAXE, "target": sprinkler}
+
+
+## Casa do lote que a picareta quebra agora: a da mira.
+func _can_break_plot() -> bool:
 	var field := _current_farming_field()
-	return field != null and bool(field.call("can_untill", get_front_cell()))
+	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Node2D
+	return field != null and player != null and bool(field.call("can_break", _tool_spot(player)["cell"]))
 
 
-func _untill(player: Player) -> Dictionary:
+## Picareta num lote: quebra um por aperto, plantado ou vazio (a planta se perde).
+func _break_plot(player: Player) -> Dictionary:
 	if not _energy.spend(_gathering.hoe_energy):
 		return {"performed": false, "message": TIRED_NOTICE}
 	_tool_held = false
 	var field := _current_farming_field()
-	var cell := get_front_cell()
+	var cell: Vector2i = _tool_spot(player)["cell"]
 	player.swing_tool(ToolSwing.TOOL_PICKAXE, _gathering.swing_duration, func() -> void:
-		if is_instance_valid(field) and bool(field.call("can_untill", cell)):
+		if is_instance_valid(field) and bool(field.call("break_plot", cell)):
 			SfxPlayer.play(&"hoe")
-			field.call("remove_plot", cell)
 			ToolFx.spawn(player.get_parent(), _cell_center(cell), ToolFx.KIND_DIRT))
 	return {"performed": true, "message": "", "tool": ToolSwing.TOOL_PICKAXE, "cell": cell}
 
@@ -714,8 +953,39 @@ func get_hoe_grid() -> PlacementGrid:
 	return _hoe_grid if is_instance_valid(_hoe_grid) else null
 
 
+## Lotes que o regador molha agora: o da mira (com o regador de bronze, tres).
+func get_water_plots() -> Array[Node2D]:
+	var field := _current_farming_field()
+	if field == null:
+		return []
+	return field.call("water_area", get_front_line(_gathering.water_side_plots))
+
+
+## Com o regador ou a foice na mao, os cantos dourados marcam todos os lotes que
+## o proximo uso pega. Passa a mira do mouse para o canteiro.
+func _refresh_water_mark() -> void:
+	var field := _current_farming_field()
+	if field == null:
+		return
+	field.call("set_aim_cell", Vector2i((_mouse_world() / PlacementGrid.CELL).floor()) if _mouse_aims else null)
+	var plots: Array[Node2D] = []
+	if _can_use_furniture():
+		if get_selected_tool() == ToolSwing.TOOL_WATERING_CAN:
+			plots = get_water_plots()
+		elif get_selected_tool() == ToolSwing.TOOL_SICKLE:
+			plots = _ripe_plots()
+		elif get_selected_tool() == ToolSwing.TOOL_PICKAXE:
+			# O irrigador que a picareta tiraria (os lotes ja' tem a marca normal).
+			var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Node2D
+			var sprinkler := _sprinkler_at(_tool_spot(player)["cell"]) if player != null else null
+			if sprinkler != null:
+				plots.append(sprinkler)
+	field.call("mark_plots", plots)
+
+
 ## Regador: olhando para o poco, enche; senao derrama agua a frente (gasta uma
-## regada e energia) e rega o lote que estiver ali no instante em que a agua cai.
+## regada e energia, seja qual for o numero de lotes) e rega os lotes da mira
+## no instante em que a agua cai.
 func _use_watering_can(player: Player) -> Dictionary:
 	var config: GatheringConfig = _gathering
 	if get_well_target() != null:
@@ -729,16 +999,20 @@ func _use_watering_can(player: Player) -> Dictionary:
 	if not _energy.spend(config.water_energy):
 		return {"performed": false, "message": TIRED_NOTICE}
 	set_can_water(_can_water - 1)
-	var field := _current_farming_field()
-	var plot: Node2D = field.call("refresh_target") as Node2D if field != null else null
-	var splash_at := plot.global_position if plot != null \
-		else player.global_position + Vector2(_player_facing_cell(player)) * config.reach
+	var plots := get_water_plots()
+	var splashes: Array[Vector2] = []
+	for plot in plots:
+		splashes.append(plot.global_position)
+	if splashes.is_empty():
+		splashes.append(player.global_position + Vector2(_player_facing_cell(player)) * config.reach)
 	player.swing_tool(ToolSwing.TOOL_WATERING_CAN, config.watering_duration, func() -> void:
 		SfxPlayer.play(&"water")
-		ToolFx.spawn(player.get_parent(), splash_at, ToolFx.KIND_WATER)
-		if plot != null and is_instance_valid(plot) and plot.has_method("water"):
-			plot.call("water"))
-	return {"performed": true, "message": "", "tool": ToolSwing.TOOL_WATERING_CAN, "plot": plot}
+		for at in splashes:
+			ToolFx.spawn(player.get_parent(), at, ToolFx.KIND_WATER)
+		for plot: Variant in plots:
+			if is_instance_valid(plot):
+				plot.call("water"))
+	return {"performed": true, "message": "", "tool": ToolSwing.TOOL_WATERING_CAN, "plots": plots}
 
 
 ## Adubo escolhido na barra (&"" se for outra coisa).
@@ -875,7 +1149,7 @@ func get_palm_in_front() -> CoconutPalm:
 	return null
 
 
-## Colhe o coco do dia (F ou botao direito): sem ferramenta e sem energia.
+## Colhe o coco do dia (F ou um clique): sem ferramenta e sem energia.
 func _pick_coconut(palm: CoconutPalm) -> Dictionary:
 	_tool_held = false
 	palm.sway()
@@ -982,7 +1256,10 @@ func _refresh_world_pause() -> void:
 
 ## A marca da enxada consulta colisoes: atualizada no passo fisico.
 func _physics_process(_delta: float) -> void:
+	if Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down") != Vector2.ZERO:
+		_mouse_aims = false
 	_refresh_hoe_mark()
+	_refresh_water_mark()
 
 
 ## Com F segurado, emenda um golpe no outro. Para ao soltar a tecla, ao abrir
@@ -995,6 +1272,9 @@ func _repeat_held_tool() -> void:
 		return
 	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Player
 	if player == null or player.is_swinging():
+		return
+	# Segurando o botao, espera a mira chegar num lado com servico.
+	if not _farm_tool_has_work(get_selected_tool()):
 		return
 	_try_use_tool()
 
@@ -2421,7 +2701,7 @@ func _on_sail_answered(yes: bool, boat: InteractSpot) -> void:
 		_set_player_control(true)
 
 
-## E / botao direito num InteractSpot (barco ou pedestal).
+## E (ou botao direito) num InteractSpot (barco ou pedestal).
 func _on_spot_used(spot: InteractSpot) -> void:
 	if spot == null or _quest_busy or has_active_battle() or is_cutscene_running() \
 			or _ui.is_panel_open() or _talking_npc != null:
@@ -3107,7 +3387,10 @@ func _apply_loaded_world() -> void:
 		_economy.remove_coins(_economy.get_coins() - coins)
 	_economy.load_shipped(world.get("caixa", {}) as Dictionary)
 	_clock.set_time(int(world.get("dia", 1)), int(world.get("minuto", _clock.minute)))
-	_energy.set_energy(int(world.get("energia", _energy.get_max())))
+	if world.has("energia"):
+		_energy.load_saved(int(world["energia"]), int(world.get("energia_max", 0)))
+	else:
+		_energy.refill()
 	_upgrades.load_save(world.get("ferramentas", {}) as Dictionary)
 	_can_water = int(world.get("regador", _can_water))
 	var hotbar := get_hotbar()
@@ -3145,7 +3428,7 @@ func build_save_world() -> Dictionary:
 		if instance != null and data != null:
 			regions[String(region_id)] = SaveGame.snapshot_region(instance, data.scene_path)
 	return {"mochila": _inventory.to_save(), "moedas": _economy.get_coins(), "caixa": _economy.get_shipped(),
-		"dia": _clock.day, "minuto": _clock.minute, "energia": _energy.get_energy(), "ferramentas": _upgrades.to_save(),
+		"dia": _clock.day, "minuto": _clock.minute, "energia": _energy.get_energy(), "energia_max": _energy.get_max(), "ferramentas": _upgrades.to_save(),
 		"regador": _can_water, "regioes": regions}
 
 

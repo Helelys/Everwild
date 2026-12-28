@@ -2,7 +2,7 @@ class_name InteractSpot
 extends StaticBody2D
 ## Objeto que faz algo ao ser usado (2026-12-22): o barco do pescador (vai e
 ## volta da gruta da ilha) e o pedestal do Thalassor. Perto dele, E (acao
-## "interact") ou o botao direito / F (acao "use_tool") emitem `used`; quem
+## "interact") (ou o botao direito) e F (acao "use_tool") emitem `used`; quem
 ## decide o que acontece e' main.gd (_on_spot_used), pelo `kind`.
 
 ## Pedido de uso (main.gd responde conforme `kind`).
@@ -65,6 +65,9 @@ func _physics_process(_delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	var pressed := false
+	# O botao esquerdo tambem e' "use_tool", mas so' para ferramentas.
+	if event is InputEventMouse:
+		return
 	for action in ACTIONS:
 		pressed = pressed or event.is_action_pressed(action)
 	if not pressed or not can_interact() or _npc_wants_talk():

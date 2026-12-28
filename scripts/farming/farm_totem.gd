@@ -126,6 +126,11 @@ func setup(field: Node2D, cell: Vector2i, souls: SoulInventory = null) -> void:
 		_field.call("add_plot", cell + offset)
 
 
+## True se a casa e' um dos lotes deste totem.
+func covers(field: Node, cell: Vector2i) -> bool:
+	return field == _field and cell - center_cell in RING
+
+
 ## Estado do totem para o jogo salvo (a posicao vem de center_cell).
 func save_state() -> Dictionary:
 	return {"x": center_cell.x, "y": center_cell.y, "cultura": String(crop_id), "rubi": String(_soul_id), "rubi_aparencia": _soul_look,

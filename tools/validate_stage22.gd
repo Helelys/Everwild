@@ -112,6 +112,7 @@ func _check_rules() -> void:
 		"tudo no máximo: árvore 2 golpes, pedra média 1, regador 50, rochedos quebram")
 	_check(best.hoe_length == 3 and best.sickle_side_plots == 2 and best.sickle_rows == 2 and GATHERING.hoe_length == 1,
 		"enxada ara 3 em linha e foice colhe 2 fileiras de 5")
+	_check(best.water_side_plots == 1 and GATHERING.water_side_plots == 0, "só o regador melhorado (de bronze) molha 3 blocos")
 	_check(not upgrades.upgrade(ItemData.AXE, inventory, economy)["performed"], "nível máximo não sobe mais")
 
 	for row: int in [4, 5]:

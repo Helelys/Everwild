@@ -50,10 +50,11 @@ tools = {
 }],
 &"watering_can": [{
 "changes": {
+&"water_side_plots": 1,
 &"watering_can_capacity": 35
 },
 "coins": 120,
-"effect": "Leva 35 regadas",
+"effect": "De bronze: 35 regadas, molha 3 blocos",
 "materials": {
 &"copper_ore": 4
 }

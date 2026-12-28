@@ -19,14 +19,14 @@ signal harvested(item_id: StringName, amount: int)
 signal message(text: String)
 
 ## Aviso de E num lote plantado e seco: quem rega agora e' o regador.
-const NEED_CAN_NOTICE := "Use o regador (F) para regar."
+const NEED_CAN_NOTICE := "Use o regador (botão esquerdo ou F) para regar."
 const PlotScene := preload("res://scenes/farming/plot.tscn")
 const ItemData := preload("res://scripts/inventory/item_data.gd")
 const Plot := preload("res://scripts/farming/plot.gd")
 const CropData := preload("res://scripts/farming/crop_data.gd")
 
-## Marca dos lotes abertos com a enxada.
-const TILLED_META: StringName = &"tilled_by_hoe"
+## Grupo dos totens (o mesmo de farm_totem.gd): os lotes em volta deles sao fixos.
+const TOTEM_GROUP: StringName = &"farm_totems"
 
 const TILE_SIZE: int = 16
 const INTERACT_ACTION: StringName = &"interact"
@@ -52,6 +52,13 @@ var _player: Node2D
 var _animator: Node
 var _plots: Dictionary = {}       # Vector2i (celula) -> lote
 var _target_plot: Node2D
+## Celula sob o mouse, quando ele esta' mirando (main.gd): se houver lote nela ao
+## lado do jogador, e' ele o alvo, sem precisar virar o personagem.
+var _aim_cell: Variant = null
+## Lotes marcados pelo regador na mao (vazio = a marca normal, so' no alvo).
+var _marked: Array[Node2D] = []
+## Marcas extras, para os lotes ao lado.
+var _side_cursors: Array[Sprite2D] = []
 ## Mochila do jogador: plantar a mao gasta 1 semente dela. Sem mochila ligada
 ## (cenas de teste isoladas) o plantio a mao continua livre, como antes.
 var _inventory: Inventory
@@ -108,6 +115,8 @@ func add_plot(cell: Vector2i, prepared: bool = true) -> Node2D:
 	if _cursor != null:
 		# Por cima dos lotes, mas embaixo do jogador (que vem depois na regiao).
 		move_child(_cursor, -1)
+		for extra in _side_cursors:
+			move_child(extra, -1)
 	plot.global_position = Vector2(cell * TILE_SIZE) + Vector2(TILE_SIZE, TILE_SIZE) * 0.5
 	if prepared:
 		plot.call("prepare")
@@ -122,6 +131,7 @@ func remove_plot(cell: Vector2i) -> bool:
 	if plot == null:
 		return false
 	_plots.erase(cell)
+	_marked.erase(plot)
 	if _target_plot == plot:
 		_target_plot = null
 	remove_child(plot)
@@ -261,23 +271,104 @@ func get_mature_plots(cells: Array[Vector2i]) -> Array[Node2D]:
 
 
 ## Ara a celula (enxada): prepara o lote que ja' existe ou cria um. O lote
-## criado aqui fica marcado e a picareta pode desfaze-lo.
+## criado aqui a picareta pode desfazer.
 func till(cell: Vector2i) -> bool:
 	var plot := get_plot_at(cell)
 	if plot != null:
 		return bool((plot.call("prepare") as Dictionary)["performed"])
-	add_plot(cell).set_meta(TILLED_META, true)
+	add_plot(cell)
 	return true
 
 
-## Lote arado com a enxada, ainda sem planta (a picareta desfaz).
-func can_untill(cell: Vector2i) -> bool:
+## Canteiro que a enxada nao refaz: os da estufa e os em volta de um totem.
+## Visto na hora, e nao guardado no lote: vale tambem nos jogos ja' salvos.
+func is_fixed(cell: Vector2i) -> bool:
+	if any_season:
+		return true
+	return get_tree().get_nodes_in_group(TOTEM_GROUP).any(func(totem: Node) -> bool:
+		return totem.call("covers", self, cell))
+
+
+## True se a picareta quebra o lote: qualquer um plantado (2026-12-28) ou o
+## vazio aberto com a enxada.
+func can_break(cell: Vector2i) -> bool:
 	var plot := get_plot_at(cell)
-	return plot != null and plot.has_meta(TILLED_META) and int(plot.get("state")) == Plot.State.PREPARED
+	if plot == null:
+		return false
+	return bool(plot.call("has_plant")) or (int(plot.get("state")) == Plot.State.PREPARED and not is_fixed(cell))
+
+
+## Picareta: a planta se perde e o chao volta ao normal. Nos canteiros fixos
+## (totem, estufa), que a enxada nao refaz, so' a planta sai.
+func break_plot(cell: Vector2i) -> bool:
+	if not can_break(cell):
+		return false
+	var plot := get_plot_at(cell)
+	if not is_fixed(cell):
+		return remove_plot(cell)
+	plot.call("clear_plant")
+	return true
 
 
 func get_plot_at(cell: Vector2i) -> Node2D:
 	return _plots.get(cell, null)
+
+
+## Lotes que uma regada molha: os de `cells` (o da frente e os vizinhos) sem
+## obstaculo no caminho. Sem nenhum ali, o lote alvo e os vizinhos dele.
+func water_area(cells: Array[Vector2i]) -> Array[Node2D]:
+	var plots := _plots_in_sight(cells)
+	if plots.is_empty() and refresh_target() != null and not cells.is_empty():
+		var shift: Vector2i = _cell_of(_target_plot) - cells[cells.size() / 2]
+		var moved: Array[Vector2i] = []
+		for cell in cells:
+			moved.append(cell + shift)
+		plots = _plots_in_sight(moved)
+	return plots
+
+
+func _plots_in_sight(cells: Array[Vector2i]) -> Array[Node2D]:
+	var plots: Array[Node2D] = []
+	for cell in cells:
+		var plot := get_plot_at(cell)
+		if plot != null and _has_line_of_sight(plot.global_position):
+			plots.append(plot)
+	return plots
+
+
+## Marca `plots` (ou um irrigador) em vez do alvo normal. Vazio volta ao normal.
+func mark_plots(plots: Array[Node2D]) -> void:
+	if plots == _marked:
+		return
+	_marked = plots.duplicate()
+	_refresh_cursor()
+
+
+func _refresh_cursor() -> void:
+	if _cursor == null:
+		return
+	var spots: Array[Node2D] = _marked.filter(func(plot: Variant) -> bool: return is_instance_valid(plot))
+	if spots.is_empty() and _target_plot != null:
+		spots = [_target_plot]
+	while _side_cursors.size() < spots.size() - 1:
+		var extra := _cursor.duplicate() as Sprite2D
+		extra.name = "SideCursor%d" % (_side_cursors.size() + 1)
+		_cursor.add_sibling(extra)
+		_side_cursors.append(extra)
+	_cursor.visible = not spots.is_empty()
+	if _cursor.visible:
+		_cursor.global_position = _mark_place(spots[0])
+	for i in _side_cursors.size():
+		_side_cursors[i].visible = i + 1 < spots.size()
+		if _side_cursors[i].visible:
+			_side_cursors[i].global_position = _mark_place(spots[i + 1])
+
+
+## Meio da casa marcada (a base do irrigador fica no pe' da casa, nao no meio).
+func _mark_place(spot: Node2D) -> Vector2:
+	if spot is Sprinkler:
+		return Vector2((spot as Sprinkler).get_cell() * TILE_SIZE) + Vector2(TILE_SIZE, TILE_SIZE) * 0.5
+	return spot.global_position
 
 
 func _update_selection() -> void:
@@ -285,10 +376,12 @@ func _update_selection() -> void:
 	if plot == _target_plot:
 		return
 	_target_plot = plot
-	if _cursor != null:
-		_cursor.visible = plot != null
-		if plot != null:
-			_cursor.global_position = plot.global_position
+	_refresh_cursor()
+
+
+## Mira do mouse: a celula sob ele, ou null para valer so' a direcao olhada.
+func set_aim_cell(cell: Variant) -> void:
+	_aim_cell = cell
 
 
 func _select_plot() -> Node2D:
@@ -296,6 +389,12 @@ func _select_plot() -> Node2D:
 		return null
 	var origin: Vector2 = _player.global_position
 	var facing: Vector2 = _facing_vector()
+	# 0) Lote sob o mouse, se estiver ao lado (ou embaixo) do jogador.
+	if _aim_cell != null:
+		var away: Vector2i = ((_aim_cell as Vector2i) - _cell_of(_player)).abs()
+		var aimed := get_plot_at(_aim_cell)
+		if aimed != null and maxi(away.x, away.y) <= 1 and _has_line_of_sight(aimed.global_position):
+			return aimed
 	# 1) Lotes na direcao olhada, do mais perto para o mais longe.
 	var candidates: Array[Dictionary] = []
 	for plot: Node2D in _plots.values():

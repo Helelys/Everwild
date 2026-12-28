@@ -62,6 +62,14 @@ extends Resource
 ## Melhorias do ferreiro: espaços em linha que a enxada ara de uma vez e
 ## fileiras para a frente que a foice alcanca.
 @export var hoe_length: int = 1
+## Enxada e regador (2026-12-28): quantos blocos de cada lado do da mira tambem
+## entram no mesmo uso. O regador de bronze (melhoria do ferreiro) usa 1 = tres
+## blocos lado a lado.
+@export var hoe_side_plots: int = 0
+@export var water_side_plots: int = 0
+## Ate' que distancia (px) dos pes do jogador o mouse escolhe o lado da enxada,
+## do regador e da foice (2026-12-28). Mais longe, vale para onde ele olha.
+@export var aim_radius: float = 44.0
 @export var sickle_rows: int = 1
 ## Vara de pesca (2026-12-23): nivel dela em FishingConfig.rod_quality.
 @export var rod_level: int = 0

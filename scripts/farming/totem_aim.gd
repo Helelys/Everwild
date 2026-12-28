@@ -1,9 +1,9 @@
 class_name TotemAim
 extends Node2D
 ## Escolher onde fincar o totem (2026-12-21): depois de "Usar" o totem na
-## mochila, ou do botao direito com o totem escolhido na barra (2026-12-22), a
+## mochila, ou de um clique com o totem escolhido na barra (2026-12-22), a
 ## area 5x5 do campo segue o mouse pela fazenda, verde onde cabe e vermelha
-## onde nao cabe. O botao direito (ou F) finca; Esc cancela.
+## onde nao cabe. Um clique (ou F) finca; Esc cancela.
 ## As regras de onde cabe ficam em main.gd (_totem_area_blocker), recebidas
 ## por `blocker`; quem finca de verdade e' `place`.
 
@@ -12,7 +12,7 @@ const TILE := 16
 const FILL_ALPHA := 0.28
 const LINE_ALPHA := 0.9
 const CANCEL_ACTION := &"ui_cancel"
-## Botao direito do mouse e F (a mesma acao de usar ferramenta).
+## Botao esquerdo do mouse e F (a mesma acao de usar ferramenta).
 const PLACE_ACTION := &"use_tool"
 const FarmTotemScript := preload("res://scripts/farming/farm_totem.gd")
 
@@ -89,7 +89,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		_say("Totem guardado.")
 		get_viewport().set_input_as_handled()
 		return
-	if event.is_action_pressed(PLACE_ACTION) and not event.is_echo():
+	var click := event as InputEventMouseButton
+	var right := click != null and click.pressed and click.button_index == MOUSE_BUTTON_RIGHT
+	if (event.is_action_pressed(PLACE_ACTION) or right) and not event.is_echo():
 		if event is InputEventMouse:
 			_update(get_canvas_transform().affine_inverse() * _mouse)
 		_say(String(confirm().get("message", "")))

@@ -843,6 +843,12 @@ func get_last_reward() -> Dictionary:
 	return _last_reward
 
 
+## Aperto do botao direito do mouse.
+static func is_right_click(event: InputEvent) -> bool:
+	var click := event as InputEventMouseButton
+	return click != null and click.pressed and click.button_index == MOUSE_BUTTON_RIGHT
+
+
 func _input(event: InputEvent) -> void:
 	# Cutscene: so' a caixa de dialogo recebe teclas (E avanca); o resto do
 	# teclado nao abre paineis nem chega ao mundo. Esc e' lido pelo
@@ -870,6 +876,11 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		elif event.is_action_pressed(INTERACT_ACTION) or event.is_action_pressed(&"ui_accept"):
 			_dialog_box.advance()
+			get_viewport().set_input_as_handled()
+		elif is_right_click(event):
+			# Botao direito avanca como o E, mas nao responde perguntas.
+			if not _dialog_box.is_choosing():
+				_dialog_box.advance()
 			get_viewport().set_input_as_handled()
 		elif event.is_action_pressed(TOGGLE_INVENTORY_ACTION) or event.is_action_pressed(TOGGLE_SOULS_ACTION):
 			get_viewport().set_input_as_handled()
@@ -1028,6 +1039,11 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		elif event.is_action_pressed(INTERACT_ACTION):
 			get_viewport().set_input_as_handled()
+		return
+	if _inventory_panel.is_open() and is_right_click(event):
+		# Botao direito com a mochila aberta: "Usar" no item selecionado.
+		_inventory_panel.call("use_selected")
+		get_viewport().set_input_as_handled()
 		return
 	if _inventory_panel.is_open() and event.is_action_pressed(CANCEL_ACTION):
 		_inventory_panel.close()

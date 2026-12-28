@@ -70,6 +70,18 @@ func get_facing() -> String:
 	return _facing
 
 
+## A direcao olhada como vetor.
+func get_facing_vector() -> Vector2:
+	match _facing:
+		DIRECTION_UP:
+			return Vector2.UP
+		DIRECTION_LEFT:
+			return Vector2.LEFT
+		DIRECTION_RIGHT:
+			return Vector2.RIGHT
+	return Vector2.DOWN
+
+
 func _facing_for(direction: Vector2) -> String:
 	# Em diagonais o eixo dominante define a direção; no empate vale o eixo vertical.
 	if absf(direction.x) > absf(direction.y):

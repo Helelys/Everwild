@@ -49,10 +49,10 @@ func _check_catalog() -> void:
 	var bag := ItemData.ITEMS.get(ItemData.COCONUT, {}) as Dictionary
 	_check(ItemData.is_usable(ItemData.COCONUT) and ItemData.energy_amount(ItemData.COCONUT) > 0 \
 		and ItemData.icon(ItemData.COCONUT) != null and not bag.is_empty(), "item Coco: usável, devolve energia, com ícone")
-	var right_click := false
+	var left_click := false
 	for event in InputMap.action_get_events(&"use_tool"):
-		right_click = right_click or (event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_RIGHT)
-	_check(right_click, "botão direito do mouse também é a ação de ferramenta (como F)")
+		left_click = left_click or (event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT)
+	_check(left_click, "botão esquerdo do mouse também é a ação de ferramenta (como F)")
 
 
 func _check_maps() -> void:
@@ -222,7 +222,7 @@ func _check_in_game() -> void:
 	var again: Dictionary = main.call("use_tool")
 	_check(not bool(again.get("performed", true)) and inventory.get_count(ItemData.COCONUT) == before + 1,
 		"no mesmo dia o coqueiro não dá outro coco")
-	# Botao direito do mouse: o mesmo que F.
+	# Botao direito do mouse: tambem colhe com a mao.
 	clock.day = day + 1
 	while not palm.has_coconut(clock.day):
 		clock.day += 1

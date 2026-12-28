@@ -3,7 +3,8 @@ extends Node2D
 ## Coloca no chao os itens do PlaceableCatalog (baus, bancada e semente de
 ## arvore) e os recolhe, com o mouse (2026-12-21), do mesmo jeito dos moveis:
 ## - com o item escolhido na barra, uma previa segue o mouse e o clique coloca;
-## - clique num bau vazio, numa bancada ou numa muda e ele volta para a mochila.
+## - clique num bau vazio, numa bancada ou numa muda e ele volta para a mochila
+##   (menos com uma ferramenta na mao: ai' o clique golpeia).
 ## A tecla F (main.gd) coloca logo a frente do jogador, sem mouse.
 ## Com o item na mao aparece a grade do chao (PlacementGrid): bau e muda ocupam
 ## uma casa, a bancada duas lado a lado.
@@ -16,6 +17,7 @@ signal placed(node: Node2D)
 signal taken(id: StringName)
 
 const Palette := preload("res://scripts/art/palette.gd")
+const ItemDataScript := preload("res://scripts/inventory/item_data.gd")
 const PLACED_META: StringName = &"placed_item"
 const PLAYER_GROUP: StringName = &"player"
 const GREENHOUSE_NOTICE := "Isso não cabe na estufa."
@@ -131,6 +133,9 @@ func click_at(point: Vector2) -> Dictionary:
 		return place_at(held, base_for(held, point))
 	# Com um movel na mao o clique e' dele.
 	if _hotbar != null and FurnitureCatalog.has_piece(_hotbar.get_selected_item()):
+		return {"used": false}
+	# Com uma ferramenta na mao o clique e' o golpe dela (2026-12-28).
+	if _hotbar != null and ItemDataScript.tool_of(_hotbar.get_selected_item()) != &"":
 		return {"used": false}
 	var node := placed_at(point)
 	return take(node) if node != null else {"used": false}

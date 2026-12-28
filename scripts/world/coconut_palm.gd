@@ -5,7 +5,7 @@ extends StaticBody2D
 ## pode dar um Coco por dia. A cada dia cada coqueiro tem `coconut_chance` de
 ## ter um coco maduro; o sorteio e' fixo para o par (coqueiro, dia), entao
 ## tentar de novo no mesmo dia nao muda o resultado. Colhido, so' no dia seguinte.
-## Quem colhe e' main.gd (F ou botao direito olhando para o coqueiro).
+## Quem colhe e' main.gd (F ou um clique olhando para o coqueiro).
 
 const GROUP: StringName = &"coconut_palms"
 ## Desenhos em pixel fino (art_src/scenery/beach_props.mjs): com cocos e sem.

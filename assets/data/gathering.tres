@@ -37,4 +37,7 @@ hoe_energy = 2
 sickle_energy = 1
 sickle_side_plots = 1
 hoe_length = 1
+hoe_side_plots = 0
+water_side_plots = 0
+aim_radius = 44.0
 sickle_rows = 1
