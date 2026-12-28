@@ -304,3 +304,17 @@ function piece(name, { bpm, swing = 0, vol = 0.7, wet = 0.22, size = 0.6 }, part
     { ch: A, m: a, lead: ["reed", 1.2], also: ["flute", .5, 1], acc: [["drive", "growl", .9], ["strum", "guitar", .6]], drums: ["charge", .45] },
   ])
 }
+// ------------------------------------------- "Trezentos e Treze", da Sandy
+{
+  const A = ["Em", "C", "G", "D", "Em", "C", "Am", "B7"]
+  const a = ["r:1 E4:.5 G4:.5 B4:1.5 A4:.5", "G4:2 r:1 E4:1", "D4:.5 G4:.5 B4:1 D5:1 B4:1", "A4:3 r:1",
+    "r:1 E4:.5 G4:.5 B4:1 E5:1", "D5:1.5 C5:.5 G4:2", "A4:1 C5:1 E5:1 D5:1", "B4:2 D#5:1 r:1"]
+  const B = ["C", "D", "Em", "G", "C", "D", "B7", "Em"]
+  const b = ["E5:1.5 D5:.5 C5:1 E5:1", "F#5:1.5 E5:.5 D5:2", "G5:1 F#5:.5 E5:.5 B4:2", "D5:1 B4:1 G4:2",
+    "E5:1 G5:1 E5:1 C5:1", "D5:1 F#5:1 A5:1.5 G5:.5", "F#5:1 D#5:1 B4:2", "E5:3 r:1"]
+  piece("sandy_song", { bpm: 92, wet: 0.28, size: 0.7 }, [
+    { ch: A, m: a, lead: ["clarinet", 1.1], acc: [["arp", "guitar", 1]] },
+    { ch: B, m: b, lead: ["violin", 1], also: ["clarinet", .5, -1], acc: [["strum", "guitar", .9], ["groove", "bass", .8]], drums: ["stroll", .8] },
+    { ch: A, m: a, lead: ["violin", .8], acc: [["arp", "guitar", .9], ["groove", "bass", .8], ["pad", "strings", 1]], drums: ["soft", .8] },
+  ])
+}

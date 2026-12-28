@@ -108,7 +108,7 @@ for (let i = 0; i < 3; i++) { const t = new Tela(64, 56); arbusto(t, 31, 50, 0.9
   for (const l of [0, 1]) for (let i = 0; i < 4; i++) { const x = l ? 164 - i * 5 : 38 + i * 5, y = 90 + i * 2; barra(t, x, y, b - 2 + i, 2); t.p(x, y - 1, FE[4]); t.p(x, y - 2, FE[3]) } // folhas abertas, vistas de lado
   for (const [a, c] of [[38, 56], [149, 167]]) for (const y of [102, 150]) for (let x = a; x < c; x++) { t.p(x, y, FE[3]); t.p(x, y + 1, FE[1]) }
   musgo(t, S + 85, 0.76); pe(t, 4, 40, 174, S + 86); pe(t, 164, 202, 174, S + 87); salva("gate", t) }
-{ const t = new Tela(32, 84), cx = 15; barra(t, cx - 1, 34, 78, 4); for (let y = 0; y < 6; y++) for (let x = -5 + (5 - y) * 0.6; x <= 5 - (5 - y) * 0.6; x++) t.p(cx + x + 1, 76 + y, FE[x < -1 ? 3 : 1])
+{ const t = new Tela(32, 84), cx = 15; barra(t, cx - 1, 28, 78, 4); for (let y = 0; y < 6; y++) for (let x = -5 + (5 - y) * 0.6; x <= 5 - (5 - y) * 0.6; x++) t.p(cx + x + 1, 76 + y, FE[x < -1 ? 3 : 1])
   t.grade(cx - 8, 6, "........kk........\n.......k33k.......\n.......k..k.......\n......kkkkkk......\n.....k433221k.....\n...kk43332221kk...\n..k4433332222211k.\n..kkkkkkkkkkkkkkk.\n...ka1bbccbb1ak...\n...ka1bccccb1ak...\n...ka1cddddc1ak...\n...ka1cdeedc1ak...\n...ka1cdeedc1ak...\n...ka1cdeedc1ak...\n...ka1bcddcb1ak...\n...ka1bccccb1ak...\n...ka1bbccbb1ak...\n..kkkkkkkkkkkkkkk.\n..k4333332222211k.\n...kkk43322211kk..\n......k43321k.....\n.......k421k......\n........kkk.......", { k: FE[0], 1: FE[1], 2: FE[2], 3: FE[3], 4: FE[4], a: "#c8863c", b: "#e0963c", c: "#ffc45a", d: "#ffe89a", e: "#fffbe6" }); pe(t, 6, 26, 82, S + 90); salva("lantern", t) }
 
 // ---- cova aberta com monte de terra e pa'

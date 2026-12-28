@@ -98,6 +98,19 @@ function estufa(noite) { const t = new Tela(640, 384), PD = CLARO.map((c, i) => 
 
 /** Fora das paredes, a mesma cor do vazio dos tiles antigos (que ficam por baixo). */
 const fundo = (t) => { for (let y = 0; y < t.h; y++) for (let x = 0; x < t.w; x++) if (!t.d[(y * t.w + x) * 4 + 3]) t.p(x, y, "#2b1f1a"); return t }
-const L = { shop_room: venda, smithy_room: ferraria, hospital_room: hospital, furniture_shop_room: moveis, carpentry_room: marcenaria, tavern_room: taverna, lab_room: pesquisa, house_a_room: casaRosa, house_b_room: casaTito, greenhouse_room: estufa }, v = {}
+/** Atelie do Valentim: papel azul-esverdeado, desenhos de roupa na parede, passarela vermelha e o canto da costura. */
+function atelie(noite) { const t = new Tela(704, 384), CR = ["#fdf6e6", "#f3e8d0", "#d8c8a8"]; casca(t, [...FL.slice(0, 3), 120, 336], com(t, madeira(71)), (a, b, c, d) => papel(t, a, b, c, d, ["#d8ece6", "#c4e0da", "#9cc4c0", ["#d88498", "#fff4ec", "#5f9a90"]], 12), VAO)
+  for (const x of [112, 556]) { janela(t, x, 46, 40, 34, noite, ROSA); if (!noite) sol(t, x + 2, 128, 40, 100, 334) }
+  // desenhos de moda presos com alfinete
+  const croqui = (x, y, B, tipo) => { sombra(t, x + 2, y + 34, 24, 3); caixa(t, x, y, 26, 34, (i, j) => i === 0 || j === 0 || i === 25 || j === 33 ? CR[2] : j > 28 ? CR[1] : CR[0]); caixa(t, x + 12, y + 1, 3, 3, (i, j) => i + j < 2 ? "#f08c8c" : "#9c2c44")
+    caixa(t, x + 11, y + 6, 4, 4, () => "#8a5a44"); for (let j = 0; j < 19; j++) { const m = tipo ? (j < 8 ? 4 - j * 0.2 : 3 + (j - 8) * 0.5) : 4; for (let i = -Math.round(m); i <= Math.round(m); i++) if (tipo || j < 11 || Math.abs(i) > 0) t.p(x + 13 + i, y + 10 + j, B[i < -1 ? 4 : i < 2 ? 3 : 2]) } }
+  croqui(196, 46, ROSA, 1); croqui(228, 50, AZUL, 0); croqui(260, 45, VERDE, 1); croqui(420, 47, VERMT, 0); croqui(452, 44, AZUL, 1); croqui(484, 50, ROSA, 0)
+  // quadro da mae da Jheny, com moldura dourada
+  quadro(t, 330, 42, 44, 42, (u, v) => { const d = Math.hypot((u - 0.5) * 1.1, v - 0.4); return d < 0.17 ? "#c08058" : d < 0.29 && v < 0.62 ? "#3c2428" : v > 0.66 && Math.abs(u - 0.5) < 0.16 + (v - 0.66) ? "#d88498" : "#7aa8a4" })
+  tapete(t, 316, 214, 72, 118, VERMT, "liso"); tapete(t, 62, 236, 190, 84, AZUL, "x"); redondo(t, 540, 276, 84, 40, ROSA)
+  // retalhos e linhas no chao, perto da maquina de costura
+  for (const [x, y, C] of [[470, 238, VERMT], [488, 246, AZUL], [612, 316, VERDE]]) { caixa(t, x, y, 9, 6, (i, j) => (i + j) % 5 === 0 ? C[5] : C[j < 2 ? 4 : 3]); sombra(t, x + 1, y + 6, 9, 1) }
+  return t }
+const L = { shop_room: venda, smithy_room: ferraria, hospital_room: hospital, furniture_shop_room: moveis, carpentry_room: marcenaria, tavern_room: taverna, lab_room: pesquisa, house_a_room: casaRosa, house_b_room: casaTito, greenhouse_room: estufa, atelier_room: atelie }, v = {}
 for (const [n, f] of Object.entries(L)) { v[n] = fundo(f(false)); v[n].salva(`${R}/art/farm/rooms/${n}.png`); fundo(f(true)).salva(`${R}/art/night_rooms/${n}.png`) }
 if (process.argv[3]) for (const [k, ns] of [["a", ["shop_room", "tavern_room"]], ["b", ["hospital_room", "furniture_shop_room", "carpentry_room", "lab_room"]], ["c", ["smithy_room", "house_a_room", "house_b_room", "greenhouse_room"]]]) { const dois = k !== "a", o = new Tela(dois ? 1420 : 900, dois ? 780 : 870); for (let y = 0; y < o.h; y++) for (let x = 0; x < o.w; x++) o.p(x, y, "#1a1416"); ns.forEach((n, i) => o.cola(v[n], dois ? (i & 1) * 712 : 0, dois ? (i >> 1) * 390 : i * 388)); o.salva(`${process.argv[3]}/salas_${k}.png`) }

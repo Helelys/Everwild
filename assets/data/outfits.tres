@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="OutfitConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/village/outfit_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+outfits = Array[Dictionary]([{
+"id": &"overall",
+"name": "Macacão",
+"price": 0,
+"text": "O de sempre. Já conhece cada canteiro da fazenda.",
+"top": "da camiseta",
+"bottom": "do macacão"
+}, {
+"id": &"skirt",
+"name": "Jardineira",
+"price": 0,
+"text": "Leve, com bolso na frente para as sementes.",
+"top": "da camiseta",
+"bottom": "da jardineira"
+}, {
+"id": &"jacket",
+"name": "Jaqueta",
+"price": 1000,
+"text": "Bolsos fundos e barra dobrada. Boa para dias de vento.",
+"top": "da jaqueta",
+"bottom": "da calça"
+}, {
+"id": &"dress",
+"name": "Vestido de botões",
+"price": 800,
+"text": "Gola de renda e saia rodada. A Jheny escolheu os botões.",
+"top": "do vestido",
+"bottom": "da barra e cinto"
+}, {
+"id": &"sweater",
+"name": "Suéter de tricô",
+"price": 600,
+"text": "Lã grossa com faixa bordada. Quente até na caverna.",
+"top": "do suéter",
+"bottom": "da calça"
+}, {
+"id": &"vest",
+"name": "Colete com gravata",
+"price": 900,
+"text": "Elegante sem exagero. O Valentim recomenda costas retas.",
+"top": "do colete",
+"bottom": "da calça e gravata"
+}, {
+"id": &"coat",
+"name": "Casaco comprido",
+"price": 2000,
+"text": "Debrum dourado em toda a volta. A obra-prima da vitrine.",
+"top": "do casaco",
+"bottom": "da calça"
+}, {
+"id": &"poncho",
+"name": "Poncho do vale",
+"price": 1200,
+"text": "Tecido em tear, com as faixas que a vila usava antigamente.",
+"top": "do poncho",
+"bottom": "da calça e faixa"
+}])
