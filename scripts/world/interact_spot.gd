@@ -36,6 +36,8 @@ const KIND_AURORA_GRAVE: StringName = &"aurora_grave"
 const KIND_VIGIL_LAMP: StringName = &"vigil_lamp"
 const KIND_CRYPT_DOOR: StringName = &"crypt_door"
 const KIND_SARCOPHAGUS: StringName = &"sarcophagus"
+## Quadro dos Lumons da fazenda: ajudantes e expedicoes (2026-12-28).
+const KIND_LUMON_BOARD: StringName = &"lumon_board"
 ## TEMPORARIO (2026-12-22): elevador de teste da fazenda direto ao vulcao.
 const KIND_TEST_ELEVATOR: StringName = &"test_elevator"
 

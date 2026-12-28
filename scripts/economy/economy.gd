@@ -88,6 +88,16 @@ func ship(item_id: StringName, quantity: int = 1) -> Dictionary:
 	}
 
 
+## Poe direto na caixa, sem passar pela mochila (o Lumon ajudante traz dos
+## totens). Devolve quantos entraram.
+func deposit(item_id: StringName, quantity: int) -> int:
+	if quantity <= 0 or price_of(item_id) <= 0:
+		return 0
+	_shipped[item_id] = int(_shipped.get(item_id, 0)) + quantity
+	shipped_changed.emit()
+	return quantity
+
+
 ## O que esta' na caixa (copia): item -> quantidade.
 func get_shipped() -> Dictionary:
 	return _shipped.duplicate()

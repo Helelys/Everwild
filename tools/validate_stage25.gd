@@ -10,7 +10,7 @@ const GATHERING := preload("res://assets/data/gathering.tres")
 const HAND: Array[StringName] = [&"chest_wood", &"chest_stone", &"workbench_wood", &"feed",
 	&"path_stone_1", &"path_stone_2", &"path_stone_3", &"path_stone_4", &"path_stone_5", &"path_stone_6"]
 const TABLE_ONLY: Array[StringName] = [&"chest_copper", &"chest_emerald", &"chest_obsidian",
-	&"fertilizer", &"sprinkler_copper", &"sprinkler_emerald", &"sprinkler_obsidian", &"farm_totem"]
+	&"fertilizer", &"sprinkler_copper", &"sprinkler_emerald", &"sprinkler_obsidian", &"farm_totem", &"totem_dig", &"totem_battle"]
 
 var _failures := 0
 var _main: Node2D
@@ -387,7 +387,7 @@ func _check_placing() -> void:
 	await _key(KEY_E)
 	var panel: Control = _ui.get_craft_panel()
 	_check(_ui.is_craft_panel_open() and panel.is_at_table(), "E abre a bancada")
-	_check(panel.get_recipe_ids() == HAND + TABLE_ONLY, "nela aparecem os baús de minério, os irrigadores e o totem")
+	_check(panel.get_recipe_ids() == HAND + TABLE_ONLY, "nela aparecem os baús de minério, os irrigadores e os totens")
 	_inventory.add_item(ItemData.WOOD, 5)
 	_inventory.add_item(ItemData.COPPER_ORE, 5)
 	_check(panel.craft(&"chest_copper")["performed"], "com 5 cobres e 5 madeiras sai o baú de cobre")

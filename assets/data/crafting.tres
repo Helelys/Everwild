@@ -130,4 +130,20 @@ recipes = Array[Dictionary]([{
 &"copper_ore": 5
 },
 "table": true
+}, {
+"item": &"totem_dig",
+"cost": {
+&"stone": 30,
+&"wood": 10,
+&"copper_ore": 8
+},
+"table": true
+}, {
+"item": &"totem_battle",
+"cost": {
+&"wood": 25,
+&"stone": 20,
+&"copper_ore": 8
+},
+"table": true
 }])

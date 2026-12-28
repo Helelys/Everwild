@@ -21,6 +21,10 @@ const CARROT: StringName = &"carrot"
 const CARROT_SEEDS: StringName = &"carrot_seeds"
 ## Totem de plantacao: feito na bancada; fincado no chao, cria um campo 5x5 (ver farm_totem.gd).
 const FARM_TOTEM: StringName = &"farm_totem"
+## Totens sem lotes (2026-12-28, WorkTotem): escavacao (Pedra) e batalha (Fogo).
+const TOTEM_DIG: StringName = &"totem_dig"
+const TOTEM_BATTLE: StringName = &"totem_battle"
+const TOTEMS: Array[StringName] = [FARM_TOTEM, TOTEM_DIG, TOTEM_BATTLE]
 ## Adubos (2026-12-23): na barra, F num lote arado e vazio. O simples sai da
 ## bancada; o forte, da venda do Lauro. Efeito em FarmingConfig.
 const FERTILIZER: StringName = &"fertilizer"
@@ -88,6 +92,16 @@ const ITEMS := {
 		## "usable": a mochila mostra o botao "Usar" para este item.
 		"usable": true,
 	},
+	TOTEM_DIG: {
+		"display_name": "Totem de escavação",
+		"sell_price": 0,
+		"usable": true,
+	},
+	TOTEM_BATTLE: {
+		"display_name": "Totem de batalha",
+		"sell_price": 0,
+		"usable": true,
+	},
 	FERTILIZER: {
 		"display_name": "Adubo simples",
 		"sell_price": 0,
@@ -111,7 +125,7 @@ const ITEMS := {
 	},
 	HAXE_EGG: {
 		"display_name": "Ovo de Haxe",
-		"sell_price": 25,
+		"sell_price": 50,
 	},
 	TERRABELL_MILK: {
 		"display_name": "Leite de Terrabell",
@@ -139,7 +153,7 @@ const ITEMS := {
 	},
 	EMERALD_ORE: {
 		"display_name": "Esmeralda",
-		"sell_price": 50,
+		"sell_price": 25,
 		"buy_price": 120,
 	},
 	OBSIDIAN_ORE: {

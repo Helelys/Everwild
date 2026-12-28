@@ -6,10 +6,13 @@ extends StaticBody2D
 ##
 ## No totem o jogador coloca o rubi (alma) de uma criatura e as sementes; a
 ## criatura cuida do campo sozinha conforme os elementos dela:
-##   - todas plantam (gastando as sementes guardadas no totem);
-##   - Agua: tambem rega;
-##   - Grama (Planta): tambem colhe - a colheita fica guardada no totem;
+##   - Agua: planta e rega;
+##   - Grama (Planta): planta e colhe - a colheita fica guardada no totem;
 ##   - Agua + Grama: faz tudo.
+## Desde 2026-12-28 so' aceita Lumons desses dois elementos (rubis de outros,
+## postos antes, continuam so' plantando ate' sair), e o Lumon do rubi anda pelo
+## campo trabalhando (MapLumon). Os totens de escavacao e batalha (WorkTotem)
+## herdam daqui.
 ## O que a criatura nao faz o jogador faz a mao (tecla E nos lotes).
 ## Ela trabalha na hora em que o rubi entra e toda manha (main.gd chama
 ## advance_day depois do crescimento da noite).
@@ -73,6 +76,8 @@ var _sprite: Sprite2D
 var _gem: ColorRect
 var _prompt: Label
 var _player: Node2D
+## O Lumon do rubi andando em volta (so' visual, irmao do totem na cena).
+var _worker: MapLumon
 
 
 func _init() -> void:
@@ -116,19 +121,102 @@ func _ready() -> void:
 	add_to_group(GROUP)
 
 
+func _exit_tree() -> void:
+	_drop_worker()
+
+
+# ------------------------------------------------------------------ o tipo do totem (WorkTotem troca)
+
+## Item que ele vira ao ser arrancado.
+func item_id() -> StringName:
+	return ItemData.FARM_TOTEM
+
+
+func title() -> String:
+	return "Totem de plantação"
+
+
+## False nos totens sem lotes.
+func grows_crops() -> bool:
+	return true
+
+
+## Elementos dos Lumons que ele aceita.
+func accepted_elements() -> Array:
+	return [MonsterData.Element.WATER, MonsterData.Element.GRASS]
+
+
+func needs_text() -> String:
+	return "de Água ou de Grama"
+
+
+func accepts(monster: MonsterData) -> bool:
+	return monster != null and accepted_elements().any(monster.has_element)
+
+
+## O que a criatura do rubi faz aqui.
+func job_text(monster: MonsterData) -> String:
+	return "Cuida do campo: %s." % describe_abilities(monster)
+
+
+## Uma linha com o que rende (so' os totens sem lotes usam).
+func yield_text() -> String:
+	return ""
+
+
+## Lotes do campo, em volta do totem.
+func field_cells() -> Array[Vector2i]:
+	return RING
+
+
+# ------------------------------------------------------------------ o Lumon andando
+
+func get_worker() -> MapLumon:
+	return _worker if is_instance_valid(_worker) else null
+
+
+func _drop_worker() -> void:
+	if is_instance_valid(_worker):
+		_worker.queue_free()
+	_worker = null
+
+
+func _sync_worker() -> void:
+	_drop_worker()
+	if not has_soul() or get_parent() == null or MapLumon.frames_of(_soul_id, _soul_look) == null:
+		return
+	_worker = MapLumon.new()
+	_worker.name = "Worker_%s" % name
+	_worker.setup(_soul_id, _soul_look, global_position + Vector2(14, 12))
+	_worker.spots = _worker_spots
+	_dress_worker(_worker)
+	get_parent().add_child.call_deferred(_worker)
+
+
+func _worker_spots() -> Array[Vector2]:
+	var places: Array[Vector2] = []
+	for plot in get_plots():
+		places.append(plot.global_position + Vector2(0, 5))
+	return places
+
+
+func _dress_worker(worker: MapLumon) -> void:
+	worker.fx = ToolFx.KIND_WATER if abilities_for(get_monster())["water"] else ToolFx.KIND_LEAF
+
+
 ## Finca o totem na celula `cell` do canteiro `field` e cria os 8 lotes arados.
 func setup(field: Node2D, cell: Vector2i, souls: SoulInventory = null) -> void:
 	_field = field
 	_souls = souls if souls != null else GameState.get_soul_inventory()
 	center_cell = cell
 	global_position = Vector2(cell * TILE) + Vector2(TILE, TILE) * 0.5
-	for offset: Vector2i in RING:
+	for offset in field_cells():
 		_field.call("add_plot", cell + offset)
 
 
 ## True se a casa e' um dos lotes deste totem.
 func covers(field: Node, cell: Vector2i) -> bool:
-	return field == _field and cell - center_cell in RING
+	return field == _field and cell - center_cell in field_cells()
 
 
 ## Estado do totem para o jogo salvo (a posicao vem de center_cell).
@@ -161,7 +249,7 @@ func get_plots() -> Array[Node2D]:
 	var plots: Array[Node2D] = []
 	if _field == null:
 		return plots
-	for offset: Vector2i in RING:
+	for offset in field_cells():
 		var plot: Node2D = _field.call("get_plot_at", center_cell + offset)
 		if plot != null:
 			plots.append(plot)
@@ -220,6 +308,8 @@ func insert_soul(monster_id: StringName) -> Dictionary:
 		return _fail("Você não tem esse rubi.")
 	if MonsterCatalog.get_monster(monster_id) == null:
 		return _fail("Criatura desconhecida.")
+	if not accepts(MonsterCatalog.get_monster(monster_id)):
+		return _fail("Este totem precisa de um Lumon %s." % needs_text())
 	_soul_look = _souls.variant_of(monster_id)
 	_souls.remove_soul(monster_id)
 	_soul_id = monster_id
@@ -228,7 +318,7 @@ func insert_soul(monster_id: StringName) -> Dictionary:
 	work()
 	changed.emit()
 	var monster := get_monster()
-	return _ok("%s cuida do campo: %s." % [monster.display_name, describe_abilities(monster)])
+	return _ok("%s começou a trabalhar." % monster.display_name)
 
 
 ## Devolve o rubi para a lista de monstros.
@@ -238,6 +328,8 @@ func remove_soul() -> Dictionary:
 	if _souls == null or _souls.is_full():
 		return _fail("Sua lista de Lumons está cheia.")
 	var name := get_monster().display_name
+	if _souls.has_soul(_soul_id):
+		return _fail("Você já tem um rubi de %s." % name)
 	_souls.add_soul(_soul_id, _soul_look)
 	_soul_id = &""
 	_refresh_gem()
@@ -326,7 +418,7 @@ func can_pull() -> bool:
 func pull() -> bool:
 	if not can_pull():
 		return false
-	for offset: Vector2i in RING:
+	for offset in field_cells():
 		_field.call("remove_plot", center_cell + offset)
 	return true
 
@@ -422,6 +514,7 @@ func _refresh_gem() -> void:
 	_gem.visible = monster != null
 	if monster != null:
 		_gem.color = ELEMENT_COLORS.get(monster.element, Palette.RUBY_LIGHT)
+	_sync_worker()
 
 
 ## Cor do rubi aceso, pelo elemento principal da criatura.

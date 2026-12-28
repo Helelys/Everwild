@@ -15,6 +15,8 @@ const KIND_STONE: StringName = &"stone"
 const KIND_WATER: StringName = &"water"
 const KIND_DIRT: StringName = &"dirt"
 const KIND_LEAF: StringName = &"leaf"
+## Brasas do Lumon de Fogo no totem de batalha (2026-12-28).
+const KIND_FIRE: StringName = &"fire"
 
 const GRAVITY := 260.0
 const LIFETIME := 0.45
@@ -69,6 +71,9 @@ func _emit() -> void:
 		KIND_LEAF:
 			for i in 9:
 				_add(Vector2(rng.randf_range(-45, 45), rng.randf_range(-55, -20)), FineFx.Kind.LEAF, SMALL if i % 3 != 0 else BIG)
+		KIND_FIRE:
+			for i in 8:
+				_add(Vector2(rng.randf_range(-40, 40), rng.randf_range(-95, -45)), FineFx.Kind.FLAME, BIG if i % 3 == 0 else SMALL)
 		KIND_WATER:
 			for i in 9:
 				var angle := PI + PI * (float(i) + 0.5) / 9.0

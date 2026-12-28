@@ -33,6 +33,9 @@ var _frame: Control
 var _soul_sprite: TextureRect
 var _soul_name: Label
 var _soul_work: Label
+var _title: Label
+## Linha com o que rende, nos totens sem lotes.
+var _yield: Label
 var _soul_buttons: HBoxContainer
 var _remove_soul: Button
 var _seeds_icon: TextureRect
@@ -177,17 +180,17 @@ func take_harvest() -> int:
 	if _totem == null or _inventory == null:
 		return 0
 	var amount := _totem.get_harvest_count()
-	var crop_name := ItemData.display_name(_totem.get_harvest_item())
+	var crop_name := ItemData.display_name(_totem.get_harvest_item()) if _totem.grows_crops() else "item(ns)"
 	var harvest := _totem.take_harvest()
 	if amount <= 0:
-		_message.text = "Ainda não há colheita."
+		_message.text = "Ainda não há colheita." if _totem.grows_crops() else "Ainda não há nada guardado."
 		return 0
 	var added := 0
 	for item: StringName in harvest:
 		var fit := _inventory.add_item(item, int(harvest[item]))
 		_totem.restore_harvest(item, int(harvest[item]) - fit)
 		added += fit
-	if added > 0:
+	if added > 0 and _totem.grows_crops():
 		Achievements.unlock(&"first_harvest")
 	if added < amount:
 		_message.text = "Mochila cheia! Pegou %d." % added
@@ -227,10 +230,15 @@ func _build() -> void:
 	close_button.focus_mode = Control.FOCUS_NONE
 	close_button.pressed.connect(close)
 	_frame.add_child(close_button)
-	var title := BackpackUi.ink_label("Title", "Totem de plantação", UiTheme.FONT_SIZE_TITLE)
-	title.position = Vector2(12, 8)
-	title.size = Vector2(200, 12)
-	_frame.add_child(title)
+	_title = BackpackUi.ink_label("Title", "Totem de plantação", UiTheme.FONT_SIZE_TITLE)
+	_title.position = Vector2(12, 8)
+	_title.size = Vector2(200, 12)
+	_frame.add_child(_title)
+	_yield = BackpackUi.ink_label("YieldLabel", "", UiTheme.FONT_SIZE_SMALL)
+	_yield.position = Vector2(14, DIVIDER_Y + 10)
+	_yield.size = Vector2(246, 20)
+	_yield.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_frame.add_child(_yield)
 	# Rubi.
 	var slot := BackpackUi.make_slot("SoulSlot", SOUL_SLOT)
 	slot.position = Vector2(12, 24)
@@ -342,10 +350,10 @@ func _refresh() -> void:
 	_soul_sprite.texture = MonsterSelectionScript.portrait_for(monster, _totem.get_soul_look())
 	if monster != null:
 		_soul_name.text = "%s (%s)" % [monster.display_name, monster.get_element_name()]
-		_soul_work.text = "Cuida do campo: %s." % FarmTotem.describe_abilities(monster)
+		_soul_work.text = _totem.job_text(monster)
 	else:
 		_soul_name.text = "Sem rubi"
-		_soul_work.text = "Escolha uma criatura para cuidar do campo:"
+		_soul_work.text = "Precisa de um Lumon %s:" % _totem.needs_text()
 	_remove_soul.visible = monster != null
 	for child in _soul_buttons.get_children():
 		_soul_buttons.remove_child(child)
@@ -354,13 +362,13 @@ func _refresh() -> void:
 	if monster == null and _souls != null:
 		for id: StringName in _souls.get_monster_ids():
 			var data := MonsterCatalog.get_monster(id)
-			if data == null:
+			if not _totem.accepts(data):
 				continue
 			var button := _button("Soul_%s" % id, data.display_name, insert_soul.bind(id))
 			button.custom_minimum_size = Vector2(48, 16)
 			_soul_buttons.add_child(button)
-		if _souls.get_monster_ids().is_empty():
-			var none := BackpackUi.ink_label("NoSouls", "Nenhum rubi capturado ainda.", UiTheme.FONT_SIZE_SMALL, Palette.WOOD_SHADE)
+		if _soul_buttons.get_child_count() == 0:
+			var none := BackpackUi.ink_label("NoSouls", "Nenhum rubi %s no baú." % _totem.needs_text(), UiTheme.FONT_SIZE_SMALL, Palette.WOOD_SHADE)
 			_soul_buttons.add_child(none)
 	var seed := _bag_seed() if _inventory != null else &""
 	var bag_seeds := _inventory.get_count(seed) if seed != &"" else 0
@@ -373,3 +381,21 @@ func _refresh() -> void:
 	_harvest_label.text = "Colheita: %d" % _totem.get_harvest_count()
 	_take_harvest.disabled = _totem.get_harvest_count() <= 0
 	_pull.disabled = not _totem.can_pull()
+	_show_kind()
+
+
+## Totem sem lotes: sem sementes; o de escavacao guarda minerio, o de batalha nada.
+func _show_kind() -> void:
+	var crops := _totem.grows_crops()
+	var stores := _totem.item_id() != ItemData.TOTEM_BATTLE
+	_title.text = _totem.title()
+	_yield.visible = not crops
+	_yield.text = _totem.yield_text()
+	for node: Control in [_seeds_icon, _seeds_label, _add_seeds, _take_seeds]:
+		node.visible = crops
+	for node: Control in [_harvest_icon, _harvest_label, _take_harvest]:
+		node.visible = stores
+	if not crops:
+		_harvest_icon.texture = ItemData.icon(ItemData.STONE)
+		_harvest_label.text = "Guardado: %d" % _totem.get_harvest_count()
+	_take_harvest.text = "Pegar colheita" if crops else "Pegar tudo"

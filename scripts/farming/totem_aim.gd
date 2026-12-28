@@ -23,6 +23,9 @@ var place: Callable
 ## Mostra um aviso na HUD.
 var notify: Callable
 
+## Casas de cada lado do meio: 2 = 5x5 (plantacao), 1 = 3x3 (os outros).
+var radius: int = FarmTotemScript.RADIUS
+
 var _active := false
 var _center := Vector2i.ZERO
 var _reason := ""
@@ -108,8 +111,8 @@ func _draw() -> void:
 	if not _active:
 		return
 	var tone: Color = Palette.ELEM_GRASS if _reason.is_empty() else Palette.HP_LOW
-	var side: int = FarmTotemScript.side()
-	var area := Rect2(Vector2((_center - Vector2i.ONE * FarmTotemScript.RADIUS) * TILE), Vector2(TILE * side, TILE * side))
+	var side := radius * 2 + 1
+	var area := Rect2(Vector2((_center - Vector2i.ONE * radius) * TILE), Vector2(TILE * side, TILE * side))
 	draw_rect(area, Color(tone, FILL_ALPHA))
 	for i in range(1, side):
 		draw_line(area.position + Vector2(i * TILE, 0), area.position + Vector2(i * TILE, area.size.y), Color(tone, FILL_ALPHA * 1.6))

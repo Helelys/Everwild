@@ -87,7 +87,7 @@ static func talk(id: StringName, day: int) -> int:
 ## Ferramentas, sementes, moveis e o que se finca no chao nao sao presente.
 static func is_giftable(item: StringName) -> bool:
 	return ItemData.has_item(item) and ItemData.max_stack(item) > 1 and not ItemData.CropData.is_seed(item) \
-		and not FurnitureCatalog.has_piece(item) and not PlaceableCatalog.has_placeable(item) and item != ItemData.FARM_TOTEM
+		and not FurnitureCatalog.has_piece(item) and not PlaceableCatalog.has_placeable(item) and not item in ItemData.TOTEMS
 
 
 ## O que `id` acha do item. Prata e ouro valem como o item comum.

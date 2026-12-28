@@ -243,14 +243,15 @@ func _check_game() -> void:
 	_check(_count(totem, Plot.State.MATURE) == 4 and totem.get_harvest_count() == 0,
 		"Nerith regou todas as noites, mas não colhe")
 
-	# Fogo (Varkhan): so' planta.
+	# Fogo (Varkhan): recusado desde 2026-12-28 (so' Agua ou Grama).
 	tpanel.remove_soul()
 	_souls.add_soul(MonsterCatalog.VARKHAN_ID)
 	tpanel.insert_soul(MonsterCatalog.VARKHAN_ID)
+	_check(not totem.has_soul() and _souls.has_soul(MonsterCatalog.VARKHAN_ID), "Varkhan (Fogo) é recusado e o rubi fica no baú")
+	_souls.remove_soul(MonsterCatalog.VARKHAN_ID)
 	_inventory.add_item(ItemData.CARROT_SEEDS, 2)
 	tpanel.store_seeds()
-	_check(_count(totem, Plot.State.PLANTED) == 2 and _count_watered(totem) == 0 and _count(totem, Plot.State.MATURE) == 4,
-		"Varkhan (Fogo) só planta: não rega nem colhe")
+	_check(totem.get_seed_count() == 2 and _count(totem, Plot.State.MATURE) == 4, "sem Lumon as sementes esperam no totem")
 
 	# Agua + Grama (Myrthalis): colhe, replanta e rega.
 	tpanel.remove_soul()

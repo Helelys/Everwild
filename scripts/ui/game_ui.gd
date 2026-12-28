@@ -27,6 +27,7 @@ const DialogBoxScript := preload("res://scripts/ui/dialog_box.gd")
 const SmithPanelScript := preload("res://scripts/ui/smith_panel.gd")
 const WardrobePanelScript := preload("res://scripts/ui/wardrobe_panel.gd")
 const RecipePanelScript := preload("res://scripts/ui/recipe_panel.gd")
+const LumonBoardPanelScript := preload("res://scripts/ui/lumon_board_panel.gd")
 const ProjectsPanelScript := preload("res://scripts/ui/projects_panel.gd")
 const DiaryPanelScript := preload("res://scripts/ui/diary_panel.gd")
 const MapPanelScript := preload("res://scripts/ui/map_panel.gd")
@@ -80,6 +81,7 @@ var _house_panel: Control
 var _rancher_panel: Control
 var _recipe_panel: Control
 var _projects_panel: Control
+var _lumon_board_panel: Control
 ## Diario de Aurora: a missao principal (2026-12-23).
 var _diary_panel: Control
 var _map_panel: Control
@@ -153,6 +155,9 @@ func _ready() -> void:
 	_projects_panel = ProjectsPanelScript.new()
 	_projects_panel.name = "ProjectsPanel"
 	add_child(_projects_panel)
+	_lumon_board_panel = LumonBoardPanelScript.new()
+	_lumon_board_panel.name = "LumonBoardPanel"
+	add_child(_lumon_board_panel)
 	_diary_panel = DiaryPanelScript.new()
 	_diary_panel.name = "DiaryPanel"
 	add_child(_diary_panel)
@@ -232,6 +237,7 @@ func bind(inventory: Inventory, economy: Economy, soul_inventory: SoulInventory 
 	_cook_panel.bind(_inventory)
 	_feed_panel.bind(_inventory)
 	_projects_panel.bind(_inventory, _economy)
+	_lumon_board_panel.bind(_inventory)
 	_diary_panel.bind(_inventory)
 	if _soul_panel.has_method("bind_items"):
 		_soul_panel.call("bind_items", _inventory)
@@ -487,6 +493,16 @@ func get_friends_panel() -> Control:
 	return _friends_panel
 
 
+## Quadro dos Lumons da fazenda (ajudantes e expedicoes).
+func open_lumon_board() -> void:
+	close_panels()
+	_lumon_board_panel.open()
+
+
+func get_lumon_board_panel() -> Control:
+	return _lumon_board_panel
+
+
 func get_projects_panel() -> Control:
 	return _projects_panel
 
@@ -641,7 +657,7 @@ func get_monster_selection() -> Control:
 ## True quando algum painel sobreposto (inventario/venda/almas) esta aberto.
 func is_panel_open() -> bool:
 	return is_inventory_open() or is_sell_panel_open() or is_soul_panel_open() or is_chest_panel_open() \
-		or is_totem_panel_open() or is_dialog_open() or is_shop_panel_open() or _smith_panel.is_open() or _wardrobe_panel.is_open() or _house_panel.is_open() or _rancher_panel.is_open() or _recipe_panel.is_open() or _projects_panel.is_open() or _diary_panel.is_open() or _map_panel.is_open() or _friends_panel.is_open() or _awaken_panel.is_open() or _computer_panel.is_open() or _cook_panel.is_open() or _feed_panel.is_open() or _sales_panel.is_open() or is_achievements_panel_open() or is_lumonario_panel_open() \
+		or is_totem_panel_open() or is_dialog_open() or is_shop_panel_open() or _smith_panel.is_open() or _wardrobe_panel.is_open() or _house_panel.is_open() or _rancher_panel.is_open() or _recipe_panel.is_open() or _projects_panel.is_open() or _lumon_board_panel.is_open() or _diary_panel.is_open() or _map_panel.is_open() or _friends_panel.is_open() or _awaken_panel.is_open() or _computer_panel.is_open() or _cook_panel.is_open() or _feed_panel.is_open() or _sales_panel.is_open() or is_achievements_panel_open() or is_lumonario_panel_open() \
 		or is_craft_panel_open() or is_system_panel_open() or is_elevator_panel_open() or is_confirm_open()
 
 
@@ -804,6 +820,8 @@ func close_panels() -> void:
 		_recipe_panel.close()
 	if _projects_panel != null:
 		_projects_panel.close()
+	if _lumon_board_panel != null:
+		_lumon_board_panel.close()
 	if _diary_panel != null:
 		_diary_panel.close()
 	if _map_panel != null:
@@ -912,7 +930,7 @@ func _input(event: InputEvent) -> void:
 		_friends_panel.close()
 		get_viewport().set_input_as_handled()
 		return
-	for panel: Control in [_diary_panel, _map_panel, _friends_panel, _cook_panel, _feed_panel, _recipe_panel, _projects_panel]:
+	for panel: Control in [_diary_panel, _map_panel, _friends_panel, _cook_panel, _feed_panel, _recipe_panel, _projects_panel, _lumon_board_panel]:
 		if panel.is_open():
 			if event.is_action_pressed(CANCEL_ACTION) or event.is_action_pressed(INTERACT_ACTION):
 				panel.close()

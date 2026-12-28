@@ -24,7 +24,7 @@ const CULT = { carrot: C.laranja, potato: C.batata, strawberry: C.vermelho, toma
 for (const [id, K] of Object.entries(CULT)) faz(id + "_seeds", (t) => { poli(t, [[6, 3], [26, 3], [26, 30], [6, 30]], C.creme, (u, v, x, y) => (x > 23 || y > 27 ? -1 : 0.4)); px(t, K[2], [6, 3, 20, 5]); px(t, K[4], [6, 3, 20, 1]); px(t, K[1], [6, 7, 20, 1]); for (let x = 7; x < 26; x += 3) px(t, K[5], [x, 5]); px(t, K[2], [6, 27, 20, 3]); px(t, K[1], [6, 29, 20, 1]); const m = reduz(I[id], 15, { lado: 17, base: null }); t.cola(m, 8, 9) })
 
 // ------------------------------------------------------------------ fazenda
-faz("farm_totem", (t) => { const s = abre(R + "/art/farm/buildings/farm_totem.png"); t.cola(reduz(s, 29), 0, 0) })
+for (const k of ["farm_totem", "totem_dig", "totem_battle"]) faz(k, (t) => { const s = abre(`${R}/art/farm/buildings/${k}.png`); t.cola(reduz(s, 29), 0, 0) })
 const pote = (t, K, tampa) => { poli(t, [[6, 12], [9, 9], [23, 9], [26, 12], [27, 27], [24, 30], [8, 30], [5, 27]], C.vidro, (u, v) => (u < -0.7 ? 2 : u > 0.8 ? -1 : 0)); poli(t, [[7, 15], [25, 15], [25, 28], [23, 29], [9, 29], [7, 28]], K, (u, v, x, y) => (acaso(x >> 1, y >> 1, 5) - 0.5) * 1.6, false); poli(t, [[8, 4], [24, 4], [24, 9], [8, 9]], tampa); px(t, "#ffffff", [8, 13, 1, 9], [9, 12, 1, 4]) }
 const rotulo = (t, f) => { poli(t, [[10, 17], [22, 17], [22, 26], [10, 26]], C.creme, () => 0.6); f() }
 faz("fertilizer", (t) => { pote(t, C.terra, C.madeira); rotulo(t, () => folha(t, 13, 24, 45, 8, 5, C.vivo)) })

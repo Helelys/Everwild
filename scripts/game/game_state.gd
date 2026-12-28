@@ -43,6 +43,9 @@ static var _house_level: int = 0
 static var _coconut_days: Dictionary = {}
 ## Predios de criacao: id -> {stage, x, y, lumons, stock} (ver Ranch).
 static var _ranches: Dictionary = {}
+## Vagas do quadro dos Lumons (2026-12-28): tarefa ou expedicao -> dados (LumonJobs).
+static var _jobs: Dictionary = {}
+static var _companion_out: bool = true
 ## Projetos da vila: id -> {stage, given} (ver VillageProjects), 2026-12-23.
 static var _village: Dictionary = {}
 ## Receitas descobertas no fogao e especies com o prato favorito ja' conhecido
@@ -161,6 +164,8 @@ static func reset_progress() -> void:
 	_house_level = 0
 	_coconut_days.clear()
 	_ranches.clear()
+	_jobs.clear()
+	_companion_out = true
 	_village.clear()
 	_recipes.clear()
 	_favorites.clear()
@@ -615,6 +620,50 @@ static func add_member_xp(member: LumonInstance, amount: int) -> Dictionary:
 	return result
 
 
+## Vaga do quadro dos Lumons (LumonJobs); copia, {} = nunca usada.
+static func get_job(id: StringName) -> Dictionary:
+	return (_jobs.get(id, {}) as Dictionary).duplicate(true)
+
+
+static func set_job(id: StringName, data: Dictionary) -> void:
+	_jobs[id] = data.duplicate(true)
+
+
+## O 1o da equipe anda com o jogador na fazenda?
+static func is_companion_out() -> bool:
+	return _companion_out
+
+
+static func set_companion_out(value: bool) -> void:
+	_companion_out = value
+
+
+static func _jobs_to_save() -> Dictionary:
+	var out := {}
+	for id: StringName in _jobs:
+		var data := _jobs[id] as Dictionary
+		var stock := {}
+		for item: StringName in data.get("stock", {}):
+			stock[String(item)] = int(data["stock"][item])
+		out[String(id)] = {"lumon": String(data.get("id", "")), "aparencia": int(data.get("look", 0)),
+			"voltou": bool(data.get("back", false)), "itens": stock}
+	return out
+
+
+static func _load_jobs(saved: Dictionary) -> void:
+	for id: Variant in saved:
+		var data := saved[id] as Dictionary
+		var stock := {}
+		var items: Dictionary = data.get("itens", {})
+		for item: Variant in items:
+			stock[StringName(str(item))] = int(items[item])
+		var entry := {"stock": stock}
+		var lumon := StringName(str(data.get("lumon", "")))
+		if MonsterCatalog.has_monster(lumon):
+			entry.merge({"id": lumon, "look": int(data.get("aparencia", 0)), "back": bool(data.get("voltou", false))})
+		_jobs[StringName(str(id))] = entry
+
+
 ## Etapa da missao do Thalassor (ThalassorQuest.Stage): 0 = nao comecou.
 static func get_thalassor_stage() -> int:
 	return _thalassor_stage
@@ -680,6 +729,7 @@ static func to_save() -> Dictionary:
 		"amizades": _friends_to_save(),
 		"thalassor_etapa": _thalassor_stage, "thalassor_dia": _thalassor_day,
 		"coracao": get_main_quest(),
+		"trabalhos": _jobs_to_save(), "companheiro": _companion_out,
 	}
 
 
@@ -704,6 +754,8 @@ static func load_save(data: Dictionary) -> void:
 	var looks: Array = data.get("almas_aparencia", [])
 	for i in souls.size():
 		_soul_inventory.add_soul(StringName(str(souls[i])), int(looks[i]) if i < looks.size() else 0)
+	_load_jobs(data.get("trabalhos", {}) as Dictionary)
+	_companion_out = bool(data.get("companheiro", true))
 	_player_level = int(data.get("nivel_jogador", 1))
 	_player_xp = int(data.get("xp_jogador", 0))
 	_team.clear()

@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="LumonWorkConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/lumon/lumon_work_config.gd" id="1_cfg"]
+
+[resource]
+script = ExtResource("1_cfg")
+dig_ores = {
+&"copper": 6,
+&"emerald": 4,
+&"obsidian": 4
+}
+dig_stone = 4
+battle_xp_share = 0.2
+battle_xp_min = 10
+companion_plots = 2
+companion_reach = 2
+companion_hits = 1
+gather_daily = {
+&"wood": 8,
+&"stone": 6
+}
+trips = Array[Dictionary]([{
+"id": &"trip_forest",
+"name": "Floresta",
+"text": "Madeira, sementes e comida",
+"element": 1,
+"cave": false,
+"loot": [{"item": &"wood", "min": 6, "max": 12, "chance": 1.0}, {"item": &"carrot_seeds", "min": 3, "max": 6, "chance": 0.6}, {"item": &"tree_seed", "min": 1, "max": 3, "chance": 0.6}, {"item": &"honey", "min": 1, "max": 1, "chance": 0.35}, {"item": &"green_salad", "min": 1, "max": 1, "chance": 0.35}, {"item": &"potion", "min": 1, "max": 2, "chance": 0.4}]
+}, {
+"id": &"trip_beach",
+"name": "Praia",
+"text": "Peixes, cocos e conchas",
+"element": 2,
+"cave": false,
+"loot": [{"item": &"sardine", "min": 2, "max": 4, "chance": 1.0}, {"item": &"coconut", "min": 2, "max": 4, "chance": 0.8}, {"item": &"flounder", "min": 1, "max": 2, "chance": 0.5}, {"item": &"shell", "min": 1, "max": 1, "chance": 0.35}, {"item": &"grilled_sardine", "min": 1, "max": 1, "chance": 0.35}, {"item": &"potion", "min": 1, "max": 1, "chance": 0.3}]
+}, {
+"id": &"trip_cave",
+"name": "Caverna",
+"text": "Pedra e o minério do seu andar",
+"element": 4,
+"cave": true,
+"loot": [{"item": &"stone", "min": 6, "max": 12, "chance": 1.0}, {"item": &"potion", "min": 1, "max": 2, "chance": 0.5}, {"item": &"baked_potato", "min": 1, "max": 1, "chance": 0.3}]
+}])
+affinity = 1.5
+trip_xp_share = 0.08
+walk_speed = 26.0
+rest_time = Vector2(0.8, 2.6)
+work_time = 1.3

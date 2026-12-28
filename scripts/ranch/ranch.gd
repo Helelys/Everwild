@@ -198,6 +198,14 @@ static func advance_day() -> int:
 	return hungry
 
 
+## Tira todos os produtos que esperam (o Lumon ajudante recolhe). Devolve quantos.
+static func take_stock(house: StringName) -> int:
+	var waiting := stock(house)
+	if waiting > 0:
+		_change(house, "stock", 0)
+	return waiting
+
+
 ## Poe os produtos na mochila; os que nao cabem ficam. Devolve quantos foram.
 static func collect(house: StringName, inventory: Inventory) -> int:
 	var waiting := stock(house)

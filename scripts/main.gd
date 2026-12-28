@@ -208,6 +208,12 @@ var _furniture: FurniturePlacer
 var _placer: PlaceablePlacer
 ## Mira do totem com o mouse (2026-12-21).
 var _totem_aim: TotemAim
+## Totem que esta' na mira (ItemData.TOTEMS).
+var _aimed_totem: StringName = ItemData.FARM_TOTEM
+## Quadro, ajudantes e companheiro da fazenda (2026-12-28).
+var _farm_lumons: FarmLumons
+## O companheiro esta' colhendo junto (a colheita dele nao chama outra).
+var _companion_harvests := false
 ## Casas que a enxada vai arar (verde) ou que nao aceitam (vermelho).
 var _hoe_grid: PlacementGrid
 ## Sentar nas cadeiras e bancos (tecla E).
@@ -291,6 +297,9 @@ func _ready() -> void:
 	_totem_aim.place = place_totem_at
 	_totem_aim.notify = _ui.show_notice
 	add_child(_totem_aim)
+	_farm_lumons = FarmLumons.new()
+	_farm_lumons.name = "FarmLumons"
+	add_child(_farm_lumons)
 	_seating = Seating.new()
 	_seating.name = "Seating"
 	add_child(_seating)
@@ -483,20 +492,22 @@ func _handle_totem_hotbar(event: InputEvent) -> bool:
 	if not (event.is_action_pressed(USE_TOOL_ACTION) or _is_right_click(event)) or event.is_echo():
 		return false
 	var hotbar := get_hotbar()
-	if hotbar == null or hotbar.get_selected_item() != ItemData.FARM_TOTEM or _totem_aim == null:
+	if hotbar == null or not hotbar.get_selected_item() in ItemData.TOTEMS or _totem_aim == null:
 		return false
 	if _totem_aim.is_active():
 		_totem_aim._unhandled_input(event)
 		return true
-	_start_totem_aim()
+	_start_totem_aim(hotbar.get_selected_item())
 	return true
 
 
-func _start_totem_aim() -> void:
+func _start_totem_aim(item: StringName) -> void:
 	if _farm_field() == null:
 		_ui.show_notice("O totem só pode ser fincado na fazenda.")
 		return
 	_ui.close_panels()
+	_aimed_totem = item
+	_totem_aim.radius = _totem_radius(item)
 	_totem_aim.start()
 	_ui.show_notice("Clique onde quer fincar o totem (Esc cancela).")
 
@@ -1013,9 +1024,11 @@ func _use_watering_can(player: Player) -> Dictionary:
 		SfxPlayer.play(&"water")
 		for at in splashes:
 			ToolFx.spawn(player.get_parent(), at, ToolFx.KIND_WATER)
-		for plot: Variant in plots:
-			if is_instance_valid(plot):
-				plot.call("water"))
+		var wet := plots.filter(func(plot: Variant) -> bool: return is_instance_valid(plot))
+		for plot: Node2D in wet:
+			plot.call("water")
+		if not wet.is_empty():
+			_farm_lumons.help_water((wet[0] as Node2D).get_parent(), wet))
 	return {"performed": true, "message": "", "tool": ToolSwing.TOOL_WATERING_CAN, "plots": plots}
 
 
@@ -1197,6 +1210,11 @@ func _on_tool_impact(target: Node2D) -> void:
 	if target.has_meta(CaveFloor.SLEEPER_META) and _wake_sleeper(target):
 		return
 	var result := Gathering.hit(target, _gathering)
+	if StringName(result["kind"]) == Gathering.KIND_STONE and not bool(result["broken"]):
+		# O companheiro de Pedra bate junto.
+		for i in _farm_lumons.stone_hits(target.global_position):
+			if not bool(result["broken"]):
+				result = Gathering.hit(target, _gathering)
 	if StringName(result["kind"]) == Gathering.KIND_BUSH:
 		SfxPlayer.play(&"harvest")
 		ToolFx.spawn(target.get_parent(), target.global_position + Vector2(0, -6), ToolFx.KIND_LEAF)
@@ -1397,6 +1415,8 @@ func _refresh_time_of_day() -> void:
 	if ranch != null:
 		ranch.set_night(night)
 	get_tree().call_group(LumonPen.GROUP, &"set_night", night)
+	MapLumon.night_now = night
+	get_tree().call_group(MapLumon.GROUP, &"set_night", night)
 	var encounters := _current_encounter_node()
 	if encounters != null and encounters.has_method("set_night") and bool(encounters.get("night")) != night:
 		encounters.call("set_night", night)
@@ -1512,11 +1532,18 @@ func _end_day(passed_out: bool) -> void:
 	if farm != null:
 		MainQuestYard.water_near_tree(farm.find_child(FARM_FIELD_NODE, true, false))
 	# De manha as criaturas dos totens colhem, replantam e regam.
-	for totem in get_tree().get_nodes_in_group(FarmTotemScript.GROUP):
+	var totems := get_tree().get_nodes_in_group(FarmTotemScript.GROUP)
+	var news: Array[String] = []
+	for totem in totems:
 		totem.call("advance_day")
+		if totem is WorkTotem:
+			for grown in (totem as WorkTotem).last_grown:
+				news.append("%s subiu de nível treinando" % grown)
+	LumonJobs.feed_animals(_inventory)
 	for sapling in get_tree().get_nodes_in_group(Sapling.GROUP):
 		(sapling as Sapling).advance_day()
 	var hungry := Ranch.advance_day()
+	news.append_array(LumonJobs.advance_day(_clock.day, _economy, totems))
 	var projects := VillageProjects.advance_day()
 	GameState.clear_meals()
 	GameState.heal_monster_full()
@@ -1543,6 +1570,8 @@ func _end_day(passed_out: bool) -> void:
 		notice += " - %d planta(s) secaram" % withered
 	if hungry > 0:
 		notice += " - %d animal(is) sem ração" % hungry
+	for line in news:
+		notice += " - " + line
 	for project in projects:
 		notice += " - %s" % VillageConfig.shared().project(project)["ready"]
 	for id in MainQuest.claim_rubies():
@@ -1828,6 +1857,9 @@ func _connect_region(region: Node2D) -> void:
 		RanchYard.refresh(region as RegionBase)
 		_regions.connect_exits(region)
 		_grow_farm_ores(region as RegionBase)
+		_farm_lumons.refresh(region as RegionBase, get_tree().get_first_node_in_group(PLAYER_GROUP))
+	else:
+		_farm_lumons.refresh(null, null)
 	if region is RegionBase:
 		MainQuestYard.refresh(region as RegionBase, _regions.get_current_region_id())
 		FifthQuestYard.refresh(region as RegionBase, _regions.get_current_region_id())
@@ -2232,9 +2264,9 @@ func _on_item_use_requested(item_id: StringName) -> void:
 		_ui.close_panels()
 		_ui.show_notice("Clique para colocar (ou F, a frente).")
 		return
-	if item_id == ItemData.FARM_TOTEM:
-		# Escolher o lugar com o mouse (2026-12-21): a area 5x5 segue o mouse.
-		_start_totem_aim()
+	if item_id in ItemData.TOTEMS:
+		# Escolher o lugar com o mouse (2026-12-21): a area segue o mouse.
+		_start_totem_aim(item_id)
 
 
 ## Mira do totem com o mouse (null antes do _ready).
@@ -2252,7 +2284,12 @@ func _totem_blocker_here(center: Vector2i) -> String:
 	var field := _farm_field()
 	if field == null:
 		return "O totem só pode ser fincado na fazenda."
-	return _totem_area_blocker(_regions.get_current_instance(), field, center)
+	return _totem_area_blocker(_regions.get_current_instance(), field, center, _totem_radius(_aimed_totem))
+
+
+## Casas livres de cada lado que o totem pede.
+static func _totem_radius(item: StringName) -> int:
+	return FarmTotemScript.RADIUS if item == ItemData.FARM_TOTEM else WorkTotem.WORK_RADIUS
 
 
 ## Celula onde o totem seria fincado (TOTEM_DISTANCE a frente do jogador).
@@ -2267,6 +2304,7 @@ func get_totem_target_cell() -> Vector2i:
 ## Finca o totem a frente do jogador: precisa estar na fazenda, ter um totem
 ## na mochila e um espaco 5x5 livre (sem lotes, totens ou obstaculos).
 func place_totem() -> Dictionary:
+	_aimed_totem = ItemData.FARM_TOTEM
 	if not _inventory.has_item(ItemData.FARM_TOTEM):
 		return {"performed": false, "message": "Você não tem um totem."}
 	if _farm_field() == null:
@@ -2276,24 +2314,28 @@ func place_totem() -> Dictionary:
 
 ## Finca o totem com o meio da area 5x5 em `center` (a mira do mouse usa).
 func place_totem_at(center: Vector2i) -> Dictionary:
-	if not _inventory.has_item(ItemData.FARM_TOTEM):
+	if not _inventory.has_item(_aimed_totem):
 		return {"performed": false, "message": "Você não tem um totem."}
 	var region := _regions.get_current_instance()
 	var field := _farm_field()
 	if field == null:
 		return {"performed": false, "message": "O totem só pode ser fincado na fazenda."}
-	var reason := _totem_area_blocker(region, field, center)
+	var reason := _totem_area_blocker(region, field, center, _totem_radius(_aimed_totem))
 	if not reason.is_empty():
 		return {"performed": false, "message": reason}
-	var totem := _spawn_totem(region, field, center)
-	_inventory.remove_item(ItemData.FARM_TOTEM, 1)
+	var type := &""
+	for id: StringName in WorkTotem.TYPES:
+		if WorkTotem.TYPES[id]["item"] == _aimed_totem:
+			type = id
+	var totem := _spawn_totem(region, field, center, type)
+	_inventory.remove_item(_aimed_totem, 1)
 	Achievements.unlock(&"first_totem")
-	return {"performed": true, "message": "Totem fincado! Coloque um rubi e sementes nele.", "totem": totem}
+	return {"performed": true, "message": "Totem fincado! Coloque um rubi %s nele." % totem.needs_text(), "totem": totem}
 
 
 ## Cria o totem na celula `center` do canteiro e liga o painel dele.
-func _spawn_totem(region: Node2D, field: Node2D, center: Vector2i) -> FarmTotem:
-	var totem := FarmTotemScript.new() as FarmTotem
+func _spawn_totem(region: Node2D, field: Node2D, center: Vector2i, type: StringName = &"") -> FarmTotem:
+	var totem: FarmTotem = FarmTotemScript.new() if type == &"" else WorkTotem.create(type)
 	totem.name = "FarmTotem_%d_%d" % [center.x, center.y]
 	var entities := region.get_node_or_null(RegionBase.ENTITIES_NODE)
 	(entities if entities != null else region).add_child(totem)
@@ -2302,14 +2344,14 @@ func _spawn_totem(region: Node2D, field: Node2D, center: Vector2i) -> FarmTotem:
 	return totem
 
 
-## Motivo para nao fincar o totem em `center` ("" quando o espaco 5x5 esta livre).
-func _totem_area_blocker(region: Node2D, field: Node2D, center: Vector2i) -> String:
+## Motivo para nao fincar o totem em `center` ("" quando o espaco em volta, de
+## `r` casas para cada lado, esta livre).
+func _totem_area_blocker(region: Node2D, field: Node2D, center: Vector2i, r: int = FarmTotemScript.RADIUS) -> String:
 	var map_rect: Rect2 = region.call("get_map_rect") if region.has_method("get_map_rect") else Rect2()
 	var space := region.get_world_2d().direct_space_state
 	var shape := RectangleShape2D.new()
 	shape.size = Vector2(TOTEM_TILE - 2, TOTEM_TILE - 2)
 	var player := get_tree().get_first_node_in_group(PLAYER_GROUP)
-	var r: int = FarmTotemScript.RADIUS
 	for dy in range(-r, r + 1):
 		for dx in range(-r, r + 1):
 			var cell := center + Vector2i(dx, dy)
@@ -2328,7 +2370,7 @@ func _totem_area_blocker(region: Node2D, field: Node2D, center: Vector2i) -> Str
 			if player is CollisionObject2D:
 				query.exclude = [(player as CollisionObject2D).get_rid()]
 			if not space.intersect_shape(query, 1).is_empty():
-				return "Precisa de um espaço livre de %dx%d." % [FarmTotemScript.side(), FarmTotemScript.side()]
+				return "Precisa de um espaço livre de %dx%d." % [r * 2 + 1, r * 2 + 1]
 	return ""
 
 
@@ -2351,7 +2393,7 @@ func _player_facing_cell(player: Node2D) -> Vector2i:
 func _on_totem_pull_requested(totem: FarmTotem) -> void:
 	if totem == null or not is_instance_valid(totem) or not totem.can_pull():
 		return
-	if _inventory.add_item(ItemData.FARM_TOTEM, 1) < 1:
+	if _inventory.add_item(totem.item_id(), 1) < 1:
 		_ui.show_notice("Mochila cheia! Libere um espaco para guardar o totem.")
 		return
 	totem.pull()
@@ -2369,6 +2411,23 @@ func _on_harvested(item_id: StringName, amount: int) -> void:
 		Achievements.unlock(&"first_harvest")
 	if added < amount and _ui != null:
 		_ui.show_notice("Mochila cheia! %d item(ns) ficaram de fora." % (amount - added))
+	elif not _companion_harvests:
+		_companion_harvest.call_deferred()
+
+
+## Companheiro de Grama: colhe junto os lotes maduros em volta do jogador.
+func _companion_harvest() -> void:
+	var field := _current_farming_field()
+	var player := get_tree().get_first_node_in_group(PLAYER_GROUP) as Node2D
+	if field == null or player == null or _companion_harvests:
+		return
+	var cells: Array[Vector2i] = []
+	for plot in _farm_lumons.ripe_to_help(field, player.global_position):
+		cells.append(Vector2i((plot.global_position / PlacementGrid.CELL).floor()))
+	_companion_harvests = true
+	if not cells.is_empty():
+		field.call("harvest_cells", cells)
+	_companion_harvests = false
 
 
 ## True enquanto a cena de batalha selvagem esta aberta por cima do mapa.
@@ -2728,6 +2787,8 @@ func _on_spot_used(spot: InteractSpot) -> void:
 			_ui.open_computer_panel()
 		InteractSpot.KIND_PROJECTS:
 			open_projects_board()
+		InteractSpot.KIND_LUMON_BOARD:
+			open_lumon_board()
 		InteractSpot.KIND_STOVE, InteractSpot.KIND_KITCHEN:
 			_ui.open_cook_panel(spot.kind == InteractSpot.KIND_KITCHEN)
 		InteractSpot.KIND_PRODUCTS:
@@ -2755,6 +2816,18 @@ func _on_spot_used(spot: InteractSpot) -> void:
 				_ui.show_notice(ThalassorQuest.ALTAR_SILENT, 3.5)
 			elif _can_start_wild_battle(MonsterCatalog.THALASSOR_ID):
 				summon_thalassor(spot)
+
+
+## Quadro dos Lumons: ao fechar, os ajudantes aparecem (ou somem) na fazenda.
+func open_lumon_board() -> void:
+	var panel: Control = _ui.get_lumon_board_panel()
+	if not panel.is_connected(&"closed", _farm_lumons.sync):
+		panel.connect(&"closed", _farm_lumons.sync)
+	_ui.open_lumon_board()
+
+
+func get_farm_lumons() -> FarmLumons:
+	return _farm_lumons
 
 
 ## Abre o quadro dos projetos da vila.
@@ -3423,7 +3496,8 @@ func _on_region_instance_created(region_id: StringName, instance: Node2D) -> voi
 	SaveGame.restore_region(instance, snapshot, func(data: Dictionary) -> void:
 		if field == null:
 			return
-		var totem := _spawn_totem(instance, field, Vector2i(int(data.get("x", 0)), int(data.get("y", 0))))
+		var totem := _spawn_totem(instance, field, Vector2i(int(data.get("x", 0)), int(data.get("y", 0))),
+			StringName(str(data.get("tipo", ""))))
 		totem.load_state(data))
 	if bool(snapshot.get(SaveGame.SHORT_BEDS, false)):
 		_furniture.refit_beds(instance)
