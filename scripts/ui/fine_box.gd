@@ -17,6 +17,8 @@ const CUTS := {
 	&"plate_dark": [12, 12, 14], &"hotbar": [20, 8, 8], &"gauge": [6, 6, 6], &"bar_back": [4, 4, 4],
 	&"bar_high": [1, 5, 2], &"bar_mid": [1, 5, 2], &"bar_low": [1, 5, 2], &"scroll": [6, 4, 4],
 	&"scroll_grab": [6, 3, 3], &"scroll_grab_lit": [6, 3, 3], &"slot": [6, 6, 6],
+	&"sunny_frame": [22, 22, 28], &"sunny_frame_brown": [22, 22, 28], &"sunny_header": [4, 4, 10],
+	&"sunny_stage": [12, 12, 12], &"swatch": [6, 6, 7],
 }
 const DEFAULT_CUT := [8, 8, 8]
 const TILED: Array[StringName] = [&"frame", &"divider", &"panel_dark", &"plate_paper", &"plate_dark", &"hotbar"]
