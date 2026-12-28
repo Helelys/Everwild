@@ -1,5 +1,8 @@
 # Pixel fino e retratos: decisões
 
+> Tamanho, quadros e cores dos personagens: substituidos em 2026-12-27 por
+> `2026-12-27-personagens-76px.md`. Os retratos pintados foram trocados em `2026-12-27-retratos-pixel-art.md`. O cenario continua valendo.
+
 O usuário decidiu refazer toda a parte gráfica em pixel fino, aos poucos, começando pelo Anselmo.
 
 | Decisão | Escolha | Por quê | Rever quando |
