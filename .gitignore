@@ -20,3 +20,6 @@ art_src/**/_feedback/
 
 # Previews do pxl (gerados ao montar a arte)
 art/**/_preview/
+
+# Jogo exportado (gerado)
+builds/
