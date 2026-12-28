@@ -17,7 +17,7 @@ const Palette := preload("res://scripts/art/palette.gd")
 const BOBBER := preload("res://art/effects/bobber.png")
 ## Quanto o jogador pode se mexer (px) sem recolher a linha.
 const SLACK := 2.0
-const HAND_HEIGHT := 9.0
+const HAND_HEIGHT := 13.0
 const ROD_LENGTH := 13.0
 const FLIGHT_TIME := 0.45
 
@@ -106,7 +106,7 @@ func _physics_process(delta: float) -> void:
 			time_left = _config.bite_time
 			# De costas, o "!" vai para o lado, para nao cobrir a boia.
 			var aside := -16.0 if _facing == Vector2.UP else 0.0
-			_mark.position = _from + Vector2(-_mark.size.x * 0.5 + aside, -46)
+			_mark.position = _from + Vector2(-_mark.size.x * 0.5 + aside, -56)
 			_mark.visible = true
 			bitten.emit()
 		else:

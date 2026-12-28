@@ -1,23 +1,20 @@
 extends SceneTree
-## Personagens em pixel fino (2026-12-26): monta o SpriteFrames de cada folha
-## desenhada em art_src/characters/.
+## Personagens no estilo de 76 px (2026-12-27): monta o SpriteFrames de cada
+## folha desenhada em art_src/characters/novo/ (Node puro, sem dependencias).
 ##
-## Moradores e protagonista (Node puro, moldes em boneco.mjs):
-##   node art_src/characters/povo.mjs art/characters
-##   node art_src/characters/protagonista.mjs art/characters/player
-## Depois os passos 3 e 4. Anselmo (pxl):
-##
-## 1. node <pxl>/bin/pxl.js build art_src/characters/anselmo.px.js --out <pasta>
-## 2. copiar <pasta>/sprites/*.png para os caminhos de CHARACTERS
+## 1. FOLHAS=1 node art_src/characters/novo/vistas.mjs <pasta>        (moradores)
+##    FOLHAS=1 node art_src/characters/novo/jovens_vistas.mjs <pasta> (jovens)
+##    FOLHAS=1 node art_src/characters/novo/protagonista.mjs <pasta>  (protagonista)
+## 2. copiar os *.png para os caminhos de CHARACTERS
 ## 3. godot --headless --path . --import
 ## 4. godot --headless --path . --script res://tools/generate_fine_characters.gd
 ##
 ## Folha: linhas baixo, esquerda, direita, cima (2 parado + 6 andando); a 5a
 ## linha tem sentado (baixo, esquerda, direita, cima) e o trabalho (2 quadros).
 
-const CELL := Vector2i(52, 68)
-## Do meio do quadro ate' a sola (linha 66).
-const FEET := Vector2(0, -32)
+const CELL := Vector2i(64, 88)
+## Do meio do quadro ate' a sola (linha 84).
+const FEET := Vector2(0, -41)
 const DIRECTIONS: Array[String] = ["down", "left", "right", "up"]
 const NPC_DIR := "res://assets/characters/npc/"
 ## Folha -> quadros. "work" e' o trabalho (2 quadros), so' de quem tem um.
@@ -37,12 +34,23 @@ const CHARACTERS: Array[Dictionary] = [
 	{"sheet": "res://art/characters/tiao_sheet.png", "frames": "res://art/ranch/tiao_frames.tres"},
 	{"sheet": "res://art/characters/mascate_sheet.png", "frames": "res://art/village/mascate_frames.tres"},
 	{"sheet": "res://art/characters/aurora_sheet.png", "frames": "res://art/heart/aurora_frames.tres"},
+	# Jovens da vila e o Valentim (2026-12-27): art_src/characters/novo/jovens_vistas.mjs.
+	{"sheet": "res://art/characters/sandy_sheet.png", "frames": "res://art/village/youth/sandy_frames.tres"},
+	{"sheet": "res://art/characters/emily_sheet.png", "frames": "res://art/village/youth/emily_frames.tres"},
+	{"sheet": "res://art/characters/jheny_sheet.png", "frames": "res://art/village/youth/jheny_frames.tres"},
+	{"sheet": "res://art/characters/jheny_desfile_sheet.png", "frames": "res://art/village/youth/jheny_desfile_frames.tres"},
+	{"sheet": "res://art/characters/alana_sheet.png", "frames": "res://art/village/youth/alana_frames.tres"},
+	{"sheet": "res://art/characters/martim_sheet.png", "frames": "res://art/village/youth/martim_frames.tres"},
+	{"sheet": "res://art/characters/caique_sheet.png", "frames": "res://art/village/youth/caique_frames.tres"},
+	{"sheet": "res://art/characters/davi_sheet.png", "frames": "res://art/village/youth/davi_frames.tres"},
+	{"sheet": "res://art/characters/ravi_sheet.png", "frames": "res://art/village/youth/ravi_frames.tres"},
+	{"sheet": "res://art/characters/valentim_sheet.png", "frames": "res://art/village/youth/valentim_frames.tres"},
 	{"sheet": "res://art/characters/player/overall_spiky.png", "frames": "res://assets/characters/player/player_frames.tres",
 		"swing": "res://art/characters/player/overall_spiky_swing.png"},
 ]
-## Golpes do protagonista: quadro maior com os pes 32 abaixo do meio, uma linha
+## Golpes do protagonista: quadro maior com os pes 41 abaixo do meio, uma linha
 ## por ferramenta e direcao; o impacto e' o quadro 4 (ToolSwing.IMPACT_FRAME).
-const SWING_CELL := Vector2i(112, 136)
+const SWING_CELL := Vector2i(144, 152)
 const SWING_TOOLS: Array[String] = ["axe", "pickaxe", "watering_can", "hoe", "sickle"]
 const SWING_TIMES: Array[float] = [0.5, 0.7, 1.1, 0.5, 1.5, 0.9]
 const SWING_FPS := 10.0

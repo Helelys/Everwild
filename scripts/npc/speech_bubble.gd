@@ -9,7 +9,7 @@ const FRAMES := 8
 const NODE_NAME := "SpeechBubble"
 const HOLD := 1.4
 ## Distancia (px) entre o balao e os pes de quem fala, sem contar o assento.
-const HEIGHT := 33.0
+const HEIGHT := 43.0
 
 
 ## Mostra um balao em `npc` (`topic` < 0 = sorteado). Um por pessoa.

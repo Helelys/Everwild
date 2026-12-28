@@ -4,7 +4,7 @@
 // vem de scripts/art/palette.gd; o shader nao tem cores proprias.
 shader_type canvas_item;
 
-const int MAX_SWAPS = 16;
+const int MAX_SWAPS = 20;
 // Dois tons de 8 bits vizinhos diferem 1/255 (~0.0039); a tolerancia fica abaixo.
 const float TOLERANCE = 0.0015;
 

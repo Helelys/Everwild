@@ -2,70 +2,72 @@ class_name PlayerLook
 extends RefCounted
 ## Aparencia do protagonista escolhida na criacao de personagem (2026-12-21).
 ##
-## Desde 2026-12-26 em pixel fino (art_src/characters/protagonista.mjs desenha
-## uma folha por combinacao). Penteado e corpo escolhem a folha; pele, cabelo, camiseta e calca/saia sao cores trocadas por
-## shader (assets/shaders/palette_swap.gdshader), sem gerar PNGs novos. Todas as
-## cores a escolher sao tokens da paleta que ja' existem nas artes do jogo.
+## Desde 2026-12-27 no estilo de 76 px (art_src/characters/novo/protagonista.mjs
+## desenha uma folha por combinacao). Penteado e corpo escolhem a folha; pele,
+## cabelo, camiseta e calca/saia sao cores trocadas por shader
+## (assets/shaders/palette_swap.gdshader), sem gerar PNGs novos. As cores a
+## escolher sao os tokens HERO_* da paleta.
 
 const Palette := preload("res://scripts/art/palette.gd")
 const SWAP_SHADER := preload("res://assets/shaders/palette_swap.gdshader")
 
 const HAIR_IDS: Array[StringName] = [&"spiky", &"long", &"bun", &"ponytail"]
 const HAIR_NAMES: Array[String] = ["Espetado", "Longo", "Coque", "Rabo de cavalo"]
-const BODY_IDS: Array[StringName] = [&"overall", &"skirt"]
-const BODY_NAMES: Array[String] = ["Macacão", "Jardineira"]
+## Ordem fixa: o jogo salvo guarda o indice (roupas novas entram no fim).
+const BODY_IDS: Array[StringName] = [&"overall", &"skirt", &"jacket", &"dress", &"sweater", &"vest", &"coat", &"poncho"]
+const BODY_NAMES: Array[String] = ["Macacão", "Jardineira", "Jaqueta", "Vestido", "Suéter", "Colete", "Casaco", "Poncho"]
+## As primeiras sao da criacao de personagem; as outras vem do atelie (Wardrobe).
+const STARTER_BODIES := 2
 const PLAYER_DIR := "res://art/characters/player/"
 ## Quadro das folhas de andar e o recorte com o personagem (sem as sobras).
-const CELL := Vector2i(52, 68)
-const BODY_RECT := Rect2(6, 3, 40, 64)
+const CELL := Vector2i(64, 88)
+const BODY_RECT := Rect2(12, 2, 40, 84)
 ## Da cabeca a cintura, para os retratinhos das telas.
-const BUST_RECT := Rect2(10, 5, 32, 44)
-const FACE_RECT := Rect2(13, 3, 26, 26)
-## Quanto o tom mais escuro puxa para a tinta e o mais claro para o branco.
-const DEEP_MIX := 0.45
-const GLOW_MIX := 0.4
-
-## Opcoes de cada grupo: [nome, [base, sombra, luz (opcional)]]. A primeira e'
-## a original da folha. Os 4 tons da arte saem daqui (`ramp`).
+const BUST_RECT := Rect2(16, 4, 32, 44)
+const FACE_RECT := Rect2(19, 6, 26, 26)
+## Opcoes de cada grupo: [nome, 5 tons do escuro ao claro]. A primeira e' a
+## original da folha.
 const OPTIONS := {
 	&"skin": [
-		["Clara", [Palette.C_SKIN, Palette.C_SKIN_SHADE]],
-		["Morena clara", [Palette.DIRT_LIGHT, Palette.DIRT_BASE]],
-		["Morena", [Palette.SHOP_WOOD_LIGHT, Palette.SHOP_WOOD_MID]],
-		["Escura", [Palette.MUSHROOM_CAP_BROWN_LIGHT, Palette.BARK_BROWN]],
-		["Retinta", [Palette.WOOD_LIGHT, Palette.TRUNK_DARK]],
+		["Clara", [Palette.HERO_SKIN_CLARA_1, Palette.HERO_SKIN_CLARA_2, Palette.HERO_SKIN_CLARA_3, Palette.HERO_SKIN_CLARA_4, Palette.HERO_SKIN_CLARA_5]],
+		["Morena clara", [Palette.HERO_SKIN_MORENA_CLARA_1, Palette.HERO_SKIN_MORENA_CLARA_2, Palette.HERO_SKIN_MORENA_CLARA_3, Palette.HERO_SKIN_MORENA_CLARA_4, Palette.HERO_SKIN_MORENA_CLARA_5]],
+		["Morena", [Palette.HERO_SKIN_MORENA_1, Palette.HERO_SKIN_MORENA_2, Palette.HERO_SKIN_MORENA_3, Palette.HERO_SKIN_MORENA_4, Palette.HERO_SKIN_MORENA_5]],
+		["Escura", [Palette.HERO_SKIN_ESCURA_1, Palette.HERO_SKIN_ESCURA_2, Palette.HERO_SKIN_ESCURA_3, Palette.HERO_SKIN_ESCURA_4, Palette.HERO_SKIN_ESCURA_5]],
+		["Retinta", [Palette.HERO_SKIN_RETINTA_1, Palette.HERO_SKIN_RETINTA_2, Palette.HERO_SKIN_RETINTA_3, Palette.HERO_SKIN_RETINTA_4, Palette.HERO_SKIN_RETINTA_5]],
 	],
 	&"hair": [
-		["Castanho", [Palette.C_HAIR, Palette.C_HAIR_DARK, Palette.WOOD_LIGHT]],
-		["Preto", [Palette.WOOD_DEEP, Palette.INK_DARK, Palette.WOOD_SHADE]],
-		["Loiro", [Palette.GOLD, Palette.GOLD_SHADE, Palette.GOLD_BRIGHT]],
-		["Ruivo", [Palette.CARROT_ORANGE, Palette.CARROT_DARK, Palette.CARROT_LIGHT]],
-		["Grisalho", [Palette.ROCK_LIGHT, Palette.ROCK_MID, Palette.PETAL_WHITE]],
-		["Rosa", [Palette.FLOWER_PINK, Palette.RUBY_BODY, Palette.RUBY_LIGHT]],
-		["Azul", [Palette.BLUEBELL_MID, Palette.BLUEBELL_DARK, Palette.BLUEBELL_LIGHT]],
-		["Roxo", [Palette.TITLE_HORIZON, Palette.CLOTH_PURPLE, Palette.ROCK_VIOLET_LIGHT]],
+		["Castanho", [Palette.HERO_HAIR_CASTANHO_1, Palette.HERO_HAIR_CASTANHO_2, Palette.HERO_HAIR_CASTANHO_3, Palette.HERO_HAIR_CASTANHO_4, Palette.HERO_HAIR_CASTANHO_5]],
+		["Preto", [Palette.HERO_HAIR_PRETO_1, Palette.HERO_HAIR_PRETO_2, Palette.HERO_HAIR_PRETO_3, Palette.HERO_HAIR_PRETO_4, Palette.HERO_HAIR_PRETO_5]],
+		["Loiro", [Palette.HERO_HAIR_LOIRO_1, Palette.HERO_HAIR_LOIRO_2, Palette.HERO_HAIR_LOIRO_3, Palette.HERO_HAIR_LOIRO_4, Palette.HERO_HAIR_LOIRO_5]],
+		["Ruivo", [Palette.HERO_HAIR_RUIVO_1, Palette.HERO_HAIR_RUIVO_2, Palette.HERO_HAIR_RUIVO_3, Palette.HERO_HAIR_RUIVO_4, Palette.HERO_HAIR_RUIVO_5]],
+		["Grisalho", [Palette.HERO_HAIR_GRISALHO_1, Palette.HERO_HAIR_GRISALHO_2, Palette.HERO_HAIR_GRISALHO_3, Palette.HERO_HAIR_GRISALHO_4, Palette.HERO_HAIR_GRISALHO_5]],
+		["Rosa", [Palette.HERO_HAIR_ROSA_1, Palette.HERO_HAIR_ROSA_2, Palette.HERO_HAIR_ROSA_3, Palette.HERO_HAIR_ROSA_4, Palette.HERO_HAIR_ROSA_5]],
+		["Azul", [Palette.HERO_HAIR_AZUL_1, Palette.HERO_HAIR_AZUL_2, Palette.HERO_HAIR_AZUL_3, Palette.HERO_HAIR_AZUL_4, Palette.HERO_HAIR_AZUL_5]],
+		["Roxo", [Palette.HERO_HAIR_ROXO_1, Palette.HERO_HAIR_ROXO_2, Palette.HERO_HAIR_ROXO_3, Palette.HERO_HAIR_ROXO_4, Palette.HERO_HAIR_ROXO_5]],
 	],
 	&"shirt": [
-		["Vermelha", [Palette.BERRY, Palette.C_BAND]],
-		["Verde", [Palette.LEAF_MID, Palette.LEAF_DARK, Palette.LEAF_LIGHT]],
-		["Amarela", [Palette.GOLD, Palette.GOLD_SHADE, Palette.GOLD_BRIGHT]],
-		["Azul", [Palette.BLUEBELL_MID, Palette.BLUEBELL_DARK, Palette.BLUEBELL_LIGHT]],
-		["Branca", [Palette.PETAL_WHITE, Palette.MUSHROOM_STEM_SHADE, Palette.PETAL_WHITE]],
-		["Rosa", [Palette.FLOWER_PINK, Palette.RUBY_BODY, Palette.RUBY_LIGHT]],
-		["Laranja", [Palette.CARROT_ORANGE, Palette.CARROT_DARK, Palette.CARROT_LIGHT]],
-		["Roxa", [Palette.TITLE_HORIZON, Palette.CLOTH_PURPLE, Palette.ROCK_VIOLET_LIGHT]],
+		["Vermelha", [Palette.HERO_SHIRT_VERMELHA_1, Palette.HERO_SHIRT_VERMELHA_2, Palette.HERO_SHIRT_VERMELHA_3, Palette.HERO_SHIRT_VERMELHA_4, Palette.HERO_SHIRT_VERMELHA_5]],
+		["Verde", [Palette.HERO_SHIRT_VERDE_1, Palette.HERO_SHIRT_VERDE_2, Palette.HERO_SHIRT_VERDE_3, Palette.HERO_SHIRT_VERDE_4, Palette.HERO_SHIRT_VERDE_5]],
+		["Amarela", [Palette.HERO_SHIRT_AMARELA_1, Palette.HERO_SHIRT_AMARELA_2, Palette.HERO_SHIRT_AMARELA_3, Palette.HERO_SHIRT_AMARELA_4, Palette.HERO_SHIRT_AMARELA_5]],
+		["Azul", [Palette.HERO_SHIRT_AZUL_1, Palette.HERO_SHIRT_AZUL_2, Palette.HERO_SHIRT_AZUL_3, Palette.HERO_SHIRT_AZUL_4, Palette.HERO_SHIRT_AZUL_5]],
+		["Branca", [Palette.HERO_SHIRT_BRANCA_1, Palette.HERO_SHIRT_BRANCA_2, Palette.HERO_SHIRT_BRANCA_3, Palette.HERO_SHIRT_BRANCA_4, Palette.HERO_SHIRT_BRANCA_5]],
+		["Rosa", [Palette.HERO_SHIRT_ROSA_1, Palette.HERO_SHIRT_ROSA_2, Palette.HERO_SHIRT_ROSA_3, Palette.HERO_SHIRT_ROSA_4, Palette.HERO_SHIRT_ROSA_5]],
+		["Laranja", [Palette.HERO_SHIRT_LARANJA_1, Palette.HERO_SHIRT_LARANJA_2, Palette.HERO_SHIRT_LARANJA_3, Palette.HERO_SHIRT_LARANJA_4, Palette.HERO_SHIRT_LARANJA_5]],
+		["Roxa", [Palette.HERO_SHIRT_ROXA_1, Palette.HERO_SHIRT_ROXA_2, Palette.HERO_SHIRT_ROXA_3, Palette.HERO_SHIRT_ROXA_4, Palette.HERO_SHIRT_ROXA_5]],
 	],
 	&"pants": [
-		["Jeans", [Palette.C_OVERALL, Palette.C_OVERALL_SHADE, Palette.C_OVERALL_LIGHT]],
-		["Marrom", [Palette.WOOD_MID, Palette.WOOD_SHADE, Palette.WOOD_LIGHT]],
-		["Verde", [Palette.LEAF_MID, Palette.LEAF_DARK, Palette.LEAF_LIGHT]],
-		["Cinza", [Palette.ROCK_MID, Palette.ROCK_DARK, Palette.ROCK_LIGHT]],
-		["Grafite", [Palette.CLIFF_MID, Palette.CLIFF_DARK, Palette.CLIFF_LIGHT]],
-		["Vermelha", [Palette.BERRY, Palette.C_BAND, Palette.SHOP_ROSE]],
-		["Roxa", [Palette.TITLE_HORIZON, Palette.CLOTH_PURPLE, Palette.ROCK_VIOLET_LIGHT]],
+		["Jeans", [Palette.HERO_PANTS_JEANS_1, Palette.HERO_PANTS_JEANS_2, Palette.HERO_PANTS_JEANS_3, Palette.HERO_PANTS_JEANS_4, Palette.HERO_PANTS_JEANS_5]],
+		["Marrom", [Palette.HERO_PANTS_MARROM_1, Palette.HERO_PANTS_MARROM_2, Palette.HERO_PANTS_MARROM_3, Palette.HERO_PANTS_MARROM_4, Palette.HERO_PANTS_MARROM_5]],
+		["Verde", [Palette.HERO_PANTS_VERDE_1, Palette.HERO_PANTS_VERDE_2, Palette.HERO_PANTS_VERDE_3, Palette.HERO_PANTS_VERDE_4, Palette.HERO_PANTS_VERDE_5]],
+		["Cinza", [Palette.HERO_PANTS_CINZA_1, Palette.HERO_PANTS_CINZA_2, Palette.HERO_PANTS_CINZA_3, Palette.HERO_PANTS_CINZA_4, Palette.HERO_PANTS_CINZA_5]],
+		["Grafite", [Palette.HERO_PANTS_GRAFITE_1, Palette.HERO_PANTS_GRAFITE_2, Palette.HERO_PANTS_GRAFITE_3, Palette.HERO_PANTS_GRAFITE_4, Palette.HERO_PANTS_GRAFITE_5]],
+		["Vermelha", [Palette.HERO_PANTS_VERMELHA_1, Palette.HERO_PANTS_VERMELHA_2, Palette.HERO_PANTS_VERMELHA_3, Palette.HERO_PANTS_VERMELHA_4, Palette.HERO_PANTS_VERMELHA_5]],
+		["Roxa", [Palette.HERO_PANTS_ROXA_1, Palette.HERO_PANTS_ROXA_2, Palette.HERO_PANTS_ROXA_3, Palette.HERO_PANTS_ROXA_4, Palette.HERO_PANTS_ROXA_5]],
 	],
 }
 const COLOR_GROUPS: Array[StringName] = [&"skin", &"hair", &"shirt", &"pants"]
+## Cores que se trocam no atelie.
+const CLOTHES_GROUPS: Array[StringName] = [&"shirt", &"pants"]
 
 var hair: int = 0
 var body: int = 0
@@ -83,19 +85,11 @@ static func cell_region(rect: Rect2, column: int = 0, row: int = 0) -> Rect2:
 	return Rect2(rect.position + Vector2(CELL * Vector2i(column, row)), rect.size)
 
 
-## Os 4 tons (do escuro ao claro) de [base, sombra, luz?]. A mesma conta, em 8
-## bits, esta' em art_src/characters/protagonista.mjs: a troca exige cor exata.
-static func ramp(tones: Array) -> Array[Color]:
-	var glow: Color = tones[2] if tones.size() > 2 else _mix(tones[0], Palette.PETAL_WHITE, GLOW_MIX)
-	return [_mix(tones[1], Palette.INK_DARK, DEEP_MIX), tones[1], tones[0], glow]
-
-
-static func _mix(from: Color, to: Color, weight: float) -> Color:
-	return Color8(_mix8(from.r8, to.r8, weight), _mix8(from.g8, to.g8, weight), _mix8(from.b8, to.b8, weight))
-
-
-static func _mix8(from: int, to: int, weight: float) -> int:
-	return floori(from + (to - from) * weight + 0.5)
+## Os 5 tons (do escuro ao claro) de uma opcao: a troca exige cor exata.
+static func ramp(group: StringName, index: int) -> Array[Color]:
+	var tones: Array[Color] = []
+	tones.assign((OPTIONS[group] as Array)[index][1])
+	return tones
 
 
 static func option_count(group: StringName) -> int:
@@ -128,7 +122,7 @@ func cycle(group: StringName, step: int) -> void:
 		&"style_hair":
 			hair = posmod(hair + step, HAIR_IDS.size())
 		&"style_body":
-			body = posmod(body + step, BODY_IDS.size())
+			body = posmod(body + step, STARTER_BODIES)
 		_:
 			colors[group] = posmod(int(colors.get(group, 0)) + step, option_count(group))
 
@@ -137,8 +131,8 @@ func cycle(group: StringName, step: int) -> void:
 func swap_pairs() -> Array[Array]:
 	var pairs: Array[Array] = []
 	for group: StringName in COLOR_GROUPS:
-		var from := ramp((OPTIONS[group] as Array)[0][1])
-		var to := ramp((OPTIONS[group] as Array)[int(colors.get(group, 0))][1])
+		var from := ramp(group, 0)
+		var to := ramp(group, int(colors.get(group, 0)))
 		for i in from.size():
 			if not from[i].is_equal_approx(to[i]):
 				pairs.append([from[i], to[i]])
