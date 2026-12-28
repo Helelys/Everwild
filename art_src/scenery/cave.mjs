@@ -22,13 +22,6 @@ function muro(w, h, s) { const t = new Tela(w, h), r = sorte(s), ps = []; let l 
     for (let y = 0; y < h; y++) for (let X = 0; X < w; X++) if (q.tem(X, y)) for (const [dx, dy] of [[2, 0], [3, 1], [0, -2]]) if (t.tem(X + dx, y + dy) && !q.tem(X + dx, y + dy)) { const k = ((y + dy) * w + X + dx) * 4; for (let c = 0; c < 3; c++) t.d[k + c] = Math.max(h2(C[0])[c], t.d[k + c] * 0.8) }
     t.cola(q, 0, 0) })
   return t }
-const copia = (t) => { const o = new Tela(t.w, t.h); t.d.copy(o.d); return o }
-const nomes = ["1_1", "1_2", "1_3", "1_4", "4_1", "4_2", "4_3", "4_4"], pilares = ["3_1", "3_2", "3_3", "3_4", "3_5"]
-nomes.forEach((n, i) => { const v = abre(DE + `walls/wall_${n}.png`), t = muro(v.w * 2, v.h * 2, 910 + i), sul = copia(t), H = t.h
-  some(t, (x, y) => 1.15 - y / (H * 0.5) + (ruidoN(x, 0, 9, 99, i) - 0.5) * 0.35); t.salva(PARA + `wall_${n}.png`)
-  some(sul, (x, y) => (y - H * 0.42) / (H * 0.46) + (ruidoN(x, 0, 9, 99, i + 40) - 0.5) * 0.35); sul.salva(PARA + `wall_${n}_south.png`) })
-pilares.forEach((n, i) => { const v = abre(DE + `walls/wall_${n}.png`), W = v.w * 2
-  for (const lado of [0, 1]) { const t = muro(W, v.h * 2, 960 + i * 2 + lado); if (!lado) { const p = copia(t); some(p, (x, y) => (y - t.h * 0.56) / (t.h * 0.34) + (ruidoN(x, 0, 9, 99, i + 60) - 0.5) * 0.3); p.salva(PARA + `wall_${n}_tip.png`) } some(t, (x, y) => 1.1 - (lado ? W - 1 - x : x) / (W * 0.55) + (ruidoN(0, y, 9, 99, i + lado * 9 + 80) - 0.5) * 0.3); t.salva(PARA + `wall_${n}${lado ? "_right" : ""}.png`) } })
 
 // ---------------------------------------------------------------- chao (512 px sem emenda) e rocha macica (256 px)
 const CH = ["#2c2a33", "#38353e", "#434047", "#4e4a50", "#5d585c", "#77716f"], N = 512, chao = new Tela(N, N), rc = sorte(77), P = (t, x, y, c) => t.p(((x % t.w) + t.w) % t.w | 0, ((y % t.h) + t.h) % t.h | 0, c)
@@ -57,6 +50,8 @@ for (const preso of [0, 1]) { const t = muro(UW, UH, 933), cx = UW / 2, pe = UH,
     // degraus que sobem para dentro: cada um mais estreito, mais baixo e mais escuro
     let base = pe, c = "#07080f"; for (let q = 0; q < 6; q++) { const hq = 10 - q, w = 30 - q * 3; if (y < base && y >= base - hq && Math.abs(x - cx) <= w) { const v = y - base + hq, esc = q / 6; c = mix(v < 1 ? "#c0c7d4" : v < 4 ? "#8791a8" : v < 5 ? "#3a425a" : "#4d566f", "#07080f", esc * 0.86 + (Math.abs(x - cx) > w - 3 ? 0.3 : 0)) } base -= hq }
     t.p(x, y, c) }
+  // so' o arco: em volta aparece o paredao do andar
+  for (let y = 0; y < UH; y++) for (let x = 0; x < UW; x++) if (!arco(x, y, 45)) t.d[(y * UW + x) * 4 + 3] = 0
   if (preso) { // portao de ferro com cadeado
     for (const dx of [-25, -17, -9, -1, 7, 15, 23]) for (let y = 0; y < pe - 2; y++) if (arco(cx + dx, y, 30) && arco(cx + dx + 2, y, 30)) { t.p(cx + dx, y, F[4]); t.p(cx + dx + 1, y, F[2]); t.p(cx + dx + 2, y, F[0]) }
     for (const y of [pe - 52, pe - 30, pe - 9]) for (let x = cx - 31; x <= cx + 31; x++) if (arco(x, y, 31)) { t.p(x, y - 1, F[0]); t.p(x, y, F[3]); t.p(x, y + 1, F[2]); t.p(x, y + 2, F[1]); t.p(x, y + 3, F[0]) }

@@ -8,11 +8,10 @@ extends SceneTree
 ## "art": a agua do lago e do canal (as faixas da arte de ondas do usuario,
 ## mais escuras: agua funda de caverna) em res://art/beach/.
 ## "scenes": scenes/world/regions/tidal_grotto.tscn. Uma camara oval com o chao
-## e o paredao da caverna (o mesmo gerador de paredes dos andares, CaveLayout),
+## e o paredao da caverna (CaveRim),
 ## o lago no alto (onde o Thalassor surge), o pedestal na frente dele, e o
 ## canal embaixo com o barco do pescador, que volta para o pier da praia.
 
-const CaveLayout := preload("res://scripts/cave/cave_layout.gd")
 const BeachArt := preload("res://tools/beach_art.gd")
 const FisherArt := preload("res://tools/fisher_art.gd")
 const Palette := preload("res://scripts/art/palette.gd")
@@ -148,20 +147,13 @@ func _scene() -> void:
 			ground.set_cell(cell, 0, Vector2i(rng.randi_range(0, FLOOR_VARIANTS - 1), 0))
 			if open[y * SIZE.x + x] == 0:
 				walls.set_cell(cell, 0, SOLID_TILE)
-	var index := 0
-	for wall: Dictionary in CaveLayout._walls(open, SIZE, {"cell": Vector2i(-99, -99), "span": Vector2.ZERO}, rng):
-		index += 1
-		var sprite := Sprite2D.new()
-		sprite.name = "Wall_%03d" % index
-		sprite.texture = load(CaveLayout.wall_texture(wall["piece"]))
-		sprite.centered = false
-		sprite.region_enabled = true
-		var region: Rect2i = wall["region"]
-		sprite.region_rect = Rect2(region)
-		sprite.position = wall["pos"]
-		sprite.offset = Vector2(0, -region.size.y)
-		sprite.flip_h = bool(wall["flip"])
-		entities.add_child(sprite)
+	# Paredes: a pilha de pedras da caverna, seguindo a camada Walls.
+	var rim := CaveRim.new()
+	rim.name = "Rim"
+	rim.walls = walls
+	rim.map_size = SIZE
+	root.add_child(rim)
+	root.move_child(rim, entities.get_index())
 
 	# Lago (com colisao: o jogador fica na beira) e o canal do barco.
 	var pool := Sprite2D.new()

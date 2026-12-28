@@ -25,6 +25,7 @@ const SHARD_CHANCE := 0.4
 
 var _layout: Dictionary = {}
 var _details: Array[Dictionary] = []
+var _rim: Array[Dictionary] = []
 
 
 ## Mostra o andar `layout` (CaveLayout.generate). O sorteio dos detalhes tem a
@@ -32,6 +33,8 @@ var _details: Array[Dictionary] = []
 func show_layout(layout: Dictionary, config: CaveConfig) -> void:
 	_layout = layout
 	_details = pick_details(layout, config)
+	_rim = CaveWalls.rim(layout)
+	self_modulate = CaveRules.rock_tint(int(layout["floor"]), config)
 	queue_redraw()
 
 
@@ -81,6 +84,7 @@ func _draw() -> void:
 			var cell := Vector2i(x, y)
 			if CaveLayout.is_open(_layout, cell):
 				_shade(cell, step)
+	CaveWalls.draw(self, _rim)
 
 
 ## Pedaco `at` de uma textura sem emenda.

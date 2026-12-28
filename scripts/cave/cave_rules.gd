@@ -108,6 +108,18 @@ static func tint_for(floor_number: int, config: CaveConfig) -> Color:
 	return config.tint_bottom.lerp(config.tint_top, t)
 
 
+## Cor da rocha no andar: um clima por bloco de minerio.
+static func rock_tint(floor_number: int, config: CaveConfig) -> Color:
+	var block := (clamp_floor(floor_number, config) - 1) / config.block_size
+	return config.block_tints[mini(block, config.block_tints.size() - 1)]
+
+
+## Cor da pedra comum que acompanha a cinza no andar.
+static func stone_color(floor_number: int, config: CaveConfig) -> StringName:
+	var block := (clamp_floor(floor_number, config) - 1) / config.block_size
+	return config.block_stones[mini(block, config.block_stones.size() - 1)]
+
+
 ## True no ultimo andar (o topo: a escada leva a uma saida fechada).
 static func is_top(floor_number: int, config: CaveConfig) -> bool:
 	return floor_number >= config.floors

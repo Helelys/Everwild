@@ -14,14 +14,23 @@ extends Resource
 @export var stone_only_until: int = 5
 @export var small_until: int = 9
 
-## Tamanho do andar em celulas (sorteado; sempre par).
-@export var min_size: Vector2i = Vector2i(44, 30)
-@export var max_size: Vector2i = Vector2i(56, 38)
-## Fracao do miolo do mapa que o caminho aberto ocupa.
-@export_range(0.2, 0.8) var open_ratio: float = 0.46
+## Chance de cada pilar opcional da planta existir (CaveBlueprints, letra "o").
+@export_range(0.0, 1.0) var pillar_chance: float = 0.6
+## Reentrancias nas paredes: tentativas por casa do mapa e comprimento (casas).
+@export var bend_density: float = 0.35
+@export var bend_length: Vector2i = Vector2i(3, 7)
+## Chance de arredondar cada canto, uma por passada (mais passadas = mais curvo).
+@export var corner_chances: PackedFloat32Array = PackedFloat32Array([0.85, 0.45])
 
-## Pedras por celula de chao aberto.
-@export var rock_density: float = 0.05
+## Pedras por celula de chao aberto: do andar vazio ao cheio (sorteado).
+@export var density_range: Vector2 = Vector2(0.045, 0.075)
+## Pedras comuns por monte, raio do monte (casas) e chance de cair solta.
+@export var pile_size: int = 6
+@export var pile_radius: int = 4
+@export_range(0.0, 1.0) var loose_chance: float = 0.2
+## Veios por andar e raio de cada um (casas).
+@export var vein_range: Vector2i = Vector2i(2, 3)
+@export var vein_radius: int = 4
 ## Peso de cada linha de pedra comum (1 = pedrinha ... 5 = rochedo gigante).
 @export var stone_row_weights: PackedFloat32Array = PackedFloat32Array([0.24, 0.32, 0.24, 0.13, 0.07])
 ## Pedras de minerio por andar (quando o andar tem minerio).
@@ -62,6 +71,12 @@ extends Resource
 @export_range(0.0, 1.0) var dark_chance: float = 0.3
 @export var veydrak_level_bottom: int = 11
 @export var veydrak_level_top: int = 20
+
+## Cor da rocha e do chao em cada bloco de minerio, e a dos andares finais.
+@export var block_tints: PackedColorArray = PackedColorArray([Color.WHITE, Color.WHITE, Color.WHITE, Color.WHITE])
+
+## Cor da segunda pedra de cada bloco (CaveLayout.STONES), junto da cinza.
+@export var block_stones: Array[StringName] = [&"earth", &"blue", &"lilac", &"blue"]
 
 ## Luz do mundo no andar 1 (bem escuro) e no ultimo (quase dia, no topo).
 ## Os valores ficam no .tres.

@@ -1,104 +1,92 @@
 class_name CaveLayout
 extends RefCounted
-## Gerador dos andares da caverna (2026-12-21): so' dados, sem nos.
+## Gerador dos andares da caverna, refeito do zero em 2026-12-28: so' dados, sem
+## nos. A forma vem de uma planta desenhada a' mao (CaveBlueprints), como nas
+## minas dos jogos de fazenda; o sorteio cuida do recheio.
 ##
-## generate(andar, semente, config) devolve um Dictionary com tudo que
-## CaveFloor precisa para montar o andar:
-##   "size"     Vector2i       tamanho em celulas (16 px);
+## generate(andar, semente, config, evitar) devolve um Dictionary:
+##   "floor", "seed"           o pedido;
+##   "blueprint", "flip"       planta usada e se foi espelhada;
+##   "size"     Vector2i       tamanho em casas (16 px);
 ##   "open"     PackedByteArray 1 = chao aberto (indice y * largura + x);
 ##   "spawn"    Vector2        onde o jogador surge (px), olhando para cima;
-##   "down"     Vector2        centro da escada de chegada (px), que leva de
-##                             volta a' entrada da caverna;
+##   "down"     Vector2        centro da escada de chegada (px);
 ##   "exit"     Vector2        pe' do arco da escada de subida (px);
-##   "walls"    Array          pecas de parede: {"piece", "pos" (pe' esquerdo,
-##                             px), "region" (Rect2i da imagem), "flip"};
+##   "exit_cell" Vector2i      casa de chao em frente ao arco;
+##   "path"     Dictionary     casas do caminho principal (chegada -> saida),
+##                             onde so' cai pedra pequena;
 ##   "rocks"    Array          pedras: {"pos" (pe', px), "row", "col", "ore",
-##                             "variant", "key", "sleeper" (id do Lumon dormindo
-##                             disfarcado de pedra; &"" = pedra de verdade),
-##                             "level" (nivel dele), "cells"};
-##   "blocked"  Dictionary     celulas ocupadas por escadas (sem pedras).
+##                             "variant", "key", "sleeper", "level", "cells"};
+##   "blocked"  Dictionary     casas ocupadas pela escada (sem pedras).
 ##
-## Passos: (1) uma caminhada aleatoria abre o caminho numa grade grossa (2x2
-## celulas), sempre ligado, da chegada (embaixo) ate' o alto do mapa; (2) na
-## grade fina, paredes finas demais para a arte viram chao (pelo menos 4
-## celulas na vertical e na horizontal); (3) a saida fica no paredao mais
-## longe da chegada; (4) pedras espalhadas: as que a picareta comum nao quebra
-## so' entram onde nao fecham caminho; a chave fica numa pedra de 1 golpe.
+## Passos: (1) planta, espelho e pilares sorteados; (2) cantos arredondados casa
+## a casa; (3) veios de minerio juntos, longe da chegada; (4) pedras em montes,
+## com as grandes encostadas nas paredes; (5) chave e Lumons dormindo.
 
 const T := 16
-const WALL_DIR := "res://assets/environment/cave/walls/"
-const STAIRS_UP_PATH := "res://assets/environment/cave/stairs_up.png"
-const STAIRS_DOWN_SIZE := Vector2i(32, 26)
-const STRIPS: Array[String] = ["1_1", "1_2", "1_3", "1_4", "4_1", "4_2", "4_3", "4_4"]
-const PILLARS: Array[String] = ["3_1", "3_2", "3_3", "3_4", "3_5"]
-## Borda de rocha macica em volta do mapa (celulas da grade grossa).
+## Casas por letra da planta, e letras de rocha somadas em volta dela.
+const SCALE := 2
 const MARGIN := 2
-## Espessura minima de parede entre dois chaos (celulas).
-const MIN_WALL := 4
-## O pe' das pecas de cima encosta 3 px no chao; o alto das de baixo cobre
-## 10 px do chao (as pedras aparecem na frente do jogador).
-const TOP_FOOT := 3
-const BOTTOM_OVERLAP := 10
-## Pilares avancam 3 px no chao.
-const SIDE_OVERLAP := 3
+## Altura do paredao visto de frente (casas); acima dele aparece a rocha.
+const FACE := 2
+## Rocha com menos casas que isto (pilares) nao e' entalhada.
+const THICK := 6
+## Quanto (px) o pe' do paredao avanca sobre o chao.
+const FACE_FOOT := 3
 ## Pedras de rochedo (linha >= 4) nunca guardam a chave nem fecham caminho.
 const UNBREAKABLE_ROW := 4
-## Linhas que a picareta comum quebra com 1 golpe: so' elas guardam a chave
-## (2026-12-22).
+## Linhas que a picareta comum quebra com 1 golpe: so' elas guardam a chave.
 const KEY_ROWS: Array[int] = [1, 2]
-## Sorteios por andar ate' sair um com saida, e o passo entre as sementes.
-const MAX_ATTEMPTS := 20
-const SEED_STEP := 104729
+const SLEEPER_ROWS: Array[int] = [2, 3]
+## Colunas de cada linha de pedra por cor: cada monte usa uma cor so'.
+const GRAY: StringName = &"gray"
+const STONES: Dictionary = {
+	GRAY: [[1, 2, 3, 4], [1, 2, 5], [1], [1], [1]],
+	&"earth": [[5, 6, 7], [3, 4], [2, 3], [2, 3], [2]],
+	&"blue": [[8], [6, 7], [4, 5], [4], [3]],
+	&"lilac": [[9], [8], [6], [5], [4]],
+}
+const SIDES: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP]
 
-static var _sizes: Dictionary = {}
-
-
-## Andar completo. Em cerca de 1 a cada 300 sementes nao sobra lugar para o arco
-## da saida: sorteia de novo com a semente seguinte (o mesmo pedido da' sempre o
-## mesmo andar; "seed" guarda a semente usada).
-static func generate(floor_number: int, seed_value: int, config: CaveConfig) -> Dictionary:
-	for attempt in MAX_ATTEMPTS:
-		var layout := _attempt(floor_number, seed_value + attempt * SEED_STEP, config)
-		if not layout.is_empty():
-			return layout
-	push_error("CaveLayout: nenhum andar com saida a partir da semente %d." % seed_value)
-	return {}
+static var _widths: Dictionary = {}
 
 
-## Um sorteio so'; vazio quando nao ha' lugar para a saida.
-static func _attempt(floor_number: int, seed_value: int, config: CaveConfig) -> Dictionary:
+## Andar completo. O mesmo pedido da' sempre o mesmo andar. `avoid` = planta que
+## nao pode sair (a do andar anterior, para nunca repetir em seguida).
+static func generate(floor_number: int, seed_value: int, config: CaveConfig, avoid: StringName = &"") -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
-	var cw := rng.randi_range(config.min_size.x / 2, config.max_size.x / 2)
-	var ch := rng.randi_range(config.min_size.y / 2, config.max_size.y / 2)
-	var coarse := _walk(cw, ch, config, rng)
-	var size := Vector2i(cw * 2, ch * 2)
-	var open := PackedByteArray()
-	open.resize(size.x * size.y)
-	for y in size.y:
-		for x in size.x:
-			open[y * size.x + x] = coarse["grid"][(y / 2) * cw + x / 2]
-	var start: Vector2i = coarse["start"]
-	# Chegada: camara de 3x2 celulas grossas embaixo; a escada fica no meio.
-	var down := Vector2(float(start.x * 2 + 1) * T, float(start.y * 2 + 1) * T)
-	var spawn_cell := Vector2i(start.x * 2, start.y * 2 - 1)
-	for i in 2:
-		_thicken(open, size)
-		_keep_reachable(open, size, spawn_cell)
+	var ids := CaveBlueprints.ids()
+	ids.erase(avoid)
+	return build(ids[rng.randi_range(0, ids.size() - 1)], rng.randf() < 0.5, floor_number, seed_value, config)
+
+
+## Andar com a planta escolhida (generate sorteia; testes e fotos escolhem).
+static func build(blueprint: StringName, flip: bool, floor_number: int, seed_value: int, config: CaveConfig) -> Dictionary:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([seed_value, blueprint, flip])
+	var plan := _read_plan(CaveBlueprints.rows(blueprint, flip), config, rng)
+	var size: Vector2i = plan["size"]
+	var open: PackedByteArray = plan["open"]
+	var start: Vector2i = plan["start"]
+	var exits: Array[Vector2i] = plan["exits"]
+	var exit_cell := exits[rng.randi_range(0, exits.size() - 1)]
+	var spawn_cell := start + Vector2i.UP
+	_bend_walls(open, size, plan["fixed"], config, rng)
+	_round_corners(open, size, plan["fixed"], config, rng)
 	var blocked := {}
-	for dy: int in [0, 1]:
-		for dx: int in [0, 1]:
-			blocked[Vector2i(start.x * 2 + dx, start.y * 2 + dy)] = true
-	var spawn := down + Vector2(0, -22)
-	var exit := _pick_exit(open, size, spawn_cell, rng)
-	if exit.is_empty():
-		return {}
+	for dy in SCALE:
+		for dx in SCALE:
+			blocked[start + Vector2i(dx, dy)] = true
+	var down := Vector2(start * T) + Vector2.ONE * T
 	var layout := {
-		"floor": floor_number, "seed": seed_value, "size": size, "open": open,
-		"spawn": spawn, "down": down, "exit": exit["foot"], "blocked": blocked,
+		"floor": floor_number, "seed": seed_value, "blueprint": blueprint, "flip": flip,
+		"size": size, "open": open, "blocked": blocked,
+		"spawn": down + Vector2(0, -22), "down": down,
+		"exit": Vector2((exit_cell.x + 1) * T, exit_cell.y * T + FACE_FOOT), "exit_cell": exit_cell,
 	}
-	layout["walls"] = _walls(open, size, exit, rng)
-	layout["rocks"] = _rocks(layout, spawn_cell, Vector2i(exit["cell"]), config, rng)
+	layout["path"] = _main_path(open, size, spawn_cell, exit_cell, blocked)
+	layout["rocks"] = Rocks.new(layout, spawn_cell, config, rng).place_all()
 	return layout
 
 
@@ -106,79 +94,171 @@ static func is_open(layout: Dictionary, cell: Vector2i) -> bool:
 	return _open_at(layout["open"], layout["size"], cell)
 
 
-## Celula (16 px) de um ponto em pixels.
+## Rocha vista de frente: ate' FACE casas acima do chao.
+static func is_face(layout: Dictionary, cell: Vector2i) -> bool:
+	if is_open(layout, cell):
+		return false
+	for i in range(1, FACE + 1):
+		if is_open(layout, cell + Vector2i(0, i)):
+			return true
+	return false
+
+
+## Casa (16 px) de um ponto em pixels.
 static func cell_of(point: Vector2) -> Vector2i:
 	return Vector2i(floori(point.x / T), floori(point.y / T))
 
 
-# ------------------------------------------------------------ caminhada
+# --------------------------------------------------------------- planta
 
-static func _walk(cw: int, ch: int, config: CaveConfig, rng: RandomNumberGenerator) -> Dictionary:
-	var grid := PackedByteArray()
-	grid.resize(cw * ch)
-	var lo := Vector2i(MARGIN, MARGIN)
-	var hi := Vector2i(cw - 1 - MARGIN, ch - 1 - MARGIN)
-	var start := Vector2i(rng.randi_range(cw / 2 - 2, cw / 2 + 2), hi.y)
-	var carve := func(p: Vector2i) -> int:
-		if p.x < lo.x or p.y < lo.y or p.x > hi.x or p.y > hi.y or grid[p.y * cw + p.x] == 1:
-			return 0
-		grid[p.y * cw + p.x] = 1
-		return 1
-	var opened := 0
-	for dx: int in [-1, 0, 1]:
-		for dy: int in [-1, 0]:
-			opened += int(carve.call(start + Vector2i(dx, dy)))
-	var target := int((hi.x - lo.x + 1) * (hi.y - lo.y + 1) * config.open_ratio)
-	var pos := start + Vector2i(0, -1)
-	var top_reached := false
-	var steps := 0
-	while (opened < target or not top_reached) and steps < 40000:
-		steps += 1
-		var up := 0.36 if not top_reached else 0.22
-		var r := rng.randf()
-		var dir := Vector2i.UP
-		if r >= up:
-			r -= up
-			var down := 0.16
-			if r < down:
-				dir = Vector2i.DOWN
-			else:
-				dir = Vector2i.LEFT if rng.randf() < 0.5 else Vector2i.RIGHT
-		pos = Vector2i(clampi(pos.x + dir.x, lo.x, hi.x), clampi(pos.y + dir.y, lo.y, hi.y))
-		opened += int(carve.call(pos))
-		if rng.randf() < 0.1:
-			for d: Vector2i in [Vector2i.RIGHT, Vector2i.DOWN, Vector2i(1, 1)]:
-				opened += int(carve.call(pos + d))
-		if pos.y == lo.y:
-			top_reached = true
-	# Saida: abre 4 celulas grossas no alto do mapa (o arco precisa de espaco).
-	var tops: Array[int] = []
-	for x in range(lo.x, hi.x + 1):
-		if grid[lo.y * cw + x] == 1:
-			tops.append(x)
-	var far := tops[0]
-	for x in tops:
-		if absi(x - start.x) > absi(far - start.x):
-			far = x
-	far = clampi(far, lo.x + 1, hi.x - 2)
-	for dx: int in [-1, 0, 1, 2]:
-		for dy: int in [0, 1]:
-			carve.call(Vector2i(far + dx, lo.y + dy))
-	# Cantos so' na diagonal fecham a passagem: abre um dos lados.
-	for y in range(lo.y, hi.y):
-		for x in range(lo.x, hi.x):
-			var a := grid[y * cw + x]
-			var b := grid[y * cw + x + 1]
-			var c := grid[(y + 1) * cw + x]
-			var d := grid[(y + 1) * cw + x + 1]
-			if a == 1 and d == 1 and b == 0 and c == 0:
-				grid[y * cw + x + 1] = 1
-			elif b == 1 and c == 1 and a == 0 and d == 0:
-				grid[y * cw + x] = 1
-	return {"grid": grid, "start": start}
+static func _read_plan(rows: PackedStringArray, config: CaveConfig, rng: RandomNumberGenerator) -> Dictionary:
+	var inner := Vector2i(rows[0].length(), rows.size())
+	var size := (inner + Vector2i.ONE * MARGIN * 2) * SCALE
+	var open := PackedByteArray()
+	open.resize(size.x * size.y)
+	var start := Vector2i.ZERO
+	var exits: Array[Vector2i] = []
+	var fixed := {}
+	var pillars := {}
+	for y in inner.y:
+		for x in inner.x:
+			var at := Vector2i(x, y)
+			var letter := rows[y][x]
+			var cell := (at + Vector2i.ONE * MARGIN) * SCALE
+			var solid := letter == "#"
+			if letter == "o":
+				# O bloco inteiro usa o sorteio da sua primeira letra.
+				if pillars.has(at + Vector2i.LEFT):
+					pillars[at] = pillars[at + Vector2i.LEFT]
+				elif pillars.has(at + Vector2i.UP):
+					pillars[at] = pillars[at + Vector2i.UP]
+				else:
+					pillars[at] = rng.randf() < config.pillar_chance
+				solid = pillars[at]
+			elif letter == "S":
+				start = cell
+			elif letter == "E":
+				exits.append(cell)
+			if letter == "S" or letter == "E":
+				for dy in range(-FACE - 1, 4):
+					for dx in range(-3, SCALE + 3):
+						fixed[cell + Vector2i(dx, dy)] = true
+			for dy in SCALE:
+				for dx in SCALE:
+					open[(cell.y + dy) * size.x + cell.x + dx] = 0 if solid else 1
+	return {"size": size, "open": open, "start": start, "exits": exits, "fixed": fixed}
 
 
-# ------------------------------------------------------------- limpeza
+## Paredes retas demais ganham reentrancias de uma casa de fundo.
+static func _bend_walls(open: PackedByteArray, size: Vector2i, fixed: Dictionary, config: CaveConfig,
+		rng: RandomNumberGenerator) -> void:
+	for i in roundi(size.x * size.y * config.bend_density):
+		var cell := Vector2i(rng.randi_range(1, size.x - 2), rng.randi_range(1, size.y - 2))
+		var side := SIDES[rng.randi_range(0, 3)]
+		var along := Vector2i(absi(side.y), absi(side.x))
+		var cells: Array[Vector2i] = []
+		for n in rng.randi_range(config.bend_length.x, config.bend_length.y):
+			var at := cell + along * n
+			if fixed.has(at) or _open_at(open, size, at) or not _open_at(open, size, at + side) \
+					or not _can_carve(open, size, at, false):
+				cells.clear()
+				break
+			cells.append(at)
+		_reshape(open, size, cells, 1)
+
+
+## Tira o ar de quadriculado: enche cantos do chao e lasca quinas da rocha, uma
+## casa por vez, sem mexer perto das escadas nem afinar parede ou passagem.
+static func _round_corners(open: PackedByteArray, size: Vector2i, fixed: Dictionary, config: CaveConfig,
+		rng: RandomNumberGenerator) -> void:
+	for chance: float in config.corner_chances:
+		var fill: Array[Vector2i] = []
+		var carve: Array[Vector2i] = []
+		for y in range(1, size.y - 1):
+			for x in range(1, size.x - 1):
+				var cell := Vector2i(x, y)
+				if fixed.has(cell):
+					continue
+				var here := _open_at(open, size, cell)
+				for side: int in [-1, 1]:
+					for vertical: int in [-1, 1]:
+						if _open_at(open, size, cell + Vector2i(side, 0)) == here \
+								or _open_at(open, size, cell + Vector2i(0, vertical)) == here or rng.randf() >= chance:
+							continue
+						if here:
+							fill.append(cell)
+						else:
+							carve.append(cell)
+		for cell in fill:
+			# Sobra passagem de pelo menos 3 casas nos dois sentidos.
+			if _is_corner(open, size, cell) and _run(open, size, cell, Vector2i.RIGHT) >= 4 \
+					and _run(open, size, cell, Vector2i.DOWN) >= 4:
+				_reshape(open, size, [cell], 0)
+		for cell in carve:
+			if _is_corner(open, size, cell) and _can_carve(open, size, cell, _open_at(open, size, cell + Vector2i.UP)):
+				_reshape(open, size, [cell], 1)
+
+
+## Troca as casas para `value` so' se a forma em volta continuar boa.
+static func _reshape(open: PackedByteArray, size: Vector2i, cells: Array[Vector2i], value: int) -> void:
+	for cell in cells:
+		open[cell.y * size.x + cell.x] = value
+	for cell in cells:
+		for dy in range(-1, 2):
+			for dx in range(-1, 2):
+				if not _is_sound(open, size, cell + Vector2i(dx, dy)):
+					for back in cells:
+						open[back.y * size.x + back.x] = 1 - value
+					return
+
+
+## Chao com 3 casas ou mais nos dois sentidos, rocha com altura para o paredao
+## e 2 de largura, e nada que so' se toque pela ponta.
+static func _is_sound(open: PackedByteArray, size: Vector2i, cell: Vector2i) -> bool:
+	var here := _open_at(open, size, cell)
+	if _run(open, size, cell, Vector2i.DOWN) < FACE + 1 or _run(open, size, cell, Vector2i.RIGHT) < (3 if here else 2):
+		return false
+	for corner: Vector2i in [Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]:
+		if _open_at(open, size, cell + corner) == here and _open_at(open, size, cell + Vector2i(corner.x, 0)) != here \
+				and _open_at(open, size, cell + Vector2i(0, corner.y)) != here:
+			return false
+	return true
+
+
+## A rocha continua grossa sem esta casa: a que chega na borda do mapa e a de
+## cima de um pilar (`top`) podem ficar com 3 casas, as outras com THICK - 1.
+static func _can_carve(open: PackedByteArray, size: Vector2i, cell: Vector2i, top: bool) -> bool:
+	for axis: Vector2i in [Vector2i.RIGHT, Vector2i.DOWN]:
+		var last := cell
+		var ends := 0
+		for way: int in [-1, 1]:
+			last = cell
+			while Rect2i(Vector2i.ZERO, size).has_point(last) and not _open_at(open, size, last):
+				last += axis * way
+			ends += int(not Rect2i(Vector2i.ZERO, size).has_point(last))
+		if _run(open, size, cell, axis) < (FACE + 2 if top or ends > 0 else THICK):
+			return false
+	return true
+
+
+## Uma quina: um vizinho do outro tipo na horizontal e outro na vertical, e os
+## opostos do mesmo tipo (a casa anterior da lista pode ter mudado isso).
+static func _is_corner(open: PackedByteArray, size: Vector2i, cell: Vector2i) -> bool:
+	return _open_at(open, size, cell + Vector2i.LEFT) != _open_at(open, size, cell + Vector2i.RIGHT) \
+		and _open_at(open, size, cell + Vector2i.UP) != _open_at(open, size, cell + Vector2i.DOWN)
+
+
+## Casas seguidas do mesmo tipo que `cell`, para os dois lados do eixo.
+static func _run(open: PackedByteArray, size: Vector2i, cell: Vector2i, axis: Vector2i) -> int:
+	var kind := _open_at(open, size, cell)
+	var count := 1
+	for way: int in [-1, 1]:
+		var at := cell + axis * way
+		while Rect2i(Vector2i.ZERO, size).has_point(at) and _open_at(open, size, at) == kind:
+			count += 1
+			at += axis * way
+	return count
+
 
 static func _open_at(open: PackedByteArray, size: Vector2i, cell: Vector2i) -> bool:
 	if cell.x < 0 or cell.y < 0 or cell.x >= size.x or cell.y >= size.y:
@@ -186,43 +266,10 @@ static func _open_at(open: PackedByteArray, size: Vector2i, cell: Vector2i) -> b
 	return open[cell.y * size.x + cell.x] == 1
 
 
-## Paredes mais finas que MIN_WALL entre dois chaos viram chao.
-static func _thicken(open: PackedByteArray, size: Vector2i) -> void:
-	for pass_index in 4:
-		var changed := false
-		for axis in 2:
-			var lines := size.x if axis == 0 else size.y
-			var length := size.y if axis == 0 else size.x
-			for line in lines:
-				var run_start := -1
-				var seen_open := false
-				for i in length:
-					var cell := Vector2i(line, i) if axis == 0 else Vector2i(i, line)
-					if _open_at(open, size, cell):
-						if seen_open and run_start >= 0 and i - run_start < MIN_WALL:
-							for j in range(run_start, i):
-								var fill := Vector2i(line, j) if axis == 0 else Vector2i(j, line)
-								open[fill.y * size.x + fill.x] = 1
-							changed = true
-						seen_open = true
-						run_start = -1
-					elif run_start < 0:
-						run_start = i
-		if not changed:
-			return
+# ------------------------------------------------------------- caminhos
 
-
-## Chao que nao se liga a' chegada vira rocha.
-static func _keep_reachable(open: PackedByteArray, size: Vector2i, from: Vector2i) -> void:
-	var seen := _flood(open, size, from, {})
-	for y in size.y:
-		for x in size.x:
-			if open[y * size.x + x] == 1 and not seen.has(Vector2i(x, y)):
-				open[y * size.x + x] = 0
-
-
-## Celulas de chao alcancaveis a partir de `from`, sem passar por `blocked`.
-static func _flood(open: PackedByteArray, size: Vector2i, from: Vector2i, blocked: Dictionary) -> Dictionary:
+## Passos de `from` ate' cada casa de chao, sem passar por `blocked`.
+static func flood(open: PackedByteArray, size: Vector2i, from: Vector2i, blocked: Dictionary) -> Dictionary:
 	var seen := {}
 	if not _open_at(open, size, from):
 		return seen
@@ -230,327 +277,34 @@ static func _flood(open: PackedByteArray, size: Vector2i, from: Vector2i, blocke
 	seen[from] = 0
 	var next := 0
 	while next < queue.size():
-		var p := queue[next]
+		var cell := queue[next]
 		next += 1
-		for d: Vector2i in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP]:
-			var n := p + d
+		for d in SIDES:
+			var n := cell + d
 			if seen.has(n) or blocked.has(n) or not _open_at(open, size, n):
 				continue
-			seen[n] = int(seen[p]) + 1
+			seen[n] = int(seen[cell]) + 1
 			queue.append(n)
 	return seen
 
 
-# ---------------------------------------------------------------- saida
-
-## Trecho de paredao de cima (chao com rocha logo acima) com espaco para o
-## arco, o mais longe da chegada: {"cell", "foot", "span" (px x0, x1)}.
-static func _pick_exit(open: PackedByteArray, size: Vector2i, from: Vector2i, rng: RandomNumberGenerator) -> Dictionary:
-	var dist := _flood(open, size, from, {})
-	var arch_w := _size_of(STAIRS_UP_PATH).x / 2
-	var need := ceili(float(arch_w) / T)
-	var best := {}
-	var best_d := -1
-	for y in size.y:
-		var x := 0
-		while x < size.x:
-			if not _is_top_edge(open, size, Vector2i(x, y)):
-				x += 1
-				continue
-			var x0 := x
-			while x < size.x and _is_top_edge(open, size, Vector2i(x, y)):
-				x += 1
-			var length := x - x0
-			if length < need:
-				continue
-			var mid := Vector2i(x0 + length / 2, y)
-			# Na frente do arco o chao fica livre (sem parede lateral avancando).
-			var clear := true
-			for dy in range(1, 4):
-				for dx in range(-need / 2, need - need / 2):
-					clear = clear and _open_at(open, size, mid + Vector2i(dx, dy))
-			if not clear:
-				continue
-			var d := int(dist.get(mid, -1))
-			if d > best_d:
-				best_d = d
-				var cx := float(x0 * T) + float(length * T) * 0.5
-				best = {"cell": mid, "foot": Vector2(roundf(cx), float(y * T + TOP_FOOT)),
-					"span": Vector2(cx - arch_w * 0.5, cx + arch_w * 0.5)}
-	return best
-
-
-static func _is_top_edge(open: PackedByteArray, size: Vector2i, cell: Vector2i) -> bool:
-	return _open_at(open, size, cell) and not _open_at(open, size, cell + Vector2i.UP)
-
-
-# -------------------------------------------------------------- paredes
-
-static func _walls(open: PackedByteArray, size: Vector2i, exit: Dictionary, rng: RandomNumberGenerator) -> Array:
-	var out: Array = []
-	var exit_cell: Vector2i = exit["cell"]
-	var span: Vector2 = exit["span"]
-	for y in size.y:
-		for run: Vector2i in _runs(open, size, y, Vector2i.UP):
-			var x0 := float(run.x * T) - 2.0
-			var x1 := float((run.y + 1) * T) + 2.0
-			var foot := float(y * T + TOP_FOOT)
-			if y == exit_cell.y and exit_cell.x >= run.x and exit_cell.x <= run.y:
-				_strip_segment(out, x0, span.x + 4.0, foot, rng)
-				_strip_segment(out, span.y - 4.0, x1, foot, rng)
-			else:
-				_strip_segment(out, x0, x1, foot, rng)
-		for run: Vector2i in _runs(open, size, y, Vector2i.DOWN):
-			var foot := float((y + 1) * T)
-			var piece_h := _size_of(_wall_path(STRIPS[0])).y
-			_strip_segment(out, float(run.x * T) - 2.0, float((run.y + 1) * T) + 2.0,
-				foot + piece_h - BOTTOM_OVERLAP, rng)
-	for x in size.x:
-		for side: int in [-1, 1]:
-			for run: Vector2i in _column_runs(open, size, x, side):
-				_pillar_column(out, x, run, side, rng)
-	return out
-
-
-## Trechos [x0, x1] da linha `y` com chao e rocha do lado `dir` (cima/baixo).
-static func _runs(open: PackedByteArray, size: Vector2i, y: int, dir: Vector2i) -> Array[Vector2i]:
-	var out: Array[Vector2i] = []
-	var x := 0
-	while x < size.x:
-		var cell := Vector2i(x, y)
-		if not (_open_at(open, size, cell) and not _open_at(open, size, cell + dir)):
-			x += 1
-			continue
-		var x0 := x
-		while x < size.x and _open_at(open, size, Vector2i(x, y)) and not _open_at(open, size, Vector2i(x, y) + dir):
-			x += 1
-		out.append(Vector2i(x0, x - 1))
-	return out
-
-
-## Trechos [y0, y1] da coluna `x` com chao e rocha do lado `side` (-1 = esq.).
-static func _column_runs(open: PackedByteArray, size: Vector2i, x: int, side: int) -> Array[Vector2i]:
-	var out: Array[Vector2i] = []
-	var y := 0
-	var dir := Vector2i(side, 0)
-	while y < size.y:
-		if not (_open_at(open, size, Vector2i(x, y)) and not _open_at(open, size, Vector2i(x, y) + dir)):
-			y += 1
-			continue
-		var y0 := y
-		while y < size.y and _open_at(open, size, Vector2i(x, y)) and not _open_at(open, size, Vector2i(x, y) + dir):
-			y += 1
-		out.append(Vector2i(y0, y - 1))
-	return out
-
-
-## Pecas de paredao lado a lado de x0 a x1 (px), cortadas no fim do trecho.
-static func _strip_segment(out: Array, x0: float, x1: float, foot: float, rng: RandomNumberGenerator) -> void:
-	var x := x0
-	while x < x1 - 1.0:
-		var piece := STRIPS[rng.randi_range(0, STRIPS.size() - 1)]
-		var size := _size_of(_wall_path(piece))
-		var width := mini(size.x, ceili(x1 - x))
-		var from := 0 if width == size.x else rng.randi_range(0, size.x - width)
-		out.append({"piece": piece, "pos": Vector2(roundf(x), foot), "region": Rect2i(from, 0, width, size.y),
-			"flip": false})
-		if width < size.x:
-			return
-		x += width - 14
-
-
-## Pilares empilhados do pe' (embaixo) para cima ao longo da parede lateral.
-static func _pillar_column(out: Array, x: int, run: Vector2i, side: int, rng: RandomNumberGenerator) -> void:
-	var y := run.y
-	while true:
-		var piece := PILLARS[rng.randi_range(0, PILLARS.size() - 1)]
-		var size := _size_of(_wall_path(piece))
-		var px := float(x * T + SIDE_OVERLAP - size.x) if side < 0 else float((x + 1) * T - SIDE_OVERLAP)
-		out.append({"piece": piece, "pos": Vector2(px, float((y + 1) * T + 2)), "region": Rect2i(Vector2i.ZERO, size),
-			"flip": side > 0})
-		if y <= run.x:
-			return
-		y = maxi(run.x, y - 2)
-
-
-# --------------------------------------------------------------- pedras
-
-static func _rocks(layout: Dictionary, spawn_cell: Vector2i, exit_cell: Vector2i, config: CaveConfig,
-		rng: RandomNumberGenerator) -> Array:
-	var open: PackedByteArray = layout["open"]
-	var size: Vector2i = layout["size"]
-	var floor_number: int = layout["floor"]
-	var blocked: Dictionary = layout["blocked"]
-	var reach := _flood(open, size, spawn_cell, blocked)
-	var free: Array[Vector2i] = []
-	for cell: Vector2i in reach:
-		if _near(cell, spawn_cell, config.clear_radius) or _near(cell, exit_cell, config.clear_radius) \
-				or _near(cell, exit_cell + Vector2i(0, 2), config.clear_radius):
-			continue
-		free.append(cell)
-	free.sort()
-	var specs: Array[Dictionary] = []
-	var ores := CaveRules.ores_for(floor_number, config)
-	var variants := CaveRules.variants_for(floor_number, config)
-	var ore_count := rng.randi_range(config.ore_min, config.ore_max) if not ores.is_empty() else 0
-	for i in ore_count:
-		var variant := variants[rng.randi_range(0, variants.size() - 1)]
-		if variants.size() == CaveRules.ALL_VARIANTS.size():
-			variant = _weighted(config.ore_variant_weights, rng) + 1
-		specs.append({"ore": ores[rng.randi_range(0, ores.size() - 1)], "variant": variant,
-			"row": CaveRules.row_for_variant(variant), "col": 1})
-	var stones := maxi(6, int(reach.size() * config.rock_density) - ore_count)
-	for i in stones:
-		var row := _weighted(config.stone_row_weights, rng) + 1
-		specs.append({"ore": &"", "variant": 0, "row": row,
-			"col": rng.randi_range(1, WorldRock.ROW_COUNTS[row - 1])})
-	var taken := blocked.duplicate()
-	var hard := blocked.duplicate()
-	var rocks: Array = []
-	for spec in specs:
-		var placed := _place(spec, free, taken, hard, open, size, spawn_cell, exit_cell, rng)
-		if not placed.is_empty():
-			rocks.append(placed)
-	# A chave: numa pedra que quebra com 1 golpe da picareta comum.
-	var candidates: Array[int] = []
-	for i in rocks.size():
-		if int(rocks[i]["row"]) in KEY_ROWS:
-			candidates.append(i)
-	var guard := 0
-	while candidates.is_empty() and guard < 20:
-		guard += 1
-		var extra := _place({"ore": &"", "variant": 0, "row": 2, "col": rng.randi_range(1, WorldRock.ROW_COUNTS[1])},
-			free, taken, hard, open, size, spawn_cell, exit_cell, rng)
-		if not extra.is_empty():
-			rocks.append(extra)
-			candidates.append(rocks.size() - 1)
-	if not candidates.is_empty():
-		rocks[candidates[rng.randi_range(0, candidates.size() - 1)]]["key"] = true
-	# Lumons dormindo: pedras comuns pequenas/medias que nao sao a da chave.
-	# Rokthar nos andares de baixo (1 ou 2), Draknid nos altos (1 ou 2) e
-	# Veydrak, raro, em qualquer andar.
-	var sleepers: Array[int] = []
-	for i in rocks.size():
-		if int(rocks[i]["row"]) in [2, 3] and StringName(rocks[i]["ore"]) == &"" and not bool(rocks[i]["key"]):
-			sleepers.append(i)
-	var spread := config.rokthar_level_spread
-	if CaveRules.has_rokthar(floor_number, config):
-		var want := rng.randi_range(config.rokthar_min, config.rokthar_max)
-		guard = 0
-		while sleepers.size() < want and guard < 20:
-			guard += 1
-			var extra := _place({"ore": &"", "variant": 0, "row": 3, "col": rng.randi_range(1, WorldRock.ROW_COUNTS[2])},
-				free, taken, hard, open, size, spawn_cell, exit_cell, rng)
-			if not extra.is_empty():
-				rocks.append(extra)
-				sleepers.append(rocks.size() - 1)
-		var base := CaveRules.rokthar_level(floor_number, config)
-		for n in mini(want, sleepers.size()):
-			var pick: int = sleepers.pop_at(rng.randi_range(0, sleepers.size() - 1))
-			rocks[pick]["sleeper"] = MonsterCatalog.ROKTHAR_ID
-			rocks[pick]["level"] = _wild_level(base, spread, config, rng)
-	if CaveRules.has_draknid(floor_number, config):
-		var want := rng.randi_range(config.draknid_min, config.draknid_max)
-		guard = 0
-		while sleepers.size() < want + 1 and guard < 20:
-			guard += 1
-			var extra := _place({"ore": &"", "variant": 0, "row": 3, "col": rng.randi_range(1, WorldRock.ROW_COUNTS[2])},
-				free, taken, hard, open, size, spawn_cell, exit_cell, rng)
-			if not extra.is_empty():
-				rocks.append(extra)
-				sleepers.append(rocks.size() - 1)
-		var base := CaveRules.draknid_level(floor_number, config)
-		for n in mini(want, sleepers.size()):
-			var pick: int = sleepers.pop_at(rng.randi_range(0, sleepers.size() - 1))
-			rocks[pick]["sleeper"] = MonsterCatalog.DRAKNID_ID
-			rocks[pick]["level"] = _wild_level(base, spread, config, rng)
-	if rng.randf() < config.veydrak_chance and not sleepers.is_empty():
-		var pick: int = sleepers.pop_at(rng.randi_range(0, sleepers.size() - 1))
-		rocks[pick]["sleeper"] = MonsterCatalog.VEYDRAK_ID
-		rocks[pick]["level"] = _wild_level(CaveRules.veydrak_level(floor_number, config), spread, config, rng)
-	return rocks
-
-
-static func _wild_level(base: int, spread: int, config: CaveConfig, rng: RandomNumberGenerator) -> int:
-	return clampi(base + rng.randi_range(-spread, spread), config.wild_levels.x, config.wild_levels.y)
-
-
-static func _near(a: Vector2i, b: Vector2i, radius: int) -> bool:
-	return absi(a.x - b.x) <= radius and absi(a.y - b.y) <= radius
-
-
-static func _weighted(weights: PackedFloat32Array, rng: RandomNumberGenerator) -> int:
-	var total := 0.0
-	for w in weights:
-		total += w
-	var r := rng.randf() * total
-	for i in weights.size():
-		r -= weights[i]
-		if r < 0.0:
-			return i
-	return weights.size() - 1
-
-
-static func _place(spec: Dictionary, free: Array[Vector2i], taken: Dictionary, hard: Dictionary,
-		open: PackedByteArray, size: Vector2i, spawn_cell: Vector2i, exit_cell: Vector2i,
-		rng: RandomNumberGenerator) -> Dictionary:
-	var path := rock_texture(spec)
-	var width := _size_of(path).x
-	var row: int = spec["row"]
-	var cols := maxi(1, ceili(maxf(8.0, width - 6.0) / T))
-	var rows := 2 if WorldRock.DEPTHS[row - 1] > 15.0 else 1
-	var unbreakable := row >= UNBREAKABLE_ROW
-	if free.is_empty():
-		return {}
-	for attempt in 30:
-		var at := free[rng.randi_range(0, free.size() - 1)]
-		var cells: Array[Vector2i] = []
-		var ok := true
-		for dy in rows:
-			for dx in cols:
-				var c := at + Vector2i(dx, -dy)
-				if taken.has(c) or not _open_at(open, size, c):
-					ok = false
-					break
-				cells.append(c)
-			if not ok:
+## Caminho mais curto ate' a saida, com uma casa de folga em volta.
+static func _main_path(open: PackedByteArray, size: Vector2i, from: Vector2i, to: Vector2i, blocked: Dictionary) -> Dictionary:
+	var steps := flood(open, size, from, blocked)
+	var out := {}
+	var at := to
+	while steps.has(at):
+		for dy in range(-1, 2):
+			for dx in range(-1, 2):
+				if _open_at(open, size, at + Vector2i(dx, dy)):
+					out[at + Vector2i(dx, dy)] = true
+		if at == from:
+			break
+		for d in SIDES:
+			if steps.has(at + d) and int(steps[at + d]) == int(steps[at]) - 1:
+				at += d
 				break
-		if not ok:
-			continue
-		if unbreakable:
-			for c in cells:
-				hard[c] = true
-			if not _all_reachable(open, size, hard, spawn_cell, exit_cell):
-				for c in cells:
-					hard.erase(c)
-				continue
-		# Folga de uma celula em volta (as pedras nao se encostam).
-		for dy in range(-rows, 2):
-			for dx in range(-1, cols + 1):
-				taken[at + Vector2i(dx, dy)] = true
-		var foot := Vector2(float(at.x * T) + cols * T * 0.5, float((at.y + 1) * T - 2))
-		var rock := spec.duplicate()
-		rock["pos"] = foot
-		rock["cells"] = cells
-		rock["key"] = false
-		rock["sleeper"] = &""
-		rock["level"] = 0
-		return rock
-	return {}
-
-
-## Todo chao fora dos rochedos continua ligado a' chegada (e a' saida).
-static func _all_reachable(open: PackedByteArray, size: Vector2i, hard: Dictionary, from: Vector2i,
-		exit_cell: Vector2i) -> bool:
-	var seen := _flood(open, size, from, hard)
-	if not seen.has(exit_cell):
-		return false
-	for y in size.y:
-		for x in size.x:
-			var c := Vector2i(x, y)
-			if open[y * size.x + x] == 1 and not hard.has(c) and not seen.has(c):
-				return false
-	return true
+	return out
 
 
 ## Imagem da pedra: minerio (variante) ou pedra comum (linha/coluna).
@@ -560,16 +314,230 @@ static func rock_texture(spec: Dictionary) -> String:
 	return WorldRock.TEXTURE_PATH % [int(spec["row"]), int(spec["col"])]
 
 
-static func _wall_path(piece: String) -> String:
-	return "%swall_%s.png" % [WALL_DIR, piece]
+static func rock_width(spec: Dictionary) -> int:
+	var path := rock_texture(spec)
+	if not _widths.has(path):
+		_widths[path] = (load(path) as Texture2D).get_width()
+	return _widths[path]
 
 
-static func wall_texture(piece: String) -> String:
-	return _wall_path(piece)
+# --------------------------------------------------------------- pedras
 
+## Recheio de um andar: cada pedra ocupa casas inteiras e nunca encosta noutra.
+class Rocks:
+	extends RefCounted
 
-static func _size_of(path: String) -> Vector2i:
-	if not _sizes.has(path):
-		var texture := load(path) as Texture2D
-		_sizes[path] = Vector2i(texture.get_size()) if texture != null else Vector2i(16, 16)
-	return _sizes[path]
+	var _open: PackedByteArray
+	var _size: Vector2i
+	var _floor: int
+	var _path: Dictionary
+	var _config: CaveConfig
+	var _rng: RandomNumberGenerator
+	var _spawn: Vector2i
+	var _exit: Vector2i
+	## Chao que pode receber pedra, e quantas casas ele fica da chegada.
+	var _free: Array[Vector2i] = []
+	var _steps: Dictionary
+	var _taken: Dictionary
+	## Casas que nem a picareta abre (escada e rochedos).
+	var _hard: Dictionary
+	var _rocks: Array = []
+
+	func _init(layout: Dictionary, spawn: Vector2i, config: CaveConfig, rng: RandomNumberGenerator) -> void:
+		_open = layout["open"]
+		_size = layout["size"]
+		_floor = layout["floor"]
+		_path = layout["path"]
+		_exit = layout["exit_cell"]
+		_spawn = spawn
+		_config = config
+		_rng = rng
+		_taken = (layout["blocked"] as Dictionary).duplicate()
+		_hard = (layout["blocked"] as Dictionary).duplicate()
+		_steps = CaveLayout.flood(_open, _size, _spawn, _hard)
+		for cell: Vector2i in _steps:
+			if not _near(cell, _spawn) and not _near(cell, _exit) and not _near(cell, _exit + Vector2i(1, 2)):
+				_free.append(cell)
+		_free.sort()
+
+	func place_all() -> Array:
+		var reach := _steps.size()
+		var ores := _place_ores()
+		var mood := _rng.randf_range(_config.density_range.x, _config.density_range.y)
+		_place_stones(maxi(6, int(reach * mood) - ores))
+		_hide_key()
+		_hide_sleepers()
+		return _rocks
+
+	# Veios: o minerio do andar sai junto, em 2 ou 3 lugares longe da chegada.
+	func _place_ores() -> int:
+		var ores := CaveRules.ores_for(_floor, _config)
+		if ores.is_empty():
+			return 0
+		var variants := CaveRules.variants_for(_floor, _config)
+		var want := _rng.randi_range(_config.ore_min, _config.ore_max)
+		var veins := _centers(_rng.randi_range(_config.vein_range.x, _config.vein_range.y), true)
+		var placed := 0
+		for i in want:
+			var variant := variants[_rng.randi_range(0, variants.size() - 1)]
+			if variants.size() == CaveRules.ALL_VARIANTS.size():
+				variant = _weighted(_config.ore_variant_weights) + 1
+			# Cada veio tem um minerio so', mesmo nos andares que misturam os tres.
+			var vein := i % veins.size()
+			var spec := {"ore": ores[(vein + _floor) % ores.size()], "variant": variant,
+				"row": CaveRules.row_for_variant(variant), "col": 1}
+			placed += int(_place_near(spec, veins[vein], _config.vein_radius) or _place_any(spec))
+		return placed
+
+	# Pedra comum: montes com chao livre entre eles, e algumas soltas.
+	func _place_stones(count: int) -> void:
+		var piles := _centers(maxi(2, roundi(count / float(_config.pile_size))), false)
+		var second := CaveRules.stone_color(_floor, _config)
+		for i in count:
+			# Um monte cinza, um da cor do bloco, e assim por diante.
+			var color := GRAY if (i % piles.size()) % 2 == 0 else second
+			var spec := _stone(_weighted(_config.stone_row_weights) + 1, color)
+			if _rng.randf() < _config.loose_chance or not _place_near(spec, piles[i % piles.size()], _config.pile_radius):
+				_place_any(spec)
+
+	func _hide_key() -> void:
+		var options := _rocks.filter(func(rock: Dictionary) -> bool: return int(rock["row"]) in KEY_ROWS and rock["ore"] == &"")
+		if options.is_empty() and _force(_stone(2)):
+			options.append(_rocks.back())
+		if options.is_empty():
+			push_error("CaveLayout: andar %d sem pedra para a chave." % _floor)
+			return
+		options[_rng.randi_range(0, options.size() - 1)]["key"] = true
+
+	# Lumons disfarcados de pedra comum pequena ou media (nunca a da chave).
+	func _hide_sleepers() -> void:
+		var c := _config
+		if CaveRules.has_rokthar(_floor, c):
+			_hide(MonsterCatalog.ROKTHAR_ID, _rng.randi_range(c.rokthar_min, c.rokthar_max), CaveRules.rokthar_level(_floor, c))
+		if CaveRules.has_draknid(_floor, c):
+			_hide(MonsterCatalog.DRAKNID_ID, _rng.randi_range(c.draknid_min, c.draknid_max), CaveRules.draknid_level(_floor, c))
+		if _rng.randf() < c.veydrak_chance:
+			_hide(MonsterCatalog.VEYDRAK_ID, 1, CaveRules.veydrak_level(_floor, c))
+
+	func _hide(id: StringName, count: int, level: int) -> void:
+		for i in count:
+			var options := _rocks.filter(func(rock: Dictionary) -> bool:
+				return int(rock["row"]) in SLEEPER_ROWS and rock["ore"] == &"" and not rock["key"] and rock["sleeper"] == &"")
+			if options.is_empty() and _force(_stone(3)):
+				options.append(_rocks.back())
+			if options.is_empty():
+				return
+			var rock: Dictionary = options[_rng.randi_range(0, options.size() - 1)]
+			var spread := _config.rokthar_level_spread
+			rock["sleeper"] = id
+			rock["level"] = clampi(level + _rng.randi_range(-spread, spread), _config.wild_levels.x, _config.wild_levels.y)
+
+	func _stone(row: int, color: StringName = GRAY) -> Dictionary:
+		var cols: Array = STONES[color][row - 1]
+		return {"ore": &"", "variant": 0, "row": row, "col": cols[_rng.randi_range(0, cols.size() - 1)]}
+
+	## Pontos espalhados: cada um e' o mais longe dos outros entre alguns
+	## sorteados. `far` = na metade do andar mais longe da chegada.
+	func _centers(count: int, far: bool) -> Array[Vector2i]:
+		var options := _free
+		if far:
+			var limit := 0
+			for cell in _free:
+				limit = maxi(limit, int(_steps[cell]))
+			options = _free.filter(func(cell: Vector2i) -> bool: return int(_steps[cell]) * 2 >= limit)
+		var out: Array[Vector2i] = []
+		for i in count:
+			var best := options[_rng.randi_range(0, options.size() - 1)]
+			var best_distance := -1.0
+			for n in 8:
+				var cell := options[_rng.randi_range(0, options.size() - 1)]
+				var distance := INF
+				for other in out:
+					distance = minf(distance, Vector2(cell - other).length())
+				if distance > best_distance:
+					best = cell
+					best_distance = distance
+			out.append(best)
+		return out
+
+	func _place_near(spec: Dictionary, center: Vector2i, radius: int) -> bool:
+		for i in 24:
+			var at := center + Vector2i(_rng.randi_range(-radius, radius), _rng.randi_range(-radius, radius))
+			if _steps.has(at) and not _near(at, _spawn) and not _near(at, _exit) and _put(spec, at):
+				return true
+		return false
+
+	func _place_any(spec: Dictionary) -> bool:
+		for i in 40:
+			if _put(spec, _free[_rng.randi_range(0, _free.size() - 1)]):
+				return true
+		return false
+
+	## Pedra obrigatoria (chave, Lumon): percorre todo o chao se preciso.
+	func _force(spec: Dictionary) -> bool:
+		return _place_any(spec) or _free.any(func(cell: Vector2i) -> bool: return _put(spec, cell))
+
+	## Tenta por a pedra com o canto de baixo a' esquerda em `at`.
+	func _put(spec: Dictionary, at: Vector2i) -> bool:
+		var row: int = spec["row"]
+		var cols := maxi(1, ceili(maxf(8.0, CaveLayout.rock_width(spec) - 6.0) / T))
+		var rows := 2 if WorldRock.DEPTHS[row - 1] > 15.0 else 1
+		var cells: Array[Vector2i] = []
+		for dy in rows:
+			for dx in cols:
+				var cell := at + Vector2i(dx, -dy)
+				if _taken.has(cell) or not CaveLayout._open_at(_open, _size, cell):
+					return false
+				# No caminho principal so' pedra de 1 golpe.
+				if _path.has(cell) and not row in KEY_ROWS:
+					return false
+				cells.append(cell)
+		if row >= UNBREAKABLE_ROW:
+			if not _touches_wall(cells):
+				return false
+			for cell in cells:
+				_hard[cell] = true
+			if not _all_reachable():
+				for cell in cells:
+					_hard.erase(cell)
+				return false
+		for dy in range(-rows, 2):
+			for dx in range(-1, cols + 1):
+				_taken[at + Vector2i(dx, dy)] = true
+		var rock := spec.duplicate()
+		rock.merge({"pos": Vector2(at.x * T + cols * T * 0.5, (at.y + 1) * T - 2), "cells": cells, "key": false,
+			"sleeper": &"", "level": 0})
+		_rocks.append(rock)
+		return true
+
+	## Os rochedos ficam a ate' 2 casas de uma parede, nunca no meio da sala.
+	func _touches_wall(cells: Array[Vector2i]) -> bool:
+		for cell in cells:
+			for d in SIDES:
+				if not CaveLayout._open_at(_open, _size, cell + d) or not CaveLayout._open_at(_open, _size, cell + d * 2):
+					return true
+		return false
+
+	## Nenhum pedaco de chao fica preso atras dos rochedos.
+	func _all_reachable() -> bool:
+		var seen := CaveLayout.flood(_open, _size, _spawn, _hard)
+		if not seen.has(_exit):
+			return false
+		for cell: Vector2i in _steps:
+			if not _hard.has(cell) and not seen.has(cell):
+				return false
+		return true
+
+	func _near(a: Vector2i, b: Vector2i) -> bool:
+		return absi(a.x - b.x) <= _config.clear_radius and absi(a.y - b.y) <= _config.clear_radius
+
+	func _weighted(weights: PackedFloat32Array) -> int:
+		var total := 0.0
+		for w in weights:
+			total += w
+		var roll := _rng.randf() * total
+		for i in weights.size():
+			roll -= weights[i]
+			if roll < 0.0:
+				return i
+		return weights.size() - 1

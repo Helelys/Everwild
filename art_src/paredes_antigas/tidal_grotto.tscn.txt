@@ -1,0 +1,1273 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" path="res://scripts/world/region_base.gd" id="1_2w33y"]
+[ext_resource type="TileSet" path="res://assets/environment/cave/tiles.tres" id="2_u2bv5"]
+[ext_resource type="Script" path="res://scripts/world/interact_spot.gd" id="16_j4xfu"]
+[ext_resource type="Texture2D" path="res://art/farm/grotto/pool_0.png" id="g1_fine"]
+[ext_resource type="Texture2D" path="res://art/farm/grotto/pool_1.png" id="g2_fine"]
+[ext_resource type="Texture2D" path="res://art/farm/grotto/pool_2.png" id="g3_fine"]
+[ext_resource type="Texture2D" path="res://art/farm/grotto/pool_3.png" id="g4_fine"]
+[ext_resource type="Texture2D" path="res://art/farm/grotto/pool_4.png" id="g5_fine"]
+[ext_resource type="Texture2D" path="res://art/farm/grotto/pool_5.png" id="g6_fine"]
+[ext_resource type="Texture2D" path="res://art/farm/grotto/channel_0.png" id="g7_fine"]
+[ext_resource type="Texture2D" path="res://art/farm/grotto/channel_1.png" id="g8_fine"]
+[ext_resource type="Texture2D" path="res://art/farm/grotto/channel_2.png" id="g9_fine"]
+[ext_resource type="Texture2D" path="res://art/farm/grotto/channel_3.png" id="g10_fine"]
+[ext_resource type="Texture2D" path="res://art/farm/grotto/channel_4.png" id="g11_fine"]
+[ext_resource type="Texture2D" path="res://art/farm/grotto/channel_5.png" id="g12_fine"]
+[ext_resource type="Texture2D" path="res://art/farm/grotto/ground.png" id="g13_fine"]
+[ext_resource type="Texture2D" path="res://art/farm/cave/wall_4_3.png" id="g14_fine"]
+[ext_resource type="Texture2D" path="res://art/farm/cave/rock.png" id="g15_fine"]
+[ext_resource type="Texture2D" path="res://art/farm/cave/wall_4_1.png" id="g16_fine"]
+[ext_resource type="Texture2D" path="res://art/farm/cave/wall_4_2.png" id="g17_fine"]
+[ext_resource type="Texture2D" path="res://art/farm/cave/wall_1_2.png" id="g18_fine"]
+[ext_resource type="Texture2D" path="res://art/farm/cave/wall_4_2_south.png" id="g19_fine"]
+[ext_resource type="Texture2D" path="res://art/farm/cave/wall_4_1_south.png" id="g20_fine"]
+[ext_resource type="Texture2D" path="res://art/farm/cave/wall_4_3_south.png" id="g21_fine"]
+[ext_resource type="Texture2D" path="res://art/farm/cave/wall_4_4_south.png" id="g22_fine"]
+[ext_resource type="Texture2D" path="res://art/farm/cave/wall_1_4_south.png" id="g23_fine"]
+[ext_resource type="Texture2D" path="res://art/farm/cave/wall_1_2_south.png" id="g24_fine"]
+[ext_resource type="Texture2D" path="res://art/farm/cave/wall_3_3.png" id="g25_fine"]
+[ext_resource type="Texture2D" path="res://art/farm/cave/wall_3_2.png" id="g26_fine"]
+[ext_resource type="Texture2D" path="res://art/farm/cave/wall_3_4.png" id="g27_fine"]
+[ext_resource type="Texture2D" path="res://art/farm/cave/wall_3_1_tip.png" id="g28_fine"]
+[ext_resource type="Texture2D" path="res://art/farm/cave/wall_3_5.png" id="g29_fine"]
+[ext_resource type="Texture2D" path="res://art/farm/cave/wall_3_5_tip.png" id="g30_fine"]
+[ext_resource type="Texture2D" path="res://art/farm/cave/wall_3_3_tip.png" id="g31_fine"]
+[ext_resource type="Texture2D" path="res://art/farm/cave/wall_3_4_tip.png" id="g32_fine"]
+[ext_resource type="Texture2D" path="res://art/farm/cave/wall_3_2_tip.png" id="g33_fine"]
+[ext_resource type="Texture2D" path="res://art/farm/cave/wall_3_3_right.png" id="g34_fine"]
+[ext_resource type="Texture2D" path="res://art/farm/cave/wall_3_5_right.png" id="g35_fine"]
+[ext_resource type="Texture2D" path="res://art/farm/cave/wall_3_1_right.png" id="g36_fine"]
+[ext_resource type="Texture2D" path="res://art/farm/cave/wall_3_4_right.png" id="g37_fine"]
+[ext_resource type="Texture2D" path="res://art/farm/grotto/pedestal.png" id="g38_fine"]
+[ext_resource type="Texture2D" path="res://art/farm/beach/boat.png" id="g39_fine"]
+
+[sub_resource type="Gradient" id="Gradient_glow"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="Glow_pool"]
+gradient = SubResource("Gradient_glow")
+width = 260
+height = 260
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="GradientTexture2D" id="Glow_small"]
+gradient = SubResource("Gradient_glow")
+width = 96
+height = 96
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_pool"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("g1_fine")
+}, {
+"duration": 1.0,
+"texture": ExtResource("g2_fine")
+}, {
+"duration": 1.0,
+"texture": ExtResource("g3_fine")
+}, {
+"duration": 1.0,
+"texture": ExtResource("g4_fine")
+}, {
+"duration": 1.0,
+"texture": ExtResource("g5_fine")
+}, {
+"duration": 1.0,
+"texture": ExtResource("g6_fine")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_channel"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("g7_fine")
+}, {
+"duration": 1.0,
+"texture": ExtResource("g8_fine")
+}, {
+"duration": 1.0,
+"texture": ExtResource("g9_fine")
+}, {
+"duration": 1.0,
+"texture": ExtResource("g10_fine")
+}, {
+"duration": 1.0,
+"texture": ExtResource("g11_fine")
+}, {
+"duration": 1.0,
+"texture": ExtResource("g12_fine")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hn6oy"]
+size = Vector2(64, 56)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1bdif"]
+size = Vector2(16, 8)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_26gmb"]
+size = Vector2(18, 30)
+
+[node name="TidalGrotto" type="Node2D" unique_id=387997696]
+script = ExtResource("1_2w33y")
+region_id = &"tidal_grotto"
+fine_art = true
+
+[node name="Ground" type="TileMapLayer" parent="." unique_id=606703151]
+visible = false
+tile_map_data = PackedByteArray("AAAAAAAAAAADAAAAAAABAAAAAAADAAAAAAACAAAAAAADAAAAAAADAAAAAAADAAAAAAAEAAAAAAABAAAAAAAFAAAAAAACAAAAAAAGAAAAAAACAAAAAAAHAAAAAAADAAAAAAAIAAAAAAACAAAAAAAJAAAAAAACAAAAAAAKAAAAAAACAAAAAAALAAAAAAACAAAAAAAMAAAAAAADAAAAAAANAAAAAAABAAAAAAAOAAAAAAAAAAAAAAAPAAAAAAAAAAAAAAAQAAAAAAACAAAAAAARAAAAAAADAAAAAAASAAAAAAABAAAAAAATAAAAAAACAAAAAAAUAAAAAAAAAAAAAAAVAAAAAAACAAAAAAAWAAAAAAADAAAAAAAXAAAAAAAAAAAAAAAYAAAAAAACAAAAAAAZAAAAAAAAAAAAAAAaAAAAAAABAAAAAAAbAAAAAAABAAAAAAAcAAAAAAACAAAAAAAdAAAAAAACAAAAAAAAAAEAAAACAAAAAAABAAEAAAAAAAAAAAACAAEAAAACAAAAAAADAAEAAAACAAAAAAAEAAEAAAABAAAAAAAFAAEAAAABAAAAAAAGAAEAAAABAAAAAAAHAAEAAAABAAAAAAAIAAEAAAAAAAAAAAAJAAEAAAABAAAAAAAKAAEAAAADAAAAAAALAAEAAAACAAAAAAAMAAEAAAABAAAAAAANAAEAAAAAAAAAAAAOAAEAAAABAAAAAAAPAAEAAAACAAAAAAAQAAEAAAADAAAAAAARAAEAAAAAAAAAAAASAAEAAAABAAAAAAATAAEAAAACAAAAAAAUAAEAAAAAAAAAAAAVAAEAAAADAAAAAAAWAAEAAAABAAAAAAAXAAEAAAABAAAAAAAYAAEAAAACAAAAAAAZAAEAAAADAAAAAAAaAAEAAAABAAAAAAAbAAEAAAADAAAAAAAcAAEAAAADAAAAAAAdAAEAAAABAAAAAAAAAAIAAAAAAAAAAAABAAIAAAAAAAAAAAACAAIAAAABAAAAAAADAAIAAAADAAAAAAAEAAIAAAABAAAAAAAFAAIAAAABAAAAAAAGAAIAAAADAAAAAAAHAAIAAAACAAAAAAAIAAIAAAACAAAAAAAJAAIAAAAAAAAAAAAKAAIAAAABAAAAAAALAAIAAAAAAAAAAAAMAAIAAAABAAAAAAANAAIAAAACAAAAAAAOAAIAAAABAAAAAAAPAAIAAAAAAAAAAAAQAAIAAAADAAAAAAARAAIAAAACAAAAAAASAAIAAAACAAAAAAATAAIAAAABAAAAAAAUAAIAAAACAAAAAAAVAAIAAAABAAAAAAAWAAIAAAAAAAAAAAAXAAIAAAACAAAAAAAYAAIAAAABAAAAAAAZAAIAAAADAAAAAAAaAAIAAAABAAAAAAAbAAIAAAACAAAAAAAcAAIAAAADAAAAAAAdAAIAAAABAAAAAAAAAAMAAAAAAAAAAAABAAMAAAAAAAAAAAACAAMAAAAAAAAAAAADAAMAAAABAAAAAAAEAAMAAAADAAAAAAAFAAMAAAAAAAAAAAAGAAMAAAABAAAAAAAHAAMAAAABAAAAAAAIAAMAAAABAAAAAAAJAAMAAAACAAAAAAAKAAMAAAABAAAAAAALAAMAAAAAAAAAAAAMAAMAAAABAAAAAAANAAMAAAABAAAAAAAOAAMAAAABAAAAAAAPAAMAAAACAAAAAAAQAAMAAAABAAAAAAARAAMAAAADAAAAAAASAAMAAAACAAAAAAATAAMAAAACAAAAAAAUAAMAAAADAAAAAAAVAAMAAAAAAAAAAAAWAAMAAAACAAAAAAAXAAMAAAABAAAAAAAYAAMAAAACAAAAAAAZAAMAAAADAAAAAAAaAAMAAAABAAAAAAAbAAMAAAADAAAAAAAcAAMAAAADAAAAAAAdAAMAAAACAAAAAAAAAAQAAAADAAAAAAABAAQAAAAAAAAAAAACAAQAAAAAAAAAAAADAAQAAAAAAAAAAAAEAAQAAAAAAAAAAAAFAAQAAAAAAAAAAAAGAAQAAAADAAAAAAAHAAQAAAAAAAAAAAAIAAQAAAABAAAAAAAJAAQAAAADAAAAAAAKAAQAAAADAAAAAAALAAQAAAACAAAAAAAMAAQAAAACAAAAAAANAAQAAAADAAAAAAAOAAQAAAADAAAAAAAPAAQAAAABAAAAAAAQAAQAAAACAAAAAAARAAQAAAADAAAAAAASAAQAAAADAAAAAAATAAQAAAAAAAAAAAAUAAQAAAABAAAAAAAVAAQAAAACAAAAAAAWAAQAAAABAAAAAAAXAAQAAAABAAAAAAAYAAQAAAACAAAAAAAZAAQAAAACAAAAAAAaAAQAAAAAAAAAAAAbAAQAAAACAAAAAAAcAAQAAAADAAAAAAAdAAQAAAAAAAAAAAAAAAUAAAABAAAAAAABAAUAAAABAAAAAAACAAUAAAAAAAAAAAADAAUAAAAAAAAAAAAEAAUAAAABAAAAAAAFAAUAAAABAAAAAAAGAAUAAAADAAAAAAAHAAUAAAAAAAAAAAAIAAUAAAADAAAAAAAJAAUAAAABAAAAAAAKAAUAAAADAAAAAAALAAUAAAADAAAAAAAMAAUAAAACAAAAAAANAAUAAAABAAAAAAAOAAUAAAAAAAAAAAAPAAUAAAADAAAAAAAQAAUAAAADAAAAAAARAAUAAAABAAAAAAASAAUAAAACAAAAAAATAAUAAAABAAAAAAAUAAUAAAABAAAAAAAVAAUAAAACAAAAAAAWAAUAAAACAAAAAAAXAAUAAAADAAAAAAAYAAUAAAAAAAAAAAAZAAUAAAABAAAAAAAaAAUAAAABAAAAAAAbAAUAAAAAAAAAAAAcAAUAAAACAAAAAAAdAAUAAAACAAAAAAAAAAYAAAAAAAAAAAABAAYAAAAAAAAAAAACAAYAAAADAAAAAAADAAYAAAAAAAAAAAAEAAYAAAABAAAAAAAFAAYAAAAAAAAAAAAGAAYAAAADAAAAAAAHAAYAAAABAAAAAAAIAAYAAAADAAAAAAAJAAYAAAABAAAAAAAKAAYAAAACAAAAAAALAAYAAAACAAAAAAAMAAYAAAABAAAAAAANAAYAAAACAAAAAAAOAAYAAAACAAAAAAAPAAYAAAACAAAAAAAQAAYAAAACAAAAAAARAAYAAAADAAAAAAASAAYAAAADAAAAAAATAAYAAAACAAAAAAAUAAYAAAADAAAAAAAVAAYAAAACAAAAAAAWAAYAAAACAAAAAAAXAAYAAAABAAAAAAAYAAYAAAACAAAAAAAZAAYAAAAAAAAAAAAaAAYAAAAAAAAAAAAbAAYAAAABAAAAAAAcAAYAAAADAAAAAAAdAAYAAAABAAAAAAAAAAcAAAADAAAAAAABAAcAAAAAAAAAAAACAAcAAAADAAAAAAADAAcAAAACAAAAAAAEAAcAAAAAAAAAAAAFAAcAAAAAAAAAAAAGAAcAAAADAAAAAAAHAAcAAAAAAAAAAAAIAAcAAAADAAAAAAAJAAcAAAAAAAAAAAAKAAcAAAAAAAAAAAALAAcAAAAAAAAAAAAMAAcAAAADAAAAAAANAAcAAAABAAAAAAAOAAcAAAAAAAAAAAAPAAcAAAABAAAAAAAQAAcAAAAAAAAAAAARAAcAAAACAAAAAAASAAcAAAAAAAAAAAATAAcAAAABAAAAAAAUAAcAAAADAAAAAAAVAAcAAAACAAAAAAAWAAcAAAADAAAAAAAXAAcAAAACAAAAAAAYAAcAAAACAAAAAAAZAAcAAAACAAAAAAAaAAcAAAABAAAAAAAbAAcAAAADAAAAAAAcAAcAAAAAAAAAAAAdAAcAAAAAAAAAAAAAAAgAAAADAAAAAAABAAgAAAACAAAAAAACAAgAAAADAAAAAAADAAgAAAADAAAAAAAEAAgAAAACAAAAAAAFAAgAAAADAAAAAAAGAAgAAAACAAAAAAAHAAgAAAABAAAAAAAIAAgAAAABAAAAAAAJAAgAAAADAAAAAAAKAAgAAAADAAAAAAALAAgAAAADAAAAAAAMAAgAAAAAAAAAAAANAAgAAAACAAAAAAAOAAgAAAACAAAAAAAPAAgAAAACAAAAAAAQAAgAAAACAAAAAAARAAgAAAADAAAAAAASAAgAAAAAAAAAAAATAAgAAAABAAAAAAAUAAgAAAACAAAAAAAVAAgAAAABAAAAAAAWAAgAAAABAAAAAAAXAAgAAAAAAAAAAAAYAAgAAAABAAAAAAAZAAgAAAABAAAAAAAaAAgAAAADAAAAAAAbAAgAAAADAAAAAAAcAAgAAAABAAAAAAAdAAgAAAAAAAAAAAAAAAkAAAADAAAAAAABAAkAAAABAAAAAAACAAkAAAABAAAAAAADAAkAAAACAAAAAAAEAAkAAAACAAAAAAAFAAkAAAACAAAAAAAGAAkAAAABAAAAAAAHAAkAAAABAAAAAAAIAAkAAAACAAAAAAAJAAkAAAACAAAAAAAKAAkAAAAAAAAAAAALAAkAAAADAAAAAAAMAAkAAAABAAAAAAANAAkAAAACAAAAAAAOAAkAAAADAAAAAAAPAAkAAAADAAAAAAAQAAkAAAACAAAAAAARAAkAAAAAAAAAAAASAAkAAAADAAAAAAATAAkAAAACAAAAAAAUAAkAAAACAAAAAAAVAAkAAAADAAAAAAAWAAkAAAABAAAAAAAXAAkAAAACAAAAAAAYAAkAAAAAAAAAAAAZAAkAAAAAAAAAAAAaAAkAAAACAAAAAAAbAAkAAAACAAAAAAAcAAkAAAABAAAAAAAdAAkAAAAAAAAAAAAAAAoAAAADAAAAAAABAAoAAAADAAAAAAACAAoAAAADAAAAAAADAAoAAAABAAAAAAAEAAoAAAAAAAAAAAAFAAoAAAABAAAAAAAGAAoAAAADAAAAAAAHAAoAAAAAAAAAAAAIAAoAAAABAAAAAAAJAAoAAAABAAAAAAAKAAoAAAAAAAAAAAALAAoAAAADAAAAAAAMAAoAAAACAAAAAAANAAoAAAACAAAAAAAOAAoAAAACAAAAAAAPAAoAAAADAAAAAAAQAAoAAAAAAAAAAAARAAoAAAACAAAAAAASAAoAAAABAAAAAAATAAoAAAACAAAAAAAUAAoAAAACAAAAAAAVAAoAAAAAAAAAAAAWAAoAAAACAAAAAAAXAAoAAAACAAAAAAAYAAoAAAACAAAAAAAZAAoAAAACAAAAAAAaAAoAAAADAAAAAAAbAAoAAAACAAAAAAAcAAoAAAAAAAAAAAAdAAoAAAAAAAAAAAAAAAsAAAABAAAAAAABAAsAAAADAAAAAAACAAsAAAABAAAAAAADAAsAAAAAAAAAAAAEAAsAAAAAAAAAAAAFAAsAAAABAAAAAAAGAAsAAAABAAAAAAAHAAsAAAACAAAAAAAIAAsAAAAAAAAAAAAJAAsAAAABAAAAAAAKAAsAAAABAAAAAAALAAsAAAACAAAAAAAMAAsAAAAAAAAAAAANAAsAAAAAAAAAAAAOAAsAAAAAAAAAAAAPAAsAAAABAAAAAAAQAAsAAAABAAAAAAARAAsAAAADAAAAAAASAAsAAAADAAAAAAATAAsAAAABAAAAAAAUAAsAAAAAAAAAAAAVAAsAAAABAAAAAAAWAAsAAAAAAAAAAAAXAAsAAAABAAAAAAAYAAsAAAADAAAAAAAZAAsAAAAAAAAAAAAaAAsAAAAAAAAAAAAbAAsAAAACAAAAAAAcAAsAAAACAAAAAAAdAAsAAAABAAAAAAAAAAwAAAAAAAAAAAABAAwAAAADAAAAAAACAAwAAAAAAAAAAAADAAwAAAABAAAAAAAEAAwAAAAAAAAAAAAFAAwAAAABAAAAAAAGAAwAAAADAAAAAAAHAAwAAAABAAAAAAAIAAwAAAADAAAAAAAJAAwAAAAAAAAAAAAKAAwAAAACAAAAAAALAAwAAAACAAAAAAAMAAwAAAADAAAAAAANAAwAAAAAAAAAAAAOAAwAAAADAAAAAAAPAAwAAAABAAAAAAAQAAwAAAACAAAAAAARAAwAAAABAAAAAAASAAwAAAABAAAAAAATAAwAAAAAAAAAAAAUAAwAAAAAAAAAAAAVAAwAAAAAAAAAAAAWAAwAAAACAAAAAAAXAAwAAAAAAAAAAAAYAAwAAAADAAAAAAAZAAwAAAABAAAAAAAaAAwAAAADAAAAAAAbAAwAAAABAAAAAAAcAAwAAAAAAAAAAAAdAAwAAAAAAAAAAAAAAA0AAAABAAAAAAABAA0AAAABAAAAAAACAA0AAAACAAAAAAADAA0AAAADAAAAAAAEAA0AAAACAAAAAAAFAA0AAAACAAAAAAAGAA0AAAACAAAAAAAHAA0AAAADAAAAAAAIAA0AAAABAAAAAAAJAA0AAAABAAAAAAAKAA0AAAADAAAAAAALAA0AAAACAAAAAAAMAA0AAAAAAAAAAAANAA0AAAADAAAAAAAOAA0AAAAAAAAAAAAPAA0AAAADAAAAAAAQAA0AAAAAAAAAAAARAA0AAAACAAAAAAASAA0AAAADAAAAAAATAA0AAAADAAAAAAAUAA0AAAADAAAAAAAVAA0AAAACAAAAAAAWAA0AAAACAAAAAAAXAA0AAAADAAAAAAAYAA0AAAACAAAAAAAZAA0AAAAAAAAAAAAaAA0AAAAAAAAAAAAbAA0AAAADAAAAAAAcAA0AAAABAAAAAAAdAA0AAAABAAAAAAAAAA4AAAACAAAAAAABAA4AAAADAAAAAAACAA4AAAADAAAAAAADAA4AAAABAAAAAAAEAA4AAAACAAAAAAAFAA4AAAAAAAAAAAAGAA4AAAACAAAAAAAHAA4AAAABAAAAAAAIAA4AAAAAAAAAAAAJAA4AAAAAAAAAAAAKAA4AAAAAAAAAAAALAA4AAAABAAAAAAAMAA4AAAAAAAAAAAANAA4AAAADAAAAAAAOAA4AAAADAAAAAAAPAA4AAAAAAAAAAAAQAA4AAAAAAAAAAAARAA4AAAABAAAAAAASAA4AAAAAAAAAAAATAA4AAAAAAAAAAAAUAA4AAAABAAAAAAAVAA4AAAADAAAAAAAWAA4AAAADAAAAAAAXAA4AAAAAAAAAAAAYAA4AAAAAAAAAAAAZAA4AAAABAAAAAAAaAA4AAAADAAAAAAAbAA4AAAABAAAAAAAcAA4AAAAAAAAAAAAdAA4AAAABAAAAAAAAAA8AAAABAAAAAAABAA8AAAAAAAAAAAACAA8AAAAAAAAAAAADAA8AAAAAAAAAAAAEAA8AAAABAAAAAAAFAA8AAAABAAAAAAAGAA8AAAACAAAAAAAHAA8AAAACAAAAAAAIAA8AAAABAAAAAAAJAA8AAAABAAAAAAAKAA8AAAADAAAAAAALAA8AAAAAAAAAAAAMAA8AAAADAAAAAAANAA8AAAABAAAAAAAOAA8AAAADAAAAAAAPAA8AAAACAAAAAAAQAA8AAAABAAAAAAARAA8AAAAAAAAAAAASAA8AAAADAAAAAAATAA8AAAABAAAAAAAUAA8AAAACAAAAAAAVAA8AAAACAAAAAAAWAA8AAAACAAAAAAAXAA8AAAAAAAAAAAAYAA8AAAAAAAAAAAAZAA8AAAAAAAAAAAAaAA8AAAACAAAAAAAbAA8AAAADAAAAAAAcAA8AAAABAAAAAAAdAA8AAAADAAAAAAAAABAAAAACAAAAAAABABAAAAACAAAAAAACABAAAAABAAAAAAADABAAAAACAAAAAAAEABAAAAABAAAAAAAFABAAAAACAAAAAAAGABAAAAACAAAAAAAHABAAAAAAAAAAAAAIABAAAAAAAAAAAAAJABAAAAADAAAAAAAKABAAAAAAAAAAAAALABAAAAACAAAAAAAMABAAAAAAAAAAAAANABAAAAACAAAAAAAOABAAAAADAAAAAAAPABAAAAADAAAAAAAQABAAAAABAAAAAAARABAAAAACAAAAAAASABAAAAAAAAAAAAATABAAAAABAAAAAAAUABAAAAAAAAAAAAAVABAAAAADAAAAAAAWABAAAAAAAAAAAAAXABAAAAACAAAAAAAYABAAAAADAAAAAAAZABAAAAADAAAAAAAaABAAAAACAAAAAAAbABAAAAAAAAAAAAAcABAAAAACAAAAAAAdABAAAAAAAAAAAAAAABEAAAADAAAAAAABABEAAAABAAAAAAACABEAAAACAAAAAAADABEAAAABAAAAAAAEABEAAAADAAAAAAAFABEAAAACAAAAAAAGABEAAAAAAAAAAAAHABEAAAADAAAAAAAIABEAAAAAAAAAAAAJABEAAAAAAAAAAAAKABEAAAACAAAAAAALABEAAAAAAAAAAAAMABEAAAAAAAAAAAANABEAAAABAAAAAAAOABEAAAACAAAAAAAPABEAAAADAAAAAAAQABEAAAACAAAAAAARABEAAAAAAAAAAAASABEAAAAAAAAAAAATABEAAAACAAAAAAAUABEAAAABAAAAAAAVABEAAAADAAAAAAAWABEAAAACAAAAAAAXABEAAAACAAAAAAAYABEAAAADAAAAAAAZABEAAAABAAAAAAAaABEAAAACAAAAAAAbABEAAAACAAAAAAAcABEAAAACAAAAAAAdABEAAAADAAAAAAAAABIAAAACAAAAAAABABIAAAACAAAAAAACABIAAAACAAAAAAADABIAAAABAAAAAAAEABIAAAABAAAAAAAFABIAAAADAAAAAAAGABIAAAADAAAAAAAHABIAAAADAAAAAAAIABIAAAADAAAAAAAJABIAAAAAAAAAAAAKABIAAAADAAAAAAALABIAAAADAAAAAAAMABIAAAAAAAAAAAANABIAAAACAAAAAAAOABIAAAABAAAAAAAPABIAAAAAAAAAAAAQABIAAAADAAAAAAARABIAAAADAAAAAAASABIAAAABAAAAAAATABIAAAACAAAAAAAUABIAAAABAAAAAAAVABIAAAAAAAAAAAAWABIAAAABAAAAAAAXABIAAAAAAAAAAAAYABIAAAADAAAAAAAZABIAAAACAAAAAAAaABIAAAABAAAAAAAbABIAAAABAAAAAAAcABIAAAABAAAAAAAdABIAAAADAAAAAAAAABMAAAABAAAAAAABABMAAAADAAAAAAACABMAAAAAAAAAAAADABMAAAADAAAAAAAEABMAAAACAAAAAAAFABMAAAACAAAAAAAGABMAAAADAAAAAAAHABMAAAACAAAAAAAIABMAAAACAAAAAAAJABMAAAACAAAAAAAKABMAAAAAAAAAAAALABMAAAAAAAAAAAAMABMAAAABAAAAAAANABMAAAABAAAAAAAOABMAAAABAAAAAAAPABMAAAACAAAAAAAQABMAAAABAAAAAAARABMAAAABAAAAAAASABMAAAACAAAAAAATABMAAAABAAAAAAAUABMAAAAAAAAAAAAVABMAAAAAAAAAAAAWABMAAAADAAAAAAAXABMAAAADAAAAAAAYABMAAAABAAAAAAAZABMAAAAAAAAAAAAaABMAAAACAAAAAAAbABMAAAACAAAAAAAcABMAAAAAAAAAAAAdABMAAAAAAAAAAAAAABQAAAAAAAAAAAABABQAAAABAAAAAAACABQAAAADAAAAAAADABQAAAAAAAAAAAAEABQAAAABAAAAAAAFABQAAAADAAAAAAAGABQAAAADAAAAAAAHABQAAAAAAAAAAAAIABQAAAADAAAAAAAJABQAAAADAAAAAAAKABQAAAAAAAAAAAALABQAAAACAAAAAAAMABQAAAACAAAAAAANABQAAAAAAAAAAAAOABQAAAADAAAAAAAPABQAAAADAAAAAAAQABQAAAADAAAAAAARABQAAAAAAAAAAAASABQAAAAAAAAAAAATABQAAAABAAAAAAAUABQAAAABAAAAAAAVABQAAAABAAAAAAAWABQAAAADAAAAAAAXABQAAAAAAAAAAAAYABQAAAAAAAAAAAAZABQAAAABAAAAAAAaABQAAAABAAAAAAAbABQAAAAAAAAAAAAcABQAAAADAAAAAAAdABQAAAABAAAAAAAAABUAAAAAAAAAAAABABUAAAACAAAAAAACABUAAAAAAAAAAAADABUAAAAAAAAAAAAEABUAAAADAAAAAAAFABUAAAACAAAAAAAGABUAAAAAAAAAAAAHABUAAAACAAAAAAAIABUAAAACAAAAAAAJABUAAAACAAAAAAAKABUAAAABAAAAAAALABUAAAAAAAAAAAAMABUAAAAAAAAAAAANABUAAAADAAAAAAAOABUAAAAAAAAAAAAPABUAAAABAAAAAAAQABUAAAABAAAAAAARABUAAAAAAAAAAAASABUAAAAAAAAAAAATABUAAAAAAAAAAAAUABUAAAAAAAAAAAAVABUAAAADAAAAAAAWABUAAAACAAAAAAAXABUAAAACAAAAAAAYABUAAAAAAAAAAAAZABUAAAACAAAAAAAaABUAAAADAAAAAAAbABUAAAAAAAAAAAAcABUAAAAAAAAAAAAdABUAAAABAAAAAAA=")
+tile_set = ExtResource("2_u2bv5")
+
+[node name="Walls" type="TileMapLayer" parent="." unique_id=1394530359]
+visible = false
+tile_map_data = PackedByteArray("AAAAAAAAAAAEAAAAAAABAAAAAAAEAAAAAAACAAAAAAAEAAAAAAADAAAAAAAEAAAAAAAEAAAAAAAEAAAAAAAFAAAAAAAEAAAAAAAGAAAAAAAEAAAAAAAHAAAAAAAEAAAAAAAIAAAAAAAEAAAAAAAJAAAAAAAEAAAAAAAKAAAAAAAEAAAAAAALAAAAAAAEAAAAAAAMAAAAAAAEAAAAAAANAAAAAAAEAAAAAAAOAAAAAAAEAAAAAAAPAAAAAAAEAAAAAAAQAAAAAAAEAAAAAAARAAAAAAAEAAAAAAASAAAAAAAEAAAAAAATAAAAAAAEAAAAAAAUAAAAAAAEAAAAAAAVAAAAAAAEAAAAAAAWAAAAAAAEAAAAAAAXAAAAAAAEAAAAAAAYAAAAAAAEAAAAAAAZAAAAAAAEAAAAAAAaAAAAAAAEAAAAAAAbAAAAAAAEAAAAAAAcAAAAAAAEAAAAAAAdAAAAAAAEAAAAAAAAAAEAAAAEAAAAAAABAAEAAAAEAAAAAAACAAEAAAAEAAAAAAADAAEAAAAEAAAAAAAEAAEAAAAEAAAAAAAFAAEAAAAEAAAAAAAGAAEAAAAEAAAAAAAHAAEAAAAEAAAAAAAIAAEAAAAEAAAAAAAJAAEAAAAEAAAAAAAKAAEAAAAEAAAAAAALAAEAAAAEAAAAAAAMAAEAAAAEAAAAAAANAAEAAAAEAAAAAAAOAAEAAAAEAAAAAAAPAAEAAAAEAAAAAAAQAAEAAAAEAAAAAAARAAEAAAAEAAAAAAASAAEAAAAEAAAAAAATAAEAAAAEAAAAAAAUAAEAAAAEAAAAAAAVAAEAAAAEAAAAAAAWAAEAAAAEAAAAAAAXAAEAAAAEAAAAAAAYAAEAAAAEAAAAAAAZAAEAAAAEAAAAAAAaAAEAAAAEAAAAAAAbAAEAAAAEAAAAAAAcAAEAAAAEAAAAAAAdAAEAAAAEAAAAAAAAAAIAAAAEAAAAAAABAAIAAAAEAAAAAAACAAIAAAAEAAAAAAADAAIAAAAEAAAAAAAEAAIAAAAEAAAAAAAFAAIAAAAEAAAAAAAGAAIAAAAEAAAAAAAHAAIAAAAEAAAAAAAIAAIAAAAEAAAAAAAVAAIAAAAEAAAAAAAWAAIAAAAEAAAAAAAXAAIAAAAEAAAAAAAYAAIAAAAEAAAAAAAZAAIAAAAEAAAAAAAaAAIAAAAEAAAAAAAbAAIAAAAEAAAAAAAcAAIAAAAEAAAAAAAdAAIAAAAEAAAAAAAAAAMAAAAEAAAAAAABAAMAAAAEAAAAAAACAAMAAAAEAAAAAAADAAMAAAAEAAAAAAAEAAMAAAAEAAAAAAAFAAMAAAAEAAAAAAAGAAMAAAAEAAAAAAAXAAMAAAAEAAAAAAAYAAMAAAAEAAAAAAAZAAMAAAAEAAAAAAAaAAMAAAAEAAAAAAAbAAMAAAAEAAAAAAAcAAMAAAAEAAAAAAAdAAMAAAAEAAAAAAAAAAQAAAAEAAAAAAABAAQAAAAEAAAAAAACAAQAAAAEAAAAAAADAAQAAAAEAAAAAAAEAAQAAAAEAAAAAAAZAAQAAAAEAAAAAAAaAAQAAAAEAAAAAAAbAAQAAAAEAAAAAAAcAAQAAAAEAAAAAAAdAAQAAAAEAAAAAAAAAAUAAAAEAAAAAAABAAUAAAAEAAAAAAACAAUAAAAEAAAAAAADAAUAAAAEAAAAAAAaAAUAAAAEAAAAAAAbAAUAAAAEAAAAAAAcAAUAAAAEAAAAAAAdAAUAAAAEAAAAAAAAAAYAAAAEAAAAAAABAAYAAAAEAAAAAAACAAYAAAAEAAAAAAADAAYAAAAEAAAAAAAaAAYAAAAEAAAAAAAbAAYAAAAEAAAAAAAcAAYAAAAEAAAAAAAdAAYAAAAEAAAAAAAAAAcAAAAEAAAAAAABAAcAAAAEAAAAAAACAAcAAAAEAAAAAAAbAAcAAAAEAAAAAAAcAAcAAAAEAAAAAAAdAAcAAAAEAAAAAAAAAAgAAAAEAAAAAAABAAgAAAAEAAAAAAACAAgAAAAEAAAAAAAbAAgAAAAEAAAAAAAcAAgAAAAEAAAAAAAdAAgAAAAEAAAAAAAAAAkAAAAEAAAAAAABAAkAAAAEAAAAAAAcAAkAAAAEAAAAAAAdAAkAAAAEAAAAAAAAAAoAAAAEAAAAAAABAAoAAAAEAAAAAAAcAAoAAAAEAAAAAAAdAAoAAAAEAAAAAAAAAAsAAAAEAAAAAAABAAsAAAAEAAAAAAACAAsAAAAEAAAAAAAbAAsAAAAEAAAAAAAcAAsAAAAEAAAAAAAdAAsAAAAEAAAAAAAAAAwAAAAEAAAAAAABAAwAAAAEAAAAAAACAAwAAAAEAAAAAAAbAAwAAAAEAAAAAAAcAAwAAAAEAAAAAAAdAAwAAAAEAAAAAAAAAA0AAAAEAAAAAAABAA0AAAAEAAAAAAACAA0AAAAEAAAAAAADAA0AAAAEAAAAAAAaAA0AAAAEAAAAAAAbAA0AAAAEAAAAAAAcAA0AAAAEAAAAAAAdAA0AAAAEAAAAAAAAAA4AAAAEAAAAAAABAA4AAAAEAAAAAAACAA4AAAAEAAAAAAADAA4AAAAEAAAAAAAaAA4AAAAEAAAAAAAbAA4AAAAEAAAAAAAcAA4AAAAEAAAAAAAdAA4AAAAEAAAAAAAAAA8AAAAEAAAAAAABAA8AAAAEAAAAAAACAA8AAAAEAAAAAAADAA8AAAAEAAAAAAAEAA8AAAAEAAAAAAAZAA8AAAAEAAAAAAAaAA8AAAAEAAAAAAAbAA8AAAAEAAAAAAAcAA8AAAAEAAAAAAAdAA8AAAAEAAAAAAAAABAAAAAEAAAAAAABABAAAAAEAAAAAAACABAAAAAEAAAAAAADABAAAAAEAAAAAAAEABAAAAAEAAAAAAAFABAAAAAEAAAAAAAGABAAAAAEAAAAAAAXABAAAAAEAAAAAAAYABAAAAAEAAAAAAAZABAAAAAEAAAAAAAaABAAAAAEAAAAAAAbABAAAAAEAAAAAAAcABAAAAAEAAAAAAAdABAAAAAEAAAAAAAAABEAAAAEAAAAAAABABEAAAAEAAAAAAACABEAAAAEAAAAAAADABEAAAAEAAAAAAAEABEAAAAEAAAAAAAFABEAAAAEAAAAAAAGABEAAAAEAAAAAAAHABEAAAAEAAAAAAAIABEAAAAEAAAAAAAVABEAAAAEAAAAAAAWABEAAAAEAAAAAAAXABEAAAAEAAAAAAAYABEAAAAEAAAAAAAZABEAAAAEAAAAAAAaABEAAAAEAAAAAAAbABEAAAAEAAAAAAAcABEAAAAEAAAAAAAdABEAAAAEAAAAAAAAABIAAAAEAAAAAAABABIAAAAEAAAAAAACABIAAAAEAAAAAAADABIAAAAEAAAAAAAEABIAAAAEAAAAAAAFABIAAAAEAAAAAAAGABIAAAAEAAAAAAAHABIAAAAEAAAAAAAIABIAAAAEAAAAAAAJABIAAAAEAAAAAAAKABIAAAAEAAAAAAALABIAAAAEAAAAAAAMABIAAAAEAAAAAAARABIAAAAEAAAAAAASABIAAAAEAAAAAAATABIAAAAEAAAAAAAUABIAAAAEAAAAAAAVABIAAAAEAAAAAAAWABIAAAAEAAAAAAAXABIAAAAEAAAAAAAYABIAAAAEAAAAAAAZABIAAAAEAAAAAAAaABIAAAAEAAAAAAAbABIAAAAEAAAAAAAcABIAAAAEAAAAAAAdABIAAAAEAAAAAAAAABMAAAAEAAAAAAABABMAAAAEAAAAAAACABMAAAAEAAAAAAADABMAAAAEAAAAAAAEABMAAAAEAAAAAAAFABMAAAAEAAAAAAAGABMAAAAEAAAAAAAHABMAAAAEAAAAAAAIABMAAAAEAAAAAAAJABMAAAAEAAAAAAAKABMAAAAEAAAAAAALABMAAAAEAAAAAAAMABMAAAAEAAAAAAARABMAAAAEAAAAAAASABMAAAAEAAAAAAATABMAAAAEAAAAAAAUABMAAAAEAAAAAAAVABMAAAAEAAAAAAAWABMAAAAEAAAAAAAXABMAAAAEAAAAAAAYABMAAAAEAAAAAAAZABMAAAAEAAAAAAAaABMAAAAEAAAAAAAbABMAAAAEAAAAAAAcABMAAAAEAAAAAAAdABMAAAAEAAAAAAAAABQAAAAEAAAAAAABABQAAAAEAAAAAAACABQAAAAEAAAAAAADABQAAAAEAAAAAAAEABQAAAAEAAAAAAAFABQAAAAEAAAAAAAGABQAAAAEAAAAAAAHABQAAAAEAAAAAAAIABQAAAAEAAAAAAAJABQAAAAEAAAAAAAKABQAAAAEAAAAAAALABQAAAAEAAAAAAAMABQAAAAEAAAAAAARABQAAAAEAAAAAAASABQAAAAEAAAAAAATABQAAAAEAAAAAAAUABQAAAAEAAAAAAAVABQAAAAEAAAAAAAWABQAAAAEAAAAAAAXABQAAAAEAAAAAAAYABQAAAAEAAAAAAAZABQAAAAEAAAAAAAaABQAAAAEAAAAAAAbABQAAAAEAAAAAAAcABQAAAAEAAAAAAAdABQAAAAEAAAAAAAAABUAAAAEAAAAAAABABUAAAAEAAAAAAACABUAAAAEAAAAAAADABUAAAAEAAAAAAAEABUAAAAEAAAAAAAFABUAAAAEAAAAAAAGABUAAAAEAAAAAAAHABUAAAAEAAAAAAAIABUAAAAEAAAAAAAJABUAAAAEAAAAAAAKABUAAAAEAAAAAAALABUAAAAEAAAAAAAMABUAAAAEAAAAAAARABUAAAAEAAAAAAASABUAAAAEAAAAAAATABUAAAAEAAAAAAAUABUAAAAEAAAAAAAVABUAAAAEAAAAAAAWABUAAAAEAAAAAAAXABUAAAAEAAAAAAAYABUAAAAEAAAAAAAZABUAAAAEAAAAAAAaABUAAAAEAAAAAAAbABUAAAAEAAAAAAAcABUAAAAEAAAAAAAdABUAAAAEAAAAAAA=")
+tile_set = ExtResource("2_u2bv5")
+
+[node name="Paint" type="Sprite2D" parent="."]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g13_fine")
+centered = false
+
+[node name="Water" type="Node2D" parent="." unique_id=1913765885]
+
+[node name="Pool" type="AnimatedSprite2D" parent="Water" unique_id=175036863]
+position = Vector2(240, 104)
+scale = Vector2(0.5, 0.5)
+sprite_frames = SubResource("SpriteFrames_pool")
+autoplay = "default"
+
+[node name="Channel" type="AnimatedSprite2D" parent="Water" unique_id=735729507]
+position = Vector2(208, 290)
+scale = Vector2(0.5, 0.5)
+sprite_frames = SubResource("SpriteFrames_channel")
+autoplay = "default"
+centered = false
+
+[node name="Entities" type="Node2D" parent="." unique_id=825101782]
+y_sort_enabled = true
+
+[node name="Wall_001" type="Sprite2D" parent="Entities" unique_id=1056514412]
+position = Vector2(142, 35)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g14_fine")
+centered = false
+offset = Vector2(0, -102)
+region_enabled = true
+region_rect = Rect2(0, 0, 168, 102)
+
+[node name="Wall_002" type="Sprite2D" parent="Entities" unique_id=1347312877]
+position = Vector2(212, 35)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g14_fine")
+centered = false
+offset = Vector2(0, -102)
+region_enabled = true
+region_rect = Rect2(0, 0, 168, 102)
+
+[node name="Wall_003" type="Sprite2D" parent="Entities" unique_id=1214442373]
+position = Vector2(282, 35)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g14_fine")
+centered = false
+offset = Vector2(0, -102)
+region_enabled = true
+region_rect = Rect2(0, 0, 56, 102)
+
+[node name="End" type="Sprite2D" parent="Entities/Wall_003"]
+position = Vector2(56, 0)
+texture = ExtResource("g14_fine")
+centered = false
+offset = Vector2(0, -102)
+region_enabled = true
+region_rect = Rect2(112, 0, 56, 102)
+
+[node name="Gap" type="Sprite2D" parent="Entities/Wall_003"]
+position = Vector2(56, 0)
+texture = ExtResource("g15_fine")
+centered = false
+offset = Vector2(0, -88)
+region_enabled = true
+region_rect = Rect2(0, 0, 1, 88)
+
+[node name="Wall_004" type="Sprite2D" parent="Entities" unique_id=1269472262]
+position = Vector2(110, 51)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g16_fine")
+centered = false
+offset = Vector2(0, -104)
+region_enabled = true
+region_rect = Rect2(0, 0, 36, 104)
+
+[node name="End" type="Sprite2D" parent="Entities/Wall_004"]
+position = Vector2(36, 0)
+texture = ExtResource("g16_fine")
+centered = false
+offset = Vector2(0, -104)
+region_enabled = true
+region_rect = Rect2(134, 0, 36, 104)
+
+[node name="Gap" type="Sprite2D" parent="Entities/Wall_004"]
+position = Vector2(36, 0)
+texture = ExtResource("g15_fine")
+centered = false
+offset = Vector2(0, -90)
+region_enabled = true
+region_rect = Rect2(0, 0, 1, 90)
+
+[node name="Wall_005" type="Sprite2D" parent="Entities" unique_id=959865081]
+position = Vector2(334, 51)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g14_fine")
+centered = false
+offset = Vector2(0, -102)
+region_enabled = true
+region_rect = Rect2(0, 0, 36, 102)
+
+[node name="End" type="Sprite2D" parent="Entities/Wall_005"]
+position = Vector2(36, 0)
+texture = ExtResource("g14_fine")
+centered = false
+offset = Vector2(0, -102)
+region_enabled = true
+region_rect = Rect2(132, 0, 36, 102)
+
+[node name="Gap" type="Sprite2D" parent="Entities/Wall_005"]
+position = Vector2(36, 0)
+texture = ExtResource("g15_fine")
+centered = false
+offset = Vector2(0, -88)
+region_enabled = true
+region_rect = Rect2(0, 0, 1, 88)
+
+[node name="Wall_006" type="Sprite2D" parent="Entities" unique_id=357383498]
+position = Vector2(78, 67)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g16_fine")
+centered = false
+offset = Vector2(0, -104)
+region_enabled = true
+region_rect = Rect2(0, 0, 36, 104)
+
+[node name="End" type="Sprite2D" parent="Entities/Wall_006"]
+position = Vector2(36, 0)
+texture = ExtResource("g16_fine")
+centered = false
+offset = Vector2(0, -104)
+region_enabled = true
+region_rect = Rect2(134, 0, 36, 104)
+
+[node name="Gap" type="Sprite2D" parent="Entities/Wall_006"]
+position = Vector2(36, 0)
+texture = ExtResource("g15_fine")
+centered = false
+offset = Vector2(0, -90)
+region_enabled = true
+region_rect = Rect2(0, 0, 1, 90)
+
+[node name="Wall_007" type="Sprite2D" parent="Entities" unique_id=422848754]
+position = Vector2(366, 67)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g17_fine")
+centered = false
+offset = Vector2(0, -104)
+region_enabled = true
+region_rect = Rect2(0, 0, 36, 104)
+
+[node name="End" type="Sprite2D" parent="Entities/Wall_007"]
+position = Vector2(36, 0)
+texture = ExtResource("g17_fine")
+centered = false
+offset = Vector2(0, -104)
+region_enabled = true
+region_rect = Rect2(136, 0, 36, 104)
+
+[node name="Gap" type="Sprite2D" parent="Entities/Wall_007"]
+position = Vector2(36, 0)
+texture = ExtResource("g15_fine")
+centered = false
+offset = Vector2(0, -90)
+region_enabled = true
+region_rect = Rect2(0, 0, 1, 90)
+
+[node name="Wall_008" type="Sprite2D" parent="Entities" unique_id=642886541]
+position = Vector2(62, 83)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g16_fine")
+centered = false
+offset = Vector2(0, -104)
+region_enabled = true
+region_rect = Rect2(0, 0, 20, 104)
+
+[node name="End" type="Sprite2D" parent="Entities/Wall_008"]
+position = Vector2(20, 0)
+texture = ExtResource("g16_fine")
+centered = false
+offset = Vector2(0, -104)
+region_enabled = true
+region_rect = Rect2(150, 0, 20, 104)
+
+[node name="Gap" type="Sprite2D" parent="Entities/Wall_008"]
+position = Vector2(20, 0)
+texture = ExtResource("g15_fine")
+centered = false
+offset = Vector2(0, -90)
+region_enabled = true
+region_rect = Rect2(0, 0, 1, 90)
+
+[node name="Wall_009" type="Sprite2D" parent="Entities" unique_id=1403528498]
+position = Vector2(398, 83)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g18_fine")
+centered = false
+offset = Vector2(0, -100)
+region_enabled = true
+region_rect = Rect2(0, 0, 20, 100)
+
+[node name="End" type="Sprite2D" parent="Entities/Wall_009"]
+position = Vector2(20, 0)
+texture = ExtResource("g18_fine")
+centered = false
+offset = Vector2(0, -100)
+region_enabled = true
+region_rect = Rect2(148, 0, 20, 100)
+
+[node name="Gap" type="Sprite2D" parent="Entities/Wall_009"]
+position = Vector2(20, 0)
+texture = ExtResource("g15_fine")
+centered = false
+offset = Vector2(0, -86)
+region_enabled = true
+region_rect = Rect2(0, 0, 1, 86)
+
+[node name="Wall_010" type="Sprite2D" parent="Entities" unique_id=239770965]
+position = Vector2(46, 115)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g14_fine")
+centered = false
+offset = Vector2(0, -102)
+region_enabled = true
+region_rect = Rect2(0, 0, 20, 102)
+
+[node name="End" type="Sprite2D" parent="Entities/Wall_010"]
+position = Vector2(20, 0)
+texture = ExtResource("g14_fine")
+centered = false
+offset = Vector2(0, -102)
+region_enabled = true
+region_rect = Rect2(148, 0, 20, 102)
+
+[node name="Gap" type="Sprite2D" parent="Entities/Wall_010"]
+position = Vector2(20, 0)
+texture = ExtResource("g15_fine")
+centered = false
+offset = Vector2(0, -88)
+region_enabled = true
+region_rect = Rect2(0, 0, 1, 88)
+
+[node name="Wall_011" type="Sprite2D" parent="Entities" unique_id=1605534861]
+position = Vector2(414, 115)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g16_fine")
+centered = false
+offset = Vector2(0, -104)
+region_enabled = true
+region_rect = Rect2(0, 0, 20, 104)
+
+[node name="End" type="Sprite2D" parent="Entities/Wall_011"]
+position = Vector2(20, 0)
+texture = ExtResource("g16_fine")
+centered = false
+offset = Vector2(0, -104)
+region_enabled = true
+region_rect = Rect2(150, 0, 20, 104)
+
+[node name="Gap" type="Sprite2D" parent="Entities/Wall_011"]
+position = Vector2(20, 0)
+texture = ExtResource("g15_fine")
+centered = false
+offset = Vector2(0, -90)
+region_enabled = true
+region_rect = Rect2(0, 0, 1, 90)
+
+[node name="Wall_012" type="Sprite2D" parent="Entities" unique_id=835925398]
+position = Vector2(30, 147)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g16_fine")
+centered = false
+offset = Vector2(0, -104)
+region_enabled = true
+region_rect = Rect2(0, 0, 20, 104)
+
+[node name="End" type="Sprite2D" parent="Entities/Wall_012"]
+position = Vector2(20, 0)
+texture = ExtResource("g16_fine")
+centered = false
+offset = Vector2(0, -104)
+region_enabled = true
+region_rect = Rect2(150, 0, 20, 104)
+
+[node name="Gap" type="Sprite2D" parent="Entities/Wall_012"]
+position = Vector2(20, 0)
+texture = ExtResource("g15_fine")
+centered = false
+offset = Vector2(0, -90)
+region_enabled = true
+region_rect = Rect2(0, 0, 1, 90)
+
+[node name="Wall_013" type="Sprite2D" parent="Entities" unique_id=267667535]
+position = Vector2(430, 147)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g14_fine")
+centered = false
+offset = Vector2(0, -102)
+region_enabled = true
+region_rect = Rect2(0, 0, 20, 102)
+
+[node name="End" type="Sprite2D" parent="Entities/Wall_013"]
+position = Vector2(20, 0)
+texture = ExtResource("g14_fine")
+centered = false
+offset = Vector2(0, -102)
+region_enabled = true
+region_rect = Rect2(148, 0, 20, 102)
+
+[node name="Gap" type="Sprite2D" parent="Entities/Wall_013"]
+position = Vector2(20, 0)
+texture = ExtResource("g15_fine")
+centered = false
+offset = Vector2(0, -88)
+region_enabled = true
+region_rect = Rect2(0, 0, 1, 88)
+
+[node name="Wall_014" type="Sprite2D" parent="Entities" unique_id=1431287915]
+position = Vector2(30, 214)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g19_fine")
+centered = false
+offset = Vector2(0, -104)
+region_enabled = true
+region_rect = Rect2(0, 0, 20, 104)
+
+[node name="End" type="Sprite2D" parent="Entities/Wall_014"]
+position = Vector2(20, 0)
+texture = ExtResource("g19_fine")
+centered = false
+offset = Vector2(0, -104)
+region_enabled = true
+region_rect = Rect2(152, 0, 20, 104)
+
+[node name="Gap" type="Sprite2D" parent="Entities/Wall_014"]
+position = Vector2(20, 0)
+texture = ExtResource("g15_fine")
+centered = false
+offset = Vector2(0, -90)
+region_enabled = true
+region_rect = Rect2(0, 0, 1, 90)
+
+[node name="Wall_015" type="Sprite2D" parent="Entities" unique_id=1800917783]
+position = Vector2(430, 214)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g20_fine")
+centered = false
+offset = Vector2(0, -104)
+region_enabled = true
+region_rect = Rect2(0, 0, 20, 104)
+
+[node name="End" type="Sprite2D" parent="Entities/Wall_015"]
+position = Vector2(20, 0)
+texture = ExtResource("g20_fine")
+centered = false
+offset = Vector2(0, -104)
+region_enabled = true
+region_rect = Rect2(150, 0, 20, 104)
+
+[node name="Gap" type="Sprite2D" parent="Entities/Wall_015"]
+position = Vector2(20, 0)
+texture = ExtResource("g15_fine")
+centered = false
+offset = Vector2(0, -90)
+region_enabled = true
+region_rect = Rect2(0, 0, 1, 90)
+
+[node name="Wall_016" type="Sprite2D" parent="Entities" unique_id=316417510]
+position = Vector2(46, 246)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g20_fine")
+centered = false
+offset = Vector2(0, -104)
+region_enabled = true
+region_rect = Rect2(0, 0, 20, 104)
+
+[node name="End" type="Sprite2D" parent="Entities/Wall_016"]
+position = Vector2(20, 0)
+texture = ExtResource("g20_fine")
+centered = false
+offset = Vector2(0, -104)
+region_enabled = true
+region_rect = Rect2(150, 0, 20, 104)
+
+[node name="Gap" type="Sprite2D" parent="Entities/Wall_016"]
+position = Vector2(20, 0)
+texture = ExtResource("g15_fine")
+centered = false
+offset = Vector2(0, -90)
+region_enabled = true
+region_rect = Rect2(0, 0, 1, 90)
+
+[node name="Wall_017" type="Sprite2D" parent="Entities" unique_id=1349249241]
+position = Vector2(414, 246)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g21_fine")
+centered = false
+offset = Vector2(0, -102)
+region_enabled = true
+region_rect = Rect2(0, 0, 20, 102)
+
+[node name="End" type="Sprite2D" parent="Entities/Wall_017"]
+position = Vector2(20, 0)
+texture = ExtResource("g21_fine")
+centered = false
+offset = Vector2(0, -102)
+region_enabled = true
+region_rect = Rect2(148, 0, 20, 102)
+
+[node name="Gap" type="Sprite2D" parent="Entities/Wall_017"]
+position = Vector2(20, 0)
+texture = ExtResource("g15_fine")
+centered = false
+offset = Vector2(0, -88)
+region_enabled = true
+region_rect = Rect2(0, 0, 1, 88)
+
+[node name="Wall_018" type="Sprite2D" parent="Entities" unique_id=1880975408]
+position = Vector2(62, 278)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g19_fine")
+centered = false
+offset = Vector2(0, -104)
+region_enabled = true
+region_rect = Rect2(0, 0, 20, 104)
+
+[node name="End" type="Sprite2D" parent="Entities/Wall_018"]
+position = Vector2(20, 0)
+texture = ExtResource("g19_fine")
+centered = false
+offset = Vector2(0, -104)
+region_enabled = true
+region_rect = Rect2(152, 0, 20, 104)
+
+[node name="Gap" type="Sprite2D" parent="Entities/Wall_018"]
+position = Vector2(20, 0)
+texture = ExtResource("g15_fine")
+centered = false
+offset = Vector2(0, -90)
+region_enabled = true
+region_rect = Rect2(0, 0, 1, 90)
+
+[node name="Wall_019" type="Sprite2D" parent="Entities" unique_id=76380022]
+position = Vector2(398, 278)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g19_fine")
+centered = false
+offset = Vector2(0, -104)
+region_enabled = true
+region_rect = Rect2(0, 0, 20, 104)
+
+[node name="End" type="Sprite2D" parent="Entities/Wall_019"]
+position = Vector2(20, 0)
+texture = ExtResource("g19_fine")
+centered = false
+offset = Vector2(0, -104)
+region_enabled = true
+region_rect = Rect2(152, 0, 20, 104)
+
+[node name="Gap" type="Sprite2D" parent="Entities/Wall_019"]
+position = Vector2(20, 0)
+texture = ExtResource("g15_fine")
+centered = false
+offset = Vector2(0, -90)
+region_enabled = true
+region_rect = Rect2(0, 0, 1, 90)
+
+[node name="Wall_020" type="Sprite2D" parent="Entities" unique_id=429409384]
+position = Vector2(78, 294)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g22_fine")
+centered = false
+offset = Vector2(0, -106)
+region_enabled = true
+region_rect = Rect2(0, 0, 36, 106)
+
+[node name="End" type="Sprite2D" parent="Entities/Wall_020"]
+position = Vector2(36, 0)
+texture = ExtResource("g22_fine")
+centered = false
+offset = Vector2(0, -106)
+region_enabled = true
+region_rect = Rect2(136, 0, 36, 106)
+
+[node name="Gap" type="Sprite2D" parent="Entities/Wall_020"]
+position = Vector2(36, 0)
+texture = ExtResource("g15_fine")
+centered = false
+offset = Vector2(0, -92)
+region_enabled = true
+region_rect = Rect2(0, 0, 1, 92)
+
+[node name="Wall_021" type="Sprite2D" parent="Entities" unique_id=1488219588]
+position = Vector2(366, 294)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g23_fine")
+centered = false
+offset = Vector2(0, -100)
+region_enabled = true
+region_rect = Rect2(0, 0, 36, 100)
+
+[node name="End" type="Sprite2D" parent="Entities/Wall_021"]
+position = Vector2(36, 0)
+texture = ExtResource("g23_fine")
+centered = false
+offset = Vector2(0, -100)
+region_enabled = true
+region_rect = Rect2(136, 0, 36, 100)
+
+[node name="Gap" type="Sprite2D" parent="Entities/Wall_021"]
+position = Vector2(36, 0)
+texture = ExtResource("g15_fine")
+centered = false
+offset = Vector2(0, -86)
+region_enabled = true
+region_rect = Rect2(0, 0, 1, 86)
+
+[node name="Wall_022" type="Sprite2D" parent="Entities" unique_id=1095654038]
+position = Vector2(110, 310)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g24_fine")
+centered = false
+offset = Vector2(0, -100)
+region_enabled = true
+region_rect = Rect2(0, 0, 36, 100)
+
+[node name="End" type="Sprite2D" parent="Entities/Wall_022"]
+position = Vector2(36, 0)
+texture = ExtResource("g24_fine")
+centered = false
+offset = Vector2(0, -100)
+region_enabled = true
+region_rect = Rect2(132, 0, 36, 100)
+
+[node name="Gap" type="Sprite2D" parent="Entities/Wall_022"]
+position = Vector2(36, 0)
+texture = ExtResource("g15_fine")
+centered = false
+offset = Vector2(0, -86)
+region_enabled = true
+region_rect = Rect2(0, 0, 1, 86)
+
+[node name="Wall_023" type="Sprite2D" parent="Entities" unique_id=770636300]
+position = Vector2(334, 310)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g23_fine")
+centered = false
+offset = Vector2(0, -100)
+region_enabled = true
+region_rect = Rect2(0, 0, 36, 100)
+
+[node name="End" type="Sprite2D" parent="Entities/Wall_023"]
+position = Vector2(36, 0)
+texture = ExtResource("g23_fine")
+centered = false
+offset = Vector2(0, -100)
+region_enabled = true
+region_rect = Rect2(136, 0, 36, 100)
+
+[node name="Gap" type="Sprite2D" parent="Entities/Wall_023"]
+position = Vector2(36, 0)
+texture = ExtResource("g15_fine")
+centered = false
+offset = Vector2(0, -86)
+region_enabled = true
+region_rect = Rect2(0, 0, 1, 86)
+
+[node name="Wall_024" type="Sprite2D" parent="Entities" unique_id=216952775]
+position = Vector2(142, 326)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g22_fine")
+centered = false
+offset = Vector2(0, -106)
+region_enabled = true
+region_rect = Rect2(0, 0, 68, 106)
+
+[node name="End" type="Sprite2D" parent="Entities/Wall_024"]
+position = Vector2(68, 0)
+texture = ExtResource("g22_fine")
+centered = false
+offset = Vector2(0, -106)
+region_enabled = true
+region_rect = Rect2(104, 0, 68, 106)
+
+[node name="Gap" type="Sprite2D" parent="Entities/Wall_024"]
+position = Vector2(68, 0)
+texture = ExtResource("g15_fine")
+centered = false
+offset = Vector2(0, -92)
+region_enabled = true
+region_rect = Rect2(0, 0, 1, 92)
+
+[node name="Wall_025" type="Sprite2D" parent="Entities" unique_id=849132343]
+position = Vector2(270, 326)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g24_fine")
+centered = false
+offset = Vector2(0, -100)
+region_enabled = true
+region_rect = Rect2(0, 0, 68, 100)
+
+[node name="End" type="Sprite2D" parent="Entities/Wall_025"]
+position = Vector2(68, 0)
+texture = ExtResource("g24_fine")
+centered = false
+offset = Vector2(0, -100)
+region_enabled = true
+region_rect = Rect2(100, 0, 68, 100)
+
+[node name="Gap" type="Sprite2D" parent="Entities/Wall_025"]
+position = Vector2(68, 0)
+texture = ExtResource("g15_fine")
+centered = false
+offset = Vector2(0, -86)
+region_enabled = true
+region_rect = Rect2(0, 0, 1, 86)
+
+[node name="Wall_026" type="Sprite2D" parent="Entities" unique_id=282405131]
+position = Vector2(206, 390)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g22_fine")
+centered = false
+offset = Vector2(0, -106)
+region_enabled = true
+region_rect = Rect2(0, 0, 68, 106)
+
+[node name="End" type="Sprite2D" parent="Entities/Wall_026"]
+position = Vector2(68, 0)
+texture = ExtResource("g22_fine")
+centered = false
+offset = Vector2(0, -106)
+region_enabled = true
+region_rect = Rect2(104, 0, 68, 106)
+
+[node name="Gap" type="Sprite2D" parent="Entities/Wall_026"]
+position = Vector2(68, 0)
+texture = ExtResource("g15_fine")
+centered = false
+offset = Vector2(0, -92)
+region_enabled = true
+region_rect = Rect2(0, 0, 1, 92)
+
+[node name="Wall_027" type="Sprite2D" parent="Entities" unique_id=1769322380]
+position = Vector2(5, 178)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g25_fine")
+centered = false
+offset = Vector2(0, -116)
+region_enabled = true
+region_rect = Rect2(0, 0, 60, 116)
+
+[node name="Wall_028" type="Sprite2D" parent="Entities" unique_id=368156660]
+position = Vector2(3, 162)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g26_fine")
+centered = false
+offset = Vector2(0, -116)
+region_enabled = true
+region_rect = Rect2(0, 0, 64, 116)
+
+[node name="Wall_029" type="Sprite2D" parent="Entities" unique_id=995383848]
+position = Vector2(19, 146)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g27_fine")
+centered = false
+offset = Vector2(0, -116)
+region_enabled = true
+region_rect = Rect2(0, 0, 64, 116)
+
+[node name="Wall_030" type="Sprite2D" parent="Entities" unique_id=951858641]
+position = Vector2(21, 130)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g25_fine")
+centered = false
+offset = Vector2(0, -116)
+region_enabled = true
+region_rect = Rect2(0, 0, 60, 116)
+
+[node name="Wall_031" type="Sprite2D" parent="Entities" unique_id=1763071630]
+position = Vector2(22, 210)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g28_fine")
+centered = false
+offset = Vector2(0, -118)
+region_enabled = true
+region_rect = Rect2(0, 0, 58, 118)
+
+[node name="Wall_032" type="Sprite2D" parent="Entities" unique_id=2117122946]
+position = Vector2(21, 194)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g29_fine")
+centered = false
+offset = Vector2(0, -116)
+region_enabled = true
+region_rect = Rect2(0, 0, 60, 116)
+
+[node name="Wall_033" type="Sprite2D" parent="Entities" unique_id=887793778]
+position = Vector2(35, 114)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g27_fine")
+centered = false
+offset = Vector2(0, -116)
+region_enabled = true
+region_rect = Rect2(0, 0, 64, 116)
+
+[node name="Wall_034" type="Sprite2D" parent="Entities" unique_id=606477552]
+position = Vector2(35, 98)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g27_fine")
+centered = false
+offset = Vector2(0, -116)
+region_enabled = true
+region_rect = Rect2(0, 0, 64, 116)
+
+[node name="Wall_035" type="Sprite2D" parent="Entities" unique_id=2125050886]
+position = Vector2(37, 242)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g30_fine")
+centered = false
+offset = Vector2(0, -116)
+region_enabled = true
+region_rect = Rect2(0, 0, 60, 116)
+
+[node name="Wall_036" type="Sprite2D" parent="Entities" unique_id=1047130944]
+position = Vector2(38, 226)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g28_fine")
+centered = false
+offset = Vector2(0, -118)
+region_enabled = true
+region_rect = Rect2(0, 0, 58, 118)
+
+[node name="Wall_037" type="Sprite2D" parent="Entities" unique_id=65913863]
+position = Vector2(53, 82)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g25_fine")
+centered = false
+offset = Vector2(0, -116)
+region_enabled = true
+region_rect = Rect2(0, 0, 60, 116)
+
+[node name="Wall_038" type="Sprite2D" parent="Entities" unique_id=534977322]
+position = Vector2(53, 258)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g31_fine")
+centered = false
+offset = Vector2(0, -116)
+region_enabled = true
+region_rect = Rect2(0, 0, 60, 116)
+
+[node name="Wall_039" type="Sprite2D" parent="Entities" unique_id=2012134147]
+position = Vector2(85, 66)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g25_fine")
+centered = false
+offset = Vector2(0, -116)
+region_enabled = true
+region_rect = Rect2(0, 0, 60, 116)
+
+[node name="Wall_040" type="Sprite2D" parent="Entities" unique_id=588981768]
+position = Vector2(83, 274)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g32_fine")
+centered = false
+offset = Vector2(0, -116)
+region_enabled = true
+region_rect = Rect2(0, 0, 64, 116)
+
+[node name="Wall_041" type="Sprite2D" parent="Entities" unique_id=250942927]
+position = Vector2(117, 50)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g29_fine")
+centered = false
+offset = Vector2(0, -116)
+region_enabled = true
+region_rect = Rect2(0, 0, 60, 116)
+
+[node name="Wall_042" type="Sprite2D" parent="Entities" unique_id=1704559630]
+position = Vector2(117, 290)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g30_fine")
+centered = false
+offset = Vector2(0, -116)
+region_enabled = true
+region_rect = Rect2(0, 0, 60, 116)
+
+[node name="Wall_043" type="Sprite2D" parent="Entities" unique_id=1874286483]
+position = Vector2(179, 354)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g27_fine")
+centered = false
+offset = Vector2(0, -116)
+region_enabled = true
+region_rect = Rect2(0, 0, 64, 116)
+
+[node name="Wall_044" type="Sprite2D" parent="Entities" unique_id=1581233970]
+position = Vector2(179, 322)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g33_fine")
+centered = false
+offset = Vector2(0, -116)
+region_enabled = true
+region_rect = Rect2(0, 0, 64, 116)
+
+[node name="Wall_045" type="Sprite2D" parent="Entities" unique_id=913801226]
+position = Vector2(179, 306)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g33_fine")
+centered = false
+offset = Vector2(0, -116)
+region_enabled = true
+region_rect = Rect2(0, 0, 64, 116)
+
+[node name="Wall_046" type="Sprite2D" parent="Entities" unique_id=943369161]
+position = Vector2(269, 354)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g34_fine")
+centered = false
+offset = Vector2(0, -116)
+region_enabled = true
+region_rect = Rect2(0, 0, 60, 116)
+
+[node name="Wall_047" type="Sprite2D" parent="Entities" unique_id=1347196862]
+position = Vector2(269, 322)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g31_fine")
+centered = false
+offset = Vector2(0, -116)
+region_enabled = true
+region_rect = Rect2(0, 0, 60, 116)
+
+[node name="Wall_048" type="Sprite2D" parent="Entities" unique_id=1303458363]
+position = Vector2(269, 306)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g32_fine")
+centered = false
+offset = Vector2(0, -116)
+region_enabled = true
+region_rect = Rect2(0, 0, 64, 116)
+
+[node name="Wall_049" type="Sprite2D" parent="Entities" unique_id=320697244]
+position = Vector2(333, 50)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g35_fine")
+centered = false
+offset = Vector2(0, -116)
+region_enabled = true
+region_rect = Rect2(0, 0, 60, 116)
+
+[node name="Wall_050" type="Sprite2D" parent="Entities" unique_id=1599502559]
+position = Vector2(333, 290)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g30_fine")
+centered = false
+offset = Vector2(0, -116)
+region_enabled = true
+region_rect = Rect2(0, 0, 60, 116)
+
+[node name="Wall_051" type="Sprite2D" parent="Entities" unique_id=1566021220]
+position = Vector2(365, 66)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g34_fine")
+centered = false
+offset = Vector2(0, -116)
+region_enabled = true
+region_rect = Rect2(0, 0, 60, 116)
+
+[node name="Wall_052" type="Sprite2D" parent="Entities" unique_id=1055760235]
+position = Vector2(365, 274)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g31_fine")
+centered = false
+offset = Vector2(0, -116)
+region_enabled = true
+region_rect = Rect2(0, 0, 60, 116)
+
+[node name="Wall_053" type="Sprite2D" parent="Entities" unique_id=82501978]
+position = Vector2(397, 82)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g35_fine")
+centered = false
+offset = Vector2(0, -116)
+region_enabled = true
+region_rect = Rect2(0, 0, 60, 116)
+
+[node name="Wall_054" type="Sprite2D" parent="Entities" unique_id=1429205123]
+position = Vector2(397, 258)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g28_fine")
+centered = false
+offset = Vector2(0, -118)
+region_enabled = true
+region_rect = Rect2(0, 0, 58, 118)
+
+[node name="Wall_055" type="Sprite2D" parent="Entities" unique_id=356754322]
+position = Vector2(413, 114)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g36_fine")
+centered = false
+offset = Vector2(0, -118)
+region_enabled = true
+region_rect = Rect2(0, 0, 58, 118)
+
+[node name="Wall_056" type="Sprite2D" parent="Entities" unique_id=1266849903]
+position = Vector2(413, 98)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g37_fine")
+centered = false
+offset = Vector2(0, -116)
+region_enabled = true
+region_rect = Rect2(0, 0, 64, 116)
+
+[node name="Wall_057" type="Sprite2D" parent="Entities" unique_id=1936126706]
+position = Vector2(413, 242)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g28_fine")
+centered = false
+offset = Vector2(0, -118)
+region_enabled = true
+region_rect = Rect2(0, 0, 58, 118)
+
+[node name="Wall_058" type="Sprite2D" parent="Entities" unique_id=1090552094]
+position = Vector2(413, 226)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g32_fine")
+centered = false
+offset = Vector2(0, -116)
+region_enabled = true
+region_rect = Rect2(0, 0, 64, 116)
+
+[node name="Wall_059" type="Sprite2D" parent="Entities" unique_id=378112395]
+position = Vector2(429, 146)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g34_fine")
+centered = false
+offset = Vector2(0, -116)
+region_enabled = true
+region_rect = Rect2(0, 0, 60, 116)
+
+[node name="Wall_060" type="Sprite2D" parent="Entities" unique_id=154528312]
+position = Vector2(429, 130)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g37_fine")
+centered = false
+offset = Vector2(0, -116)
+region_enabled = true
+region_rect = Rect2(0, 0, 64, 116)
+
+[node name="Wall_061" type="Sprite2D" parent="Entities" unique_id=1338747401]
+position = Vector2(429, 210)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g32_fine")
+centered = false
+offset = Vector2(0, -116)
+region_enabled = true
+region_rect = Rect2(0, 0, 64, 116)
+
+[node name="Wall_062" type="Sprite2D" parent="Entities" unique_id=331353430]
+position = Vector2(429, 194)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g37_fine")
+centered = false
+offset = Vector2(0, -116)
+region_enabled = true
+region_rect = Rect2(0, 0, 64, 116)
+
+[node name="Wall_063" type="Sprite2D" parent="Entities" unique_id=1449981399]
+position = Vector2(445, 178)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g34_fine")
+centered = false
+offset = Vector2(0, -116)
+region_enabled = true
+region_rect = Rect2(0, 0, 60, 116)
+
+[node name="Wall_064" type="Sprite2D" parent="Entities" unique_id=1335721684]
+position = Vector2(445, 162)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g37_fine")
+centered = false
+offset = Vector2(0, -116)
+region_enabled = true
+region_rect = Rect2(0, 0, 64, 116)
+
+[node name="Shores" type="StaticBody2D" parent="Entities" unique_id=1354154133]
+collision_mask = 0
+
+[node name="PoolShape" type="CollisionPolygon2D" parent="Entities/Shores" unique_id=262001681]
+polygon = PackedVector2Array(304, 104, 300.8676, 113.27051, 291.7771, 121.63356, 277.61826, 128.27051, 259.7771, 132.5317, 240, 134, 220.22292, 132.5317, 202.38174, 128.27051, 188.22292, 121.63356, 179.13239, 113.27051, 176, 104, 179.13239, 94.72949, 188.22292, 86.36644, 202.38174, 79.72949, 220.22292, 75.46831, 240, 74, 259.7771, 75.46831, 277.61826, 79.72949, 291.7771, 86.36644, 300.8676, 94.72949)
+
+[node name="ChannelShape" type="CollisionShape2D" parent="Entities/Shores" unique_id=426706468]
+position = Vector2(240, 324)
+shape = SubResource("RectangleShape2D_hn6oy")
+
+[node name="Pedestal" type="StaticBody2D" parent="Entities" unique_id=1875471291]
+position = Vector2(240, 176)
+collision_mask = 0
+script = ExtResource("16_j4xfu")
+kind = &"altar"
+interact_range = 28.0
+
+[node name="Sprite" type="Sprite2D" parent="Entities/Pedestal" unique_id=1627702531]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g38_fine")
+offset = Vector2(0, -32)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Entities/Pedestal" unique_id=557289938]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_1bdif")
+
+[node name="Prompt" type="Label" parent="Entities/Pedestal" unique_id=587246623]
+visible = false
+offset_left = -20.0
+offset_top = -50.0
+offset_right = 20.0
+offset_bottom = -36.0
+theme_override_font_sizes/font_size = 8
+theme_override_colors/font_color = Color(1, 0.9019608, 0.5019608, 1)
+theme_override_colors/font_outline_color = Color(0.16862746, 0.12156863, 0.101960786, 1)
+theme_override_constants/outline_size = 2
+text = "E"
+horizontal_alignment = 1
+
+[node name="Boat" type="StaticBody2D" parent="Entities" unique_id=1098165167]
+position = Vector2(240, 334)
+collision_mask = 0
+script = ExtResource("16_j4xfu")
+kind = &"boat"
+target_region = &"beach"
+target_spawn = &"from_boat"
+interact_range = 56.0
+
+[node name="Sprite" type="Sprite2D" parent="Entities/Boat" unique_id=1644286835]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("g39_fine")
+offset = Vector2(0, -42)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Entities/Boat" unique_id=149323950]
+position = Vector2(0, -15)
+shape = SubResource("RectangleShape2D_26gmb")
+
+[node name="Prompt" type="Label" parent="Entities/Boat" unique_id=524085507]
+visible = false
+offset_left = -20.0
+offset_top = -56.0
+offset_right = 20.0
+offset_bottom = -42.0
+theme_override_font_sizes/font_size = 8
+theme_override_colors/font_color = Color(1, 0.9019608, 0.5019608, 1)
+theme_override_colors/font_outline_color = Color(0.16862746, 0.12156863, 0.101960786, 1)
+theme_override_constants/outline_size = 2
+text = "E"
+horizontal_alignment = 1
+
+[node name="Lights" type="Node2D" parent="."]
+
+[node name="Pool" type="PointLight2D" parent="Lights"]
+position = Vector2(240, 104)
+color = Color(0.4862745, 0.78431374, 1, 1)
+energy = 0.55
+texture = SubResource("Glow_pool")
+
+[node name="Pearl" type="PointLight2D" parent="Lights"]
+position = Vector2(240, 148)
+color = Color(0.4862745, 0.78431374, 1, 1)
+energy = 0.6
+texture = SubResource("Glow_small")
+
+[node name="Crystal_1" type="PointLight2D" parent="Lights"]
+position = Vector2(222, 40)
+color = Color(0.4862745, 0.78431374, 1, 1)
+energy = 0.55
+texture = SubResource("Glow_small")
+
+[node name="Crystal_2" type="PointLight2D" parent="Lights"]
+position = Vector2(329, 40)
+color = Color(0.4862745, 0.78431374, 1, 1)
+energy = 0.55
+texture = SubResource("Glow_small")
+
+[node name="Crystal_3" type="PointLight2D" parent="Lights"]
+position = Vector2(359, 56)
+color = Color(0.4862745, 0.78431374, 1, 1)
+energy = 0.55
+texture = SubResource("Glow_small")
+
+[node name="Crystal_4" type="PointLight2D" parent="Lights"]
+position = Vector2(410, 88)
+color = Color(0.4862745, 0.78431374, 1, 1)
+energy = 0.55
+texture = SubResource("Glow_small")
+
+[node name="Crystal_5" type="PointLight2D" parent="Lights"]
+position = Vector2(56, 136)
+color = Color(0.4862745, 0.78431374, 1, 1)
+energy = 0.55
+texture = SubResource("Glow_small")
+
+[node name="Crystal_6" type="PointLight2D" parent="Lights"]
+position = Vector2(437, 168)
+color = Color(0.4862745, 0.78431374, 1, 1)
+energy = 0.55
+texture = SubResource("Glow_small")
+
+[node name="Crystal_7" type="PointLight2D" parent="Lights"]
+position = Vector2(406, 216)
+color = Color(0.4862745, 0.78431374, 1, 1)
+energy = 0.55
+texture = SubResource("Glow_small")
+
+[node name="Crystal_8" type="PointLight2D" parent="Lights"]
+position = Vector2(72, 232)
+color = Color(0.4862745, 0.78431374, 1, 1)
+energy = 0.55
+texture = SubResource("Glow_small")
+
+[node name="Crystal_9" type="PointLight2D" parent="Lights"]
+position = Vector2(394, 248)
+color = Color(0.4862745, 0.78431374, 1, 1)
+energy = 0.55
+texture = SubResource("Glow_small")
+
+[node name="Spawns" type="Node2D" parent="." unique_id=488629046]
+
+[node name="default" type="Marker2D" parent="Spawns" unique_id=1888404583]
+position = Vector2(240, 270)
+rotation = -1.5707964
+
+[node name="from_boat" type="Marker2D" parent="Spawns" unique_id=1328112566]
+position = Vector2(240, 270)
+rotation = -1.5707964
+
+[node name="ThalassorSpot" type="Marker2D" parent="." unique_id=1415092379]
+position = Vector2(240, 94)

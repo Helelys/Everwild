@@ -4,8 +4,6 @@ extends SceneTree
 ##   godot --headless --path . --script res://tools/validate_stage62.gd
 
 const FINE := "res://art/farm/"
-const CAVE_WALLS := "res://assets/environment/cave/walls/%s"
-const WALL_COUNT := 64
 
 var _failures := 0
 
@@ -54,25 +52,15 @@ func _check_textures(grotto: Node) -> void:
 	_check(moving == 2, "lago e canal animados")
 
 
-## Cada parede ocupa so' a largura da peca antiga e fica com o pe' no lugar.
+## As paredes sao as pedras da caverna, todas em cima de rocha.
 func _check_walls(grotto: Node) -> void:
-	var count := 0
-	var wrong: Array[String] = []
-	for node in grotto.get_node("Entities").get_children():
-		if not String(node.name).begins_with("Wall_"):
-			continue
-		count += 1
-		var wall := node as Sprite2D
-		var piece := wall.texture.resource_path.get_file().get_basename()
-		for side: String in ["_south", "_right", "_tip"]:
-			piece = piece.trim_suffix(side)
-		var before := (load(CAVE_WALLS % (piece + ".png")) as Texture2D).get_size()
-		var width := wall.region_rect.size.x
-		if wall.has_node("End"):
-			width += (wall.get_node("End") as Sprite2D).region_rect.size.x
-		if width * FineSprite.SCALE.x > before.x or wall.region_rect.size.y * FineSprite.SCALE.y != before.y or wall.offset.y != -wall.region_rect.size.y:
-			wrong.append(String(wall.name))
-	_check(count == WALL_COUNT and wrong.is_empty(), "%d paredes do tamanho das antigas %s" % [count, wrong])
+	var rim := grotto.get_node("Rim") as CaveRim
+	var walls := grotto.get_node("Walls") as TileMapLayer
+	var stones := rim.get_stones()
+	_check(rim.map_size * 16 == Vector2i((grotto as RegionBase).get_map_rect().size), "as pedras cobrem o mapa todo")
+	_check(stones.size() > 100 and stones.all(func(stone: Dictionary) -> bool:
+		return walls.get_cell_source_id(CaveLayout.cell_of(stone["pos"] - Vector2(0, CaveWalls.FOOT))) != -1),
+		"paredes de pedra em cima da rocha (%d)" % stones.size())
 
 
 ## Da chegada da' para andar ate' o pedestal; o lago e o canal seguram o jogador.

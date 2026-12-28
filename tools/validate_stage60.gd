@@ -41,12 +41,6 @@ func _run() -> void:
 ## O sorteio mede as pecas antigas: as novas precisam ter o mesmo tamanho no mundo.
 func _check_sizes() -> void:
 	var wrong: Array[String] = []
-	for piece: String in CaveLayout.STRIPS:
-		for side: String in ["", "south"]:
-			_compare("walls/wall_%s.png" % piece, FineNature.cave_wall(piece, side), wrong)
-	for piece: String in CaveLayout.PILLARS:
-		for side: String in ["", "right", "tip"]:
-			_compare("walls/wall_%s.png" % piece, FineNature.cave_wall(piece, side), wrong)
 	for item: String in ["stairs_up.png", "stairs_down.png", "key.png"]:
 		_compare(item, FINE + "cave/" + item, wrong)
 	_check(wrong.is_empty(), "peças novas do tamanho das antigas %s" % [wrong])
@@ -62,7 +56,7 @@ func _compare(old: String, fine: String, wrong: Array[String]) -> void:
 func _check_floor(cave: CaveFloor, floor_number: int) -> void:
 	var layout := cave.get_layout()
 	var tag := "andar %d: " % floor_number
-	_check(layout == CaveLayout.generate(floor_number, SEED, CONFIG), tag + "o sorteio não mudou")
+	_check(layout == CaveLayout.generate(floor_number, SEED, CONFIG), tag + "a mesma semente dá o mesmo andar")
 	var ground := cave.get_ground()
 	var walls := cave.get_node("Walls") as TileMapLayer
 	_check(not ground.visible and not walls.visible and walls.collision_enabled, tag + "camadas antigas só com a colisão")
@@ -75,16 +69,11 @@ func _check_floor(cave: CaveFloor, floor_number: int) -> void:
 		if not sprite.texture.resource_path.begins_with(FINE) or sprite.global_scale.abs() != FineSprite.SCALE:
 			old.append("%s: %s" % [sprite.get_parent().name, sprite.texture.resource_path.get_file()])
 	_check(old.is_empty(), tag + "nenhum desenho antigo %s" % [old.slice(0, 4)])
-	# A parede cobre o mesmo pedaco do mapa que a peca sorteada.
-	var same := true
-	for wall: Dictionary in layout["walls"]:
-		var sprite := cave.call("_wall_sprite", wall) as Sprite2D
-		var width := sprite.region_rect.size.x
-		if sprite.get_child_count() > 0:
-			width += (sprite.get_child(0) as Sprite2D).region_rect.size.x
-		same = same and sprite.position == wall["pos"] and Vector2(width, sprite.region_rect.size.y) * FineSprite.SCALE == Vector2((wall["region"] as Rect2i).size)
-		sprite.free()
-	_check(same, tag + "paredes no mesmo lugar")
+	# Toda pedra da beirada nasce em rocha, nunca solta no chao.
+	var rim := CaveWalls.rim(layout)
+	_check(rim.size() > 100 and rim.all(func(stone: Dictionary) -> bool:
+		return not CaveLayout.is_open(layout, CaveLayout.cell_of(stone["pos"] - Vector2(0, CaveWalls.FOOT)))),
+		tag + "beirada de pedras em cima da rocha (%d)" % rim.size())
 	var details := CaveGround.pick_details(layout, CONFIG)
 	var clear := not details.is_empty() and details == CaveGround.pick_details(layout, CONFIG)
 	var ores := CaveRules.ores_for(floor_number, CONFIG)

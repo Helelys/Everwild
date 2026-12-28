@@ -68,11 +68,6 @@ static func dress(sprite: Sprite2D, path: String, bottom: float) -> bool:
 	return true
 
 
-## Desenho novo de uma peca de parede da caverna; `side` = "", "south", "right" ou "tip".
-static func cave_wall(piece: String, side: String = "") -> String:
-	return DIR % ["cave", "wall_%s%s.png" % [piece, "" if side.is_empty() else "_" + side]]
-
-
 static func is_mirrored(sprite: Sprite2D) -> bool:
 	var parent := sprite.get_parent() as Node2D
 	return parent != null and parent.scale.x < 0.0

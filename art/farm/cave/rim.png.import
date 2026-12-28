@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://4bj2wxwnwqgx"
-path="res://.godot/imported/wall_1_2_south.png-7096702781b64d863be341b2b63691fa.ctex"
+uid="uid://8nkhvlsw1fo4"
+path="res://.godot/imported/rim.png-fce7f140906ab8467e331908d6527a2c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/farm/cave/wall_1_2_south.png"
-dest_files=["res://.godot/imported/wall_1_2_south.png-7096702781b64d863be341b2b63691fa.ctex"]
+source_file="res://art/farm/cave/rim.png"
+dest_files=["res://.godot/imported/rim.png-fce7f140906ab8467e331908d6527a2c.ctex"]
 
 [params]
 
