@@ -2,10 +2,11 @@ class_name Sprinkler
 extends StaticBody2D
 ## Irrigador (2026-12-22): fica numa casa livre da fazenda e rega os lotes em
 ## volta toda manha (main.gd, depois de os lotes virarem o dia) e na hora em que
-## e' colocado. Alcance por material (decisao do usuario):
-## - cobre: os 4 lotes do lado (cruz);
-## - esmeralda: os 8 em volta (3x3);
-## - obsidiana: os 24 em volta (5x5).
+## e' colocado. Alcance por material, em blocos para todos os lados (decisao do
+## usuario, 2026-12-28; FarmingConfig.sprinkler_reach):
+## - cobre: 1 (os 8 em volta, 3x3);
+## - esmeralda: 2 (os 24 em volta, 5x5);
+## - obsidiana: 3 (os 48 em volta, 7x7).
 ## Sai da bancada de trabalho (assets/data/crafting.tres); quem coloca e
 ## recolhe e' o PlaceablePlacer, como o bau e a bancada.
 
@@ -28,10 +29,7 @@ func _ready() -> void:
 ## Casas regadas, relativas a do irrigador.
 static func offsets(id: StringName) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
-	if id == COPPER:
-		out = [Vector2i(0, -1), Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, 1)]
-		return out
-	var r := 2 if id == OBSIDIAN else 1
+	var r := int(FarmingConfig.shared().sprinkler_reach.get(id, 1))
 	for y in range(-r, r + 1):
 		for x in range(-r, r + 1):
 			if x != 0 or y != 0:

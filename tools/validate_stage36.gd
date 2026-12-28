@@ -2,7 +2,7 @@ extends SceneTree
 ## Validacao da Etapa 36 (2026-12-22): irrigadores.
 ## Confere: os 3 irrigadores (cobre, esmeralda, obsidiana) estao no catalogo com
 ## desenho e saem da bancada com minerio + pedra / minerio anterior; o alcance e'
-## 4 / 8 / 24 lotes; colocado na fazenda ele rega na hora e de novo na manha
+## 8 / 24 / 48 lotes; colocado na fazenda ele rega na hora e de novo na manha
 ## seguinte; nao vai para a vila nem em cima de um lote; volta do jogo salvo e
 ## pode ser recolhido para a mochila.
 ## Uso: godot --headless --path . --script res://tools/validate_stage36.gd
@@ -68,9 +68,9 @@ func _check_catalog() -> void:
 			and PlaceableCatalog.texture(id) != null and ItemData.icon(id) != null and PlaceableCatalog.cells(id) == Vector2i(1, 1)
 	_check(ok, "3 irrigadores com desenho e ícone, 1 casa cada")
 	_check(ItemData.display_name(Sprinkler.EMERALD) == "Irrigador de esmeralda", "nome com acento certo")
-	_check(Sprinkler.offsets(Sprinkler.COPPER).size() == 4 and Sprinkler.offsets(Sprinkler.EMERALD).size() == 8
-		and Sprinkler.offsets(Sprinkler.OBSIDIAN).size() == 24, "alcance 4 / 8 / 24 lotes")
-	_check(not Sprinkler.offsets(Sprinkler.COPPER).has(Vector2i(1, 1)), "o de cobre rega só em cruz")
+	_check(Sprinkler.offsets(Sprinkler.COPPER).size() == 8 and Sprinkler.offsets(Sprinkler.EMERALD).size() == 24
+		and Sprinkler.offsets(Sprinkler.OBSIDIAN).size() == 48, "alcance 8 / 24 / 48 lotes")
+	_check(Sprinkler.offsets(Sprinkler.COPPER).has(Vector2i(1, 1)), "o de cobre rega também as diagonais")
 	var bag := Inventory.new()
 	bag.add_item(ItemData.COPPER_ORE, 5)
 	bag.add_item(ItemData.STONE, 5)
@@ -129,18 +129,31 @@ func _check_game() -> void:
 			cell = candidate
 			break
 	_check(cell != Vector2i(-1, -1), "achou uma casa livre na fazenda (%s)" % cell)
-	# Lotes em volta (5x5), preparados e secos.
+	# Lotes em volta (7x7), preparados e secos.
 	for offset in Sprinkler.offsets(Sprinkler.OBSIDIAN):
 		var plot: Node2D = field.add_plot(cell + offset, false)
 		plot.call("prepare")
 	var base := PlacementGrid.base_of(Rect2i(cell, Vector2i(1, 1)))
+	# Cobre e esmeralda primeiro: regam so' o proprio alcance.
+	_inventory.add_item(Sprinkler.EMERALD, 1)
+	for id: StringName in [Sprinkler.COPPER, Sprinkler.EMERALD]:
+		hotbar.select(1 if id == Sprinkler.COPPER else 2)
+		var other := _placer.place_at(id, base)
+		await _wait_physics(2)
+		var wet := _count_watered(field, cell, Sprinkler.OBSIDIAN)
+		_check(wet == Sprinkler.offsets(id).size() and wet == _count_watered(field, cell, id), "%s: rega %d lotes e nenhum a mais" % [id, wet])
+		_placer.take(other.get("node") as Node2D)
+		await _wait_physics(2)
+		for offset in Sprinkler.offsets(Sprinkler.OBSIDIAN):
+			field.get_plot_at(cell + offset).set("watered", false)
+	hotbar.select(0)
 	var placed: Dictionary = _placer.place_at(Sprinkler.OBSIDIAN, base)
 	_check(String(placed.get("action", "")) == "placed" and _inventory.get_count(Sprinkler.OBSIDIAN) == 0,
 		"o de obsidiana é colocado e sai da mochila (%s)" % placed.get("message", ""))
 	var sprinkler := placed.get("node") as Sprinkler
 	_check(sprinkler != null and sprinkler.get_cell() == cell, "ele fica na casa escolhida")
 	await _wait_physics(2)
-	_check(_count_watered(field, cell, Sprinkler.OBSIDIAN) == 24, "rega os 24 lotes em volta na hora (%d)" % _count_watered(field, cell, Sprinkler.OBSIDIAN))
+	_check(_count_watered(field, cell, Sprinkler.OBSIDIAN) == 48, "rega os 48 lotes em volta na hora (%d)" % _count_watered(field, cell, Sprinkler.OBSIDIAN))
 
 	# Em cima de um lote nao vai.
 	hotbar.select(1)
@@ -154,12 +167,12 @@ func _check_game() -> void:
 		plot.call("plant", CropData.CARROT)
 	await _main.call("_end_day", false)
 	await _wait_physics(4)
-	_check(_count_watered(field, cell, Sprinkler.OBSIDIAN) == 24, "na manhã seguinte os 24 lotes estão regados de novo")
+	_check(_count_watered(field, cell, Sprinkler.OBSIDIAN) == 48, "na manhã seguinte os 48 lotes estão regados de novo")
 	var grown := 0
 	for offset in Sprinkler.offsets(Sprinkler.OBSIDIAN):
 		if int(field.get_plot_at(cell + offset).get("growth_stage")) > 0:
 			grown += 1
-	_check(grown == 24, "e as cenouras cresceram com a rega do irrigador (%d)" % grown)
+	_check(grown == 48, "e as cenouras cresceram com a rega do irrigador (%d)" % grown)
 
 	# Jogo salvo.
 	var snap := SaveGame.snapshot_region(farm, farm.scene_file_path)

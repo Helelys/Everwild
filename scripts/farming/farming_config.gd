@@ -18,6 +18,11 @@ const PATH := "res://assets/data/farming.tres"
 @export var silver_food: float = 1.25
 @export var gold_food: float = 1.5
 
+@export_group("Irrigadores")
+## Item do irrigador -> quantos blocos ele rega em volta, para todos os lados
+## (1 = 3x3, 2 = 5x5, 3 = 7x7).
+@export var sprinkler_reach: Dictionary = {}
+
 @export_group("Ração")
 ## Racoes em cada compra do fazendeiro.
 @export var feed_pack: int = 5

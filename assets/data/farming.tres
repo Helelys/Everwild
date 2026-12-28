@@ -13,4 +13,9 @@ silver_price = 1.25
 gold_price = 1.5
 silver_food = 1.25
 gold_food = 1.5
+sprinkler_reach = {
+&"sprinkler_copper": 1,
+&"sprinkler_emerald": 2,
+&"sprinkler_obsidian": 3
+}
 feed_pack = 5
