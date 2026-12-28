@@ -1,0 +1,682 @@
+[gd_resource type="Resource" script_class="VillagerData" format=3]
+
+[ext_resource type="Script" path="res://scripts/village/villager_data.gd" id="1"]
+[ext_resource type="SpriteFrames" path="res://art/village/youth/davi_frames.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"davi"
+npc_name = "Davi"
+frames = ExtResource("2")
+home_position = Vector2(228, 142)
+talk_range = 26.0
+intro = PackedStringArray("Bom dia! Ou boa tarde? Desculpa, eu perdi a hora. Eu sou o Davi, filho da Rosa.", "Você já comeu hoje? Tem pão. Sempre tem pão.")
+daily = Array[PackedStringArray]([PackedStringArray("Fiz quarenta pães hoje. Encomendaram trinta.", "Os outros dez são para quem aparecer. Tipo você."), PackedStringArray("Farinha no óculos é o meu estado natural.", "Eu já nem limpo. Só mudo o ângulo da cabeça."), PackedStringArray("Não, imagina, não dá trabalho nenhum! Eu entrego na volta.", "...Na volta da outra volta."), PackedStringArray("O segredo da massa é esperar. Eu sou ótimo com massa.", "Com o resto, eu ainda estou aprendendo."), PackedStringArray("Minha mãe acha que eu trabalho demais.", "Aí eu faço uma torta para ela não se preocupar."), PackedStringArray("Se sobrar trigo da sua colheita, eu fico com ele!", "Pão com trigo de alguém que a gente conhece tem outro gosto.")])
+tavern = Array[PackedStringArray]([PackedStringArray("Eu só vou ficar cinco minutinhos.", "Disse isso ontem e dormi na mesa. O Nilo me cobriu com a toalha."), PackedStringArray("O pão da cesta é meu. Pode pegar, não precisa pedir.", "E leva um para amanhã.")])
+befriendable = true
+loves = Array[StringName]([&"corn", &"honey", &"strawberry", &"melon", &"grape"])
+likes = Array[StringName]([&"terrabell_milk", &"haxe_egg", &"pumpkin", &"tea"])
+hates = Array[StringName]([&"mush"])
+gift_lines = {
+"loved": PackedStringArray("Isso vira receita ainda hoje! Você quer a primeira fatia?", "Quer, sim. Já está decidido."),
+"liked": PackedStringArray("Que lindo! Na cozinha nada disso se perde."),
+"common": PackedStringArray("Para mim? Que carinho. Obrigado."),
+"hated": PackedStringArray("Ah... tanta comida boa que entrou aí dentro.", "Tudo bem. Eu dou um jeito de aproveitar.")
+}
+close = Array[PackedStringArray]([PackedStringArray("Hoje eu fiz só trinta pães. Pediram quarenta. Eu disse que eram trinta.", "E sabe o que aconteceu? Nada! O mundo continuou!"), PackedStringArray("Sentei no degrau e tomei um café inteiro. Quente! Até o fim!", "Eu nem sabia que café tinha fim quente."), PackedStringArray("Minha mãe achou uma foto do meu pai com farinha na testa.", "A gente riu e chorou. Deixei a foto na cozinha.")])
+friend = Array[PackedStringArray]([PackedStringArray("Este pão é seu. Não sobrou, não foi por acaso: eu fiz pensando em você.", "Tem o seu nome embaixo. De verdade. Vira aí."), PackedStringArray("Você é a única pessoa que me pergunta se EU já comi.", "Já comi. Duas vezes. Obrigado.")])
+romance = Array[PackedStringArray]([PackedStringArray("Bom dia, amor. Guardei a ponta do pão. A ponta é a melhor parte.", "Eu só dou a ponta para quem eu amo."), PackedStringArray("Eu ia trabalhar mais uma hora, mas aí lembrei que você existe.", "A massa que espere. Ela é ótima nisso."), PackedStringArray("(Ele tira os óculos para beijar você e fica com uma marca de farinha no nariz. Agora são duas.)"), PackedStringArray("Fiz um pão em forma de coração. Ele cresceu demais e virou um joelho.", "Mas a intenção está lá dentro. Junto com a manteiga."), PackedStringArray("Hoje eu fechei a cozinha às cinco para ver você. Às CINCO.", "O forno me olhou estranho."), PackedStringArray("Falei para a minha mãe que eu te amo. Ela disse: \"Eu sei, meu filho. O pão mudou.\""), PackedStringArray("Eu ia pedir desculpa por ter vindo sem avisar. Aí eu lembrei que você gosta quando eu venho.", "Então: oi!")])
+several = Array[PackedStringArray]([PackedStringArray("Eu sei que você ama mais gente, e que nunca escondeu. O seu coração é feito massa boa: cresce.", "O meu só tem um pão no forno. E está ótimo assim.")])
+scenes = Array[Dictionary]([{
+"title": "Quarenta e dois pães",
+"hint": "Das 7h às 9h, ao lado da venda.",
+"region": &"town",
+"from": 420,
+"to": 540,
+"steps": [{
+"do": "say",
+"speaker": "",
+"lines": ["Davi está carregando quatro cestos, com um quinto pendurado no cotovelo e um saco preso nos dentes."]
+}, {
+"do": "say",
+"speaker": "Davi",
+"lines": ["Mmf! Mm-mmf!", "...Desculpa. Bom dia! Você já comeu? Pega este. Está quente. Pega, pega!"]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["O pão está quente mesmo. Cheira a manhã de domingo."]
+}, {
+"do": "choice",
+"speaker": "Davi",
+"lines": ["São quarenta e duas entregas até as nove. Quase nada!"],
+"options": [{
+"text": "Deixa eu levar um cesto.",
+"lines": ["Não, imagina! Você tem a fazenda! Está tranquilo, eu dou conta!"]
+}, {
+"text": "Isso não é quase nada.",
+"lines": ["É que eu disse sim para o Lauro. E para a Clara. E para um moço que eu nem conheço."]
+}]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["O cesto de cima escorrega. Ele segura com o queixo. O de baixo escorrega. Ele segura com o joelho."]
+}, {
+"do": "choice",
+"speaker": "Davi",
+"lines": ["Viu? Tudo sob controle."],
+"options": [{
+"text": "(Pegar um cesto mesmo assim.)",
+"lines": ["Ah, não, que vergonha, você não precisa...", "...Está bem. Só até a esquina."]
+}, {
+"text": "Quem ajuda você, Davi?",
+"lines": ["Eu! Quer dizer... eu ajudo as pessoas. É assim que funciona.", "Olha a hora! Tchau! Come o pão!"]
+}]
+}, {
+"do": "say",
+"speaker": "Davi",
+"lines": ["Amanhã eu paro um pouquinho. Amanhã, com certeza."]
+}],
+"after": PackedStringArray("Entreguei tudo ontem! Só atrasei onze.", "Hoje são cinquenta. Mas hoje está tranquilo!")
+}, {
+"title": "Cinco minutinhos",
+"hint": "Das 11h40 às 13h40, na casa da Dona Rosa.",
+"region": &"house_a",
+"from": 700,
+"to": 820,
+"steps": [{
+"do": "say",
+"speaker": "",
+"lines": ["Davi está de pé, com a mão numa tigela de massa. Os olhos dele estão fechados."]
+}, {
+"do": "choice",
+"speaker": "{nome}",
+"lines": ["..."],
+"options": [{
+"text": "\"Davi?\"",
+"speaker": "Davi",
+"lines": ["...oitenta gramas de sal, pai, já vou..."]
+}, {
+"text": "(Tirar a tigela da mão dele, devagar.)",
+"speaker": "Davi",
+"lines": ["...deixa, pai, eu seguro..."]
+}]
+}, {
+"do": "wait",
+"time": 0.8
+}, {
+"do": "say",
+"speaker": "Davi",
+"lines": ["HÃ! Oi! Bom dia! Está pronto! O que está pronto?", "Desculpa. Desculpa! Eu só fechei os olhos. Cinco minutinhos."]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["A massa cresceu, passou da borda e já está chegando no cotovelo dele."]
+}, {
+"do": "choice",
+"speaker": "Davi",
+"lines": ["Que horror, dormir em pé, na frente de visita. Desculpa mesmo."],
+"options": [{
+"text": "Há quanto tempo você não dorme direito?",
+"lines": ["Ah, eu durmo! Umas três horas. Às vezes quatro!", "Se eu deito mais cedo, eu fico... pensando. Então eu faço pão."]
+}, {
+"text": "Você não precisa pedir desculpa por ter sono.",
+"lines": ["Desculpa.", "...Ai. Des... Ai!"]
+}]
+}, {
+"do": "say",
+"speaker": "Davi",
+"lines": ["O meu pai dizia que o padeiro acorda antes da galinha. Eu só estou acordando antes de dormir."]
+}, {
+"do": "choice",
+"speaker": "Davi",
+"lines": ["Já estou bem. Olha. Ótimo. Faltam só mais seis fornadas."],
+"options": [{
+"text": "Eu fico de olho no forno. Deita um pouco.",
+"lines": ["Não, não posso, e se...", "...Dez minutos. Se queimar, você me acorda?"]
+}, {
+"text": "(Sentar ao lado dele e sovar a massa junto.)",
+"lines": ["Isso! Empurra com a palma. Assim. Você leva jeito.", "(No meio da frase, ele encosta a cabeça na parede e apaga.)"]
+}]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "card",
+"text": "Ele dorme uma hora e meia. Nada queima.",
+"time": 2.4
+}, {
+"do": "fade",
+"alpha": 0.0
+}, {
+"do": "say",
+"speaker": "Davi",
+"lines": ["Você deixou eu dormir. Ninguém... Obrigado. Não conta para a minha mãe."]
+}],
+"after": PackedStringArray("Dormi cinco horas esta noite! Deve ter sido a sua massa.", "Ficou meio torta. Vendi primeiro que as minhas.")
+}, {
+"title": "O caderno de receitas",
+"hint": "Das 16h20 às 19h30, na casa da Dona Rosa.",
+"region": &"house_a",
+"from": 980,
+"to": 1170,
+"steps": [{
+"do": "say",
+"speaker": "",
+"lines": ["Em cima da mesa tem um caderno de capa mole, manchado de manteiga. Davi não está mexendo nele. Só está perto."]
+}, {
+"do": "say",
+"speaker": "Davi",
+"lines": ["É do meu pai. Era.", "A letra dele é horrível. Eu conheço cada garrancho."]
+}, {
+"do": "choice",
+"speaker": "Davi",
+"lines": ["Ele fazia um pão doce de milho com mel. A vila inteira sabia que era sábado só pelo cheiro."],
+"options": [{
+"text": "Me conta dele.",
+"lines": ["Ele cantava errado de propósito. Chamava a massa de \"minha senhora\".", "Era enorme. E no final eu carregava ele no colo."]
+}, {
+"text": "Você já tentou fazer?",
+"lines": ["Vinte e três vezes. Nunca fica igual.", "Falta alguma coisa, e ele não anotou o quê."]
+}]
+}, {
+"do": "say",
+"speaker": "Davi",
+"lines": ["Ele ficou doente seis anos. Eu tinha dezessete.", "Remédio às seis, às dez, às duas. Banho, sopa, virar de lado. Eu fiquei bom nisso."]
+}, {
+"do": "wait",
+"time": 0.8
+}, {
+"do": "say",
+"speaker": "Davi",
+"lines": ["Aí ele morreu, numa terça. E na quarta, às seis, eu levantei para dar o remédio."]
+}, {
+"do": "wait",
+"time": 1.4
+}, {
+"do": "say",
+"speaker": "Davi",
+"lines": ["Não tinha remédio nenhum para dar. Então eu acendi o forno. E não apaguei mais."]
+}, {
+"do": "choice",
+"speaker": "Davi",
+"lines": ["A minha mãe acha que eu superei. Eu nunca chorei na frente dela. Ela já tem a parte dela para carregar."],
+"options": [{
+"text": "Ela sabe que você também perdeu alguém.",
+"lines": ["...Eu fico dizendo \"estou bem\" tão rápido que nem dá tempo de ela perguntar."]
+}, {
+"text": "E a sua parte, quem carrega?",
+"lines": ["...", "Ninguém nunca me perguntou isso. Deixa eu sentar um pouco."]
+}, {
+"text": "(Puxar uma cadeira e sentar com ele.)",
+"lines": ["(Ele tira os óculos. Limpa. Põe. Tira de novo.)", "Desculpa. Não. Sem desculpa. Obrigado."]
+}]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["O forno estala, esfriando. Pela primeira vez, ele não se levanta para pôr mais lenha."]
+}],
+"after": PackedStringArray("Eu disse para a minha mãe que sinto falta dele. Só isso. Cinco palavras.", "Ela disse: \"Eu também, meu filho. Todo dia.\" E a gente jantou.")
+}, {
+"title": "Não",
+"hint": "Das 14h20 às 15h40, ao lado do hospital.",
+"region": &"town",
+"from": 860,
+"to": 940,
+"steps": [{
+"do": "spawn",
+"id": &"joca",
+"frames": "res://assets/characters/npc/joca_frames.tres",
+"at": Vector2(540, 262),
+"facing": Vector2(-1, 0)
+}, {
+"do": "walk",
+"who": &"joca",
+"to": [Vector2(502, 256)],
+"speed": 34.0
+}, {
+"do": "say",
+"speaker": "Seu Joca",
+"lines": ["Davi, meu filho! Vinte pãezinhos para amanhã cedo! É para o meu dominó!"]
+}, {
+"do": "say",
+"speaker": "Davi",
+"lines": ["Claro, seu Joca! Vin..."]
+}, {
+"do": "wait",
+"time": 1.4
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Davi fecha a boca. Abre. Olha para as próprias mãos."]
+}, {
+"do": "say",
+"speaker": "Davi",
+"lines": ["Não."]
+}, {
+"do": "wait",
+"time": 1.0
+}, {
+"do": "say",
+"speaker": "Davi",
+"lines": ["Não vai dar, seu Joca. Amanhã eu não vou abrir o forno."]
+}, {
+"do": "say",
+"speaker": "Seu Joca",
+"lines": ["Ah! Está certo. Eu levo biscoito. Bom descanso, menino!"]
+}, {
+"do": "walk",
+"who": &"joca",
+"to": [Vector2(560, 262)],
+"speed": 38.0
+}, {
+"do": "hide",
+"who": &"joca"
+}, {
+"do": "wait",
+"time": 0.8
+}, {
+"do": "say",
+"speaker": "Davi",
+"lines": ["Ele... ele foi embora. Ele disse \"está certo\". Só isso?", "Eu passei a vida inteira com medo de um \"está certo\"?"]
+}, {
+"do": "choice",
+"speaker": "Davi",
+"lines": ["As minhas pernas estão tremendo. Foi o meu primeiro."],
+"options": [{
+"text": "Como você se sente?",
+"lines": ["Horrível! Ótimo! Quero correr atrás dele e quero deitar no chão!"]
+}, {
+"text": "Parabéns pelo seu primeiro não.",
+"lines": ["Obrigado! Eu queria guardar num potinho!"]
+}]
+}, {
+"do": "say",
+"speaker": "Davi",
+"lines": ["E agora? O que as pessoas fazem quando não estão fazendo nada?"]
+}, {
+"do": "choice",
+"speaker": "Davi",
+"lines": ["Eu tenho uma tarde inteira. Eu nunca tive uma."],
+"options": [{
+"text": "Vem deitar na grama.",
+"lines": ["No chão? Assim, sem varrer?"]
+}, {
+"text": "Nada. É essa a ideia.",
+"lines": ["Nada. Tá. Eu vou tentar. Como começa?"]
+}]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "card",
+"text": "Vocês olham nuvens. Uma parece um pão. Ele jura que não disse nada.",
+"time": 3.2
+}, {
+"do": "fade",
+"alpha": 0.0
+}, {
+"do": "say",
+"speaker": "Davi",
+"lines": ["Aquela ali não parece nada. É só uma nuvem.", "...Que gostoso."]
+}],
+"after": PackedStringArray("Hoje eu já disse dois \"nãos\"! Um foi para um mosquito, mas conta.", "Eu sonhei com o meu pai. Ele estava descansando também.")
+}, {
+"title": "Pão de sábado",
+"hint": "Das 16h20 às 19h20, na casa da Dona Rosa.",
+"region": &"house_a",
+"from": 980,
+"to": 1160,
+"steps": [{
+"do": "say",
+"speaker": "Davi",
+"lines": ["Vinte e quatro. Hoje é a tentativa vinte e quatro.", "Eu tenho milho, mel, a letra horrível dele e você. Vamos."]
+}, {
+"do": "choice",
+"speaker": "Davi",
+"lines": ["Ele escreveu: \"Deixar descansar até ficar bom.\" Que tipo de medida é essa?"],
+"options": [{
+"text": "Quanto tempo você deixava?",
+"lines": ["Dez minutos. Eu estava sempre com pressa.", "...Ah."]
+}, {
+"text": "O que ele fazia enquanto esperava?",
+"lines": ["Nada. Ele sentava ali. Com a minha mãe. E ficava...", "...Ah."]
+}]
+}, {
+"do": "say",
+"speaker": "Davi",
+"lines": ["Não faltava ingrediente. Faltava esperar."]
+}, {
+"do": "wait",
+"time": 1.0
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "card",
+"text": "Vocês esperam. Sem relógio. Até ficar bom.",
+"time": 2.4
+}, {
+"do": "music",
+"track": &"home"
+}, {
+"do": "fade",
+"alpha": 0.0
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["O cheiro chega antes do pão. Milho, mel e casca dourada. Sai pela janela e desce a rua."]
+}, {
+"do": "spawn",
+"id": &"rosa",
+"frames": "res://assets/characters/npc/rosa_frames.tres",
+"at": Vector2(160, 150),
+"facing": Vector2(0, -1)
+}, {
+"do": "walk",
+"who": &"rosa",
+"to": [Vector2(176, 142)],
+"speed": 30.0
+}, {
+"do": "face",
+"who": &"rosa",
+"dir": Vector2(1, 0)
+}, {
+"do": "say",
+"speaker": "Dona Rosa",
+"lines": ["...Hoje é sábado?"]
+}, {
+"do": "wait",
+"time": 1.2
+}, {
+"do": "say",
+"speaker": "Davi",
+"lines": ["Mãe. Eu consegui. Eu... Ele dizia \"até ficar bom\", mãe. Era só isso. Era só..."]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Davi não termina a frase. O choro guardado há anos vem inteiro, na frente dela. Dona Rosa abre os braços."]
+}, {
+"do": "wait",
+"time": 2.0
+}, {
+"do": "say",
+"speaker": "Dona Rosa",
+"lines": ["Isso, meu filho. Isso. Deixa vir. A mãe está aqui."]
+}, {
+"do": "wait",
+"time": 1.0
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Quando os dois se soltam, ele parte o pão em quatro. Põe um pedaço no lugar vazio da mesa."]
+}, {
+"do": "choice",
+"speaker": "Davi",
+"lines": ["O primeiro pedaço é seu. Diz a verdade."],
+"options": [{
+"text": "Tem gosto de casa.",
+"lines": ["Tem. Tem mesmo. Eu não estava lembrando errado."]
+}, {
+"text": "(Fechar os olhos e mastigar bem devagar.)",
+"lines": ["(Ele olha para a sua cara, à espera, e começa a rir com o rosto todo molhado.)"]
+}]
+}, {
+"do": "say",
+"speaker": "Dona Rosa",
+"lines": ["Eu vou levar um pedacinho para a Lia. E vou demorar. Viu? De-mo-rar."]
+}, {
+"do": "walk",
+"who": &"rosa",
+"to": [Vector2(160, 158)],
+"speed": 34.0
+}, {
+"do": "hide",
+"who": &"rosa"
+}],
+"after": PackedStringArray("Hoje a vila inteira perguntou se era sábado. Eu disse que era. É quinta!", "Vou fazer uma vez por semana. Só uma. E nos outros dias eu descanso.")
+}])
+ending = {
+"ask": PackedStringArray("A minha mãe não sabe disfarçar. Desculpa. Não! Sem desculpa.", "Eu cuidei de todo mundo a vida inteira para ninguém reparar em mim. E você reparou.", "Eu gosto de você. E eu queria saber do que você gosta. Para mim é importante saber. Para tudo, não só para pão."),
+"romance_option": "Eu gosto de você, Davi.",
+"friend_option": "Eu gosto de ter você como amigo.",
+"romance": PackedStringArray("De mim? Assim? Com farinha?", "(Ele tira os óculos, põe de volta, tira de novo. Desiste, ri e beija você.)", "Você está com gosto de mel. Quer dizer, eu também. Quer dizer, o pão! Ai, meu Deus."),
+"friend": PackedStringArray("Que bom. Que bom! Eu estava com medo de ter estragado tudo.", "(Ele aperta a sua mão com as duas mãos dele, quentes de forno.)", "Então pega a ponta do pão. Amigo de verdade fica com a ponta."),
+"again_option": "Queria falar sobre a gente.",
+"again_ask": PackedStringArray("Sobre a gente? Agora? Eu estou com massa na mão! Espera!", "...Pronto. Lavei. Fala. Eu estou ouvindo."),
+"again": PackedStringArray("Eu deixei descansar. Igual à massa. Até ficar bom.", "(Ele beija você e deixa uma marca de farinha na sua bochecha.)")
+}
+dates = Array[Dictionary]([{
+"title": "Dia sem forno",
+"from": 480,
+"to": 1020,
+"steps": [{
+"do": "say",
+"speaker": "Davi",
+"lines": ["Agora? Mas eu tenho... Não. Eu não tenho nada. Eu tenho você!", "Deixa só eu tirar o avental. Pronto. Nossa. Que leve."]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "card",
+"text": "Na sua fazenda, na beira do lago...",
+"time": 2.4
+}, {
+"do": "region",
+"id": &"farm",
+"spawn": &"from_town",
+"facing": Vector2(0, 1)
+}, {
+"do": "prop",
+"id": &"toalha",
+"texture": "res://art/village/youth/toalha.png",
+"at": Vector2(626, 366),
+"fine": true,
+"drop": 60
+}, {
+"do": "prop",
+"id": &"cesta",
+"texture": "res://art/farm/home/bread_basket.png",
+"at": Vector2(660, 378),
+"fine": true
+}, {
+"do": "move",
+"who": &"player",
+"to": Vector2(610, 392),
+"time": 0.05
+}, {
+"do": "spawn",
+"id": &"davi",
+"frames": "res://art/village/youth/davi_frames.tres",
+"at": Vector2(642, 392),
+"facing": Vector2(-1, 0)
+}, {
+"do": "face",
+"dir": Vector2(1, 0)
+}, {
+"do": "music",
+"track": &"farm_afternoon"
+}, {
+"do": "wait",
+"time": 0.3
+}, {
+"do": "fade",
+"alpha": 0.0
+}, {
+"do": "say",
+"speaker": "Davi",
+"lines": ["Regra do dia: eu não posso servir ninguém. Se eu levantar para servir, você me segura."]
+}, {
+"do": "choice",
+"speaker": "Davi",
+"lines": ["...Quer mais suco? Eu pego! NÃO. Ai. Foi automático."],
+"options": [{
+"text": "(Servir o suco para ele.)",
+"lines": ["Para mim? Assim, na minha mão?", "(Ele bebe devagar, como se fosse uma coisa rara.)"]
+}, {
+"text": "(Segurar a manga dele.)",
+"lines": ["Obrigado. Eu já estava em pé. Eu nem vi que levantei!"]
+}]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "pass",
+"minutes": 60
+}, {
+"do": "card",
+"text": "Ele cochila no meio de uma frase sobre fermento. Desta vez, deitado.",
+"time": 3.0
+}, {
+"do": "fade",
+"alpha": 0.0
+}, {
+"do": "say",
+"speaker": "Davi",
+"lines": ["Dormi? Dormi! E não pedi desculpa! Você viu? Eu acordei e não pedi desculpa!"]
+}, {
+"do": "choice",
+"speaker": "Davi",
+"lines": ["Eu sonhei que estava aqui. E aí eu acordei e estava aqui."],
+"options": [{
+"text": "Então ainda é bom.",
+"lines": ["É melhor. No sonho não tinha pato."]
+}, {
+"text": "Dorme mais um pouco.",
+"lines": ["Só se você ficar.", "...Você vai ficar. Eu sei. Eu só gosto de pedir."]
+}]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Ele tira os óculos, põe na cesta, com cuidado, e beija você. Hoje a farinha ficou em casa."]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "card",
+"text": "O suco acabou. Ninguém levantou para buscar mais.",
+"time": 2.2
+}]
+}, {
+"title": "Massa a quatro mãos",
+"from": 1020,
+"to": 1290,
+"steps": [{
+"do": "say",
+"speaker": "Davi",
+"lines": ["Vem jantar comigo? Eu não vou cozinhar para você. A gente vai cozinhar junto. É diferente!"]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "card",
+"text": "Na casa da Dona Rosa, que saiu e avisou que ia demorar...",
+"time": 2.4
+}, {
+"do": "region",
+"id": &"house_a",
+"spawn": &"from_town",
+"facing": Vector2(0, -1)
+}, {
+"do": "spawn",
+"id": &"rosa",
+"frames": "res://assets/characters/npc/rosa_frames.tres",
+"at": Vector2(40, -80),
+"facing": Vector2(0, 1)
+}, {
+"do": "spawn",
+"id": &"lia",
+"frames": "res://assets/characters/npc/lia_frames.tres",
+"at": Vector2(20, -80),
+"facing": Vector2(0, 1)
+}, {
+"do": "move",
+"who": &"player",
+"to": Vector2(142, 140),
+"time": 0.05
+}, {
+"do": "spawn",
+"id": &"davi",
+"frames": "res://art/village/youth/davi_frames.tres",
+"at": Vector2(176, 140),
+"facing": Vector2(-1, 0)
+}, {
+"do": "face",
+"dir": Vector2(1, 0)
+}, {
+"do": "music",
+"track": &"home"
+}, {
+"do": "wait",
+"time": 0.3
+}, {
+"do": "fade",
+"alpha": 0.0
+}, {
+"do": "say",
+"speaker": "Davi",
+"lines": ["Farinha aqui, ovo no meio. Isso é um vulcão. Não deixa o vulcão estourar."]
+}, {
+"do": "choice",
+"speaker": "Davi",
+"lines": ["Agora mistura com a ponta dos dedos. Devagar, devagar..."],
+"options": [{
+"text": "(Misturar devagar.)",
+"lines": ["Olha isso! Que mão boa! O meu pai ia querer contratar você."]
+}, {
+"text": "(Estourar o vulcão.)",
+"lines": ["Ah! Pega! Pega a gema! Ela está indo para o tapete!", "(Ele ri tanto que precisa sentar no chão.)"]
+}]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "pass",
+"minutes": 60
+}, {
+"do": "card",
+"text": "\"Deixar descansar até ficar bom.\" A massa e vocês.",
+"time": 2.8
+}, {
+"do": "fade",
+"alpha": 0.0
+}, {
+"do": "say",
+"speaker": "Davi",
+"lines": ["Sabe do que eu mais gosto? Esta parte. Quando já fez tudo o que dava e só falta esperar."]
+}, {
+"do": "choice",
+"speaker": "Davi",
+"lines": ["Antes eu achava que esperar era perder tempo."],
+"options": [{
+"text": "E agora?",
+"lines": ["Agora eu acho que é onde a gente mora."]
+}, {
+"text": "(Pôr farinha no nariz dele.)",
+"lines": ["...", "Você começou uma guerra. Eu sou PADEIRO. Eu tenho sacos disso."]
+}]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Ele beija você, com as mãos para cima, para não sujar a sua roupa. Depois esquece, e suja."]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "card",
+"text": "A Dona Rosa voltou, viu a farinha no teto e não perguntou nada.",
+"time": 2.2
+}]
+}])
+visits = Array[Dictionary]([{
+"lines": PackedStringArray("Bom dia! Você já tomou café? Senta. Não, senta! Hoje quem serve sou eu.", "O mel é da minha mãe. O beijo é meu."),
+"item": &"honey",
+"amount": 2
+}, {
+"lines": PackedStringArray("Trouxe milho! É do mesmo do pão de sábado. Agora tem um pouquinho de sábado aqui.", "Eu vim devagar, olhando a estrada. É bonita, sabia? Eu nunca tinha olhado."),
+"item": &"corn",
+"amount": 4
+}, {
+"lines": PackedStringArray("Fiz um bolo de cenoura. Não foi encomenda. Ninguém pediu. Eu só quis.", "\"Eu só quis.\" Que frase boa! Come enquanto está quente."),
+"item": &"carrot_cake",
+"amount": 1
+}])

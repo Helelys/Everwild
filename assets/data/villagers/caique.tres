@@ -1,0 +1,760 @@
+[gd_resource type="Resource" script_class="VillagerData" format=3]
+
+[ext_resource type="Script" path="res://scripts/village/villager_data.gd" id="1"]
+[ext_resource type="SpriteFrames" path="res://art/village/youth/caique_frames.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"caique"
+npc_name = "Caíque"
+frames = ExtResource("2")
+home_position = Vector2(578, 390)
+talk_range = 28.0
+intro = PackedStringArray("Opa! Então é você que anda comprando os bichos do meu pai!", "Caíque, prazer! O mais bonito da família. A concorrência é o meu pai, então nem conta.", "Se um Haxe passar correndo, segura pra mim!")
+daily = Array[PackedStringArray]([PackedStringArray("Hoje de manhã uma Terrabell sentou em cima da minha marmita.", "Eu pedi com educação. Ela me olhou. Fiquei sem almoço."), PackedStringArray("Sabe o que uma Haxe disse pra outra? Nada. Haxe não fala.", "Essa é das boas! Demorei a semana inteira pra pensar nela."), PackedStringArray("Ler a placa? Ih, deixei os óculos em casa.", "Não, eu não uso óculos. Por isso que eu deixei em casa!"), PackedStringArray("Força não é segredo: é balde cheio de manhã e balde cheio de tarde.", "E três pratos de janta."), PackedStringArray("O Martim ri por dentro, sabia? Eu conheço desde pequeno.", "A sobrancelha esquerda dele mexe. É gargalhada."), PackedStringArray("Bicho sabe quando a gente está triste. Encosta e fica.", "Gente devia ser mais assim, eu acho.")])
+tavern = Array[PackedStringArray]([])
+befriendable = true
+loves = Array[StringName]([&"terrabell_milk", &"haxe_egg", &"omelet", &"veggie_soup", &"grilled_corn"])
+likes = Array[StringName]([&"carrot_cake", &"pumpkin_pie", &"rope"])
+hates = Array[StringName]([&"sketch_kit"])
+gift_lines = {
+"loved": PackedStringArray("Ô, beleza! Isso aqui dura três minutos comigo. Dois!", "Você é gente boa demais."),
+"liked": PackedStringArray("Opa! Já ganhei o dia."),
+"common": PackedStringArray("Valeu, hein! Vou achar uma função pra isso."),
+"hated": PackedStringArray("Papel e lápis? Ah... vou deixar com alguém que usa.", "E a Haxe que fugiu ontem, te contei? Então...")
+}
+close = Array[PackedStringArray]([PackedStringArray("Li a placa da estrada hoje! \"Cuidado: Lumons\". Demorei, mas li!", "Passei uma vida achando que era \"Cuidado: limões\"."), PackedStringArray("Meu pai deixou um bilhete no curral. Eu li sozinho. Dizia \"fecha a porteira\".", "A porteira estava aberta. Mas o bilhete eu li!"), PackedStringArray("Hoje eu contei uma piada triste. Ninguém riu, e tudo bem.", "Eu nem sabia que podia ser assim.")])
+friend = Array[PackedStringArray]([PackedStringArray("Batizei uma Haxe com o seu nome. É a mais teimosa.", "É homenagem! Ela bota ovo todo dia!"), PackedStringArray("Amigo que é amigo sabe quando a piada é piada e quando não é.", "Você sabe. Que raiva. Que bom.")])
+romance = Array[PackedStringArray]([PackedStringArray("Escrevi o seu nome na porteira. Escrevi certo! Conferi letra por letra.", "O meu pai mandou apagar. Escrevi maior."), PackedStringArray("Sabe qual é a diferença entre você e uma Terrabell? Ela só pesa no meu pé.", "Você pesa no meu coração. ...Foi ruim? Foi. Eu estou apaixonado, me deixa."), PackedStringArray("Vem cá, vem. Abraço de bom dia. De boa tarde. De qualquer hora.", "(Seus pés saem do chão.)"), PackedStringArray("Escrevi um poema! \"Você é bonito igual ao céu, ao mar e ao pastel.\"", "Rima e dá fome! É perfeito!"), PackedStringArray("A Haxe teimosa botou um ovo no meu chapéu. Eu estava usando o chapéu.", "Eu só queria que você soubesse o que eu passo longe de você."), PackedStringArray("Hoje eu errei uma palavra na venda, em voz alta. Todo mundo ouviu.", "Aí eu li de novo e acertei. E o mundo nem caiu!"), PackedStringArray("O meu pai perguntou se eu estou sério com você. Eu disse que nunca estive tão sério.", "Com esta cara aqui. Ele riu, mas acreditou!")])
+several = Array[PackedStringArray]([PackedStringArray("Ó, eu sei que tem mais gente nesse coração aí. Você falou na cara, e eu acho isso bonito demais.", "No meu só cabe você. E olha que ele é grande! É que você ocupa tudo.")])
+scenes = Array[Dictionary]([{
+"title": "A fugitiva",
+"hint": "Das 7h às 11h, na floresta.",
+"region": &"forest",
+"from": 420,
+"to": 660,
+"steps": [{
+"do": "lumon",
+"id": &"haxe",
+"frames": "res://art/haxe/haxe_world_frames.tres",
+"at": Vector2(520, 420),
+"anim": &"peck"
+}, {
+"do": "say",
+"speaker": "Caíque",
+"lines": ["PARA TUDO! Não se mexe! Ela está atrás de você!"]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Uma Haxe solta olha para vocês dois, com cara de quem já decidiu."]
+}, {
+"do": "choice",
+"speaker": "Caíque",
+"lines": ["Aposto um almoço que eu pego antes de você."],
+"options": [{
+"text": "Apostado!",
+"lines": ["Vou logo avisando: eu nunca perdi! Eu nunca ganhei também!"]
+}, {
+"text": "E se ela pegar a gente?",
+"lines": ["Aí ela almoça. Regra é regra."]
+}]
+}, {
+"do": "move",
+"who": &"haxe",
+"to": Vector2(588, 430),
+"time": 0.6
+}, {
+"do": "wait",
+"time": 0.3
+}, {
+"do": "move",
+"who": &"haxe",
+"to": Vector2(506, 410),
+"time": 0.7
+}, {
+"do": "wait",
+"time": 0.2
+}, {
+"do": "move",
+"who": &"haxe",
+"to": Vector2(640, 424),
+"time": 0.9
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Caíque pula, abraça um arbusto e se levanta com muita dignidade e muitas folhas."]
+}, {
+"do": "choice",
+"speaker": "Caíque",
+"lines": ["Ela é treinada. Alguém treinou ela contra mim!"],
+"options": [{
+"text": "(Jogar um punhado de milho no chão.)",
+"lines": ["...Milho. MILHO. Eu tenho milho no bolso há seis meses!"]
+}, {
+"text": "(Sentar na grama e esperar.)",
+"lines": ["O que você está... Ah, não. Ela está indo. Ela está indo até você!"]
+}]
+}, {
+"do": "move",
+"who": &"haxe",
+"to": Vector2(566, 416),
+"time": 1.0
+}, {
+"do": "wait",
+"time": 0.5
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["A Haxe se aproxima, cheia de razão, e deita aos seus pés."]
+}, {
+"do": "say",
+"speaker": "Caíque",
+"lines": ["Perdi para uma galinha e para você no mesmo dia. Vou virar lenda.", "O almoço é meu. Quer dizer, eu pago. Quer dizer, o meu pai cozinha!"]
+}],
+"after": PackedStringArray("O meu pai fez a sopa da aposta. Você ganhou, mas eu comi a sua parte também.", "Alguém tinha que comer. Ficou sozinha no prato, a coitada.")
+}, {
+"title": "O saco errado",
+"hint": "Das 17h40 às 19h, na floresta.",
+"region": &"forest",
+"from": 1060,
+"to": 1140,
+"steps": [{
+"do": "say",
+"speaker": "Fazendeiro Tião",
+"lines": ["Caíque! Que ração é essa que você pôs para as Terrabells?"]
+}, {
+"do": "say",
+"speaker": "Caíque",
+"lines": ["A de sempre, pai! Saco verde!"]
+}, {
+"do": "say",
+"speaker": "Fazendeiro Tião",
+"lines": ["Isso é ADUBO, menino! Está escrito no saco, desse tamanho!"]
+}, {
+"do": "wait",
+"time": 0.8
+}, {
+"do": "say",
+"speaker": "Caíque",
+"lines": ["Ué! E elas não reclamaram? Que educação! Vou ter Terrabell com folha na orelha!"]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Ele ri. Ri alto, um pouco alto demais, e vira o saco para a parede, com as letras escondidas."]
+}, {
+"do": "say",
+"speaker": "Fazendeiro Tião",
+"lines": ["Ninguém comeu, graças a Deus. Presta atenção, filho. Um dia dá coisa séria."]
+}, {
+"do": "choice",
+"speaker": "Caíque",
+"lines": ["Viu só? Eu sou um perigo! Um perigo bonito, mas um perigo!"],
+"options": [{
+"text": "Acontece. O saco é parecido.",
+"lines": ["É! É isso! Os dois são verdes! Quem faz dois sacos verdes?"]
+}, {
+"text": "Eu ajudo você a trocar.",
+"lines": ["Opa! Você pega o... pega o certo. Eu carrego. Trato feito?"]
+}, {
+"text": "Você não leu o rótulo?",
+"lines": ["Eu? Li, claro! Li por cima. Bem por cima. Voando."]
+}]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Enquanto vocês trocam os sacos, ele amarra um pedaço de corda no de ração. Só no de ração."]
+}, {
+"do": "say",
+"speaker": "Caíque",
+"lines": ["É para... enfeitar. Fica mais bonito com laço."]
+}, {
+"do": "say",
+"speaker": "Caíque",
+"lines": ["Ó, valeu. Por não fazer aquela cara. Tem uma cara que as pessoas fazem."]
+}],
+"after": PackedStringArray("Amarrei corda em todos os sacos de ração. Está um luxo aquele depósito.", "As Terrabells estão ótimas! Nenhuma brotou.")
+}, {
+"title": "O bilhete",
+"hint": "Das 14h às 16h30, perto do poço.",
+"region": &"town",
+"from": 840,
+"to": 1000,
+"steps": [{
+"do": "say",
+"speaker": "Caíque",
+"lines": ["Martim, cuida do poço! Eu já volto! Vem cá, você. Um pouquinho para lá."]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "card",
+"text": "Longe do poço...",
+"time": 2.4
+}, {
+"do": "move",
+"who": &"player",
+"to": Vector2(560, 660),
+"time": 0.05
+}, {
+"do": "spawn",
+"id": &"caique",
+"frames": "res://art/village/youth/caique_frames.tres",
+"at": Vector2(584, 654),
+"facing": Vector2(-1, 0)
+}, {
+"do": "face",
+"dir": Vector2(1, 0)
+}, {
+"do": "wait",
+"time": 0.3
+}, {
+"do": "fade",
+"alpha": 0.0
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Caíque está com um papel dobrado na mão. O canto já está gasto de tanto ele abrir e fechar."]
+}, {
+"do": "say",
+"speaker": "Caíque",
+"lines": ["Ô! Você! Que bom! Sabe o que uma carta disse para a outra?"]
+}, {
+"do": "wait",
+"time": 1.2
+}, {
+"do": "say",
+"speaker": "Caíque",
+"lines": ["...Eu não sei. Eu não terminei essa."]
+}, {
+"do": "choice",
+"speaker": "Caíque",
+"lines": ["O meu pai me deu isto para entregar. Diz que é importante. Lê aí para mim? Eu... esqueci os óculos."],
+"options": [{
+"text": "Você não usa óculos.",
+"lines": ["É. Não uso.", "Essa piada é velha. Eu conto desde os nove anos."]
+}, {
+"text": "(Ler em voz baixa, só para ele.)",
+"lines": ["\"Lauro, preciso de dez sacos até sexta. Tião.\"", "...Só isso? Eu fiquei a manhã inteira com medo de dez sacos."]
+}]
+}, {
+"do": "say",
+"speaker": "Caíque",
+"lines": ["Eu não consigo ler. Pronto. Falei."]
+}, {
+"do": "wait",
+"time": 1.0
+}, {
+"do": "say",
+"speaker": "Caíque",
+"lines": ["Não é que eu não fui à escola. Eu fui. As letras é que não param quietas.", "Todo mundo lia, e eu ali, olhando para um monte de formiga."]
+}, {
+"do": "say",
+"speaker": "Caíque",
+"lines": ["Aí eu descobri que, se eu fizesse graça, ninguém mandava eu ler. Funcionou! Fiz graça até hoje.", "Nem o meu pai sabe. Ele acha que eu sou distraído. É melhor do que burro."]
+}, {
+"do": "choice",
+"speaker": "Caíque",
+"lines": ["Pode rir. É para rir. É assim que funciona."],
+"options": [{
+"text": "Eu não acho graça. E não acho você burro.",
+"lines": ["...", "Pô. Avisa antes de falar uma coisa dessas."]
+}, {
+"text": "Você conhece cada bicho pelo passo. Isso é ler.",
+"lines": ["A Haxe manca da esquerda quando vai chover.", "...É. Isso eu leio."]
+}, {
+"text": "Obrigad{o|a|e} por me contar.",
+"lines": ["Eu que agradeço. Parece que eu tirei uma Terrabell do peito."]
+}]
+}, {
+"do": "say",
+"speaker": "Caíque",
+"lines": ["Tem gente que as letras dançam e aprende mesmo assim? Você já ouviu falar?"]
+}, {
+"do": "choice",
+"speaker": "Caíque",
+"lines": ["Porque, se tiver... eu queria. Eu acho que eu queria."],
+"options": [{
+"text": "Tem, sim. E a Iara adora um desafio.",
+"lines": ["A Iara? A dos livros? Ela tem uns mil livros!", "...Ela deve ter um fino."]
+}, {
+"text": "Tem. No seu ritmo, com quem você escolher.",
+"lines": ["Então vai ser com a Iara. Ela nunca riu das minhas piadas.", "Se ela não ri disso, não vai rir daquilo."]
+}]
+}],
+"after": PackedStringArray("Contei para o meu pai. Gaguejei mais do que motor velho.", "Ele ficou quieto, me deu um abraço e disse: \"E eu escrevendo bilhete, filho.\" A gente chorou no curral.")
+}, {
+"title": "Formigas",
+"hint": "Das 14h às 15h50, perto do poço.",
+"region": &"town",
+"from": 840,
+"to": 960,
+"steps": [{
+"do": "say",
+"speaker": "Caíque",
+"lines": ["Está na hora da aula! Vem ver! Mas senta longe. Não, perto. Não, longe!"]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "card",
+"text": "No centro de pesquisa...",
+"time": 2.4
+}, {
+"do": "region",
+"id": &"house_c",
+"spawn": &"from_town",
+"facing": Vector2(0, -1)
+}, {
+"do": "move",
+"who": &"player",
+"to": Vector2(152, 146),
+"time": 0.05
+}, {
+"do": "spawn",
+"id": &"caique",
+"frames": "res://art/village/youth/caique_frames.tres",
+"at": Vector2(186, 138),
+"facing": Vector2(0, -1)
+}, {
+"do": "spawn",
+"id": &"alana",
+"frames": "res://art/village/youth/alana_frames.tres",
+"at": Vector2(124, 132),
+"facing": Vector2(1, 0)
+}, {
+"do": "face",
+"dir": Vector2(1, 0)
+}, {
+"do": "wait",
+"time": 0.4
+}, {
+"do": "fade",
+"alpha": 0.0
+}, {
+"do": "say",
+"speaker": "Professora Iara",
+"lines": ["Sem pressa, Caíque. Régua embaixo da linha. Uma palavra de cada vez.", "O nome disso é dislexia. É só um jeito diferente de o cérebro arrumar as letras."]
+}, {
+"do": "say",
+"speaker": "Caíque",
+"lines": ["A... A her... A heroína... a... abriu... a por... a porta."]
+}, {
+"do": "wait",
+"time": 0.8
+}, {
+"do": "say",
+"speaker": "Caíque",
+"lines": ["A heroína abriu a porta! ELA ABRIU A PORTA!"]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Alana está ao lado da mesa. O quadrinho é dela. As letras são grandes e bem separadas, feitas de novo, à mão."]
+}, {
+"do": "say",
+"speaker": "Alana",
+"lines": ["... ...", "(Ela vira a página para ele. Aponta para o monstro. Espera.)"]
+}, {
+"do": "say",
+"speaker": "Caíque",
+"lines": ["\"Quem... o-u... ousa... per... tur... bar...\" Olha o tamanho dessa palavra, gente!"]
+}, {
+"do": "choice",
+"speaker": "Caíque",
+"lines": ["As formigas estão se mexendo de novo. Eu não vou conseguir essa."],
+"options": [{
+"text": "Pula. O monstro espera.",
+"lines": ["Dá para PULAR? Ninguém nunca me disse que dava para pular!"]
+}, {
+"text": "Tapa metade com o dedo.",
+"lines": ["\"Pertur\"... \"bar\". Perturbar! É o que eu faço o dia todo!"]
+}]
+}, {
+"do": "say",
+"speaker": "Professora Iara",
+"lines": ["Uma página inteira. Na semana passada foram três linhas."]
+}, {
+"do": "say",
+"speaker": "Caíque",
+"lines": ["Eu li uma página. Eu. Uma página."]
+}, {
+"do": "wait",
+"time": 1.0
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Ele não faz piada nenhuma. Passa a mão no papel, como quem acalma um bicho."]
+}, {
+"do": "say",
+"speaker": "Caíque",
+"lines": ["...Alana, e a heroína? Ela ganha do monstro?"]
+}, {
+"do": "say",
+"speaker": "Alana",
+"lines": ["...", "\"Lê.\""]
+}],
+"after": PackedStringArray("Eles ficam AMIGOS! A heroína e o monstro! Você sabia? Não me conta o próximo!", "Fiquei acordado até meia-noite. Lendo! Eu!")
+}, {
+"title": "A carta",
+"hint": "Das 8h às 11h, na floresta.",
+"region": &"forest",
+"from": 480,
+"to": 660,
+"steps": [{
+"do": "say",
+"speaker": "Caíque",
+"lines": ["Oi. Eu, é... Fica aí. Aí mesmo. Eu escrevi um negócio."]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Ele tira do bolso uma folha dobrada em quatro. Tem riscos, setas e uma mancha de leite."]
+}, {
+"do": "choice",
+"speaker": "Caíque",
+"lines": ["Fui eu que escrevi. Sem ajuda. Vai demorar um pouquinho. Tudo bem?"],
+"options": [{
+"text": "Eu tenho a manhã inteira.",
+"lines": ["Então talvez dê."]
+}, {
+"text": "Demora o quanto precisar.",
+"lines": ["Tá. Respira, Caíque. É igual a segurar Terrabell. Calma e firme."]
+}]
+}, {
+"do": "say",
+"speaker": "Caíque",
+"lines": ["\"Oi. O meu... nome é Caíque. Eu tenho vinte e quatro anos.\"", "\"Eu gosto de bicho, de comida e de fazer as pessoas rirem.\""]
+}, {
+"do": "wait",
+"time": 0.6
+}, {
+"do": "say",
+"speaker": "Caíque",
+"lines": ["\"Eu ach... achava que eu era burro. Eu ficava com ver... vergonha. Então eu fazia piada.\""]
+}, {
+"do": "wait",
+"time": 0.6
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Ele para numa palavra. A orelha fica vermelha. Ele tapa metade com o polegar e tenta de novo."]
+}, {
+"do": "say",
+"speaker": "Caíque",
+"lines": ["\"Agora eu ainda faço piada. Mas é por... porque eu gosto. Não é para me... es-con-der.\""]
+}, {
+"do": "say",
+"speaker": "Caíque",
+"lines": ["\"Obrigado por não rir naquele dia. E por rir em todos os outros.\"", "\"Assinado: Caíque.\""]
+}, {
+"do": "wait",
+"time": 1.4
+}, {
+"do": "say",
+"speaker": "Caíque",
+"lines": ["Li até o fim. Você viu? Até o fim!"]
+}, {
+"do": "choice",
+"speaker": "Caíque",
+"lines": ["Tem três erros. A Iara achou quatro, mas um era mancha de leite."],
+"options": [{
+"text": "Foi a carta mais bonita que eu já recebi.",
+"lines": ["Foi a única que eu já escrevi! Então empatou!"]
+}, {
+"text": "Lê de novo?",
+"lines": ["De NOVO? ...Você quer que eu leia de novo?", "Ninguém nunca pediu isso na minha vida."]
+}]
+}, {
+"do": "say",
+"speaker": "Fazendeiro Tião",
+"lines": ["Eu ouvi tudo daqui, filho. Eu ouvi tudo."]
+}, {
+"do": "say",
+"speaker": "Caíque",
+"lines": ["Pai! Era particular! ...O senhor está chorando? No feno?"]
+}, {
+"do": "say",
+"speaker": "Fazendeiro Tião",
+"lines": ["É alergia."]
+}],
+"after": PackedStringArray("Comecei outra carta. Essa é para a minha avó. Já estou na segunda linha!", "A primeira é \"Oi, vó\".")
+}])
+ending = {
+"ask": PackedStringArray("Ó, a carta tinha um P.S. Eu pulei. Agora eu quero ler.", "\"P.S.: Eu gosto muito de você. Muito, tipo... a barriga faz barulho e não é fome.\"", "Pronto. É isso. Agora você fala, senão eu vou começar a contar piada!"),
+"romance_option": "A minha barriga faz o mesmo barulho.",
+"friend_option": "Quero ser a sua melhor amizade.",
+"romance": PackedStringArray("Sério? Você não está... SÉRIO?", "(Ele levanta você do chão, dá uma volta inteira, para de repente e fica muito vermelho.)", "Posso? Posso, né? (E beija você, rindo no meio.)"),
+"friend": PackedStringArray("Melhor de todas? Nível \"guarda o último pedaço de torta\"?", "Fechado! Ó, isso é sério: eu nunca guardei torta para ninguém.", "(Ele dá um abraço que estala três costelas. Suas.)"),
+"again_option": "Queria falar sobre a gente.",
+"again_ask": PackedStringArray("Ih, você está com cara de P.S.", "Fala. Eu não vou fazer piada. Olha a minha cara séria. Olha ela aqui."),
+"again": PackedStringArray("Eu guardei o P.S. na carteira. Está aqui, ó. Todo amassado.", "(Ele levanta você do chão e beija você antes de pôr de volta.)")
+}
+dates = Array[Dictionary]([{
+"title": "Revanche da Haxe",
+"from": 480,
+"to": 1020,
+"steps": [{
+"do": "say",
+"speaker": "Caíque",
+"lines": ["Encontro! Oba! Já sei! REVANCHE! Você, eu e ela!"]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "card",
+"text": "No pasto do Tião...",
+"time": 2.4
+}, {
+"do": "region",
+"id": &"forest",
+"spawn": &"from_farm",
+"facing": Vector2(0, 1)
+}, {
+"do": "move",
+"who": &"player",
+"to": Vector2(548, 412),
+"time": 0.05
+}, {
+"do": "spawn",
+"id": &"caique",
+"frames": "res://art/village/youth/caique_frames.tres",
+"at": Vector2(582, 410),
+"facing": Vector2(0, 1)
+}, {
+"do": "lumon",
+"id": &"haxe",
+"frames": "res://art/haxe/haxe_world_frames.tres",
+"at": Vector2(516, 432),
+"anim": &"peck"
+}, {
+"do": "face",
+"dir": Vector2(0, 1)
+}, {
+"do": "wait",
+"time": 0.3
+}, {
+"do": "fade",
+"alpha": 0.0
+}, {
+"do": "say",
+"speaker": "Caíque",
+"lines": ["Olha ela ali. Fingindo que cisca. Ela sabe. ELA SABE."]
+}, {
+"do": "choice",
+"speaker": "Caíque",
+"lines": ["O plano é o seguinte: você vai pela esquerda, eu vou pela emoção."],
+"options": [{
+"text": "Eu vou pela esquerda.",
+"lines": ["Um, dois e... JÁ!"]
+}, {
+"text": "E se a gente só pedir por favor?",
+"lines": ["...Isso é trapaça. Isso é genial. Isso é trapaça!"]
+}]
+}, {
+"do": "move",
+"who": &"haxe",
+"to": Vector2(610, 436),
+"time": 0.6
+}, {
+"do": "walk",
+"who": &"caique",
+"to": [Vector2(604, 424), Vector2(560, 430)],
+"speed": 90.0
+}, {
+"do": "move",
+"who": &"haxe",
+"to": Vector2(506, 414),
+"time": 0.6
+}, {
+"do": "walk",
+"who": &"caique",
+"to": [Vector2(530, 424)],
+"speed": 90.0
+}, {
+"do": "move",
+"who": &"haxe",
+"to": Vector2(590, 440),
+"time": 0.7
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Caíque mergulha. A Haxe pula por cima. Por um segundo, os dois estão no ar. Só ela cai de pé."]
+}, {
+"do": "walk",
+"who": &"caique",
+"to": [Vector2(582, 414)],
+"speed": 40.0
+}, {
+"do": "face",
+"dir": Vector2(1, 0)
+}, {
+"do": "face",
+"who": &"caique",
+"dir": Vector2(-1, 0)
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "pass",
+"minutes": 60
+}, {
+"do": "card",
+"text": "Haxe 6, casal 0.",
+"time": 2.2
+}, {
+"do": "fade",
+"alpha": 0.0
+}, {
+"do": "say",
+"speaker": "Caíque",
+"lines": ["Espera, espera. Me deixa respirar. Ai. Rir correndo dói."]
+}, {
+"do": "choice",
+"speaker": "Caíque",
+"lines": ["Sabia que eu nunca tinha levado ninguém para um encontro? Eu ficava com medo de um cardápio."],
+"options": [{
+"text": "Aqui não tem cardápio.",
+"lines": ["Aqui não tem cardápio! Só tem galinha e você!"]
+}, {
+"text": "E agora?",
+"lines": ["Agora me traz o cardápio que eu leio ele inteirinho. Até a parte do troco!"]
+}]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Ele tira uma folha do seu cabelo, faz menção de contar uma piada, desiste e beija você."]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "card",
+"text": "A Haxe bateu as asas. Pareceu aplauso.",
+"time": 2.2
+}]
+}, {
+"title": "Leitura em voz alta",
+"from": 1020,
+"to": 1290,
+"steps": [{
+"do": "say",
+"speaker": "Caíque",
+"lines": ["Hoje o encontro é chique. Hoje tem LIVRO.", "Pega um cobertor. É livro de susto."]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "pass",
+"to": 1200
+}, {
+"do": "card",
+"text": "Na sua fazenda, na beira do lago...",
+"time": 2.4
+}, {
+"do": "region",
+"id": &"farm",
+"spawn": &"from_town",
+"facing": Vector2(0, 1)
+}, {
+"do": "prop",
+"id": &"toalha",
+"texture": "res://art/village/youth/toalha.png",
+"at": Vector2(626, 366),
+"fine": true,
+"drop": 60
+}, {
+"do": "prop",
+"id": &"fogueira",
+"texture": "res://art/village/youth/fogueira.png",
+"at": Vector2(676, 394),
+"fine": true,
+"glow": 150
+}, {
+"do": "move",
+"who": &"player",
+"to": Vector2(612, 392),
+"time": 0.05
+}, {
+"do": "spawn",
+"id": &"caique",
+"frames": "res://art/village/youth/caique_frames.tres",
+"at": Vector2(642, 392),
+"facing": Vector2(-1, 0)
+}, {
+"do": "face",
+"dir": Vector2(1, 0)
+}, {
+"do": "music",
+"track": &"night_calm"
+}, {
+"do": "wait",
+"time": 0.3
+}, {
+"do": "fade",
+"alpha": 0.0
+}, {
+"do": "say",
+"speaker": "Caíque",
+"lines": ["\"Era uma noite es-cu-ra. Muito escura.\" Olha, combinou! \"E no cor-re-dor... alguém... res-pi-ra-va.\""]
+}, {
+"do": "choice",
+"speaker": "Caíque",
+"lines": ["\"De-va-gar, a ma-ça-ne-ta... gi-rou...\""],
+"options": [{
+"text": "(Segurar o braço dele.)",
+"lines": ["Calma, calma, eu estou aqui! Quem está com medo? Eu não! Segura mais forte."]
+}, {
+"text": "BU!",
+"lines": ["(O livro voa. Caíque voa. Um sapo pula no lago.)", "...Eu ia fazer isso com VOCÊ na página nove!"]
+}]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "pass",
+"minutes": 60
+}, {
+"do": "card",
+"text": "Capítulo dois. Capítulo três. Ele tapa metade das palavras compridas com o polegar.",
+"time": 3.2
+}, {
+"do": "fade",
+"alpha": 0.0
+}, {
+"do": "say",
+"speaker": "Caíque",
+"lines": ["\"E o monstro disse: eu só queria com-pa-nhi-a.\" ...Ah, não. Coitado do monstro!"]
+}, {
+"do": "choice",
+"speaker": "Caíque",
+"lines": ["Eu li três capítulos. Você ouviu os três. Não cansou?"],
+"options": [{
+"text": "Lê mais um?",
+"lines": ["Mais UM? Vem cá. Encosta aqui. \"Ca-pí-tu-lo qua-tro.\""]
+}, {
+"text": "Eu gosto da sua voz lendo.",
+"lines": ["...", "Eu passei a vida escondendo justo essa. Olha só."]
+}]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Ele marca a página com uma pena de Haxe, fecha o livro e beija você, devagar, até o fim da linha."]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "card",
+"text": "O monstro, no fim, arrumou companhia.",
+"time": 2.2
+}]
+}])
+visits = Array[Dictionary]([{
+"lines": PackedStringArray("BOM DIA, FAZENDA! Bom dia, cenouras! Bom dia, amor da minha vida!", "Trouxe ovos! Eram quatro. Eu corri. São três!"),
+"item": &"haxe_egg",
+"amount": 3
+}, {
+"lines": PackedStringArray("Leite fresquinho! A Terrabell mandou um beijo. Ela me usou de lenço, na verdade.", "Vim correndo só para ver a sua cara de sono. Valeu cada pedra no sapato!"),
+"item": &"terrabell_milk",
+"amount": 2
+}, {
+"lines": PackedStringArray("Trouxe ração! Li o rótulo! \"Ração\"! Está escrito \"ra-ção\"!", "Conferi três vezes. Nunca mais adubo! Quer dizer, adubo só na planta!"),
+"item": &"feed",
+"amount": 8
+}])

@@ -49,10 +49,16 @@ static var _village: Dictionary = {}
 ## (2026-12-23; usados como conjuntos).
 static var _recipes: Dictionary = {}
 static var _favorites: Dictionary = {}
+## Roupas compradas no atelie (Wardrobe).
+static var _outfits: Dictionary[StringName, bool] = {}
 ## Semente do cardapio da taverna nesta partida (0 = ainda nao sorteada).
 static var _tavern_seed: int = 0
 ## O Anselmo ja' deu a vara de pesca (2026-12-23).
 static var _rod_given: bool = false
+## Jovens da vila com quem o jogador ja conversou (2026-12-27).
+static var _met: Dictionary[StringName, bool] = {}
+## Progresso da amizade com cada um (2026-12-27); quem le e escreve e' Friendship.
+static var _friends: Dictionary[StringName, Dictionary] = {}
 ## Etapa da missao do pescador (ThalassorQuest.Stage), 2026-12-22.
 static var _thalassor_stage: int = 0
 ## Dia guardado pela missao do Thalassor (o dia do 'me deixa em paz' e, depois,
@@ -158,8 +164,11 @@ static func reset_progress() -> void:
 	_village.clear()
 	_recipes.clear()
 	_favorites.clear()
+	_outfits.clear()
 	_tavern_seed = 0
 	_rod_given = false
+	_met.clear()
+	_friends.clear()
 	_thalassor_stage = 0
 	_thalassor_day = 0
 	_main_quest = {}
@@ -191,6 +200,32 @@ static func knows_recipe(id: StringName) -> bool:
 
 static func recipe_count() -> int:
 	return _recipes.size()
+
+
+static func has_outfit(id: StringName) -> bool:
+	return _outfits.has(id)
+
+
+static func add_outfit(id: StringName) -> void:
+	_outfits[id] = true
+
+
+## True se o jogador ja' conversou com este jovem da vila.
+static func has_met(id: StringName) -> bool:
+	return _met.has(id)
+
+
+static func meet(id: StringName) -> void:
+	_met[id] = true
+
+
+## Registro da amizade com `id` (criado vazio na primeira vez): "pontos",
+## "conversa" (ultimo dia), "semana" e "presentes", "cenas" (vividas), "depois"
+## (dia da cena, ate' a conversa seguinte), "gostos" (descobertos) e "laco".
+static func friend_record(id: StringName) -> Dictionary:
+	if not _friends.has(id):
+		_friends[id] = {}
+	return _friends[id]
 
 
 ## True se o Anselmo ja' deu a vara de pesca.
@@ -615,11 +650,22 @@ static func to_save() -> Dictionary:
 		"casa": _house_level, "cocos": coconuts, "criacao": ranch, "vila": village,
 		"receitas": _recipes.keys().map(func(id: StringName) -> String: return String(id)),
 		"favoritos": _favorites.keys().map(func(id: StringName) -> String: return String(id)),
+		"roupas": _outfits.keys().map(func(id: StringName) -> String: return String(id)),
 		"taverna": get_tavern_seed(),
 		"vara": _rod_given,
+		"conhecidos": _met.keys().map(func(id: StringName) -> String: return String(id)),
+		"amizades": _friends_to_save(),
 		"thalassor_etapa": _thalassor_stage, "thalassor_dia": _thalassor_day,
 		"coracao": get_main_quest(),
 	}
+
+
+static func _friends_to_save() -> Dictionary:
+	var out := {}
+	for id in _friends:
+		if not _friends[id].is_empty():
+			out[String(id)] = _friends[id].duplicate(true)
+	return out
 
 
 ## Volta ao estado salvo por to_save(). Chaves ausentes ficam no padrao.
@@ -676,9 +722,19 @@ static func load_save(data: Dictionary) -> void:
 	_house_level = int(data.get("casa", 0))
 	set_tavern_seed(int(data.get("taverna", 0)))
 	_rod_given = bool(data.get("vara", false))
+	_met.clear()
+	for id: Variant in data.get("conhecidos", []):
+		meet(StringName(str(id)))
+	_friends.clear()
+	var friends: Dictionary = data.get("amizades", {})
+	for id: Variant in friends:
+		_friends[StringName(str(id))] = (friends[id] as Dictionary).duplicate(true)
 	for id: Variant in data.get("receitas", []):
 		if CookingConfig.shared().is_dish(StringName(str(id))):
 			learn_recipe(StringName(str(id)))
+	for id: Variant in data.get("roupas", []):
+		if PlayerLook.BODY_IDS.has(StringName(str(id))):
+			add_outfit(StringName(str(id)))
 	for id: Variant in data.get("favoritos", []):
 		learn_favorite(StringName(str(id)))
 	var ranch: Variant = data.get("criacao", {})

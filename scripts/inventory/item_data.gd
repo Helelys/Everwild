@@ -43,6 +43,20 @@ const STONE: StringName = &"stone"
 const COPPER_ORE: StringName = &"copper_ore"
 const EMERALD_ORE: StringName = &"emerald_ore"
 const OBSIDIAN_ORE: StringName = &"obsidian_ore"
+## Presentes (2026-12-27): o Lauro vende; quem gosta do que fica em VillagerData.
+const VINYL: StringName = &"vinyl"
+const COFFEE: StringName = &"coffee"
+const TEA: StringName = &"tea"
+const CANDY: StringName = &"candy"
+const HONEY: StringName = &"honey"
+const FABRIC: StringName = &"fabric"
+const PEARL: StringName = &"pearl"
+const SHELL: StringName = &"shell"
+const ROPE: StringName = &"rope"
+const SKETCH_KIT: StringName = &"sketch_kit"
+const HARMONICA: StringName = &"harmonica"
+const PINK_FLOWERS: StringName = &"pink_flowers"
+const WINE: StringName = &"wine"
 ## Ferramentas (2026-12-20): ficam no bau da cabana; usadas pela barra com F.
 ## Machado so' corta arvores, picareta so' quebra pedras, regador so' rega,
 ## enxada so' ara o chao e foice so' colhe.
@@ -133,6 +147,71 @@ const ITEMS := {
 		"sell_price": 25,
 		"buy_price": 120,
 	},
+	VINYL: {
+		"display_name": "Disco de rock",
+		"sell_price": 0,
+		"buy_price": 80,
+	},
+	COFFEE: {
+		"display_name": "Café",
+		"sell_price": 0,
+		"buy_price": 25,
+	},
+	TEA: {
+		"display_name": "Chá",
+		"sell_price": 0,
+		"buy_price": 20,
+	},
+	CANDY: {
+		"display_name": "Doces",
+		"sell_price": 0,
+		"buy_price": 30,
+	},
+	HONEY: {
+		"display_name": "Mel",
+		"sell_price": 0,
+		"buy_price": 40,
+	},
+	FABRIC: {
+		"display_name": "Tecido",
+		"sell_price": 0,
+		"buy_price": 60,
+	},
+	PEARL: {
+		"display_name": "Pérola",
+		"sell_price": 0,
+		"buy_price": 150,
+	},
+	SHELL: {
+		"display_name": "Concha",
+		"sell_price": 0,
+		"buy_price": 20,
+	},
+	ROPE: {
+		"display_name": "Corda",
+		"sell_price": 0,
+		"buy_price": 25,
+	},
+	SKETCH_KIT: {
+		"display_name": "Lápis e papel",
+		"sell_price": 0,
+		"buy_price": 35,
+	},
+	HARMONICA: {
+		"display_name": "Gaita",
+		"sell_price": 0,
+		"buy_price": 90,
+	},
+	PINK_FLOWERS: {
+		"display_name": "Flores rosas",
+		"sell_price": 0,
+		"buy_price": 20,
+	},
+	WINE: {
+		"display_name": "Vinho",
+		"sell_price": 0,
+		"buy_price": 40,
+	},
 	## "tool": acao da ferramenta (ver ToolSwing); "stack": maximo por espaco.
 	AXE: {
 		"display_name": "Machado",
@@ -171,6 +250,9 @@ const ITEMS := {
 		"stack": 1,
 	},
 }
+
+## Presentes a venda na loja do Lauro, na ordem da lista.
+const GIFTS: Array[StringName] = [VINYL, COFFEE, TEA, CANDY, HONEY, FABRIC, PEARL, SHELL, ROPE, SKETCH_KIT, HARMONICA, PINK_FLOWERS, WINE]
 
 ## Pilha maxima padrao (itens sem "stack").
 const DEFAULT_STACK := 99

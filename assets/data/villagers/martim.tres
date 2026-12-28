@@ -1,0 +1,807 @@
+[gd_resource type="Resource" script_class="VillagerData" format=3]
+
+[ext_resource type="Script" path="res://scripts/village/villager_data.gd" id="1"]
+[ext_resource type="SpriteFrames" path="res://art/village/youth/martim_frames.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"martim"
+npc_name = "Martim"
+frames = ExtResource("2")
+home_position = Vector2(640, 300)
+talk_range = 28.0
+intro = PackedStringArray("Se veio atrás de peixe, é com o meu pai, lá no píer.", "Martim. Eu fico com a parte seca do serviço.")
+daily = Array[PackedStringArray]([PackedStringArray("Rede boa dura vinte anos. Rede do meu pai dura dois.", "Ele puxa como se o peixe tivesse ofendido a família."), PackedStringArray("Maré baixa. Dá para andar bastante pela areia.", "Melhor horário do dia, se quer saber."), PackedStringArray("Barco? Não. Hoje não.", "Tem muita coisa para consertar aqui fora."), PackedStringArray("O Caíque apostou que me vence numa corrida até a vila.", "Ele esqueceu que quem escolhe o caminho sou eu."), PackedStringArray("Quando o vento vira para o sul, eu recolho tudo.", "Costume. Não precisa se preocupar."), PackedStringArray("Você tem mão de quem trabalha. Aqui isso é elogio.", "Vindo de mim, é quase um discurso.")])
+tavern = Array[PackedStringArray]([])
+befriendable = true
+loves = Array[StringName]([&"grilled_sardine", &"wood", &"rope"])
+likes = Array[StringName]([&"sardine", &"fish_stew", &"trout_potatoes"])
+hates = Array[StringName]([&"mush"])
+gift_lines = {
+"loved": PackedStringArray("Hum. Isso é coisa boa.", "Obrigado. Vou usar, não vou só guardar."),
+"liked": PackedStringArray("Está bom. Obrigado."),
+"common": PackedStringArray("Não precisava. Mas agradeço."),
+"hated": PackedStringArray("Isso aí nem gaivota quer.")
+}
+close = Array[PackedStringArray]([PackedStringArray("O meu pai me perguntou de você no jantar. Com três palavras.", "Para ele, isso é um interrogatório."), PackedStringArray("Hoje eu molhei o pé. Só o pé. A água estava boa.", "Não conta para o Caíque, senão vira aposta."), PackedStringArray("Eu consertei a rede azul. Faz três anos que ela estava rasgada.", "Não era difícil. Eu é que não conseguia olhar para ela.")])
+friend = Array[PackedStringArray]([PackedStringArray("Guardei um lugar para você no barco. É o do meio, balança menos.", "Não precisa agradecer. Precisa trazer lanche."), PackedStringArray("Amigo é quem ajuda a puxar a rede sem perguntar o peso.", "Falei bonito. Deve ser a maresia.")])
+romance = Array[PackedStringArray]([PackedStringArray("Eu acordo cedo e olho o vento. Agora olho também para o lado da sua fazenda.", "Virou costume. Pode se preocupar com esse."), PackedStringArray("(Ele tira o suéter e põe nos seus ombros sem perguntar.)", "Você estava com frio. Eu estava só com suéter."), PackedStringArray("Gosto de você. É isso.", "Eu treinei uma versão mais comprida. Essa ficou melhor."), PackedStringArray("O vento virou para o sul. Quer dizer que amanhã é bom de mar.", "Também quer dizer que eu queria um motivo para falar com você."), PackedStringArray("O meu pai pôs três pratos na mesa ontem. Nem perguntou.", "Aparece."), PackedStringArray("Sonhei com o Téo. Ele estava rindo de mim porque eu falo de você demais.", "Acordei bem."), PackedStringArray("(Ele aponta para um nó na corda do barco. É o seu, torto, do primeiro dia.)", "Nunca desfiz.")])
+several = Array[PackedStringArray]([PackedStringArray("Eu sei que não sou só eu. Você nunca escondeu, e eu gosto de maré que avisa.", "Eu amo você, e mais ninguém. Durmo tranquilo com isso.")])
+scenes = Array[Dictionary]([{
+"title": "A rede azul",
+"hint": "Das 7h às 11h, na praia.",
+"region": &"beach",
+"from": 420,
+"to": 660,
+"steps": [{
+"do": "say",
+"speaker": "",
+"lines": ["Martim remenda uma rede estendida na areia. As mãos dele trabalham sem que ele olhe."]
+}, {
+"do": "say",
+"speaker": "Martim",
+"lines": ["Oi. Cuidado com a agulha. Já perdi duas na areia hoje."]
+}, {
+"do": "choice",
+"speaker": "Martim",
+"lines": ["Está tudo bem com as suas botas ou veio só olhar?"],
+"options": [{
+"text": "Vim só olhar.",
+"lines": ["Então senta. Olhar em pé cansa quem está sendo olhado."]
+}, {
+"text": "Posso ajudar?",
+"lines": ["Segura esta ponta. Firme. Mais firme.", "Hum. Já segurou coisa pior, dá para ver."]
+}]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Ele mostra o nó uma vez, devagar. Na segunda vez, o nó sai torto. Ele não desfaz."]
+}, {
+"do": "say",
+"speaker": "Martim",
+"lines": ["Torto também segura."]
+}, {
+"do": "choice",
+"speaker": "Martim",
+"lines": ["Esta aqui fica pronta amanhã. É rede de alto-mar."],
+"options": [{
+"text": "Você vai usar?",
+"lines": ["Não.", "...Rede parada estraga. Por isso eu conserto."]
+}, {
+"text": "O seu pai vai gostar.",
+"lines": ["Ele nem sabe que eu mexo nesta."]
+}]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Debaixo das outras tem uma rede azul, menor, rasgada no meio. Ele percebe o seu olhar e puxa a lona por cima."]
+}, {
+"do": "say",
+"speaker": "Martim",
+"lines": ["Essa não. Essa fica como está.", "Obrigado pela ajuda. Você fala pouco enquanto trabalha. Gostei."]
+}],
+"after": PackedStringArray("O seu nó aguentou. Pendurei a rede no vento e ele nem se mexeu.", "Continua feio. Mas aguentou.")
+}, {
+"title": "Dor nas costas",
+"hint": "Das 10h às 13h, na praia.",
+"region": &"beach",
+"from": 600,
+"to": 780,
+"steps": [{
+"do": "say",
+"speaker": "Martim",
+"lines": ["O mar está liso hoje. Parece chão."]
+}, {
+"do": "choice",
+"speaker": "{nome}",
+"lines": ["..."],
+"options": [{
+"text": "\"Vamos pescar? O seu pai empresta o barco.\"",
+"speaker": "Martim",
+"lines": ["Barco? Hoje?"]
+}, {
+"text": "\"Queria ver a vila lá do mar. Vamos?\"",
+"speaker": "Martim",
+"lines": ["Do mar? Hoje?"]
+}]
+}, {
+"do": "wait",
+"time": 0.8
+}, {
+"do": "say",
+"speaker": "Martim",
+"lines": ["Vamos. Claro. Por que não? Vai andando, eu já alcanço você."]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "card",
+"text": "Na beira da água...",
+"time": 2.4
+}, {
+"do": "move",
+"who": &"player",
+"to": Vector2(540, 528),
+"time": 0.05
+}, {
+"do": "spawn",
+"id": &"martim",
+"frames": "res://art/village/youth/martim_frames.tres",
+"at": Vector2(566, 470),
+"facing": Vector2(0, 1)
+}, {
+"do": "face",
+"dir": Vector2(0, -1)
+}, {
+"do": "wait",
+"time": 0.3
+}, {
+"do": "fade",
+"alpha": 0.0
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["O barco está pronto. Martim parou no meio da areia, longe da água, com o remo na mão."]
+}, {
+"do": "walk",
+"who": &"martim",
+"to": [Vector2(566, 496)],
+"speed": 20.0
+}, {
+"do": "wait",
+"time": 1.2
+}, {
+"do": "say",
+"speaker": "Martim",
+"lines": ["...É a minha coluna. Travou. Agora mesmo. Que coisa."]
+}, {
+"do": "choice",
+"speaker": "Martim",
+"lines": ["Rede pesada, sabe como é. Vai você. O meu pai leva você."],
+"options": [{
+"text": "Então eu fico aqui também.",
+"lines": ["Não precisa.", "...Mas a areia está boa. Se quiser."]
+}, {
+"text": "Tudo bem. O mar não vai embora.",
+"lines": ["Não. Esse é o problema dele.", "Esquece. Falei besteira."]
+}, {
+"text": "A sua mão está tremendo.",
+"lines": ["É o remo. É pesado.", "(O remo é leve. Vocês dois sabem.)"]
+}]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "card",
+"text": "Vocês contam gaivotas até a maré virar. Quarenta e uma.",
+"time": 2.4
+}, {
+"do": "fade",
+"alpha": 0.0
+}, {
+"do": "say",
+"speaker": "Martim",
+"lines": ["Você não perguntou da minha coluna.", "Ela está ótima. Obrigado por não perguntar."]
+}],
+"after": PackedStringArray("A coluna? Melhorou. Milagre.", "...Da próxima vez eu invento uma desculpa melhor. Ou não invento.")
+}, {
+"title": "O píer quebrado",
+"hint": "Das 17h40 às 19h40, na praia.",
+"region": &"beach",
+"from": 1060,
+"to": 1180,
+"steps": [{
+"do": "say",
+"speaker": "Martim",
+"lines": ["Vem comigo até ali. Eu queria mostrar uma coisa. Antes que eu mude de ideia."]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "card",
+"text": "No píer quebrado...",
+"time": 2.4
+}, {
+"do": "move",
+"who": &"player",
+"to": Vector2(520, 526),
+"time": 0.05
+}, {
+"do": "spawn",
+"id": &"martim",
+"frames": "res://art/village/youth/martim_frames.tres",
+"at": Vector2(556, 526),
+"facing": Vector2(0, 1)
+}, {
+"do": "face",
+"dir": Vector2(0, 1)
+}, {
+"do": "wait",
+"time": 0.3
+}, {
+"do": "fade",
+"alpha": 0.0
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Do píer velho só sobraram as estacas. A água passa entre elas como se nunca tivesse tido nada ali."]
+}, {
+"do": "say",
+"speaker": "Martim",
+"lines": ["Eu tenho um irmão. Tinha. Téo. Quatro anos mais novo do que eu.", "Falava sem parar. Dava nome para os caranguejos. A rede azul é dele."]
+}, {
+"do": "say",
+"speaker": "Martim",
+"lines": ["Faz três anos. O céu estava feio, e o meu pai disse para não sair. Eu disse que dava tempo."]
+}, {
+"do": "wait",
+"time": 0.8
+}, {
+"do": "say",
+"speaker": "Martim",
+"lines": ["Não deu. A onda veio de lado. O leme estava na minha mão.", "Eu voltei para a praia. Ele não."]
+}, {
+"do": "choice",
+"speaker": "Martim",
+"lines": ["Nunca acharam o barco. Nem... Nunca acharam."],
+"options": [{
+"text": "Sinto muito, Martim.",
+"lines": ["Eu sei. Obrigado. Muita gente disse.", "Mas ninguém tinha vindo até aqui para dizer."]
+}, {
+"text": "Como ele era?",
+"lines": ["...Ninguém pergunta isso. Todo mundo pergunta da tempestade.", "Ele ria antes de contar a piada. A gente nunca ouvia o final."]
+}, {
+"text": "(Ficar ao lado dele, olhando as estacas.)",
+"lines": ["...", "É. É mais ou menos assim que eu faço também."]
+}]
+}, {
+"do": "say",
+"speaker": "Martim",
+"lines": ["Desde então eu não entro num barco. O meu pai nunca disse que a culpa foi minha.", "Também nunca disse que não foi."]
+}, {
+"do": "choice",
+"speaker": "Martim",
+"lines": ["Eu precisava falar isso com alguém. Só não sei o que faz depois."],
+"options": [{
+"text": "Não precisa fazer nada hoje.",
+"lines": ["Hoje não. Está bem."]
+}, {
+"text": "O seu pai sabe que você pensa isso?",
+"lines": ["Não. A gente conversa sobre vento.", "Vento é um assunto grande."]
+}]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["O sol encosta na água. Ele fica até o fim, e você também."]
+}],
+"after": PackedStringArray("Dormi com a janela aberta. Deu para ouvir o mar.", "Fazia tempo que eu fechava.")
+}, {
+"title": "O leme",
+"hint": "Das 17h30 às 19h40, na praia.",
+"region": &"beach",
+"from": 1050,
+"to": 1180,
+"steps": [{
+"do": "say",
+"speaker": "Martim",
+"lines": ["Eu vou falar com o meu pai. Agora. Se eu esperar amanhã, amanhã venta."]
+}, {
+"do": "choice",
+"speaker": "Martim",
+"lines": ["Você vem? Não precisa dizer nada. É só para eu não dar meia-volta."],
+"options": [{
+"text": "Vou. Fico logo atrás de você.",
+"lines": ["Se eu parar, você tropeça em mim. Bom plano."]
+}, {
+"text": "Vou. E se você der meia-volta, tudo bem também.",
+"lines": ["...Hum. Assim fica mais fácil não dar."]
+}]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "card",
+"text": "No píer do Anselmo...",
+"time": 2.4
+}, {
+"do": "move",
+"who": &"player",
+"to": Vector2(176, 574),
+"time": 0.05
+}, {
+"do": "spawn",
+"id": &"martim",
+"frames": "res://art/village/youth/martim_frames.tres",
+"at": Vector2(164, 596),
+"facing": Vector2(0, 1)
+}, {
+"do": "face",
+"dir": Vector2(0, 1)
+}, {
+"do": "wait",
+"time": 0.4
+}, {
+"do": "fade",
+"alpha": 0.0
+}, {
+"do": "say",
+"speaker": "Pescador Anselmo",
+"lines": ["A maré está subindo. Se veio ajudar, chegou tarde."]
+}, {
+"do": "say",
+"speaker": "Martim",
+"lines": ["Pai. Eu quero falar do Téo."]
+}, {
+"do": "wait",
+"time": 1.6
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["O velho não se vira. A linha treme um pouco na água, sem peixe nenhum."]
+}, {
+"do": "say",
+"speaker": "Martim",
+"lines": ["O leme estava comigo. Você avisou, e eu saí. Faz três anos que eu espero o senhor me dizer isso."]
+}, {
+"do": "wait",
+"time": 1.2
+}, {
+"do": "say",
+"speaker": "Pescador Anselmo",
+"lines": ["Eu desamarrei o barco."]
+}, {
+"do": "say",
+"speaker": "Martim",
+"lines": ["...O quê?"]
+}, {
+"do": "say",
+"speaker": "Pescador Anselmo",
+"lines": ["Ele me pediu. \"Só uma voltinha, pai.\" E eu desamarrei a corda e empurrei vocês.", "Faz três anos que eu espero você me perguntar."]
+}, {
+"do": "wait",
+"time": 1.4
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Ninguém fala. As ondas batem no píer, uma, duas, sete vezes."]
+}, {
+"do": "say",
+"speaker": "Martim",
+"lines": ["Foi uma onda, pai."]
+}, {
+"do": "say",
+"speaker": "Pescador Anselmo",
+"lines": ["Foi. Foi uma onda, filho."]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Anselmo encosta a vara no chão, sem recolher a linha, e puxa Martim pela nuca, como se ele tivesse nove anos."]
+}, {
+"do": "wait",
+"time": 1.8
+}, {
+"do": "say",
+"speaker": "Pescador Anselmo",
+"lines": ["Você aí atrás, da fazenda. Fica para jantar. Tem sardinha."]
+}],
+"after": PackedStringArray("O meu pai contou uma história do Téo no café. Aquela do caranguejo no chapéu do prefeito.", "A gente riu. Doeu, e a gente riu. Dá para fazer as duas coisas.")
+}, {
+"title": "Flores de alto-mar",
+"hint": "Das 7h às 11h, na praia.",
+"region": &"beach",
+"from": 420,
+"to": 660,
+"steps": [{
+"do": "say",
+"speaker": "",
+"lines": ["Martim está de pé, com a rede azul dobrada no braço e um punhado de flores da beira da estrada."]
+}, {
+"do": "say",
+"speaker": "Martim",
+"lines": ["A rede está pronta. As flores são da Rosa. O barco é do meu pai.", "A coragem eu ainda estou procurando. Mas já dá para ir sem."]
+}, {
+"do": "choice",
+"speaker": "Martim",
+"lines": ["Vem comigo?"],
+"options": [{
+"text": "Vou.",
+"lines": ["Você fica no banco do meio. Balança menos."]
+}, {
+"text": "Vou. A gente volta quando você quiser.",
+"lines": ["Então a gente volta depois. Não antes."]
+}]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "card",
+"text": "Martim solta a corda. Ele mesmo.",
+"time": 2.4
+}, {
+"do": "prop",
+"id": &"boat",
+"texture": "res://art/farm/beach/boat.png",
+"at": Vector2(430, 640),
+"fine": true,
+"drop": 56
+}, {
+"do": "move",
+"who": &"player",
+"to": Vector2(430, 660),
+"time": 0.05
+}, {
+"do": "spawn",
+"id": &"martim",
+"frames": "res://art/village/youth/martim_frames.tres",
+"at": Vector2(430, 642),
+"facing": Vector2(0, 1)
+}, {
+"do": "face",
+"dir": Vector2(0, 1)
+}, {
+"do": "music",
+"track": &"beach_day"
+}, {
+"do": "wait",
+"time": 0.4
+}, {
+"do": "fade",
+"alpha": 0.0
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Aqui a água é funda e quieta. Dá para ver a praia inteira, pequena, como um desenho."]
+}, {
+"do": "say",
+"speaker": "Martim",
+"lines": ["Oi, Téo. Demorei.", "O pai está bem. A rede ficou boa. Os caranguejos continuam mal-educados."]
+}, {
+"do": "wait",
+"time": 1.0
+}, {
+"do": "say",
+"speaker": "Martim",
+"lines": ["Eu achava que, se eu voltasse aqui, ia ser para pedir desculpa. Mas eu só queria contar as novidades."]
+}, {
+"do": "choice",
+"speaker": "Martim",
+"lines": ["Quer dizer alguma coisa para ele?"],
+"options": [{
+"text": "\"Prazer, Téo. O seu irmão fala muito de você.\"",
+"lines": ["Falo. Agora eu falo."]
+}, {
+"text": "(Pôr uma flor na água, junto com as dele.)",
+"lines": ["(As flores se afastam devagar, todas para o mesmo lado.)"]
+}]
+}, {
+"do": "prop",
+"id": &"flor1",
+"texture": "res://art/icons/pink_flowers.png",
+"at": Vector2(398, 650),
+"fine": true
+}, {
+"do": "prop",
+"id": &"flor2",
+"texture": "res://art/icons/pink_flowers.png",
+"at": Vector2(462, 636),
+"fine": true
+}, {
+"do": "prop",
+"id": &"flor3",
+"texture": "res://art/icons/pink_flowers.png",
+"at": Vector2(408, 628),
+"fine": true
+}, {
+"do": "wait",
+"time": 0.6
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["As flores boiam em volta do barco, depois seguem a corrente. Ele olha até a última sumir."]
+}, {
+"do": "move",
+"who": &"flor1",
+"to": Vector2(376, 656),
+"time": 1.4
+}, {
+"do": "move",
+"who": &"flor2",
+"to": Vector2(486, 640),
+"time": 1.4
+}, {
+"do": "wait",
+"time": 0.6
+}, {
+"do": "say",
+"speaker": "Martim",
+"lines": ["Pronto. Agora segura o leme."]
+}, {
+"do": "choice",
+"speaker": "Martim",
+"lines": ["Eu remo, você guia. Eu confio."],
+"options": [{
+"text": "Para onde?",
+"lines": ["Para casa. É só ir reto e desviar do meu pai."]
+}, {
+"text": "E se eu errar o caminho?",
+"lines": ["Aí a gente passeia."]
+}]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "card",
+"text": "De volta à areia...",
+"time": 2.4
+}, {
+"do": "region",
+"id": &"beach",
+"spawn": &"from_town",
+"facing": Vector2(0, 1)
+}, {
+"do": "move",
+"who": &"player",
+"to": Vector2(618, 306),
+"time": 0.05
+}, {
+"do": "spawn",
+"id": &"martim",
+"frames": "res://art/village/youth/martim_frames.tres",
+"at": Vector2(640, 300),
+"facing": Vector2(-1, 0)
+}, {
+"do": "face",
+"dir": Vector2(1, 0)
+}, {
+"do": "wait",
+"time": 0.3
+}, {
+"do": "fade",
+"alpha": 0.0
+}, {
+"do": "say",
+"speaker": "Martim",
+"lines": ["Fiz isso. Eu fiz isso. Minhas pernas ainda estão no mar."]
+}],
+"after": PackedStringArray("O meu pai pintou o nome do barco de novo. \"Téo\". Letra torta.", "Torto também segura.")
+}])
+ending = {
+"ask": PackedStringArray("Tem mais uma coisa. Eu ia dizer lá no barco, mas ali era a hora dele.", "Eu passei três anos olhando para o chão. Aí você apareceu, e eu comecei a olhar para o caminho da vila.", "Eu queria saber o que é isso para você. Qualquer resposta me serve."),
+"romance_option": "Eu também olho para o seu caminho.",
+"friend_option": "Você é um amigo para a vida toda.",
+"romance": PackedStringArray("...Hum.", "(As orelhas dele ficam da cor do pôr do sol. A sobrancelha esquerda mexe.)", "(Ele segura a sua mão, com a palma áspera de corda, e beija você sem pressa nenhuma.)"),
+"friend": PackedStringArray("Bom. Isso é bom. Amigo é coisa que não afunda.", "(Ele aperta a sua mão, firme, e demora para soltar.)", "Amanhã às seis. Traz lanche. O banco do meio é seu."),
+"again_option": "Queria falar sobre a gente.",
+"again_ask": PackedStringArray("Hum. Você está com cara de quem viu o vento virar.", "Fala. Eu estou parado."),
+"again": PackedStringArray("Eu esperei. Sou bom nisso. Mas estava ficando ruim.", "(Ele sorri de verdade, com as duas sobrancelhas, e beija você.)")
+}
+dates = Array[Dictionary]([{
+"title": "O banco do meio",
+"from": 480,
+"to": 1020,
+"steps": [{
+"do": "say",
+"speaker": "Martim",
+"lines": ["O mar está liso. O barco está pronto. O banco do meio está vazio.", "Isso é um convite. Eu treinei."]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "card",
+"text": "Ele solta a corda sem olhar para baixo.",
+"time": 2.4
+}, {
+"do": "region",
+"id": &"beach",
+"spawn": &"from_town",
+"facing": Vector2(0, 1)
+}, {
+"do": "prop",
+"id": &"boat",
+"texture": "res://art/farm/beach/boat.png",
+"at": Vector2(430, 640),
+"fine": true,
+"drop": 56
+}, {
+"do": "move",
+"who": &"player",
+"to": Vector2(430, 660),
+"time": 0.05
+}, {
+"do": "spawn",
+"id": &"martim",
+"frames": "res://art/village/youth/martim_frames.tres",
+"at": Vector2(430, 642),
+"facing": Vector2(0, 1)
+}, {
+"do": "face",
+"dir": Vector2(0, 1)
+}, {
+"do": "music",
+"track": &"beach_day"
+}, {
+"do": "wait",
+"time": 0.4
+}, {
+"do": "fade",
+"alpha": 0.0
+}, {
+"do": "say",
+"speaker": "Martim",
+"lines": ["Hoje não tem rede, nem flor, nem assunto difícil. É só passeio. Estranho, né?"]
+}, {
+"do": "choice",
+"speaker": "Martim",
+"lines": ["O que as pessoas fazem num barco quando não estão trabalhando?"],
+"options": [{
+"text": "Olham a água.",
+"lines": ["Isso eu sei fazer.", "(Vocês olham a água. Um peixe olha de volta.)"]
+}, {
+"text": "Comem o lanche.",
+"lines": ["Você trouxe lanche. Eu sabia que era a pessoa certa."]
+}, {
+"text": "Dão nome aos caranguejos.",
+"lines": ["...", "O Téo ia gostar de você. Aquele é o Roberto."]
+}]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "pass",
+"minutes": 60
+}, {
+"do": "card",
+"text": "O barco gira devagar, sem ninguém no leme.",
+"time": 2.6
+}, {
+"do": "fade",
+"alpha": 0.0
+}, {
+"do": "say",
+"speaker": "Martim",
+"lines": ["Eu nunca tinha deixado o barco à toa. Nem antes."]
+}, {
+"do": "choice",
+"speaker": "Martim",
+"lines": ["Se eu dormir, você me acorda?"],
+"options": [{
+"text": "Só se chover.",
+"lines": ["Então vou dormir. O céu está limpo. Olhei doze vezes."]
+}, {
+"text": "Dorme. Eu cuido do leme.",
+"lines": ["Eu sei. Por isso o sono veio."]
+}]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Ele dorme de verdade, com o chapéu no rosto, no meio do mar. Antes de fechar os olhos, beijou a sua mão."]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "card",
+"text": "O Roberto acompanhou o barco até a praia.",
+"time": 2.2
+}]
+}, {
+"title": "Sardinha na brasa",
+"from": 1020,
+"to": 1290,
+"steps": [{
+"do": "say",
+"speaker": "Martim",
+"lines": ["Vou acender um fogo na areia. Cabe mais um.", "Cabe só mais um. Fiz pequeno de propósito."]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "pass",
+"to": 1200
+}, {
+"do": "card",
+"text": "Na praia, com o fogo já aceso...",
+"time": 2.4
+}, {
+"do": "region",
+"id": &"beach",
+"spawn": &"from_town",
+"facing": Vector2(0, 1)
+}, {
+"do": "prop",
+"id": &"fogueira",
+"texture": "res://art/village/youth/fogueira.png",
+"at": Vector2(656, 430),
+"fine": true,
+"glow": 150
+}, {
+"do": "move",
+"who": &"player",
+"to": Vector2(628, 426),
+"time": 0.05
+}, {
+"do": "spawn",
+"id": &"martim",
+"frames": "res://art/village/youth/martim_frames.tres",
+"at": Vector2(684, 426),
+"facing": Vector2(-1, 0)
+}, {
+"do": "face",
+"dir": Vector2(1, 0)
+}, {
+"do": "music",
+"track": &"night_calm"
+}, {
+"do": "wait",
+"time": 0.3
+}, {
+"do": "fade",
+"alpha": 0.0
+}, {
+"do": "say",
+"speaker": "Martim",
+"lines": ["Sal, limão, brasa. Não inventa. Quem inventa estraga."]
+}, {
+"do": "choice",
+"speaker": "Martim",
+"lines": ["A sua está quase no ponto. Vira."],
+"options": [{
+"text": "(Virar com todo o cuidado.)",
+"lines": ["Boa. Você tem mão de pescador.", "É o maior elogio que eu conheço."]
+}, {
+"text": "(Deixar cair na areia.)",
+"lines": ["...", "Essa é do Roberto. Toma a minha."]
+}]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "pass",
+"minutes": 60
+}, {
+"do": "card",
+"text": "Quatro sardinhas depois, ninguém tem pressa.",
+"time": 2.4
+}, {
+"do": "fade",
+"alpha": 0.0
+}, {
+"do": "say",
+"speaker": "Martim",
+"lines": ["Eu ficava de costas para o mar, de noite. Três anos. Hoje eu sentei de frente e só percebi agora."]
+}, {
+"do": "choice",
+"speaker": "Martim",
+"lines": ["Chega mais para cá. Está ventando do seu lado."],
+"options": [{
+"text": "Não está ventando.",
+"lines": ["Eu sei."]
+}, {
+"text": "(Chegar mais para cá.)",
+"lines": ["(Ele passa o braço pelos seus ombros, como quem amarra um nó que segura.)"]
+}]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Ele beija você. Tem gosto de sal, de limão e de fumaça. Sem inventar."]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "card",
+"text": "As brasas ficam acesas até tarde.",
+"time": 2.2
+}]
+}])
+visits = Array[Dictionary]([{
+"lines": PackedStringArray("Acordei às quatro. O mar deu isto. Metade é sua.", "Eu ia deixar na porta e ir embora. Aí eu vi a luz acesa."),
+"item": &"sardine",
+"amount": 4
+}, {
+"lines": PackedStringArray("Passei no riacho no caminho. Peixe de rio. Tem gosto de pedra. Você gosta.", "A sua cerca está boa. Olhei. Está boa mesmo."),
+"item": &"trout",
+"amount": 2
+}, {
+"lines": PackedStringArray("Trouxe corda. Corda boa, não é a da venda.", "Não é presente romântico. O Caíque disse. Eu disse que ele não entende de corda."),
+"item": &"rope",
+"amount": 2
+}])

@@ -59,6 +59,7 @@ const PLACES: Dictionary[StringName, Array] = {
 		{"name": "Casa do Tito", "at": Vector2(240, 594), "inside": &"house_b"},
 		{"name": "Taverna", "at": Vector2(400, 594), "inside": &"tavern"},
 		{"name": "Marcenaria", "at": Vector2(600, 594), "inside": &"carpentry"},
+		{"name": "Ateliê", "at": Vector2(932, 632), "inside": &"atelier"},
 		{"name": "Pesquisa", "at": Vector2(784, 546), "inside": &"house_c"},
 		{"name": "Fazenda", "at": Vector2(8, 352), "exit": &"farm"},
 		{"name": "Praia", "at": Vector2(512, 728), "exit": &"beach"},

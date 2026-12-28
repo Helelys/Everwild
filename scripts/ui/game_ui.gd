@@ -25,10 +25,12 @@ const ChestPanelScript := preload("res://scripts/ui/chest_panel.gd")
 const TotemPanelScript := preload("res://scripts/ui/totem_panel.gd")
 const DialogBoxScript := preload("res://scripts/ui/dialog_box.gd")
 const SmithPanelScript := preload("res://scripts/ui/smith_panel.gd")
+const WardrobePanelScript := preload("res://scripts/ui/wardrobe_panel.gd")
 const RecipePanelScript := preload("res://scripts/ui/recipe_panel.gd")
 const ProjectsPanelScript := preload("res://scripts/ui/projects_panel.gd")
 const DiaryPanelScript := preload("res://scripts/ui/diary_panel.gd")
 const MapPanelScript := preload("res://scripts/ui/map_panel.gd")
+const FriendsPanelScript := preload("res://scripts/ui/friends_panel.gd")
 const RancherPanelScript := preload("res://scripts/ui/rancher_panel.gd")
 const HousePanelScript := preload("res://scripts/ui/house_upgrade_panel.gd")
 const CookPanelScript := preload("res://scripts/ui/cook_panel.gd")
@@ -48,6 +50,7 @@ const TOGGLE_INVENTORY_ACTION: StringName = &"toggle_inventory"
 const TOGGLE_SOULS_ACTION: StringName = &"toggle_souls"
 const TOGGLE_DIARY_ACTION: StringName = &"toggle_diary"
 const TOGGLE_MAP_ACTION: StringName = &"toggle_map"
+const TOGGLE_FRIENDS_ACTION: StringName = &"toggle_friends"
 const CANCEL_ACTION: StringName = &"ui_cancel"
 const INTERACT_ACTION: StringName = &"interact"
 
@@ -71,6 +74,7 @@ var _totem_panel: Control
 var _dialog_box: Control
 var _shop_panel: Control
 var _smith_panel: Control
+var _wardrobe_panel: Control
 ## Reforma da casa (marceneira Dalva, 2026-12-21).
 var _house_panel: Control
 var _rancher_panel: Control
@@ -79,6 +83,7 @@ var _projects_panel: Control
 ## Diario de Aurora: a missao principal (2026-12-23).
 var _diary_panel: Control
 var _map_panel: Control
+var _friends_panel: Control
 ## Despertar de rubis com a Iara (2026-12-22).
 var _awaken_panel: Control
 var _computer_panel: Control
@@ -132,6 +137,10 @@ func _ready() -> void:
 	_smith_panel = SmithPanelScript.new()
 	_smith_panel.name = "SmithPanel"
 	add_child(_smith_panel)
+	_wardrobe_panel = WardrobePanelScript.new()
+	_wardrobe_panel.name = "WardrobePanel"
+	add_child(_wardrobe_panel)
+	_wardrobe_panel.connect(&"look_changed", func() -> void: _inventory_panel.refresh_look())
 	_house_panel = HousePanelScript.new()
 	_house_panel.name = "HouseUpgradePanel"
 	add_child(_house_panel)
@@ -150,6 +159,9 @@ func _ready() -> void:
 	_map_panel = MapPanelScript.new()
 	_map_panel.name = "MapPanel"
 	add_child(_map_panel)
+	_friends_panel = FriendsPanelScript.new()
+	_friends_panel.name = "FriendsPanel"
+	add_child(_friends_panel)
 	_awaken_panel = AwakenPanelScript.new()
 	_awaken_panel.name = "AwakenPanel"
 	add_child(_awaken_panel)
@@ -369,9 +381,10 @@ func set_skip_progress(ratio: float) -> void:
 	_skip_hint.text = "Segure Esc para pular" if r <= 0.0 else "Pulando... %d%%" % int(r * 100.0)
 
 
-func open_dialog(speaker: String, lines: PackedStringArray) -> void:
+## `choices` e `required`: ver dialog_box.gd.
+func open_dialog(speaker: String, lines: PackedStringArray, choices: PackedStringArray = PackedStringArray(), required: bool = false) -> void:
 	close_panels()
-	_dialog_box.open(speaker, lines)
+	_dialog_box.open(speaker, lines, choices, required)
 
 
 func is_dialog_open() -> bool:
@@ -400,6 +413,16 @@ func open_smith_panel(title: String) -> void:
 
 func get_smith_panel() -> Control:
 	return _smith_panel
+
+
+## Provador do atelie (depois da conversa com o Valentim).
+func open_wardrobe_panel(title: String) -> void:
+	close_panels()
+	_wardrobe_panel.open(title)
+
+
+func get_wardrobe_panel() -> Control:
+	return _wardrobe_panel
 
 
 ## Reforma da casa (depois da conversa com a marceneira).
@@ -452,6 +475,16 @@ func open_map_panel() -> void:
 
 func get_map_panel() -> Control:
 	return _map_panel
+
+
+## Amizades com os jovens da vila (tecla K).
+func open_friends_panel() -> void:
+	close_panels()
+	_friends_panel.open(Season.today)
+
+
+func get_friends_panel() -> Control:
+	return _friends_panel
 
 
 func get_projects_panel() -> Control:
@@ -608,7 +641,7 @@ func get_monster_selection() -> Control:
 ## True quando algum painel sobreposto (inventario/venda/almas) esta aberto.
 func is_panel_open() -> bool:
 	return is_inventory_open() or is_sell_panel_open() or is_soul_panel_open() or is_chest_panel_open() \
-		or is_totem_panel_open() or is_dialog_open() or is_shop_panel_open() or _smith_panel.is_open() or _house_panel.is_open() or _rancher_panel.is_open() or _recipe_panel.is_open() or _projects_panel.is_open() or _diary_panel.is_open() or _map_panel.is_open() or _awaken_panel.is_open() or _computer_panel.is_open() or _cook_panel.is_open() or _feed_panel.is_open() or _sales_panel.is_open() or is_achievements_panel_open() or is_lumonario_panel_open() \
+		or is_totem_panel_open() or is_dialog_open() or is_shop_panel_open() or _smith_panel.is_open() or _wardrobe_panel.is_open() or _house_panel.is_open() or _rancher_panel.is_open() or _recipe_panel.is_open() or _projects_panel.is_open() or _diary_panel.is_open() or _map_panel.is_open() or _friends_panel.is_open() or _awaken_panel.is_open() or _computer_panel.is_open() or _cook_panel.is_open() or _feed_panel.is_open() or _sales_panel.is_open() or is_achievements_panel_open() or is_lumonario_panel_open() \
 		or is_craft_panel_open() or is_system_panel_open() or is_elevator_panel_open() or is_confirm_open()
 
 
@@ -761,6 +794,8 @@ func close_panels() -> void:
 		_shop_panel.close()
 	if _smith_panel != null:
 		_smith_panel.close()
+	if _wardrobe_panel != null:
+		_wardrobe_panel.close()
 	if _house_panel != null:
 		_house_panel.close()
 	if _rancher_panel != null:
@@ -773,6 +808,8 @@ func close_panels() -> void:
 		_diary_panel.close()
 	if _map_panel != null:
 		_map_panel.close()
+	if _friends_panel != null:
+		_friends_panel.close()
 	if _awaken_panel != null:
 		_awaken_panel.close()
 	if _computer_panel != null:
@@ -811,7 +848,9 @@ func _input(event: InputEvent) -> void:
 	# teclado nao abre paineis nem chega ao mundo. Esc e' lido pelo
 	# CutscenePlayer (segurar para pular).
 	if _cutscene_mode and event is InputEventKey:
-		if _dialog_box.is_open() and (event.is_action_pressed(INTERACT_ACTION) or event.is_action_pressed(&"ui_accept")):
+		if _dialog_box.is_choosing():
+			_dialog_box.handle_choice_key(event)
+		elif _dialog_box.is_open() and (event.is_action_pressed(INTERACT_ACTION) or event.is_action_pressed(&"ui_accept")):
 			_dialog_box.advance()
 		get_viewport().set_input_as_handled()
 		return
@@ -824,7 +863,10 @@ func _input(event: InputEvent) -> void:
 	# Conversa: E/Enter/espaco avancam, Esc fecha; nada vaza para o mundo.
 	if _dialog_box.is_open():
 		if event.is_action_pressed(CANCEL_ACTION):
-			_dialog_box.close()
+			_dialog_box.cancel()
+			get_viewport().set_input_as_handled()
+		elif _dialog_box.is_choosing() and event is InputEventKey:
+			_dialog_box.handle_choice_key(event)
 			get_viewport().set_input_as_handled()
 		elif event.is_action_pressed(INTERACT_ACTION) or event.is_action_pressed(&"ui_accept"):
 			_dialog_box.advance()
@@ -855,7 +897,11 @@ func _input(event: InputEvent) -> void:
 		_map_panel.close()
 		get_viewport().set_input_as_handled()
 		return
-	for panel: Control in [_diary_panel, _map_panel, _cook_panel, _feed_panel, _recipe_panel, _projects_panel]:
+	if _friends_panel.is_open() and event.is_action_pressed(TOGGLE_FRIENDS_ACTION):
+		_friends_panel.close()
+		get_viewport().set_input_as_handled()
+		return
+	for panel: Control in [_diary_panel, _map_panel, _friends_panel, _cook_panel, _feed_panel, _recipe_panel, _projects_panel]:
 		if panel.is_open():
 			if event.is_action_pressed(CANCEL_ACTION) or event.is_action_pressed(INTERACT_ACTION):
 				panel.close()
@@ -894,6 +940,13 @@ func _input(event: InputEvent) -> void:
 	if _sales_panel.is_open():
 		if event.is_action_pressed(CANCEL_ACTION) or event.is_action_pressed(INTERACT_ACTION):
 			_sales_panel.close()
+			get_viewport().set_input_as_handled()
+		elif event.is_action_pressed(TOGGLE_INVENTORY_ACTION) or event.is_action_pressed(TOGGLE_SOULS_ACTION):
+			get_viewport().set_input_as_handled()
+		return
+	if _wardrobe_panel.is_open():
+		if event.is_action_pressed(CANCEL_ACTION) or event.is_action_pressed(INTERACT_ACTION):
+			_wardrobe_panel.close()
 			get_viewport().set_input_as_handled()
 		elif event.is_action_pressed(TOGGLE_INVENTORY_ACTION) or event.is_action_pressed(TOGGLE_SOULS_ACTION):
 			get_viewport().set_input_as_handled()
@@ -982,6 +1035,10 @@ func _input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed(TOGGLE_DIARY_ACTION) and not is_panel_open() and _can_open_menu():
 		open_diary_panel()
+		get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed(TOGGLE_FRIENDS_ACTION) and not is_panel_open() and _can_open_menu():
+		open_friends_panel()
 		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed(TOGGLE_MAP_ACTION) and not is_panel_open() and _can_open_menu():

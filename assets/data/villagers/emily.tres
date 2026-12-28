@@ -1,0 +1,567 @@
+[gd_resource type="Resource" script_class="VillagerData" format=3]
+
+[ext_resource type="Script" path="res://scripts/village/villager_data.gd" id="1"]
+[ext_resource type="SpriteFrames" path="res://art/village/youth/emily_frames.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"emily"
+npc_name = "Emily"
+frames = ExtResource("2")
+home_position = Vector2(122, 122)
+talk_range = 30.0
+intro = PackedStringArray("Ah! Oi! Desculpa, eu não vi você chegando.", "Eu sou a Emily, filha da Clara. Esta capa? É da Capitã Aurora, de Estrela Guardiã!", "Você nunca viu? Meu Deus. A gente tem muito o que conversar.")
+daily = Array[PackedStringArray]([PackedStringArray("Estrela Guardiã tem cento e doze episódios. O melhor é o quarenta e sete.", "Não vou contar por quê. Só digo que eu precisei de um lenço."), PackedStringArray("Estou costurando uma luva nova. O segredo é a linha dupla no polegar.", "Heroína que se preza não perde o polegar no meio da luta."), PackedStringArray("Minha mãe diz que hospital não é lugar de fantasia.", "Mas os pacientes sorriem mais quando eu passo. Eu contei!"), PackedStringArray("Pode ficar aí mesmo, tá? Eu gosto de conversar com um espacinho.", "Obrigada por não perguntar por quê."), PackedStringArray("Se você fosse de Estrela Guardiã, qual seria o seu poder?", "Eu acho que o seu seria fazer as coisas crescerem. Combina."), PackedStringArray("A Alana desenha os quadrinhos e eu faço as roupas dos personagens.", "Ela não falou nada quando viu a última. Mas sorriu. Valeu o mês inteiro!")])
+tavern = Array[PackedStringArray]([PackedStringArray("Eu escolhi este lugar porque dá para ver a porta.", "É bobagem minha. Senta também, se quiser. Do outro lado."), PackedStringArray("O chocolate quente do Nilo é nível episódio final!", "E olha que eu não falo isso de qualquer chocolate.")])
+befriendable = true
+loves = Array[StringName]([&"fabric", &"candy", &"shell"])
+likes = Array[StringName]([&"strawberry", &"pink_flowers", &"strawberry_shake"])
+hates = Array[StringName]([&"wine"])
+gift_lines = {
+"loved": PackedStringArray("Não acredito! Isso é nível Capitã Aurora de presente!", "Pode deixar ali na mesa? Eu pego já. Obrigada, obrigada!"),
+"liked": PackedStringArray("Que fofo! Eu gostei mesmo, viu?"),
+"common": PackedStringArray("Pra mim? Obrigada por lembrar."),
+"hated": PackedStringArray("Ah... isso não. O cheiro me lembra de uma coisa ruim.", "Você não tinha como saber. Só leva, por favor.")
+}
+close = Array[PackedStringArray]([PackedStringArray("Hoje eu fui até o portão da vila e voltei, sozinha. Duas vezes!", "Parece pouco. Não é pouco."), PackedStringArray("A minha mãe parou de perguntar se eu dormi bem. Agora ela pergunta com o que eu sonhei.", "Sonhei com um dragão que vendia pastel."), PackedStringArray("Eu ainda conto as portas quando entro num lugar. Mas ontem eu esqueci de contar.", "Só percebi depois. Quase chorei. De bom!")])
+friend = Array[PackedStringArray]([PackedStringArray("Oficialmente, você é o meu esquadrão. Um esquadrão de uma pessoa só, mas é o melhor."), PackedStringArray("Fiz uma capa para você. É pequena. É para o seu regador.", "Todo herói cuida do seu equipamento.")])
+romance = Array[PackedStringArray]([PackedStringArray("Posso segurar a sua mão? ...Pronto. Já segurei.", "Eu adoro que você sempre espera."), PackedStringArray("Episódio cento e treze: a Capitã Aurora se apaixona. Não existe, eu inventei.", "O final é muito bom. Eu estou nele."), PackedStringArray("Bom dia, meu amor! Nossa. Eu falei em voz alta. Falei mesmo!"), PackedStringArray("Sonhei que a gente tinha uma nave. Você regava as plantas da nave!", "Até no espaço, amor. Até no espaço."), PackedStringArray("Alerta de abraço em três, dois... Posso? Posso?", "(Ela abraça você, conta até cinco e não solta no cinco.)"), PackedStringArray("Fiz um boneco seu de pano. Ele fica na minha estante, do lado da Capitã Aurora.", "Ele tem um regadorzinho. Eu quase morri costurando."), PackedStringArray("Ontem uma porta bateu e eu só pensei: \"que vento\".", "Eu queria que você fosse a primeira pessoa a saber.")])
+several = Array[PackedStringArray]([PackedStringArray("Eu sei que o seu coração tem mais gente. Você me contou desde o começo, e eu gosto disso: nada escondido.", "O meu só tem você. E ele está tranquilo. Faz tempo que não ficava.")])
+scenes = Array[Dictionary]([{
+"title": "Capitã Aurora",
+"hint": "Das 12h às 14h30, no hospital.",
+"region": &"hospital",
+"from": 720,
+"to": 870,
+"steps": [{
+"do": "say",
+"speaker": "Emily",
+"lines": ["Fecha os olhos! Não, espera, você não precisa fechar. Só finge que é surpresa.", "Tcharam! Uniforme completo da Capitã Aurora, terceira temporada!"]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Ela gira. A capa demora um pouco mais do que ela e quase derruba um vidro de xarope."]
+}, {
+"do": "choice",
+"speaker": "Emily",
+"lines": ["Dezoito dias de costura. Adivinha qual foi a parte mais difícil."],
+"options": [{
+"text": "A capa.",
+"lines": ["Todo mundo diz a capa! A capa é só um retângulo com autoestima.", "Foram as luvas. Os dedos. Eu sonhei com dedos."]
+}, {
+"text": "As luvas.",
+"lines": ["COMO você sabia? Ninguém repara nas luvas!", "Você acaba de subir de patente, recruta."]
+}]
+}, {
+"do": "say",
+"speaker": "Emily",
+"lines": ["Sabe por que eu gosto dela? Ela tem medo em todos os episódios. Todos.", "E ela vai mesmo assim. Com a perna tremendo. Eles desenham a perna tremendo!"]
+}, {
+"do": "choice",
+"speaker": "Emily",
+"lines": ["Todo guardião tem uma frase antes da batalha. Qual seria a sua?"],
+"options": [{
+"text": "\"Pela colheita e pela estrela!\"",
+"lines": ["Isso é PERFEITO. Vou bordar isso em alguma coisa."]
+}, {
+"text": "\"Hoje não, que eu tenho que regar.\"",
+"lines": ["Ha! O herói mais ocupado do universo.", "Eu assistiria a dez temporadas."]
+}, {
+"text": "(Fazer a pose dela.)",
+"lines": ["O cotovelo é mais alto. Isso! ISSO!", "A minha mãe vai achar que tem dois pacientes aqui."]
+}]
+}, {
+"do": "say",
+"speaker": "Emily",
+"lines": ["Obrigada por não rir. Quer dizer, você riu, mas foi do jeito certo."]
+}],
+"after": PackedStringArray("Eu bordei a sua frase num pano de prato. Era o que tinha.", "A minha mãe já enxugou três copos com ela. Sagrados, os três.")
+}, {
+"title": "A porta",
+"hint": "De manhã, no hospital.",
+"region": &"hospital",
+"from": 360,
+"to": 600,
+"steps": [{
+"do": "say",
+"speaker": "Emily",
+"lines": ["Bom dia! Olha só, eu estava pensando no episódio quarenta e sete, e se a nave não..."]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Uma porta bate com força no corredor. Foi só o vento."]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Emily se encolhe contra a parede, com os braços na frente do rosto."]
+}, {
+"do": "wait",
+"time": 1.2
+}, {
+"do": "choice",
+"speaker": "{nome}",
+"lines": ["..."],
+"options": [{
+"text": "(Dar dois passos para trás e esperar.)",
+"speaker": "",
+"lines": ["Você recua devagar, com as mãos à vista, e fica onde ela pode ver você."]
+}, {
+"text": "\"Foi o vento. Eu estou aqui, sem pressa.\"",
+"speaker": "",
+"lines": ["Você fala baixo, recua e fica onde ela pode ver você."]
+}]
+}, {
+"do": "walk",
+"who": &"player",
+"to": [Vector2(150, 158)],
+"speed": 24.0
+}, {
+"do": "face",
+"dir": Vector2(-1, 0)
+}, {
+"do": "wait",
+"time": 2.5
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["O relógio da parede faz mais barulho do que devia. Aos poucos, os braços dela descem."]
+}, {
+"do": "say",
+"speaker": "Emily",
+"lines": ["...Foi a porta.", "Desculpa. Que vergonha. Era só uma porta."]
+}, {
+"do": "choice",
+"speaker": "Emily",
+"lines": ["Você não veio correndo. As pessoas sempre vêm correndo."],
+"options": [{
+"text": "Achei que você ia preferir espaço.",
+"lines": ["Preferi. Eu nem sabia que dava para preferir."]
+}, {
+"text": "Não precisa pedir desculpa.",
+"lines": ["Eu peço por hábito. Estou tentando largar.", "Descul... ha. Viu?"]
+}]
+}, {
+"do": "say",
+"speaker": "Emily",
+"lines": ["Um dia eu explico. Hoje não. Pode ser?", "Agora senta ali, daquele lado, que eu preciso terminar a teoria da nave."]
+}],
+"after": PackedStringArray("Eu pus um pedaço de feltro no batente da porta. Agora ela fecha com um \"puf\".", "E eu queria dizer que reparei. No seu passo para trás. Só isso.")
+}, {
+"title": "O ônibus das cinco",
+"hint": "Das 14h30 às 17h30, no jardim do oeste.",
+"region": &"town",
+"from": 870,
+"to": 1050,
+"steps": [{
+"do": "say",
+"speaker": "Emily",
+"lines": ["Oi. Hoje eu estou sem capa, percebeu? Eu queria contar uma coisa sendo só eu."]
+}, {
+"do": "say",
+"speaker": "Emily",
+"lines": ["Eu morei três anos na cidade. Namorei uma pessoa lá.", "No começo era tudo gentileza. Depois ele passou a escolher as minhas roupas. Depois, os meus amigos."]
+}, {
+"do": "say",
+"speaker": "Emily",
+"lines": ["Depois ele me machucou. E pediu desculpa. E machucou de novo."]
+}, {
+"do": "wait",
+"time": 0.8
+}, {
+"do": "choice",
+"speaker": "Emily",
+"lines": ["Eu fiquei muito tempo achando que, se eu falasse mais baixo, parava."],
+"options": [{
+"text": "A culpa nunca foi sua.",
+"lines": ["A minha mãe diz isso toda noite. Eu ainda estou aprendendo a acreditar.", "Mas ajuda ouvir de mais alguém."]
+}, {
+"text": "{Obrigado|Obrigada|Obrigade} por confiar em mim.",
+"lines": ["Eu ensaiei com a Alana. Ela é ótima ouvinte.", "Você também é."]
+}, {
+"text": "(Continuar ouvindo.)",
+"lines": ["...", "Isso. Obrigada."]
+}]
+}, {
+"do": "say",
+"speaker": "Emily",
+"lines": ["Um dia eu esperei amanhecer e peguei o ônibus das cinco. Levei uma sacola de mercado.", "Dentro tinha a capa da Capitã Aurora e um pão. Só. Eu escolhi a capa em vez do casaco."]
+}, {
+"do": "say",
+"speaker": "Emily",
+"lines": ["Ele não sabe onde eu estou. A Clara cuidou dos papéis, e tem um juiz que também sabe.", "Eu estou segura aqui. Às vezes o meu corpo é que não recebeu a notícia."]
+}, {
+"do": "choice",
+"speaker": "Emily",
+"lines": ["É por isso do espacinho. Não é com você."],
+"options": [{
+"text": "O espaço é seu. Do tamanho que você quiser.",
+"lines": ["...Acho que essa é a coisa mais bonita que já me disseram sobre metros."]
+}, {
+"text": "Se eu errar a distância, você me avisa?",
+"lines": ["Aviso. Combinado. Vou dizer \"escudo!\" e você para.", "Muito melhor do que \"desculpa\"."]
+}]
+}, {
+"do": "say",
+"speaker": "Emily",
+"lines": ["Pronto. Contei. O céu continua ali em cima. Que coisa."]
+}],
+"after": PackedStringArray("Dormi a noite inteira. A noite INTEIRA!", "Toda semana eu converso com uma moça que ajuda gente que passou por isso. Contei de você para ela.")
+}, {
+"title": "Três segundos",
+"hint": "Das 10h às 12h, ao lado do hospital.",
+"region": &"town",
+"from": 600,
+"to": 720,
+"steps": [{
+"do": "say",
+"speaker": "Emily",
+"lines": ["Você tem um minuto? Eu tenho uma missão. É secreta. É difícil. Eu treinei com um travesseiro."]
+}, {
+"do": "choice",
+"speaker": "Emily",
+"lines": ["Eu queria... Eu posso te dar um abraço? Eu que dou. Você só fica aí."],
+"options": [{
+"text": "Pode. No seu tempo.",
+"lines": ["No meu tempo. Tá. O meu tempo é... daqui a pouquinho."]
+}, {
+"text": "Só se for o que você quer.",
+"lines": ["É o que eu quero. Faz semanas que eu quero.", "Só estava esperando o meu medo olhar para o outro lado."]
+}]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Ela dá um passo. Para. Respira fundo. Você não se mexe."]
+}, {
+"do": "wait",
+"time": 1.6
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Ela dá o outro passo, e abraça você."]
+}, {
+"do": "wait",
+"time": 2.4
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Dura três segundos. Foi ela quem contou."]
+}, {
+"do": "say",
+"speaker": "Emily",
+"lines": ["Um, dois, três!", "Consegui. Eu consegui! E foi bom! Eu tinha esquecido que podia ser bom!"]
+}, {
+"do": "choice",
+"speaker": "Emily",
+"lines": ["Você ficou paradinh{o|a|e}. Parecia um poste. Um poste muito querido."],
+"options": [{
+"text": "Missão cumprida, Capitã.",
+"lines": ["Missão cumprida, recruta.", "Droga, agora eu vou chorar no uniforme."]
+}, {
+"text": "Você está tremendo. Tudo bem?",
+"lines": ["Estou! É a perna da Capitã Aurora.", "Ela treme e vai mesmo assim, lembra?"]
+}]
+}, {
+"do": "say",
+"speaker": "Emily",
+"lines": ["Vou contar para a minha mãe. Não, vou contar para todo mundo. Não. Só para a minha mãe."]
+}],
+"after": PackedStringArray("Dei um abraço na minha mãe hoje. De sete segundos! Ela chorou no jaleco.", "Você foi o treino. Obrigada por ser o meu treino.")
+}, {
+"title": "O último episódio",
+"hint": "Das 16h30 às 17h30, no jardim do oeste.",
+"region": &"town",
+"from": 990,
+"to": 1050,
+"steps": [{
+"do": "say",
+"speaker": "Emily",
+"lines": ["Você veio! Eu trouxe um pano, dois pães do Davi e o episódio cento e doze. O último.", "Bom, eu trouxe a história dele. Eu conto fazendo as vozes."]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "card",
+"text": "Ela faz todas as vozes. Até a da nave.",
+"time": 2.4
+}, {
+"do": "fade",
+"alpha": 0.0
+}, {
+"do": "say",
+"speaker": "Emily",
+"lines": ["...e aí ela tira o capacete, no meio da ponte, e diz: \"Eu não preciso mais dele para ficar de pé.\"", "Fim. Eu sempre choro. Olha aí, chorei."]
+}, {
+"do": "choice",
+"speaker": "Emily",
+"lines": ["Eu vesti a capa todos os dias desde que voltei. Hoje de manhã eu quase esqueci dela."],
+"options": [{
+"text": "Ela combina com você. Você também combina sem ela.",
+"lines": ["Então eu vou usar quando eu quiser. E não quando eu precisar.", "Olha a diferença. Olha o TAMANHO dessa diferença!"]
+}, {
+"text": "A Capitã ia ter orgulho.",
+"lines": ["Ia. Ela ia bater continência e tropeçar.", "Eu tenho um pouco também. De mim. Que esquisito. Que bom."]
+}]
+}, {
+"do": "say",
+"speaker": "Emily",
+"lines": ["Eu liguei para um concurso de fantasias, na cidade. A Alana e a Jheny vão comigo.", "Eu vou voltar lá. De dia, com amigas, e com passagem de volta."]
+}, {
+"do": "wait",
+"time": 0.8
+}, {
+"do": "say",
+"speaker": "Emily",
+"lines": ["Agora tem mais uma coisa. Essa não está no roteiro."]
+}],
+"after": PackedStringArray("Ainda estou pensando em ontem. Fiquei vermelha no café. A minha mãe mediu a minha febre!", "Não era febre.")
+}])
+ending = {
+"ask": PackedStringArray("Eu queria pedir um beijo. Sou eu quem chega perto, tá? Você só me diz onde.", "Na bochecha, a gente é amigo para sempre. Na boca... aí é outra temporada.", "As duas respostas são boas. Eu juro. Eu pensei nas duas."),
+"romance_option": "Na boca.",
+"friend_option": "Na bochecha.",
+"romance": PackedStringArray("(Ela chega perto, bem devagar, e beija você. Quando se afasta, está sorrindo com a mão no rosto.)", "...Uau. Isso foi nível episódio final.", "Então a gente está namorando? A gente está namorando! Eu preciso bordar essa data!"),
+"friend": PackedStringArray("(Ela dá um beijo estalado na sua bochecha e ri, com as orelhas vermelhas.)", "Pronto. Selado. Esquadrão para a vida toda, e não tem como pedir baixa.", "Obrigada por me esperar. Todas as vezes."),
+"again_option": "Queria falar sobre a gente.",
+"again_ask": PackedStringArray("Ah! É aquela conversa? A da outra temporada?", "A minha resposta continua pronta. E a sua, é qual?"),
+"again": PackedStringArray("(Ela chega perto, bem devagar, e beija você.)", "Eu sabia que essa série ia ser renovada!")
+}
+dates = Array[Dictionary]([{
+"title": "Piquenique de temporada",
+"from": 480,
+"to": 1020,
+"steps": [{
+"do": "say",
+"speaker": "Emily",
+"lines": ["Um encontro? Um episódio de encontro! Todo anime tem um!", "Eu já tenho a cesta pronta. Faz duas semanas. Não ri!"]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "card",
+"text": "No jardim, debaixo do sol...",
+"time": 2.4
+}, {
+"do": "region",
+"id": &"town",
+"spawn": &"from_farm",
+"facing": Vector2(0, 1),
+"alone": true
+}, {
+"do": "prop",
+"id": &"toalha",
+"texture": "res://art/village/youth/toalha.png",
+"at": Vector2(140, 500),
+"fine": true,
+"drop": 60
+}, {
+"do": "prop",
+"id": &"cesta",
+"texture": "res://art/farm/home/bread_basket.png",
+"at": Vector2(176, 512),
+"fine": true
+}, {
+"do": "move",
+"who": &"player",
+"to": Vector2(124, 524),
+"time": 0.05
+}, {
+"do": "spawn",
+"id": &"emily",
+"frames": "res://art/village/youth/emily_frames.tres",
+"at": Vector2(158, 524),
+"facing": Vector2(-1, 0)
+}, {
+"do": "face",
+"dir": Vector2(1, 0)
+}, {
+"do": "wait",
+"time": 0.3
+}, {
+"do": "fade",
+"alpha": 0.0
+}, {
+"do": "say",
+"speaker": "Emily",
+"lines": ["Bolinho em forma de estrela. Sanduíche em forma de estrela. Este era para ser estrela e virou um pato."]
+}, {
+"do": "choice",
+"speaker": "Emily",
+"lines": ["Você pode começar por qualquer um. Menos o pato. Eu me apeguei."],
+"options": [{
+"text": "(Pegar uma estrela.)",
+"lines": ["Poder da estrela, ATIVAR!", "(Ela faz a pose completa. Uma migalha cai do cabelo dela.)"]
+}, {
+"text": "O pato precisa de um nome.",
+"lines": ["Capitão Quá.", "Ele é o alívio cômico. Ele não morre em nenhuma temporada."]
+}]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Ela conta o episódio cinquenta e dois inteiro, fazendo todas as vozes. O vilão tem a voz do Seu Lauro."]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "pass",
+"minutes": 60
+}, {
+"do": "card",
+"text": "Episódio cinquenta e três. E cinquenta e quatro.",
+"time": 2.4
+}, {
+"do": "fade",
+"alpha": 0.0
+}, {
+"do": "say",
+"speaker": "Emily",
+"lines": ["Sabe o que eu percebi? Eu sentei de costas para a rua.", "Eu nunca sento de costas para a rua."]
+}, {
+"do": "choice",
+"speaker": "Emily",
+"lines": ["E eu nem tinha notado. Eu estava ocupada sendo feliz."],
+"options": [{
+"text": "Quer trocar de lugar?",
+"lines": ["Não. Eu quero ficar bem aqui.", "Mas obrigada por perguntar. Você sempre pergunta."]
+}, {
+"text": "Eu fico de olho na rua, se você quiser.",
+"lines": ["Fica de olho em mim. A rua se vira."]
+}]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Ela chega perto, põe a mão sobre a sua e deixa lá. O Capitão Quá assiste a tudo."]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "card",
+"text": "Sobrou só o pato. Ninguém teve coragem.",
+"time": 2.2
+}]
+}, {
+"title": "Baile de duas pessoas",
+"from": 1020,
+"to": 1290,
+"steps": [{
+"do": "say",
+"speaker": "Emily",
+"lines": ["Hoje? Agora? Espera, eu tenho o figurino PERFEITO! Não olha! Pode olhar. Não, não olha!"]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "card",
+"text": "No ateliê, depois de fechar...",
+"time": 2.4
+}, {
+"do": "region",
+"id": &"atelier",
+"spawn": &"from_town",
+"facing": Vector2(0, -1),
+"alone": true
+}, {
+"do": "move",
+"who": &"player",
+"to": Vector2(160, 146),
+"time": 0.05
+}, {
+"do": "spawn",
+"id": &"emily",
+"frames": "res://art/village/youth/emily_frames.tres",
+"at": Vector2(192, 146),
+"facing": Vector2(-1, 0)
+}, {
+"do": "face",
+"dir": Vector2(1, 0)
+}, {
+"do": "music",
+"track": &"home"
+}, {
+"do": "wait",
+"time": 0.3
+}, {
+"do": "fade",
+"alpha": 0.0
+}, {
+"do": "say",
+"speaker": "Emily",
+"lines": ["O seu Valentim emprestou a chave! Ele disse: \"Não mexam no veludo.\" Eu mexi um pouquinho no veludo."]
+}, {
+"do": "choice",
+"speaker": "Emily",
+"lines": ["É o baile do episódio final. A heroína escolhe com quem dançar. Só tem você aqui, mas eu escolheria igual."],
+"options": [{
+"text": "(Estender a mão e esperar.)",
+"lines": ["(Ela olha para a sua mão, respira e segura.)", "Viu? Foi fácil. Foi fácil!"]
+}, {
+"text": "(Fazer uma reverência de cinema.)",
+"lines": ["(Ela devolve a reverência, pisa na barra da roupa e ri até perder o ar.)"]
+}]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Ela guia. Um passo para o lado, um para trás. Quando ela para, você para. Quando ela gira, a saia toda gira junto."]
+}, {
+"do": "move",
+"who": &"player",
+"to": Vector2(176, 146),
+"time": 0.8
+}, {
+"do": "walk",
+"who": &"emily",
+"to": [Vector2(208, 140), Vector2(192, 152)],
+"speed": 36.0
+}, {
+"do": "face",
+"who": &"emily",
+"dir": Vector2(-1, 0)
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "pass",
+"minutes": 60
+}, {
+"do": "card",
+"text": "Três músicas. Ou a mesma, três vezes.",
+"time": 2.4
+}, {
+"do": "fade",
+"alpha": 0.0
+}, {
+"do": "say",
+"speaker": "Emily",
+"lines": ["Eu achava que dançar com alguém nunca mais ia ser só dançar.", "E hoje foi. Foi só dançar. Isso é muito, sabia?"]
+}, {
+"do": "choice",
+"speaker": "Emily",
+"lines": ["Posso pedir o final do episódio?"],
+"options": [{
+"text": "Pode pedir o que quiser.",
+"lines": ["(Ela chega bem perto, na ponta dos pés, e beija você.)", "Corta! Perfeito! ...Mais uma tomada, por segurança."]
+}, {
+"text": "Qual é o final?",
+"lines": ["Este.", "(Ela beija você, com as duas mãos quietas no seu peito.)"]
+}]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "card",
+"text": "O veludo sobreviveu. Quase todo.",
+"time": 2.2
+}]
+}])
+visits = Array[Dictionary]([{
+"lines": PackedStringArray("Missão matinal da Estrela Guardiã! Entregar doces na base aliada!", "A base aliada é você. Bom dia, amor!"),
+"item": &"candy",
+"amount": 3
+}, {
+"lines": PackedStringArray("Eu vim sozinha pela estrada inteira. Sozinha! E cantando!", "Achei estas conchas no bolso do casaco. Agora são o seu troféu. O nosso!"),
+"item": &"shell",
+"amount": 2
+}, {
+"lines": PackedStringArray("Trouxe vitamina de morango! Nível de energia máximo!", "Bebi um golinho no caminho. Dois. Era teste de qualidade."),
+"item": &"strawberry_shake",
+"amount": 1
+}])

@@ -22,6 +22,9 @@ const MonsterSelectionScript := preload("res://scripts/ui/monster_selection.gd")
 
 const FRAME_WIDTH := 300.0
 const ROW_HEIGHT := 24.0
+## Acima disto a lista rola (roda do mouse).
+const MAX_ROWS := 9
+const SCROLL_BAR := 10.0
 const HEAL_STRIP := 46.0
 const BUTTON_MARGIN := Vector2(4, 1)
 const BULK_AMOUNT := 5
@@ -162,7 +165,7 @@ func _build(title: String) -> void:
 		_frame.queue_free()
 	var top := 24.0 + (HEAL_STRIP if _hospital else 0.0)
 	var showcase := is_showcase()
-	var height := top + (SHOWCASE_HEIGHT if showcase else ROW_HEIGHT * _stock.size()) + 40.0
+	var height := top + (SHOWCASE_HEIGHT if showcase else ROW_HEIGHT * mini(_stock.size(), MAX_ROWS)) + 40.0
 	_frame = BackpackUi.FrameArt.new()
 	_frame.name = "Frame"
 	_frame.divider_y = int(24.0 + HEAL_STRIP - 4.0) if _hospital else -1
@@ -202,7 +205,10 @@ func _build(title: String) -> void:
 	if showcase:
 		_build_showcase(top, height)
 	else:
-		_frame.add_child(_rows)
+		if _stock.size() > MAX_ROWS:
+			_scroll_rows(top)
+		else:
+			_frame.add_child(_rows)
 		for i in _stock.size():
 			_rows.add_child(_build_row(i, _stock[i]))
 	_message = BackpackUi.ink_label("MessageLabel", "", UiTheme.FONT_SIZE_SMALL, Palette.WOOD_SHADE)
@@ -215,6 +221,19 @@ func _build(title: String) -> void:
 	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_frame.add_child(footer)
 	_fit_buttons.call_deferred()
+
+
+## Lista comprida: as linhas vao para dentro de uma area rolavel.
+func _scroll_rows(top: float) -> void:
+	_scroll = ScrollContainer.new()
+	_scroll.name = "RowsScroll"
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.position = Vector2(12, top)
+	_frame.add_child(_scroll)
+	_scroll.size = Vector2(FRAME_WIDTH - 20, ROW_HEIGHT * MAX_ROWS)
+	_rows.size.x -= SCROLL_BAR
+	_rows.custom_minimum_size = _rows.size
+	_scroll.add_child(_rows)
 
 
 ## Vitrine: cartoes em duas colunas dentro de uma area rolavel (roda do mouse).

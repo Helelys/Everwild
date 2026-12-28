@@ -33,7 +33,7 @@ const PLACES := {
 	&"city": {"day": [&"town_walk", &"mountain_wind"], "night": NIGHT, "ambience": &"wind"},
 	&"tavern": {"day": [&"tavern", &"town_day"], "ambience": &"hearth"},
 	&"cabin": HOUSE, &"house_a": HOUSE, &"house_b": HOUSE, &"house_c": HOUSE,
-	&"shop": STORE, &"smithy": STORE, &"hospital": STORE, &"furniture_shop": STORE, &"carpentry": STORE,
+	&"shop": STORE, &"smithy": STORE, &"hospital": STORE, &"furniture_shop": STORE, &"atelier": STORE, &"carpentry": STORE,
 	&"coop": ANIMALS, &"barn": ANIMALS, &"greenhouse": ANIMALS,
 }
 

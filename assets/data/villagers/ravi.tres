@@ -1,0 +1,655 @@
+[gd_resource type="Resource" script_class="VillagerData" format=3]
+
+[ext_resource type="Script" path="res://scripts/village/villager_data.gd" id="1"]
+[ext_resource type="SpriteFrames" path="res://art/village/youth/ravi_frames.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"ravi"
+npc_name = "Ravi"
+frames = ExtResource("2")
+home_position = Vector2(404, 98)
+talk_range = 30.0
+intro = PackedStringArray("Espera, não me diz. Você tem cara de... Joaquim. Não? {nome}! Quase.", "Ravi. Músico, viajante e, esta semana, hóspede do quarto três.", "Aproveita enquanto eu estou por aqui. Nunca demoro muito.")
+daily = Array[PackedStringArray]([PackedStringArray("Esta música eu aprendi com um barqueiro que só sabia metade.", "A outra metade eu inventei. Um dia eu volto e mostro para ele."), PackedStringArray("Minha mãe vende de tudo pelas estradas. Zuri, conhece?", "Se um dia ela passar por aqui, diz que eu estou comendo direito."), PackedStringArray("Mais uns dias e eu pego a estrada.", "É, eu disse isso semana passada. O tempo estava feio."), PackedStringArray("A praça tem um eco bonito perto da fonte. Reparou?", "Cada lugar tem um som. O daqui é difícil de tirar da cabeça."), PackedStringArray("A Sandy tem ouvido de ouro e paciência de vidro.", "A gente ainda vai tocar junto. Ela só não sabe."), PackedStringArray("{nome}, me conta uma história da sua fazenda.", "Eu pago com uma canção. É a moeda mais forte que eu tenho.")])
+tavern = Array[PackedStringArray]([])
+befriendable = true
+loves = Array[StringName]([&"harmonica", &"strawberry", &"coconut", &"melon", &"grape"])
+likes = Array[StringName]([&"vinyl", &"rope", &"fruit_salad"])
+hates = Array[StringName]([&"mush"])
+gift_lines = {
+"loved": PackedStringArray("Isso merece uma música. Me dá até amanhã.", "Ou até depois de amanhã. Artista atrasa."),
+"liked": PackedStringArray("Cabe na mochila. Você tem talento pra isso."),
+"common": PackedStringArray("Obrigado! Vai viajar comigo."),
+"hated": PackedStringArray("Já comi coisa estranha na estrada. Isto ganha.")
+}
+close = Array[PackedStringArray]([PackedStringArray("Perguntei ao Nilo se eu podia pagar o mês inteiro. Ele deixou cair um copo.", "Nunca paguei um mês inteiro de nada na vida."), PackedStringArray("Sabe o que eu descobri? Que a padaria tem cheiro diferente às terças.", "Para saber disso, tem que ficar mais de uma terça."), PackedStringArray("Escrevi para um amigo que eu deixei em Vila do Sal, sem me despedir.", "Ainda não respondeu. Mas eu escrevi.")])
+friend = Array[PackedStringArray]([PackedStringArray("{nome}. Viu? Acertei de primeira. Eu sempre soube, desde o primeiro dia.", "Errar era só para você ter que me corrigir."), PackedStringArray("Fiz uma música sobre a nossa amizade. Tem um sapo nela. Não me pergunta.", "O refrão é bom. O sapo é melhor.")])
+romance = Array[PackedStringArray]([PackedStringArray("Eu já cantei sobre amor em vinte cidades. Eu estava chutando.", "Agora eu sei a letra."), PackedStringArray("{nome}. {nome}. {nome}. Estou só afinando.", "É a minha palavra favorita, precisa estar no tom."), PackedStringArray("Acordei e a primeira coisa que eu pensei foi \"hoje eu fico\".", "A segunda foi você. Ou era a mesma coisa."), PackedStringArray("Fiz as contas: faz mais de uma lua que eu durmo na mesma cama. É recorde.", "A cama já tem a minha forma. E sobra espaço para a sua."), PackedStringArray("A Dona Cida respondeu! Ela disse: \"Traga essa pessoa para tomar sopa.\"", "Essa pessoa é você. Eu escrevi três páginas."), PackedStringArray("Hoje eu acordei com vontade de estrada. Fui até a ponte, olhei e voltei para o café.", "Era só vontade de andar. Não era vontade de ir."), PackedStringArray("O Tito me perguntou onde eu moro. Eu respondi sem pensar.", "\"Aqui.\" Saiu sozinho. Quase chorei na frente do menino.")])
+several = Array[PackedStringArray]([PackedStringArray("O seu amor tem mais de um endereço, e você me contou antes de eu perguntar. Isso vale ouro na estrada.", "O meu só tem um. Eu, que nunca tive nenhum. Quem diria.")])
+scenes = Array[Dictionary]([{
+"title": "O nome errado",
+"hint": "Das 10h20 às 12h40, na praça.",
+"region": &"town",
+"from": 620,
+"to": 760,
+"steps": [{
+"do": "say",
+"speaker": "",
+"lines": ["Ravi dedilha sem olhar para as cordas. Duas moedas e um botão descansam no chapéu, no chão."]
+}, {
+"do": "say",
+"speaker": "Ravi",
+"lines": ["E esta vai para a pessoa mais elegante da praça: Bartolomeu!"]
+}, {
+"do": "choice",
+"speaker": "Ravi",
+"lines": ["O quê? Não é Bartolomeu? Espera. Eu nunca erro um nome."],
+"options": [{
+"text": "É {nome}.",
+"lines": ["{nome}! Claro. Foi o que eu disse. Quase as mesmas letras."]
+}, {
+"text": "Bartolomeu é o meu tio.",
+"lines": ["Eu sabia! Família de gente bonita!", "Então você é... {nome}. Está vendo? Eu tenho o dom."]
+}]
+}, {
+"do": "say",
+"speaker": "Ravi",
+"lines": ["Pede uma música. Qualquer uma. Eu conheço todas. As que eu não conheço, eu invento."]
+}, {
+"do": "choice",
+"speaker": "Ravi",
+"lines": ["Vale pedido difícil."],
+"options": [{
+"text": "Uma triste.",
+"lines": ["Ah, uma pessoa de coragem.", "(A música é triste mesmo. No fim ele pisca, para desmanchar.)"]
+}, {
+"text": "Uma alegre.",
+"lines": ["Essa é a mais difícil. Alegre de verdade, não de feira.", "(Uma criança dança. O seu Joca também.)"]
+}, {
+"text": "Uma sobre este lugar.",
+"lines": ["Sobre... aqui?", "(Ele demora para achar o tom.)", "Engraçado. Essa eu não tenho."]
+}]
+}, {
+"do": "choice",
+"speaker": "Ravi",
+"lines": ["Aproveita, viu? Semana que vem eu já fui."],
+"options": [{
+"text": "Para onde?",
+"lines": ["Para lá. (Ele aponta para um lado qualquer.) É sempre um bom lugar."]
+}, {
+"text": "Foi o que você disse na semana passada.",
+"lines": ["...Você anda reparando.", "Cuidado. Reparar é o primeiro passo."]
+}]
+}, {
+"do": "say",
+"speaker": "Ravi",
+"lines": ["Até logo, Bernadete!"]
+}],
+"after": PackedStringArray("Bom dia, Leopoldina! Não? Eu estava tão perto.", "(Ele está sorrindo com o canto da boca. Ele sabe o seu nome.)")
+}, {
+"title": "A mochila",
+"hint": "Das 13h20 às 14h50, na taverna.",
+"region": &"tavern",
+"from": 790,
+"to": 890,
+"steps": [{
+"do": "say",
+"speaker": "Ravi",
+"lines": ["Entra, entra! Bem-vind{o|a|e} ao meu palácio. É um canto de taverna, mas tem lareira."]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Ao lado da cadeira está uma mochila grande, cheia, com as correias fechadas. O cobertor está enrolado por cima."]
+}, {
+"do": "choice",
+"speaker": "Ravi",
+"lines": ["Quer água? Eu tenho uma caneca. É uma só, mas a gente reveza."],
+"options": [{
+"text": "Você está de saída?",
+"lines": ["Eu? Não! Quer dizer, sempre. Por quê?"]
+}, {
+"text": "A sua mochila está pronta.",
+"lines": ["Está. Ela é assim. Ela nasceu assim."]
+}]
+}, {
+"do": "say",
+"speaker": "Ravi",
+"lines": ["Eu nunca desfiz. Para quê? Dá trabalho, depois tem que fazer de novo.", "Eu tiro uma camisa, eu ponho uma camisa. Funciona há vinte e seis anos."]
+}, {
+"do": "choice",
+"speaker": "Ravi",
+"lines": ["Eu nasci numa carroça, sabia? Entre duas cidades. Nenhuma quis ficar com a certidão."],
+"options": [{
+"text": "E a sua casa, onde é?",
+"lines": ["Ela tinha rodas. Aí a minha mãe vendeu a carroça para comprar outra.", "Nunca pensei nisso. A minha casa foi trocada por um jumento."]
+}, {
+"text": "Deve ter sido uma infância e tanto.",
+"lines": ["Foi! Cada mês um rio diferente para cair dentro.", "Eu tinha um melhor amigo novo a cada lua. Nenhum durou duas."]
+}]
+}, {
+"do": "say",
+"speaker": "Taverneiro Nilo",
+"lines": ["Já ofereci uma gaveta para ele. Quatro vezes. Tem uma cômoda inteira no quarto três, vazia."]
+}, {
+"do": "say",
+"speaker": "Ravi",
+"lines": ["Gaveta é um perigo, Nilo! A gente põe uma meia lá dentro e, quando vê, tem opinião sobre a cortina!"]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Todo mundo ri. Ele ri mais alto. Com o pé, sem olhar, empurra a mochila para mais perto da porta."]
+}],
+"after": PackedStringArray("Pus uma meia na gaveta do quarto três. Só uma. Foi um teste.", "Tirei de madrugada. A meia estava bem. Eu é que não.")
+}, {
+"title": "Os que eu não disse",
+"hint": "Das 15h20 às 18h30, na praça.",
+"region": &"town",
+"from": 920,
+"to": 1090,
+"steps": [{
+"do": "say",
+"speaker": "",
+"lines": ["Ravi está sem tocar. Ele passa o dedo num monte de riscos pequenos na madeira do violão."]
+}, {
+"do": "choice",
+"speaker": "Ravi",
+"lines": ["Está vendo estes riscos? Adivinha."],
+"options": [{
+"text": "Cidades?",
+"lines": ["Quase. Cidade eu não conto."]
+}, {
+"text": "Músicas?",
+"lines": ["Quem dera. Seria um violão mais alegre."]
+}]
+}, {
+"do": "say",
+"speaker": "Ravi",
+"lines": ["São pessoas. Gente que eu larguei sem me despedir. Dezenove."]
+}, {
+"do": "wait",
+"time": 1.0
+}, {
+"do": "say",
+"speaker": "Ravi",
+"lines": ["Este aqui é o Otávio. A gente ia montar uma banda. Este é uma moça que me ensinou a nadar.", "Esta foi a pior. Dona Cida. Ela me fazia sopa. Pôs um prato para mim, e eu já estava na estrada."]
+}, {
+"do": "choice",
+"speaker": "Ravi",
+"lines": ["Eu sempre saio de madrugada. É mais fácil. Ninguém pede para ficar."],
+"options": [{
+"text": "E se alguém pedisse?",
+"lines": ["...", "Nunca esperei para saber."]
+}, {
+"text": "Fácil para quem?",
+"lines": ["Para mim.", "...Olha, eu nunca tinha dito isso em voz alta. Ficou feio."]
+}, {
+"text": "Por que você vai embora?",
+"lines": ["Porque um dia eles iam. Todo mundo vai. Então eu vou primeiro.", "É bobo. Eu sei que é bobo. Funciona mesmo assim."]
+}]
+}, {
+"do": "say",
+"speaker": "Ravi",
+"lines": ["Quando eu era pequeno, chorava em toda despedida. A minha mãe dizia: \"Não olha para trás, que passa.\"", "Eu aprendi bem demais. Não olho nunca."]
+}, {
+"do": "choice",
+"speaker": "Ravi",
+"lines": ["Pronto. Agora você sabe. Não é tão charmoso quanto parece."],
+"options": [{
+"text": "Ainda dá para escrever para a Dona Cida.",
+"lines": ["Dizer o quê? \"Desculpe a demora, a sopa ainda está quente?\"", "...Isso até que é um bom começo."]
+}, {
+"text": "Eu prefiro saber.",
+"lines": ["É. Eu acho que eu também prefiro que você saiba."]
+}]
+}, {
+"do": "say",
+"speaker": "Ravi",
+"lines": ["{nome}, posso pedir uma coisa? Se um dia eu sumir... não, esquece.", "Esquece. Vou tocar uma alegre."]
+}],
+"after": PackedStringArray("Escrevi para a Dona Cida. Uma página. Pedi desculpa pela sopa.", "A Clara me emprestou o selo. Agora eu devo um selo. Estou criando raízes de selo em selo.")
+}, {
+"title": "Até a ponte",
+"hint": "Das 20h30 às 23h10, na taverna.",
+"region": &"tavern",
+"from": 1230,
+"to": 1390,
+"steps": [{
+"do": "say",
+"speaker": "",
+"lines": ["Ravi está afinando o violão. Ele já está afinado."]
+}, {
+"do": "say",
+"speaker": "Ravi",
+"lines": ["Oi. Que noite bonita, hein? Noite boa para... Nada. Noite boa."]
+}, {
+"do": "choice",
+"speaker": "Ravi",
+"lines": ["Você já reparou que esta vila sabe o meu nome? Todo mundo. Até a menina da rede."],
+"options": [{
+"text": "Isso é bom.",
+"lines": ["É ótimo. É a coisa mais assustadora que já me aconteceu."]
+}, {
+"text": "Você está bem?",
+"lines": ["Eu? Sempre. É a minha melhor música, essa."]
+}]
+}, {
+"do": "say",
+"speaker": "Ravi",
+"lines": ["Boa noite, {nome}. Certinho, viu? {nome}. Sem erro."]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Ele nunca tinha dito boa noite desse jeito. Como quem fecha uma porta com cuidado, para não fazer barulho."]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "card",
+"text": "Você quase não dorme.",
+"time": 2.4
+}, {
+"do": "card",
+"text": "De madrugada, a janela do quarto três está aberta.",
+"time": 2.8
+}, {
+"do": "region",
+"id": &"town",
+"spawn": &"from_tavern",
+"facing": Vector2(0, 1),
+"alone": true
+}, {
+"do": "move",
+"who": &"player",
+"to": Vector2(432, 604),
+"time": 0.05
+}, {
+"do": "face",
+"dir": Vector2(1, 0)
+}, {
+"do": "music",
+"track": &"night_stars"
+}, {
+"do": "wait",
+"time": 0.4
+}, {
+"do": "fade",
+"alpha": 0.0
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["A mochila sumiu. O violão também. Na rua, só o barulho dos grilos."]
+}, {
+"do": "choice",
+"speaker": "{nome}",
+"lines": ["..."],
+"options": [{
+"text": "(Esperar na porta da taverna.)",
+"speaker": "",
+"lines": ["Você se encosta na parede e espera. Não vai atrás. Só fica onde ele pode ver."]
+}, {
+"text": "(Acender a lanterna e ficar ali.)",
+"speaker": "",
+"lines": ["Você levanta a lanterna. Se alguém olhar para trás, vai ver uma luz."]
+}]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "card",
+"text": "Uma hora. Duas.",
+"time": 2.4
+}, {
+"do": "fade",
+"alpha": 0.0
+}, {
+"do": "spawn",
+"id": &"ravi",
+"frames": "res://art/village/youth/ravi_frames.tres",
+"at": Vector2(512, 716),
+"facing": Vector2(0, -1)
+}, {
+"do": "walk",
+"who": &"ravi",
+"to": [Vector2(512, 612), Vector2(462, 606)],
+"speed": 30.0
+}, {
+"do": "face",
+"who": &"ravi",
+"dir": Vector2(-1, 0)
+}, {
+"do": "wait",
+"time": 1.2
+}, {
+"do": "say",
+"speaker": "Ravi",
+"lines": ["...Cheguei até a ponte."]
+}, {
+"do": "wait",
+"time": 1.0
+}, {
+"do": "say",
+"speaker": "Ravi",
+"lines": ["Pus um pé nela. E aí eu olhei para trás. Eu nunca olho para trás.", "Tinha uma luz. Pequenininha. Eu fiquei com raiva dela. Depois eu voltei."]
+}, {
+"do": "choice",
+"speaker": "Ravi",
+"lines": ["Você ficou aqui esse tempo todo?"],
+"options": [{
+"text": "Fiquei. Você podia ir, se quisesse.",
+"lines": ["Eu sei. Foi isso que acabou comigo.", "Ninguém segurou a porta. Aí eu não soube mais do que estava fugindo."]
+}, {
+"text": "Fiquei. Está frio. Quer entrar?",
+"lines": ["Quero.", "Que palavra curta. Demorei vinte e seis anos."]
+}]
+}, {
+"do": "say",
+"speaker": "Ravi",
+"lines": ["Não conta para o Nilo. Ele já me deu a gaveta de novo."]
+}],
+"after": PackedStringArray("Dormi até meio-dia. O Nilo não disse nada. Só tinha café na mesa, e uma chave.", "Ele fez uma chave para mim. Com o meu nome. Escrito certo.")
+}, {
+"title": "O quarto três",
+"hint": "Das 8h às 9h40, na taverna.",
+"region": &"tavern",
+"from": 480,
+"to": 570,
+"steps": [{
+"do": "say",
+"speaker": "Ravi",
+"lines": ["Bom dia, {nome}! Eu preciso de uma testemunha. Vou fazer uma coisa que eu nunca fiz."]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Ele põe a mochila no chão, no meio da sala, e abre a primeira correia."]
+}, {
+"do": "say",
+"speaker": "Ravi",
+"lines": ["Camisa. Camisa. Meia. A outra meia. Uma concha. Um mapa de um lugar que nem existe mais."]
+}, {
+"do": "wait",
+"time": 0.6
+}, {
+"do": "say",
+"speaker": "Ravi",
+"lines": ["Um dente. Não é meu. ...Eu preciso parar de guardar coisas."]
+}, {
+"do": "choice",
+"speaker": "Ravi",
+"lines": ["Está chegando no fundo. Eu nunca vi o fundo dela."],
+"options": [{
+"text": "O que tem lá?",
+"lines": ["Um buraco. E areia de umas doze praias.", "Olha só. Ela também está cansada."]
+}, {
+"text": "Quer parar um pouco?",
+"lines": ["Quero. Mas não vou. Segura esta concha, que eu termino."]
+}]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Ele vira a mochila do avesso, sacode, dobra. Fica pequena. Cabe embaixo do braço."]
+}, {
+"do": "say",
+"speaker": "Taverneiro Nilo",
+"lines": ["O prego está ali na parede desde ontem. Eu não disse nada. Eu só pus um prego."]
+}, {
+"do": "wait",
+"time": 0.8
+}, {
+"do": "say",
+"speaker": "Ravi",
+"lines": ["Nilo... Você é um homem terrível."]
+}, {
+"do": "prop",
+"id": &"guitar",
+"texture": "res://art/village/youth/violao_parede.png",
+"at": Vector2(346, 52),
+"fine": true
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Ravi pendura o violão na parede, ao lado da lareira. Dá um passo para trás. Endireita um dedo para a esquerda."]
+}, {
+"do": "wait",
+"time": 1.4
+}, {
+"do": "choice",
+"speaker": "Ravi",
+"lines": ["Fica bem ali, não fica?"],
+"options": [{
+"text": "Parece que sempre esteve.",
+"lines": ["Não esteve. Eu lembro de cada lugar onde ele não esteve."]
+}, {
+"text": "Agora você tem opinião sobre a cortina?",
+"lines": ["Ela é HORRÍVEL. Eu ia dizer isso desde o primeiro dia!"]
+}]
+}, {
+"do": "say",
+"speaker": "Ravi",
+"lines": ["Escrevi para a minha mãe. Pela primeira vez eu pus endereço no envelope.", "\"Taverna do Nilo, quarto três.\" Ela vai achar que é trote."]
+}],
+"after": PackedStringArray("Eu desci hoje, olhei para a parede e ele estava lá. O violão. No mesmo lugar.", "Eu também.")
+}])
+ending = {
+"ask": PackedStringArray("Agora vem a parte difícil. Fugir eu já sei. Pedir é que eu nunca pedi.", "Eu fico por mim. Isso está resolvido, está pendurado na parede. Mas eu também gosto de você, {nome}.", "Então me diz: o que a gente é? Eu aguento a resposta. Eu não vou a lugar nenhum."),
+"romance_option": "Fica comigo, então.",
+"friend_option": "Uma amizade com endereço fixo.",
+"romance": PackedStringArray("Fico.", "(Ele ri baixinho, como quem acha a nota que faltava, e beija você.)", "Está ouvindo? Silêncio. Pela primeira vez, nem uma vontade de ir embora."),
+"friend": PackedStringArray("Com endereço fixo. Gostei. Vou roubar isso para um refrão.", "(Ele tira do bolso um canivete e faz um risco novo no banco, longe dos outros dezenove.)", "Este é diferente. Este é de quem ficou."),
+"again_option": "Queria falar sobre a gente.",
+"again_ask": PackedStringArray("Ah. Eu conheço esse tom. É tom de refrão.", "Pode falar. Estou bem aqui. Endereço fixo."),
+"again": PackedStringArray("Eu já tinha a música pronta. Só não tinha coragem de pôr o seu nome nela.", "(Ele beija você e depois canta o seu nome. Certo. Bem alto.)")
+}
+dates = Array[Dictionary]([{
+"title": "Turista na própria vila",
+"from": 480,
+"to": 1020,
+"steps": [{
+"do": "say",
+"speaker": "Ravi",
+"lines": ["Eu tenho um passeio perfeito. Cidade exótica, povo misterioso, comida típica.", "Fica a uns trinta passos daqui."]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "card",
+"text": "Na praça, fingindo que é a primeira vez...",
+"time": 2.4
+}, {
+"do": "region",
+"id": &"town",
+"spawn": &"from_tavern",
+"facing": Vector2(0, 1)
+}, {
+"do": "move",
+"who": &"player",
+"to": Vector2(560, 384),
+"time": 0.05
+}, {
+"do": "spawn",
+"id": &"ravi",
+"frames": "res://art/village/youth/ravi_frames.tres",
+"at": Vector2(590, 382),
+"facing": Vector2(-1, 0)
+}, {
+"do": "face",
+"dir": Vector2(1, 0)
+}, {
+"do": "music",
+"track": &"town_walk"
+}, {
+"do": "wait",
+"time": 0.3
+}, {
+"do": "fade",
+"alpha": 0.0
+}, {
+"do": "say",
+"speaker": "Ravi",
+"lines": ["À sua direita, a famosa Fonte. Dizem que quem joga uma moeda volta sempre. Quem joga duas não sai mais."]
+}, {
+"do": "choice",
+"speaker": "Ravi",
+"lines": ["Eu joguei duas na semana passada. Só para garantir."],
+"options": [{
+"text": "(Jogar duas moedas.)",
+"lines": ["...", "Pronto. Agora é oficial. Estamos presos aqui. Que tragédia maravilhosa."]
+}, {
+"text": "E o povo local, é amigável?",
+"lines": ["Desconfiado no começo. Depois dão chave, dão gaveta, dão selo.", "Cuidado. É assim que eles pegam a gente."]
+}]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "pass",
+"minutes": 60
+}, {
+"do": "card",
+"text": "Atração seguinte: um poço. Depois: outro lado do poço.",
+"time": 2.8
+}, {
+"do": "fade",
+"alpha": 0.0
+}, {
+"do": "say",
+"speaker": "Ravi",
+"lines": ["Eu conheci umas quarenta cidades. Sabe o que eu lembro delas? A saída. Eu sempre sabia onde era a saída."]
+}, {
+"do": "choice",
+"speaker": "Ravi",
+"lines": ["Aqui eu sei onde fica o pão."],
+"options": [{
+"text": "E o que mais?",
+"lines": ["O banco que balança. O degrau que range. A sua janela.", "Principalmente a sua janela."]
+}, {
+"text": "Que nota o turista dá?",
+"lines": ["Cinco estrelas. Recomendo. Não venham, está lotado: eu ocupei a vaga."]
+}]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Ele tira o chapéu para um pombo, faz uma reverência e beija você em frente ao ponto turístico."]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "card",
+"text": "Lembrança do passeio: uma pedrinha da praça, no bolso dele.",
+"time": 2.2
+}]
+}, {
+"title": "Canção para uma pessoa só",
+"from": 1020,
+"to": 1290,
+"steps": [{
+"do": "say",
+"speaker": "Ravi",
+"lines": ["Hoje eu tenho show. Lotação máxima: uma pessoa. Os ingressos acabaram, você ficou com todos."]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "card",
+"text": "Na taverna, perto da lareira...",
+"time": 2.4
+}, {
+"do": "region",
+"id": &"tavern",
+"spawn": &"from_town",
+"facing": Vector2(0, -1)
+}, {
+"do": "move",
+"who": &"player",
+"to": Vector2(322, 112),
+"time": 0.05
+}, {
+"do": "spawn",
+"id": &"ravi",
+"frames": "res://art/village/youth/ravi_frames.tres",
+"at": Vector2(352, 112),
+"facing": Vector2(-1, 0)
+}, {
+"do": "face",
+"dir": Vector2(1, 0)
+}, {
+"do": "music",
+"track": &"tavern"
+}, {
+"do": "wait",
+"time": 0.3
+}, {
+"do": "fade",
+"alpha": 0.0
+}, {
+"do": "say",
+"speaker": "Ravi",
+"lines": ["A primeira chama \"Bartolomeu\". A segunda, \"Leopoldina\". São todas sobre a mesma pessoa."]
+}, {
+"do": "choice",
+"speaker": "Ravi",
+"lines": ["Pedidos da plateia?"],
+"options": [{
+"text": "Toca a que você nunca terminou.",
+"lines": ["...Quem contou? Foi a Sandy. Foi a Sandy!", "Está bem. Ela para no meio. Eu aviso onde."]
+}, {
+"text": "Uma com sapo.",
+"lines": ["Finalmente alguém de cultura."]
+}, {
+"text": "A sua favorita.",
+"lines": ["A minha favorita muda. Neste mês ela tem o seu nome no refrão."]
+}]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "pass",
+"minutes": 60
+}, {
+"do": "card",
+"text": "As mesas foram se calando, uma por uma. Ele nem reparou.",
+"time": 2.8
+}, {
+"do": "fade",
+"alpha": 0.0
+}, {
+"do": "say",
+"speaker": "Taverneiro Nilo",
+"lines": ["Essa era nova, rapaz?"]
+}, {
+"do": "say",
+"speaker": "Ravi",
+"lines": ["Era. Eu acabei de achar o final. Estava sentado na minha frente."]
+}, {
+"do": "choice",
+"speaker": "Ravi",
+"lines": ["Ela parava no meio porque eu sempre ia embora antes."],
+"options": [{
+"text": "E como ela termina?",
+"lines": ["Assim.", "(Ele toca o último acorde, deixa soar até sumir e beija você no silêncio.)"]
+}, {
+"text": "Bis!",
+"lines": ["Bis, amanhã. E depois de amanhã. Eu não vou a lugar nenhum.", "(Ele beija você no meio dos aplausos.)"]
+}]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "card",
+"text": "O Nilo jura que era fumaça da lareira nos olhos dele.",
+"time": 2.2
+}]
+}])
+visits = Array[Dictionary]([{
+"lines": PackedStringArray("Serenata das seis da manhã! As plantas pediram bis!", "Trouxe cocos. Um é para beber, o outro é percussão."),
+"item": &"coconut",
+"amount": 2
+}, {
+"lines": PackedStringArray("Eu saí de madrugada com uma sacola nas costas. A pé. Sem olhar para trás.", "Calma! Eu estava vindo para CÁ. Trouxe uva."),
+"item": &"grape",
+"amount": 4
+}, {
+"lines": PackedStringArray("Achei esta gaita no fundo da mochila, no dia em que a desfiz. Andou vinte cidades.", "Agora ela mora aqui. Toca errado, que eu ouço lá da taverna e venho."),
+"item": &"harmonica",
+"amount": 1
+}])

@@ -13,7 +13,11 @@ extends RefCounted
 ## estragar o jogo salvo.
 
 const SLOTS := 3
-const VERSION := 1
+## 2 (2026-12-27): camas com tres casas de comprimento.
+const VERSION := 2
+const LONG_BEDS_VERSION := 2
+## Marca no retrato de uma regiao salva com as camas curtas (main.gd arruma).
+const SHORT_BEDS := "camas_curtas"
 const DEFAULT_DIR := "user://saves"
 ## Regioes cujo conteudo muda e precisa ir para o arquivo.
 const PERSISTENT_REGIONS: Array[StringName] = [&"farm", &"cabin", &"greenhouse"]
@@ -79,6 +83,10 @@ static func load_slot(slot: int) -> bool:
 	GameState.load_save(data.get("jogo", {}) as Dictionary)
 	Achievements.load_save(data.get("conquistas", []) as Array)
 	pending_world = data.get("mundo", {}) as Dictionary
+	if int(data.get("versao", 1)) < LONG_BEDS_VERSION:
+		for snapshot: Variant in (pending_world.get("regioes", {}) as Dictionary).values():
+			if snapshot is Dictionary:
+				(snapshot as Dictionary)[SHORT_BEDS] = true
 	current_slot = slot
 	return true
 

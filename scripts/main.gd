@@ -124,7 +124,7 @@ const FAINT_NOTICE := "Você desmaiou e acordou no hospital. Seus Lumons foram c
 const FAINT_FALL := 0.45
 const BED_RESTED := "Você descansou até a noite (%s)."
 ## Regioes cobertas (luz de dentro de casa, sem o escuro da noite).
-const INDOOR_REGIONS: Array[StringName] = [&"cabin", &"shop", &"smithy", &"hospital", &"furniture_shop", &"house_a", &"house_b", &"house_c", &"carpentry", &"tavern", &"coop", &"barn", &"greenhouse"]
+const INDOOR_REGIONS: Array[StringName] = [&"cabin", &"shop", &"smithy", &"hospital", &"furniture_shop", &"atelier", &"house_a", &"house_b", &"house_c", &"carpentry", &"tavern", &"coop", &"barn", &"greenhouse"]
 ## Intervalo minimo (s) entre avisos de "parceiro sem forcas" no capim.
 const FAINTED_NOTICE_COOLDOWN: float = 6.0
 ## Entre a ultima pancada e a arvore cair (ou a pedra se partir), em segundos.
@@ -209,6 +209,7 @@ var _hoe_grid: PlacementGrid
 var _seating: Seating
 ## Rotina dos moradores.
 var _town_life: TownLife
+var _friend_talk: FriendTalk
 ## Abertura depois da criacao de personagem (scripts/cutscene/intro_cutscene.gd).
 var _cutscene: CutscenePlayer
 ## Troca de andar/saida da caverna em andamento (ignora novos pedidos).
@@ -240,6 +241,9 @@ func _ready() -> void:
 	_ui.get_house_panel().bind(_economy, _inventory)
 	_ui.get_rancher_panel().bind(_economy, _inventory)
 	_ui.get_recipe_panel().bind(_economy)
+	_ui.get_wardrobe_panel().bind(_economy)
+	_ui.get_wardrobe_panel().connect(&"look_changed", _on_look_changed)
+	_ui.get_wardrobe_panel().connect(&"closed", _on_service_closed)
 	_ui.get_feed_panel().call("bind_eating", eat_item, _energy)
 	_upgrades.upgraded.connect(_on_tool_upgraded)
 	_can_water = _gathering.watering_can_capacity
@@ -289,6 +293,13 @@ func _ready() -> void:
 	_town_life.name = "TownLife"
 	add_child(_town_life)
 	_town_life.bind(_regions, _clock, _must_stay_home)
+	_friend_talk = FriendTalk.new()
+	_friend_talk.name = "FriendTalk"
+	add_child(_friend_talk)
+	_friend_talk.bind(_ui, _inventory, _clock, _regions.get_current_region_id, _play_friend_scene)
+	_friend_talk.ended.connect(_on_friend_talk_ended)
+	_friend_talk.scene_lived.connect(_on_friend_scene_lived)
+	_friend_talk.date_ended.connect(_on_date_ended)
 	_ui.monster_selected.connect(_on_monster_selected)
 	_ui.item_use_requested.connect(_on_item_use_requested)
 	_ui.totem_pull_requested.connect(_on_totem_pull_requested)
@@ -801,7 +812,7 @@ func _on_fish_caught(item: StringName) -> void:
 	add_child(icon)
 	icon.global_position = _fishing.get_bobber_position()
 	var tween := icon.create_tween()
-	tween.tween_property(icon, "global_position", player.global_position + Vector2(0, -38), 0.35) \
+	tween.tween_property(icon, "global_position", player.global_position + Vector2(0, -48), 0.35) \
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.tween_interval(0.6)
 	tween.tween_property(icon, "modulate:a", 0.0, 0.2)
@@ -1246,6 +1257,9 @@ func _end_day(passed_out: bool) -> void:
 		notice += " - %s" % VillageConfig.shared().project(project)["ready"]
 	for id in MainQuest.claim_rubies():
 		notice += " - " + MainQuest.NOTICE_RUBY_GIVEN % MonsterCatalog.get_monster(id).display_name
+	var visitor := Couple.visitor(_clock.day)
+	if visitor != &"":
+		notice += " - %s veio visitar você" % YouthYard.data_of(visitor).npc_name
 	_deliver_thalassor_letter()
 	if int(sales["total"]) > 0:
 		if _ui.is_dialog_open():
@@ -1527,6 +1541,8 @@ func _connect_region(region: Node2D) -> void:
 	if region is RegionBase:
 		MainQuestYard.refresh(region as RegionBase, _regions.get_current_region_id())
 		FifthQuestYard.refresh(region as RegionBase, _regions.get_current_region_id())
+	if region is RegionBase and YouthYard.refresh(region as RegionBase, _regions.get_current_region_id(), _clock.day):
+		_town_life.snap.call_deferred()
 	if region is RegionBase and VillageYard.refresh(region as RegionBase, _regions.get_current_region_id()):
 		_regions.connect_exits(region)
 		# Obra nova no caminho dos moradores: eles refazem a rota.
@@ -1626,6 +1642,10 @@ func _on_npc_talk_requested(npc: Npc) -> void:
 		return
 	_set_player_control(false)
 	_talking_npc = npc
+	if YouthYard.has(npc.routine_id):
+		var hotbar := get_hotbar()
+		_friend_talk.start(npc, hotbar.get_selected_item() if hotbar != null else &"")
+		return
 	var box: Control = _ui.get_dialog_box()
 	if not box.is_connected(&"finished", _on_dialog_finished):
 		box.connect(&"finished", _on_dialog_finished)
@@ -1790,6 +1810,9 @@ func get_cave_light() -> PointLight2D:
 
 
 func _on_dialog_finished() -> void:
+	# As conversas com os jovens da vila tem varias caixas: FriendTalk cuida.
+	if _friend_talk.is_busy():
+		return
 	var npc := _talking_npc
 	if _telling_iara:
 		_telling_iara = false
@@ -1849,6 +1872,30 @@ func _on_dialog_finished() -> void:
 		_ui.open_shop_panel(npc.service_title, _season_stock(npc.stock), npc.service == Npc.SERVICE_HOSPITAL)
 		return
 	_on_service_closed()
+
+
+## O que a historia muda no lugar aparece na hora (o violao do Ravi na parede).
+func _on_friend_scene_lived() -> void:
+	var region := _regions.get_current_instance() as RegionBase
+	if region != null:
+		YouthYard.refresh(region, _regions.get_current_region_id(), _clock.day)
+
+
+## Depois de um encontro o jogador volta mais leve.
+func _on_date_ended() -> void:
+	_energy.restore(FriendshipConfig.shared().date_energy)
+
+
+## Fim da conversa com um jovem da vila ou com o Valentim, que no atelie abre o provador.
+func _on_friend_talk_ended() -> void:
+	if _talking_npc != null and is_instance_valid(_talking_npc) and _talking_npc.service == Npc.SERVICE_TAILOR:
+		_ui.open_wardrobe_panel(_talking_npc.service_title)
+		return
+	_on_service_closed()
+
+
+func _on_look_changed() -> void:
+	_regions.get_player().apply_look(PlayerProfile.look)
 
 
 func _on_service_closed() -> void:
@@ -2474,6 +2521,51 @@ func _ensure_cutscene() -> CutscenePlayer:
 	return _cutscene
 
 
+## Cena da amizade com `npc` (FriendTalk espera ela acabar). Quando a cena traz a
+## propria pessoa como figurante, a do mapa some enquanto isso.
+func _play_friend_scene(steps: Array, npc: Npc) -> void:
+	var cutscene := _ensure_cutscene()
+	if cutscene.is_running():
+		return
+	_quest_busy = true
+	var staged: Array = []
+	# Quem entra na cena como figurante some do lugar onde estava.
+	var doubles: Array[StringName] = [npc.routine_id]
+	for step: Dictionary in steps:
+		if step["do"] == "spawn" and NpcSchedule.DAYS.has(step["id"]):
+			doubles.append(step["id"])
+			staged.append({"do": "call", "fn": _hide_villager.bind(step["id"], true)})
+		staged.append(step)
+		if step.get("alone", false):
+			staged.append({"do": "call", "fn": _hide_everyone.bind(true)})
+	cutscene.play(staged)
+	if cutscene.is_running():
+		await cutscene.finished
+	# A cena pode ter mudado de lugar: volta a pessoa daqui e a de onde comecou.
+	for id in doubles:
+		_hide_villager(id, false)
+	_hide_everyone(false)
+	npc.modulate = Color.WHITE
+	await _leave_quest_scene(true)
+	# O controle so' volta no fim da conversa.
+	_set_player_control(false)
+	_quest_busy = false
+	_play_region_music()
+
+
+## Rua vazia: esconde ou mostra todos os moradores da regiao atual.
+func _hide_everyone(hidden: bool) -> void:
+	for npc in _town_life.residents():
+		npc.modulate = Color.TRANSPARENT if hidden else Color.WHITE
+
+
+## Esconde ou mostra `id` na regiao atual, sem mexer na rotina.
+func _hide_villager(id: StringName, hidden: bool) -> void:
+	for npc in _town_life.residents():
+		if npc.routine_id == id:
+			npc.modulate = Color.TRANSPARENT if hidden else Color.WHITE
+
+
 ## Cutscene do barco: o jogador entra no barco no fim do pier, rema mar
 ## adentro, a nevoa abre na ilha e ele chega na Gruta das Mares.
 func sail_to_grotto(boat: Node2D) -> void:
@@ -3040,6 +3132,8 @@ func _on_region_instance_created(region_id: StringName, instance: Node2D) -> voi
 			return
 		var totem := _spawn_totem(instance, field, Vector2i(int(data.get("x", 0)), int(data.get("y", 0))))
 		totem.load_state(data))
+	if bool(snapshot.get(SaveGame.SHORT_BEDS, false)):
+		_furniture.refit_beds(instance)
 
 
 ## Mundo desta partida para o arquivo (o resto vem dos estaticos, em SaveGame).

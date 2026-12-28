@@ -1,0 +1,132 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" path="res://scripts/world/region_base.gd" id="1_jy1xr"]
+[ext_resource type="TileSet" path="res://assets/environment/cabin_tileset.tres" id="2_jie4c"]
+[ext_resource type="Texture2D" path="res://art/farm/rooms/atelier_room.png" id="3_n1mg6"]
+[ext_resource type="PackedScene" path="res://scenes/town/plant.tscn" id="5_es6ob"]
+[ext_resource type="PackedScene" path="res://scenes/world/door.tscn" id="11_d4pf8"]
+[ext_resource type="Script" path="res://scripts/world/region_exit.gd" id="12_nsbxc"]
+[ext_resource type="PackedScene" path="res://scenes/town/mannequin_dress.tscn" id="p_mannequin_dress"]
+[ext_resource type="PackedScene" path="res://scenes/town/mannequin_coat.tscn" id="p_mannequin_coat"]
+[ext_resource type="PackedScene" path="res://scenes/town/mannequin_night.tscn" id="p_mannequin_night"]
+[ext_resource type="PackedScene" path="res://scenes/town/fabric_shelf.tscn" id="p_fabric_shelf"]
+[ext_resource type="PackedScene" path="res://scenes/town/sewing_table.tscn" id="p_sewing_table"]
+[ext_resource type="PackedScene" path="res://scenes/town/tailor_mirror.tscn" id="p_tailor_mirror"]
+[ext_resource type="PackedScene" path="res://scenes/town/clothes_rack.tscn" id="p_clothes_rack"]
+[ext_resource type="PackedScene" path="res://scenes/town/tailor_counter.tscn" id="p_tailor_counter"]
+[ext_resource type="PackedScene" path="res://scenes/town/fitting_booth.tscn" id="p_fitting_booth"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_sh8ii"]
+size = Vector2(320, 48)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_nj7b0"]
+size = Vector2(16, 176)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_rnpvh"]
+size = Vector2(16, 176)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_0m88p"]
+size = Vector2(152, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wc0iu"]
+size = Vector2(152, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fbuci"]
+size = Vector2(352, 8)
+
+[node name="AtelierInterior" type="Node2D"]
+script = ExtResource("1_jy1xr")
+region_id = &"atelier"
+fine_art = true
+
+[node name="Ground" type="TileMapLayer" parent="."]
+tile_map_data = PackedByteArray("AAAAAAAAAAAFAAAAAAABAAAAAAAFAAAAAAACAAAAAAAFAAAAAAADAAAAAAAFAAAAAAAEAAAAAAAFAAAAAAAFAAAAAAAFAAAAAAAGAAAAAAAFAAAAAAAHAAAAAAAFAAAAAAAIAAAAAAAFAAAAAAAJAAAAAAAFAAAAAAAKAAAAAAAFAAAAAAALAAAAAAAFAAAAAAAMAAAAAAAFAAAAAAANAAAAAAAFAAAAAAAOAAAAAAAFAAAAAAAPAAAAAAAFAAAAAAAQAAAAAAAFAAAAAAARAAAAAAAFAAAAAAASAAAAAAAFAAAAAAATAAAAAAAFAAAAAAAUAAAAAAAFAAAAAAAVAAAAAAAFAAAAAAAAAAEAAAAFAAAAAAABAAEAAAAFAAAAAAACAAEAAAAFAAAAAAADAAEAAAAFAAAAAAAEAAEAAAAFAAAAAAAFAAEAAAAFAAAAAAAGAAEAAAAFAAAAAAAHAAEAAAAFAAAAAAAIAAEAAAAFAAAAAAAJAAEAAAAFAAAAAAAKAAEAAAAFAAAAAAALAAEAAAAFAAAAAAAMAAEAAAAFAAAAAAANAAEAAAAFAAAAAAAOAAEAAAAFAAAAAAAPAAEAAAAFAAAAAAAQAAEAAAAFAAAAAAARAAEAAAAFAAAAAAASAAEAAAAFAAAAAAATAAEAAAAFAAAAAAAUAAEAAAAFAAAAAAAVAAEAAAAFAAAAAAAAAAIAAAAFAAAAAAABAAIAAAAFAAAAAAACAAIAAAAFAAAAAAADAAIAAAAFAAAAAAAEAAIAAAAFAAAAAAAFAAIAAAAFAAAAAAAGAAIAAAAFAAAAAAAHAAIAAAAFAAAAAAAIAAIAAAAFAAAAAAAJAAIAAAAFAAAAAAAKAAIAAAAFAAAAAAALAAIAAAAFAAAAAAAMAAIAAAAFAAAAAAANAAIAAAAFAAAAAAAOAAIAAAAFAAAAAAAPAAIAAAAFAAAAAAAQAAIAAAAFAAAAAAARAAIAAAAFAAAAAAASAAIAAAAFAAAAAAATAAIAAAAFAAAAAAAUAAIAAAAFAAAAAAAVAAIAAAAFAAAAAAAAAAMAAAAFAAAAAAABAAMAAAAFAAAAAAACAAMAAAAFAAAAAAADAAMAAAAFAAAAAAAEAAMAAAAFAAAAAAAFAAMAAAAFAAAAAAAGAAMAAAAFAAAAAAAHAAMAAAAFAAAAAAAIAAMAAAAFAAAAAAAJAAMAAAAFAAAAAAAKAAMAAAAFAAAAAAALAAMAAAAFAAAAAAAMAAMAAAAFAAAAAAANAAMAAAAFAAAAAAAOAAMAAAAFAAAAAAAPAAMAAAAFAAAAAAAQAAMAAAAFAAAAAAARAAMAAAAFAAAAAAASAAMAAAAFAAAAAAATAAMAAAAFAAAAAAAUAAMAAAAFAAAAAAAVAAMAAAAFAAAAAAAAAAQAAAAFAAAAAAABAAQAAAAFAAAAAAACAAQAAAAFAAAAAAADAAQAAAAFAAAAAAAEAAQAAAAFAAAAAAAFAAQAAAAFAAAAAAAGAAQAAAAFAAAAAAAHAAQAAAAFAAAAAAAIAAQAAAAFAAAAAAAJAAQAAAAFAAAAAAAKAAQAAAAFAAAAAAALAAQAAAAFAAAAAAAMAAQAAAAFAAAAAAANAAQAAAAFAAAAAAAOAAQAAAAFAAAAAAAPAAQAAAAFAAAAAAAQAAQAAAAFAAAAAAARAAQAAAAFAAAAAAASAAQAAAAFAAAAAAATAAQAAAAFAAAAAAAUAAQAAAAFAAAAAAAVAAQAAAAFAAAAAAAAAAUAAAAFAAAAAAABAAUAAAAFAAAAAAACAAUAAAAFAAAAAAADAAUAAAAFAAAAAAAEAAUAAAAFAAAAAAAFAAUAAAAFAAAAAAAGAAUAAAAFAAAAAAAHAAUAAAAFAAAAAAAIAAUAAAAFAAAAAAAJAAUAAAAFAAAAAAAKAAUAAAAFAAAAAAALAAUAAAAFAAAAAAAMAAUAAAAFAAAAAAANAAUAAAAFAAAAAAAOAAUAAAAFAAAAAAAPAAUAAAAFAAAAAAAQAAUAAAAFAAAAAAARAAUAAAAFAAAAAAASAAUAAAAFAAAAAAATAAUAAAAFAAAAAAAUAAUAAAAFAAAAAAAVAAUAAAAFAAAAAAAAAAYAAAAFAAAAAAABAAYAAAAFAAAAAAACAAYAAAAFAAAAAAADAAYAAAAFAAAAAAAEAAYAAAAFAAAAAAAFAAYAAAAFAAAAAAAGAAYAAAAFAAAAAAAHAAYAAAAFAAAAAAAIAAYAAAAFAAAAAAAJAAYAAAAFAAAAAAAKAAYAAAAFAAAAAAALAAYAAAAFAAAAAAAMAAYAAAAFAAAAAAANAAYAAAAFAAAAAAAOAAYAAAAFAAAAAAAPAAYAAAAFAAAAAAAQAAYAAAAFAAAAAAARAAYAAAAFAAAAAAASAAYAAAAFAAAAAAATAAYAAAAFAAAAAAAUAAYAAAAFAAAAAAAVAAYAAAAFAAAAAAAAAAcAAAAFAAAAAAABAAcAAAAFAAAAAAACAAcAAAAFAAAAAAADAAcAAAAFAAAAAAAEAAcAAAAFAAAAAAAFAAcAAAAFAAAAAAAGAAcAAAAFAAAAAAAHAAcAAAAFAAAAAAAIAAcAAAAFAAAAAAAJAAcAAAAFAAAAAAAKAAcAAAAFAAAAAAALAAcAAAAFAAAAAAAMAAcAAAAFAAAAAAANAAcAAAAFAAAAAAAOAAcAAAAFAAAAAAAPAAcAAAAFAAAAAAAQAAcAAAAFAAAAAAARAAcAAAAFAAAAAAASAAcAAAAFAAAAAAATAAcAAAAFAAAAAAAUAAcAAAAFAAAAAAAVAAcAAAAFAAAAAAAAAAgAAAAFAAAAAAABAAgAAAAFAAAAAAACAAgAAAAFAAAAAAADAAgAAAAFAAAAAAAEAAgAAAAFAAAAAAAFAAgAAAAFAAAAAAAGAAgAAAAFAAAAAAAHAAgAAAAFAAAAAAAIAAgAAAAFAAAAAAAJAAgAAAAFAAAAAAAKAAgAAAAFAAAAAAALAAgAAAAFAAAAAAAMAAgAAAAFAAAAAAANAAgAAAAFAAAAAAAOAAgAAAAFAAAAAAAPAAgAAAAFAAAAAAAQAAgAAAAFAAAAAAARAAgAAAAFAAAAAAASAAgAAAAFAAAAAAATAAgAAAAFAAAAAAAUAAgAAAAFAAAAAAAVAAgAAAAFAAAAAAAAAAkAAAAFAAAAAAABAAkAAAAFAAAAAAACAAkAAAAFAAAAAAADAAkAAAAFAAAAAAAEAAkAAAAFAAAAAAAFAAkAAAAFAAAAAAAGAAkAAAAFAAAAAAAHAAkAAAAFAAAAAAAIAAkAAAAFAAAAAAAJAAkAAAAFAAAAAAAKAAkAAAAFAAAAAAALAAkAAAAFAAAAAAAMAAkAAAAFAAAAAAANAAkAAAAFAAAAAAAOAAkAAAAFAAAAAAAPAAkAAAAFAAAAAAAQAAkAAAAFAAAAAAARAAkAAAAFAAAAAAASAAkAAAAFAAAAAAATAAkAAAAFAAAAAAAUAAkAAAAFAAAAAAAVAAkAAAAFAAAAAAAAAAoAAAAFAAAAAAABAAoAAAAFAAAAAAACAAoAAAAFAAAAAAADAAoAAAAFAAAAAAAEAAoAAAAFAAAAAAAFAAoAAAAFAAAAAAAGAAoAAAAFAAAAAAAHAAoAAAAFAAAAAAAIAAoAAAAFAAAAAAAJAAoAAAAFAAAAAAAKAAoAAAAFAAAAAAALAAoAAAAFAAAAAAAMAAoAAAAFAAAAAAANAAoAAAAFAAAAAAAOAAoAAAAFAAAAAAAPAAoAAAAFAAAAAAAQAAoAAAAFAAAAAAARAAoAAAAFAAAAAAASAAoAAAAFAAAAAAATAAoAAAAFAAAAAAAUAAoAAAAFAAAAAAAVAAoAAAAFAAAAAAAAAAsAAAAFAAAAAAABAAsAAAAFAAAAAAACAAsAAAAFAAAAAAADAAsAAAAFAAAAAAAEAAsAAAAFAAAAAAAFAAsAAAAFAAAAAAAGAAsAAAAFAAAAAAAHAAsAAAAFAAAAAAAIAAsAAAAFAAAAAAAJAAsAAAAFAAAAAAAKAAsAAAAFAAAAAAALAAsAAAAFAAAAAAAMAAsAAAAFAAAAAAANAAsAAAAFAAAAAAAOAAsAAAAFAAAAAAAPAAsAAAAFAAAAAAAQAAsAAAAFAAAAAAARAAsAAAAFAAAAAAASAAsAAAAFAAAAAAATAAsAAAAFAAAAAAAUAAsAAAAFAAAAAAAVAAsAAAAFAAAAAAA=")
+tile_set = ExtResource("2_jie4c")
+
+[node name="RoomArt" type="Sprite2D" parent="."]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("3_n1mg6")
+centered = false
+
+[node name="Entities" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="FittingBooth" parent="Entities" instance=ExtResource("p_fitting_booth")]
+position = Vector2(48, 92)
+
+[node name="TailorMirror" parent="Entities" instance=ExtResource("p_tailor_mirror")]
+position = Vector2(88, 90)
+
+[node name="MannequinDress" parent="Entities" instance=ExtResource("p_mannequin_dress")]
+position = Vector2(122, 92)
+
+[node name="TailorCounter" parent="Entities" instance=ExtResource("p_tailor_counter")]
+position = Vector2(176, 114)
+
+[node name="MannequinNight" parent="Entities" instance=ExtResource("p_mannequin_night")]
+position = Vector2(226, 92)
+
+[node name="FabricShelf" parent="Entities" instance=ExtResource("p_fabric_shelf")]
+position = Vector2(262, 88)
+
+[node name="MannequinCoat" parent="Entities" instance=ExtResource("p_mannequin_coat")]
+position = Vector2(302, 92)
+
+[node name="ClothesRack" parent="Entities" instance=ExtResource("p_clothes_rack")]
+position = Vector2(72, 146)
+
+[node name="SewingTable" parent="Entities" instance=ExtResource("p_sewing_table")]
+position = Vector2(270, 144)
+
+[node name="Plant" parent="Entities" instance=ExtResource("5_es6ob")]
+position = Vector2(146, 166)
+
+[node name="Plant2" parent="Entities" instance=ExtResource("5_es6ob")]
+position = Vector2(206, 166)
+
+[node name="ExitToTown" type="StaticBody2D" parent="Entities" groups=["region_exits"] instance=ExtResource("11_d4pf8")]
+position = Vector2(176, 182)
+collision_layer = 0
+collision_mask = 0
+script = ExtResource("12_nsbxc")
+target_region = &"town"
+target_spawn = &"from_atelier"
+walk_through = true
+trigger_size = Vector2(40, 8)
+
+[node name="Walls" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Wall0" type="CollisionShape2D" parent="Walls"]
+position = Vector2(176, 40)
+shape = SubResource("RectangleShape2D_sh8ii")
+
+[node name="Wall1" type="CollisionShape2D" parent="Walls"]
+position = Vector2(16, 104)
+shape = SubResource("RectangleShape2D_nj7b0")
+
+[node name="Wall2" type="CollisionShape2D" parent="Walls"]
+position = Vector2(336, 104)
+shape = SubResource("RectangleShape2D_rnpvh")
+
+[node name="Wall3" type="CollisionShape2D" parent="Walls"]
+position = Vector2(84, 180)
+shape = SubResource("RectangleShape2D_0m88p")
+
+[node name="Wall4" type="CollisionShape2D" parent="Walls"]
+position = Vector2(268, 180)
+shape = SubResource("RectangleShape2D_wc0iu")
+
+[node name="Wall5" type="CollisionShape2D" parent="Walls"]
+position = Vector2(176, 192)
+shape = SubResource("RectangleShape2D_fbuci")
+
+[node name="Spawns" type="Node2D" parent="."]
+
+[node name="default" type="Marker2D" parent="Spawns"]
+position = Vector2(176, 156)
+rotation = -1.5707964
+
+[node name="from_town" type="Marker2D" parent="Spawns"]
+position = Vector2(176, 156)
+rotation = -1.5707964

@@ -1,0 +1,643 @@
+[gd_resource type="Resource" script_class="VillagerData" format=3]
+
+[ext_resource type="Script" path="res://scripts/village/villager_data.gd" id="1"]
+[ext_resource type="SpriteFrames" path="res://art/village/youth/alana_frames.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"alana"
+npc_name = "Alana"
+frames = ExtResource("2")
+home_position = Vector2(118, 150)
+talk_range = 26.0
+intro = PackedStringArray("... ...", "(Ela olha para as suas botas, depois para as suas mãos, e anota alguma coisa no caderno.)", "...Alana.")
+daily = Array[PackedStringArray]([PackedStringArray("(Ela desenha sem levantar a cabeça. Depois de um tempo, vira o caderno um pouquinho para você ver.)", "... ..."), PackedStringArray("\"Três cinzas. Uma verde. A verde é a melhor.\"", "(Ela está falando com as pedras no bolso do casaco. Você também pode ouvir, ao que parece.)"), PackedStringArray("... ...", "(Hoje não é dia de falar. Ela chega um pouco para o lado e abre espaço para você ficar.)"), PackedStringArray("O martelo do pai bate em si bemol. Quase sempre.", "Quando não é si bemol, eu coloco o abafador."), PackedStringArray("\"Capítulo nove. O dragão não era mau. Só ninguém perguntou.\"", "(Ela fecha o caderno de repente e fica com as orelhas vermelhas.)"), PackedStringArray("(Ela põe uma pena azul na sua mão, confere se você viu, e pega de volta.)", "... ...", "(Parece que era só para mostrar.)")])
+tavern = Array[PackedStringArray]([])
+befriendable = true
+loves = Array[StringName]([&"obsidian_ore", &"emerald_ore", &"copper_ore", &"shell", &"sketch_kit"])
+likes = Array[StringName]([&"stone", &"pearl"])
+hates = Array[StringName]([&"wine", &"mush"])
+gift_lines = {
+"loved": PackedStringArray("...!", "(Ela vira o presente contra a luz, devagar. Depois guarda no bolso de dentro.)"),
+"liked": PackedStringArray("...", "(Ela mostra o polegar, quase sorrindo.)"),
+"common": PackedStringArray("... ...", "(Ela coloca na mesa, bem alinhado com o resto.)"),
+"hated": PackedStringArray("...", "(Ela tampa o nariz e empurra de volta com um dedo.)")
+}
+close = Array[PackedStringArray]([PackedStringArray("(Ela empurra o caderno até você. Tem uma página em branco, e um lápis em cima.)", "(Você desenha uma cenoura. Ela acrescenta uma espada na cenoura.)", "... ..."), PackedStringArray("\"Hoje o número da porta é par. Bom dia para porta.\"", "(Ela olha de lado para conferir se você ouviu. Você ouviu.)"), PackedStringArray("Você faz barulho de bota molhada quando está chegando.", "É um barulho bom. Eu não coloco o abafador.")])
+friend = Array[PackedStringArray]([PackedStringArray("(Ela abre uma caixinha dividida em quadrados. Num deles está escrito o seu nome. Dentro tem uma pedra verde.)", "... ...", "(Parece que você tem um lugar na coleção.)"), PackedStringArray("Pessoa favorita, categoria amizade: você.", "Tem planilha. Está certo.")])
+romance = Array[PackedStringArray]([PackedStringArray("(Ela encosta o ombro no seu. Fica assim até o sol mudar de lugar.)", "... ..."), PackedStringArray("(Ela desenha um coração. Risca. Desenha um coração de verdade, com as veias todas, e dá para você.)", "Este é mais certo."), PackedStringArray("Amo você.", "(Ela diz isso como quem diz as horas. Depois volta para o desenho, com as orelhas vermelhas.)"), PackedStringArray("(Ela confere os seus bolsos, um por um, e põe uma pedrinha no que estava vazio.)", "Pronto. Equilibrado."), PackedStringArray("... ...", "(Ela mostra a página de hoje. São as suas botas, vistas de quarenta ângulos.)"), PackedStringArray("Fiz uma lista de sons bons. Chuva no telhado. Lápis. Você.", "A lista é curta. É assim que se sabe que é boa."), PackedStringArray("(Hoje ela não fala. Ela toca dois dedos na sua manga, duas vezes.)", "(Você já sabe o que isso quer dizer. Você toca de volta, duas vezes.)")])
+several = Array[PackedStringArray]([PackedStringArray("Você ama outras pessoas também. Você falou claro. Claro é bom.", "Eu só amo você. Uma pessoa já é bastante gente.", "... ...", "(Ela sorri para o caderno.)")])
+scenes = Array[Dictionary]([{
+"title": "Uma pedra",
+"hint": "Das 12h às 14h40, na ferraria.",
+"region": &"smithy",
+"from": 720,
+"to": 880,
+"steps": [{
+"do": "say",
+"speaker": "",
+"lines": ["Alana está arrumando pedras em cima de um pano, da mais clara para a mais escura."]
+}, {
+"do": "say",
+"speaker": "Alana",
+"lines": ["\"Esta é a tia das outras. Esta aqui mente. Esta gosta de chuva.\""]
+}, {
+"do": "choice",
+"speaker": "Alana",
+"lines": ["... ..."],
+"options": [{
+"text": "(Agachar e olhar as pedras em silêncio.)",
+"lines": ["(Ela chega o pano um pouco para o seu lado.)", "... ..."]
+}, {
+"text": "O que você está fazendo?",
+"lines": ["...", "(Ela cobre uma pedra com a mão. Pensa. Depois descobre.)"]
+}]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Ela escolhe por muito tempo. Pega uma, devolve. Pega outra."]
+}, {
+"do": "wait",
+"time": 1.0
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Então abre a sua mão, põe ali uma pedra pequena, cinza, com um risco branco no meio, e fecha os seus dedos."]
+}, {
+"do": "choice",
+"speaker": "Alana",
+"lines": ["..."],
+"options": [{
+"text": "(Guardar no bolso de dentro, com cuidado.)",
+"lines": ["(Ela acompanha a pedra até o bolso. Confere o botão. Aprova.)"]
+}, {
+"text": "É linda. Obrigad{o|a|e}.",
+"lines": ["(Ela balança para a frente e para trás, uma vez só.)"]
+}, {
+"text": "Por que esta?",
+"lines": ["...", "\"Tem um caminho nela.\""]
+}]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Quando você levanta os olhos, ela já voltou para as outras pedras. Conversa encerrada, ao que parece."]
+}, {
+"do": "say",
+"speaker": "Mestre Bras",
+"lines": ["Ela te deu uma? Hum.", "Eu levei seis anos para ganhar a minha."]
+}],
+"after": PackedStringArray("(Ela olha para o seu bolso. Você mostra a pedra. Ela confere o risco branco.)", "... ...", "(Tudo em ordem.)")
+}, {
+"title": "Perto do poço",
+"hint": "Das 8h às 12h, perto do poço.",
+"region": &"town",
+"from": 480,
+"to": 720,
+"steps": [{
+"do": "say",
+"speaker": "",
+"lines": ["Alana está sentada na beira da grama, com o caderno fechado no colo. O abafador está no pescoço."]
+}, {
+"do": "choice",
+"speaker": "Alana",
+"lines": ["... ... ..."],
+"options": [{
+"text": "(Sentar ao lado, sem dizer nada.)",
+"lines": ["(Ela olha para o espaço entre vocês. É um bom espaço.)"]
+}, {
+"text": "Hoje não é dia de falar, né?",
+"lines": ["(Ela concorda com a cabeça, uma vez. Aponta para a grama ao lado dela.)"]
+}, {
+"text": "Fala alguma coisa! Só uma palavra.",
+"lines": ["...", "(Ela olha para longe. Você entende, e senta sem insistir.)"]
+}]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "card",
+"text": "Passa uma nuvem. Passa um gato. Passa a Lia, com a rede, e não vê vocês.",
+"time": 3.2
+}, {
+"do": "fade",
+"alpha": 0.0
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Ela tira do bolso um botão, uma concha e uma porca enferrujada. Põe tudo em fila, na sua frente."]
+}, {
+"do": "choice",
+"speaker": "Alana",
+"lines": ["..."],
+"options": [{
+"text": "(Pôr uma folha seca no fim da fila.)",
+"lines": ["(Ela estuda a folha. Muda de lugar com a concha. Agora está certo.)"]
+}, {
+"text": "(Só olhar.)",
+"lines": ["(Ela endireita a porca. Vocês olham para a fila como quem olha para o mar.)"]
+}]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "card",
+"text": "Meio da manhã. Nenhuma palavra.",
+"time": 2.4
+}, {
+"do": "fade",
+"alpha": 0.0
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Em todas as outras vezes, foi ela quem levantou primeiro e foi embora."]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Hoje, não."]
+}, {
+"do": "say",
+"speaker": "Alana",
+"lines": ["... ..."]
+}],
+"after": PackedStringArray("(Ela mostra o caderno. Tem uma lista: \"Coisas que cabem no silêncio\". São onze.)", "(A número onze é o seu nome.)")
+}, {
+"title": "O caderno",
+"hint": "Das 14h40 às 17h40, no jardim do leste.",
+"region": &"town",
+"from": 880,
+"to": 1060,
+"steps": [{
+"do": "say",
+"speaker": "Alana",
+"lines": ["\"Capítulo doze. O cavaleiro não tinha espada. Tinha um regador, e isso confundia os monstros.\""]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Uma rajada de vento passa pelo jardim. O caderno escapa da mão dela e cai aberto, aos seus pés."]
+}, {
+"do": "wait",
+"time": 0.8
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["É você. Você regando. Você de costas. As suas mãos. Você dormindo num banco. Página depois de página."]
+}, {
+"do": "choice",
+"speaker": "Alana",
+"lines": ["...!"],
+"options": [{
+"text": "(Fechar o caderno com cuidado e devolver.)",
+"lines": ["(Ela abraça o caderno. Demora. Depois olha para o seu queixo, que é quase olhar nos olhos.)"]
+}, {
+"text": "Sou eu. Está lindo.",
+"lines": ["(As orelhas dela ficam da cor do cabelo.)", "\"O nariz deu trabalho.\""]
+}, {
+"text": "(Fazer a pose do primeiro desenho.)",
+"lines": ["(Ela solta um som pequeno. É uma risada. Você nunca tinha ouvido.)"]
+}]
+}, {
+"do": "say",
+"speaker": "Alana",
+"lines": ["Eu desenho para entender as pessoas. Elas mudam muito rápido.", "Parada na folha, dá tempo."]
+}, {
+"do": "choice",
+"speaker": "Alana",
+"lines": ["Você eu desenho mais. Ainda não acabei de entender."],
+"options": [{
+"text": "Pode levar o tempo que precisar.",
+"lines": ["Vai demorar.", "(Pelo jeito como ela diz, é uma boa notícia.)"]
+}, {
+"text": "E o que já entendeu?",
+"lines": ["Você para de andar quando eu paro.", "Ninguém para."]
+}]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Ela rabisca alguma coisa, arranca a folha e entrega. É você, lendo o caderno, com cara de susto."]
+}],
+"after": PackedStringArray("(Ela trouxe três lápis hoje. Um é para você.)", "Você pode me desenhar também. É justo.", "(O seu desenho fica péssimo. Ela guarda no bolso de dentro.)")
+}, {
+"title": "Dia de barulho",
+"hint": "Das 8h às 12h, perto do poço.",
+"region": &"town",
+"from": 480,
+"to": 720,
+"steps": [{
+"do": "say",
+"speaker": "",
+"lines": ["Uma carroça descarrega tábuas, um cachorro late, dois sinos tocam ao mesmo tempo. A praça inteira parece gritar."]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Alana está com as mãos por cima do abafador, os olhos fechados, balançando depressa."]
+}, {
+"do": "choice",
+"speaker": "{nome}",
+"lines": ["..."],
+"options": [{
+"text": "(Ficar onde ela veja você e apontar para o jardim.)",
+"speaker": "",
+"lines": ["Ela abre os olhos. Olha para a sua mão, para o jardim, para a sua mão. Concorda."]
+}, {
+"text": "(Escrever \"Jardim?\" e mostrar o papel.)",
+"speaker": "",
+"lines": ["Ela lê. Lê de novo. Concorda, muitas vezes."]
+}]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Você vai na frente, devagar, pelo caminho com menos gente. Ela segue as suas botas."]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "card",
+"text": "No jardim do leste, atrás das flores...",
+"time": 2.4
+}, {
+"do": "spawn",
+"id": &"alana",
+"frames": "res://art/village/youth/alana_frames.tres",
+"at": Vector2(892, 500),
+"facing": Vector2(0, 1)
+}, {
+"do": "move",
+"who": &"player",
+"to": Vector2(862, 506),
+"time": 0.05
+}, {
+"do": "face",
+"dir": Vector2(1, 0)
+}, {
+"do": "wait",
+"time": 0.4
+}, {
+"do": "fade",
+"alpha": 0.0
+}, {
+"do": "wait",
+"time": 1.4
+}, {
+"do": "choice",
+"speaker": "Alana",
+"lines": ["... ... ... ..."],
+"options": [{
+"text": "(Sentar por perto e esperar, sem falar.)",
+"lines": ["(O balanço dela vai ficando mais lento. Você acompanha a respiração, sem perceber.)"]
+}, {
+"text": "(Montar uma fila de pedrinhas no chão.)",
+"lines": ["(Ela espia entre os dedos. Uma pedrinha está fora do lugar. Ela arruma.)"]
+}]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "card",
+"text": "O barulho continua, mas lá longe.",
+"time": 2.4
+}, {
+"do": "fade",
+"alpha": 0.0
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Ela tira o abafador. Escuta. Um passarinho, as folhas, você."]
+}, {
+"do": "say",
+"speaker": "Alana",
+"lines": ["Às vezes tudo entra junto. Todos os sons, a luz, a etiqueta da roupa. Não tem porta para fechar."]
+}, {
+"do": "say",
+"speaker": "Alana",
+"lines": ["As pessoas falam mais alto para ajudar. Não ajuda."]
+}, {
+"do": "choice",
+"speaker": "Alana",
+"lines": ["Você não falou."],
+"options": [{
+"text": "Aprendi com você.",
+"lines": ["...", "\"Capítulo quinze\", ela anota. Não mostra o resto."]
+}, {
+"text": "(Dar de ombros e sorrir.)",
+"lines": ["(Ela copia o gesto. Direitinho.)"]
+}]
+}, {
+"do": "say",
+"speaker": "Alana",
+"lines": ["Fica mais um pouco. Assim. Está bom assim."]
+}],
+"after": PackedStringArray("O pai descarregou o carvão de noite, para não ter barulho de dia. Fui eu que pedi.", "Pedir funciona. Anotei.")
+}, {
+"title": "O silêncio de dois",
+"hint": "Das 14h40 às 17h40, no jardim do leste.",
+"region": &"town",
+"from": 880,
+"to": 1060,
+"steps": [{
+"do": "say",
+"speaker": "",
+"lines": ["Alana está de pé, muito reta, com um pacote nas mãos. Está amarrado com quatro nós iguais."]
+}, {
+"do": "say",
+"speaker": "Alana",
+"lines": ["... ..."]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Ela estende o pacote. É um quadrinho, costurado à mão. Na capa: \"O Silêncio de Dois\"."]
+}, {
+"do": "choice",
+"speaker": "Alana",
+"lines": ["..."],
+"options": [{
+"text": "(Sentar e ler, bem devagar.)",
+"lines": ["(Ela senta ao lado e lê o seu rosto, enquanto você lê o livro.)"]
+}, {
+"text": "Você terminou! Posso ler agora?",
+"lines": ["(Ela concorda tão rápido que o abafador escorrega.)"]
+}]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "card",
+"text": "\"Era uma vez uma menina que morava dentro do barulho.\"",
+"time": 3.4
+}, {
+"do": "card",
+"text": "\"Todo mundo batia na porta e gritava: sai daí!\"",
+"time": 3.4
+}, {
+"do": "card",
+"text": "\"Um dia, alguém chegou e não bateu. Sentou do lado de fora.\"",
+"time": 3.6
+}, {
+"do": "card",
+"text": "\"E ficou. E ficou. E a menina abriu a janela, só para ver quem sabia ouvir aquilo.\"",
+"time": 4.0
+}, {
+"do": "card",
+"text": "\"Ela não saiu. Não precisava. Agora eram dois.\"",
+"time": 3.8
+}, {
+"do": "fade",
+"alpha": 0.0
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Na última página, uma pedra cinza com um risco branco no meio. O risco é um caminho."]
+}, {
+"do": "choice",
+"speaker": "Alana",
+"lines": ["É você. O que não bateu."],
+"options": [{
+"text": "(Ficar em silêncio ao lado dela.)",
+"lines": ["(Ela sorri. Inteiro. Para você, e não para o caderno.)"]
+}, {
+"text": "É a história mais bonita que eu já li.",
+"lines": ["Tem um erro na página nove. O gato tem cinco patas.", "(Ela pensa.) Vou deixar. Gostei do gato."]
+}]
+}, {
+"do": "say",
+"speaker": "Alana",
+"lines": ["A Iara vai pôr na estante da vila. Com ficha. O meu nome está escrito certo.", "O primeiro exemplar é seu. Era isso."]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Ela não vai embora."]
+}],
+"after": PackedStringArray("O Caíque pegou o meu quadrinho emprestado. Devolveu e pediu outro.", "Escrever outro. Sim. Já tem título.")
+}])
+ending = {
+"ask": PackedStringArray("Eu tenho uma pergunta. Eu ensaiei com as pedras.", "Gosto de você. Dos dois jeitos. Não sei qual jeito é o seu.", "Fala claro, por favor. Claro é bom."),
+"romance_option": "Quero namorar você.",
+"friend_option": "Quero a sua amizade, para sempre.",
+"romance": PackedStringArray("(Ela fica imóvel. Depois balança para a frente e para trás, muitas vezes, com as mãos na boca.)", "Sim. Claro. Os dois tipos de claro.", "(Ela pega a sua mão e põe ali a pedra verde, a melhor de todas. E não pega de volta.)"),
+"friend": PackedStringArray("(Ela solta o ar que estava segurando.)", "Amizade. Para sempre. Isso é claro.", "(Ela põe metade de uma concha na sua mão. A outra metade já está no bolso dela.)"),
+"again_option": "Quero falar sobre nós. Vou falar claro.",
+"again_ask": PackedStringArray("... ...", "(Ela fecha o caderno, tira o abafador e vira o corpo inteiro para você.)"),
+"again": PackedStringArray("(Ela balança para a frente e para trás, sorrindo.)", "Eu mudo a planilha hoje.")
+}
+dates = Array[Dictionary]([{
+"title": "Coleta de campo",
+"from": 480,
+"to": 1020,
+"steps": [{
+"do": "say",
+"speaker": "Alana",
+"lines": ["Sair. Sim.", "(Ela já está com a bolsa. Tem dois sacos, uma lupa e um lanche cortado em quadrados.)"]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "card",
+"text": "Na praia, na maré baixa...",
+"time": 2.4
+}, {
+"do": "region",
+"id": &"beach",
+"spawn": &"from_town",
+"facing": Vector2(0, 1)
+}, {
+"do": "move",
+"who": &"player",
+"to": Vector2(560, 440),
+"time": 0.05
+}, {
+"do": "spawn",
+"id": &"alana",
+"frames": "res://art/village/youth/alana_frames.tres",
+"at": Vector2(590, 436),
+"facing": Vector2(0, 1)
+}, {
+"do": "face",
+"dir": Vector2(1, 0)
+}, {
+"do": "music",
+"track": &"beach_day"
+}, {
+"do": "wait",
+"time": 0.3
+}, {
+"do": "fade",
+"alpha": 0.0
+}, {
+"do": "say",
+"speaker": "Alana",
+"lines": ["Regras. Só pedra que está solta. Só concha que está vazia. Perguntar antes para o caranguejo."]
+}, {
+"do": "choice",
+"speaker": "Alana",
+"lines": ["Você fica com o saco azul. Azul é o seu."],
+"options": [{
+"text": "(Procurar em silêncio, perto dela.)",
+"lines": ["(Ela anda, você anda. As pegadas vão ficando em pares.)"]
+}, {
+"text": "O que a gente está procurando?",
+"lines": ["A que chamar.", "(Ela diz isso como se fosse óbvio. Dez minutos depois, é.)"]
+}]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "pass",
+"minutes": 60
+}, {
+"do": "card",
+"text": "Dezenove pedras. Quatro conchas. Um caranguejo que disse não.",
+"time": 3.0
+}, {
+"do": "fade",
+"alpha": 0.0
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Ela põe tudo em fila na areia, por ordem de alguma coisa. Você tenta adivinhar do quê."]
+}, {
+"do": "choice",
+"speaker": "Alana",
+"lines": ["... ..."],
+"options": [{
+"text": "Do mais frio para o mais quente?",
+"lines": ["(Ela vira o corpo inteiro para você, de olhos arregalados.)", "Sim. SIM."]
+}, {
+"text": "(Pôr a sua no lugar que parece certo.)",
+"lines": ["(Ela olha. Muda uma casa para a esquerda. Quase.)"]
+}, {
+"text": "Não sei. Me conta?",
+"lines": ["Do mais frio para o mais quente. Põe a mão.", "(Ela tem razão. A última parece um pãozinho.)"]
+}]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Ela pega a mais quente, a última da fila, e fecha a sua mão em volta. Depois encosta a testa na sua."]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "card",
+"text": "O caranguejo mudou de ideia e veio olhar.",
+"time": 2.2
+}]
+}, {
+"title": "Contar sapos",
+"from": 1020,
+"to": 1290,
+"steps": [{
+"do": "say",
+"speaker": "Alana",
+"lines": ["Noite é bom. Noite tem menos coisas.", "Eu sei um lugar com água."]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "pass",
+"to": 1200
+}, {
+"do": "card",
+"text": "Na sua fazenda, na beira do lago...",
+"time": 2.4
+}, {
+"do": "region",
+"id": &"farm",
+"spawn": &"from_town",
+"facing": Vector2(0, 1)
+}, {
+"do": "prop",
+"id": &"lampiao",
+"texture": "res://art/farm/cemetery/lantern.png",
+"at": Vector2(666, 392),
+"fine": true,
+"glow": 130
+}, {
+"do": "move",
+"who": &"player",
+"to": Vector2(612, 392),
+"time": 0.05
+}, {
+"do": "spawn",
+"id": &"alana",
+"frames": "res://art/village/youth/alana_frames.tres",
+"at": Vector2(642, 390),
+"facing": Vector2(0, 1)
+}, {
+"do": "face",
+"dir": Vector2(0, 1)
+}, {
+"do": "music",
+"track": &"night_calm"
+}, {
+"do": "wait",
+"time": 0.3
+}, {
+"do": "fade",
+"alpha": 0.0
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Ela tira o abafador e põe no pescoço. Fecha os olhos. Levanta um dedo: um. Dois dedos: dois."]
+}, {
+"do": "choice",
+"speaker": "Alana",
+"lines": ["Sete sapos. Um está desafinado."],
+"options": [{
+"text": "(Fechar os olhos e contar também.)",
+"lines": ["(Você conta seis. Ela espera. ...Sete.)", "(Ela aperta a sua mão uma vez: certo.)"]
+}, {
+"text": "Qual é o desafinado?",
+"lines": ["O quarto. Ele não sabe. Não vamos contar para ele."]
+}]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "pass",
+"minutes": 60
+}, {
+"do": "card",
+"text": "Os vaga-lumes chegam. Ela para de contar. Só olha.",
+"time": 2.8
+}, {
+"do": "fade",
+"alpha": 0.0
+}, {
+"do": "say",
+"speaker": "Alana",
+"lines": ["Quando eu era pequena, achava que gostar de alguém era barulhento. Nos livros é barulhento."]
+}, {
+"do": "choice",
+"speaker": "Alana",
+"lines": ["Com você é assim. Igual a isto."],
+"options": [{
+"text": "(Ficar em silêncio, ombro com ombro.)",
+"lines": ["... ...", "(É a conversa mais longa que vocês já tiveram.)"]
+}, {
+"text": "Eu gosto deste silêncio.",
+"lines": ["Ele é nosso. Eu pus o nome da gente nele."]
+}]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Ela chega perto, para, espera você concordar com a cabeça, e beija você. Os sete sapos continuam."]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "card",
+"text": "Oito sapos. Chegou mais um.",
+"time": 2.2
+}]
+}])
+visits = Array[Dictionary]([{
+"lines": PackedStringArray("Contei os passos até aqui. Dois mil e onze. É número primo.", "Trouxe pedras. São as comuns. Você constrói coisas com as comuns. Eu reparei."),
+"item": &"stone",
+"amount": 8
+}, {
+"lines": PackedStringArray("... ...", "(Ela aponta para as galinhas, para o céu, para você. Depois põe duas conchas na sua mão.)", "(Foi uma frase inteira. Você entendeu quase tudo.)"),
+"item": &"shell",
+"amount": 2
+}, {
+"lines": PackedStringArray("Eu gosto do seu portão. Ele sempre faz o mesmo barulho.", "Esta pedra é verde por dentro. Igual à sua fazenda vista de cima. Eu desenhei para conferir."),
+"item": &"emerald_ore",
+"amount": 1
+}])

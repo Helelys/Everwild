@@ -34,6 +34,8 @@ const SERVICE_FISHER: StringName = &"fisher"
 const SERVICE_RANCHER: StringName = &"rancher"
 ## Taverneiro (2026-12-23): vende as receitas do dia.
 const SERVICE_TAVERN: StringName = &"tavern"
+## Atelie: comprar e trocar de roupa.
+const SERVICE_TAILOR: StringName = &"tailor"
 
 ## Nome mostrado na caixa de dialogo.
 @export var npc_name: String = "Morador"
@@ -68,7 +70,7 @@ const SERVICE_TAVERN: StringName = &"tavern"
 const WAIT_DISTANCE := 15.0
 const WAIT_TIME := 2.0
 ## Quanto o aviso "E" sobe nos personagens de pixel fino, que sao mais altos.
-const FINE_PROMPT_RISE := 6.0
+const FINE_PROMPT_RISE := 13.0
 
 ## Lugar da rotina para onde ele foi mandado (TownLife).
 var routine_spot: StringName = NpcSchedule.HOME

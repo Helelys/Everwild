@@ -5,6 +5,10 @@ extends Control
 ## clique revelam a fala inteira e, no segundo toque, passam para a proxima.
 ## Depois da ultima fala emite `finished` (main.gd devolve o controle ao
 ## jogador ou abre a loja/hospital). Esc fecha na hora.
+##
+## Com `choices` (2026-12-27), a ultima fala mostra botoes acima da caixa: clique,
+## numero ou setas/W/S e E. A resposta fica em get_choice() quando `finished` sai
+## (-1 = fechou sem escolher).
 
 ## Fim da conversa (ultima fala lida ou Esc).
 signal finished
@@ -25,6 +29,12 @@ const CHARS_PER_BLIP := 5
 const VOICE_LOW := 0.75
 const VOICE_HIGH := 1.45
 
+const CHOICE_SIZE := Vector2(300, 18)
+const CHOICE_GAP := 3.0
+const CHOICE_BORDER := 7.0
+## Segundos em que as escolhas novas ignoram as teclas (o E de avancar a fala).
+const CHOICE_GUARD := 0.25
+
 var _frame: Control
 var _portrait_frame: Control
 var _portrait: TextureRect
@@ -34,6 +44,13 @@ var _hint: Label
 var _lines: PackedStringArray = PackedStringArray()
 var _index := 0
 var _shown := 0.0
+var _choices: PackedStringArray = PackedStringArray()
+var _choice_required := false
+var _choice := -1
+var _choice_focus := 0
+var _choice_guard := 0.0
+var _choice_frame: Control
+var _choice_buttons: Array[Button] = []
 
 
 func _ready() -> void:
@@ -84,14 +101,19 @@ func _build_portrait() -> void:
 	_portrait.position = Vector2.ONE * PORTRAIT_BORDER
 	_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_portrait.size = Portraits.SIZE
-	# Pintura em resolucao maior que a da interface: reduzida com suavizacao.
-	_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	# Pixel art no tamanho da tela: sem suavizar.
+	_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_portrait_frame.add_child(_portrait)
 
 
-## Abre a conversa com as falas do morador.
-func open(speaker: String, lines: PackedStringArray) -> void:
+## Abre a conversa com as falas do morador. `choices`: botoes na ultima fala;
+## `required`: Esc nao fecha sem escolher.
+func open(speaker: String, lines: PackedStringArray, choices: PackedStringArray = PackedStringArray(), required: bool = false) -> void:
+	_drop_choices()
+	_choices = choices
+	_choice_required = required
+	_choice = -1
 	_lines = lines if not lines.is_empty() else PackedStringArray(["..."])
 	_index = 0
 	_name_label.text = speaker
@@ -105,7 +127,50 @@ func close() -> void:
 	if not visible:
 		return
 	visible = false
+	_drop_choices()
 	finished.emit()
+
+
+## Esc na conversa: fecha, menos quando a pergunta precisa de resposta.
+func cancel() -> void:
+	if not (_choice_required and not _choices.is_empty()):
+		close()
+
+
+## Escolha feita na ultima conversa (-1 = nenhuma).
+func get_choice() -> int:
+	return _choice
+
+
+## True com os botoes de escolha na tela.
+func is_choosing() -> bool:
+	return visible and _choice_frame != null
+
+
+func get_choices() -> PackedStringArray:
+	return _choices
+
+
+## Escolhe e fecha (botao, numero ou E).
+func choose(index: int) -> void:
+	if not is_choosing() or index < 0 or index >= _choices.size():
+		return
+	_choice = index
+	close()
+
+
+## Teclas durante a escolha: setas/W/S mudam, E/Enter confirma, 1 a 9 escolhe.
+func handle_choice_key(event: InputEvent) -> void:
+	if _choice_guard > 0.0 or not event.is_pressed() or event.is_echo():
+		return
+	if event.is_action_pressed(&"ui_up") or event.is_action_pressed(&"move_up"):
+		_focus_choice(_choice_focus - 1)
+	elif event.is_action_pressed(&"ui_down") or event.is_action_pressed(&"move_down"):
+		_focus_choice(_choice_focus + 1)
+	elif event.is_action_pressed(&"interact") or event.is_action_pressed(&"ui_accept"):
+		choose(_choice_focus)
+	elif event is InputEventKey:
+		choose((event as InputEventKey).physical_keycode - KEY_1)
 
 
 func is_open() -> bool:
@@ -140,6 +205,9 @@ func advance() -> void:
 		return
 	if not is_line_complete():
 		_text_label.visible_characters = -1
+		_show_choices_if_due()
+		return
+	if is_choosing():
 		return
 	_index += 1
 	if _index >= _lines.size():
@@ -165,7 +233,53 @@ func _show_line() -> void:
 	_hint.text = "E: continuar" if _index < _lines.size() - 1 else "E: fechar"
 
 
+## Ultima fala inteira na tela: entram os botoes.
+func _show_choices_if_due() -> void:
+	if _choices.is_empty() or _choice_frame != null or _index < _lines.size() - 1:
+		return
+	_choice_guard = CHOICE_GUARD
+	_hint.text = "W/S e E, ou clique"
+	var height := CHOICE_BORDER * 2.0 + CHOICE_SIZE.y * _choices.size() + CHOICE_GAP * (_choices.size() - 1)
+	_choice_frame = BackpackUi.FrameArt.new()
+	_choice_frame.name = "Choices"
+	_choice_frame.size = Vector2(CHOICE_SIZE.x + CHOICE_BORDER * 2.0, height)
+	_choice_frame.position = Vector2(BOX_SIZE.x - _choice_frame.size.x, -height - PORTRAIT_GAP)
+	_choice_frame.mouse_filter = Control.MOUSE_FILTER_STOP
+	_frame.add_child(_choice_frame)
+	for index in _choices.size():
+		var button := Button.new()
+		button.name = "Choice_%d" % index
+		button.focus_mode = Control.FOCUS_NONE
+		button.position = Vector2(CHOICE_BORDER, CHOICE_BORDER + (CHOICE_SIZE.y + CHOICE_GAP) * index)
+		button.size = CHOICE_SIZE
+		button.pressed.connect(choose.bind(index))
+		button.mouse_entered.connect(_focus_choice.bind(index))
+		_choice_frame.add_child(button)
+		var label := BackpackUi.ink_label("Label", "%d. %s" % [index + 1, _choices[index]], UiTheme.FONT_SIZE_BODY)
+		button.add_child(label)
+		label.position = Vector2(8, 3)
+		label.size = Vector2(CHOICE_SIZE.x - 16, 12)
+		_choice_buttons.append(button)
+	_focus_choice(0)
+
+
+func _focus_choice(index: int) -> void:
+	_choice_focus = posmod(index, _choice_buttons.size())
+	for i in _choice_buttons.size():
+		for state: String in ["normal", "hover", "pressed"]:
+			_choice_buttons[i].add_theme_stylebox_override(state, UiTheme.paper_card_box(i == _choice_focus, state != "normal"))
+
+
+func _drop_choices() -> void:
+	if _choice_frame != null:
+		_frame.remove_child(_choice_frame)
+		_choice_frame.queue_free()
+	_choice_frame = null
+	_choice_buttons.clear()
+
+
 func _process(delta: float) -> void:
+	_choice_guard = maxf(0.0, _choice_guard - delta)
 	if not visible or is_line_complete():
 		return
 	var before := int(_shown) / CHARS_PER_BLIP
@@ -175,6 +289,7 @@ func _process(delta: float) -> void:
 	_text_label.visible_characters = mini(int(_shown), _text_label.text.length())
 	if _text_label.visible_characters >= _text_label.text.length():
 		_text_label.visible_characters = -1
+		_show_choices_if_due()
 
 
 func _on_frame_input(event: InputEvent) -> void:

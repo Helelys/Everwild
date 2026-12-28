@@ -1,0 +1,629 @@
+[gd_resource type="Resource" script_class="VillagerData" format=3]
+
+[ext_resource type="Script" path="res://scripts/village/villager_data.gd" id="1"]
+[ext_resource type="SpriteFrames" path="res://art/village/youth/sandy_frames.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"sandy"
+npc_name = "Sandy"
+frames = ExtResource("2")
+home_position = Vector2(266, 84)
+talk_range = 46.0
+intro = PackedStringArray("Você é {o fazendeiro novo|a fazendeira nova|quem assumiu a fazenda}, né? {nome}. Já ouvi.", "Sandy. Filha do Nilo. Moro aqui em cima, trabalho aqui embaixo.", "Se for falar do tempo, pode pular essa parte.")
+daily = Array[PackedStringArray]([PackedStringArray("Disco de hoje: \"Segunda-feira Eterna\", da Cinza de Domingo.", "Escuta com a luz apagada. Confia."), PackedStringArray("Os Corvos Elétricos têm um baterista só. Parece que são três.", "Quem fala que rock morreu nunca ouviu eles num porão."), PackedStringArray("Se está procurando o meu pai, ele está contando a história do caneco gigante. De novo.", "Já ouvi umas quatrocentas vezes. Ainda acho graça. Não conta pra ele."), PackedStringArray("Todo mundo pergunta por que eu uso preto.", "Porque combina com preto."), PackedStringArray("Hoje eu estou de mau humor.", "Não é com você. Mas é bom avisar."), PackedStringArray("Vidro Moído lançou música nova. Oito minutos. Sete são de guitarra.", "O oitavo é silêncio. É a melhor parte."), PackedStringArray("O Ravi quer que eu cante com ele na praça.", "Eu disse que não. Ele ouviu \"talvez\".")])
+tavern = Array[PackedStringArray]([])
+befriendable = true
+loves = Array[StringName]([&"vinyl", &"obsidian_ore", &"coffee"])
+likes = Array[StringName]([&"candy", &"harmonica", &"grape", &"eggplant", &"moonfish"])
+hates = Array[StringName]([&"wine", &"pink_flowers"])
+gift_lines = {
+"loved": PackedStringArray("...Tá. Isso é muito bom.", "Não faz essa cara de quem acertou. Mas acertou."),
+"liked": PackedStringArray("Olha só. Você presta atenção.", "Valeu. De verdade."),
+"common": PackedStringArray("Ah. Um presente. Obrigada.", "Vou achar um lugar pra isso."),
+"hated": PackedStringArray("Não. Desculpa, mas não."),
+"wine": PackedStringArray("Tira isso daqui. Por favor.", "Não é com você. É comigo. Mas tira."),
+"pink_flowers": PackedStringArray("Rosa. Você olhou pra mim e pensou em rosa.", "...Vou dar pra Emily. Combina com o cabelo dela."),
+"coffee": PackedStringArray("Café. Você é um anjo. Um anjo cansado, mas um anjo.", "Senta. Este aqui eu tomo com calma.")
+}
+close = Array[PackedStringArray]([PackedStringArray("O Davi deixou pão na porta de novo. Sem bilhete. Ele sabe quando o dia está ruim.", "Não conta pra ele que eu sei que é ele."), PackedStringArray("A Clara me deu um caderno pra anotar os dias. Eu uso pra anotar rimas.", "Ela disse que serve também."), PackedStringArray("O Ravi ouviu \"talvez\" tantas vezes que eu acabei ensaiando com ele.", "Foi bom. Se ele perguntar, foi tolerável.")])
+friend = Array[PackedStringArray]([PackedStringArray("Separei um disco pra você. Lado B. Não discute."), PackedStringArray("Sabe o que é bom em amizade de verdade? Dá pra ficar de mau humor junto.")])
+romance = Array[PackedStringArray]([PackedStringArray("Oi. Chega mais perto.", "Pronto. Agora pode me contar do seu dia. Todo ele."), PackedStringArray("Escrevi uma música sobre você. Está em tom menor, mas é feliz. Confia."), PackedStringArray("O meu pai agora serve o seu suco em caneco grande. É a bênção dele."), PackedStringArray("Dormi com a sua música na cabeça. A que você assobia quando está regando.", "Ela é péssima. Não para de assobiar."), PackedStringArray("Se alguém perguntar, eu não sorri quando você entrou.", "Foi a luz."), PackedStringArray("Hoje a vontade bateu na porta. Eu não abri.", "Só queria contar para alguém. Queria contar para você."), PackedStringArray("Pintei uma unha sua de preto na minha cabeça. Ficou ótimo.", "Quando você quiser, eu trouxe o vidrinho.")])
+several = Array[PackedStringArray]([PackedStringArray("Eu sei que não sou a única pessoa que você beija. Você me contou, eu ouvi, está tudo bem.", "Eu não namoro mais ninguém porque não quero. É você que eu amo. Só isso.")])
+scenes = Array[Dictionary]([{
+"title": "Três bandas",
+"hint": "De manhã, na taverna.",
+"region": &"tavern",
+"from": 360,
+"to": 840,
+"steps": [{
+"do": "say",
+"speaker": "Sandy",
+"lines": ["Espera. Você já conversa comigo faz um tempo e eu ainda não sei se você tem bom gosto.", "Teste rápido. Três bandas, três perguntas."]
+}, {
+"do": "choice",
+"speaker": "Sandy",
+"lines": ["Cinza de Domingo. Você põe o disco pra tocar. Que horas são?"],
+"options": [{
+"text": "Madrugada, de luz apagada.",
+"lines": ["Certo. Quem ouve de dia não entendeu nada."]
+}, {
+"text": "Meio-dia, lavando a louça.",
+"lines": ["Que coisa horrível.", "...Funciona com a faixa quatro. Droga. Vou ter que testar."]
+}]
+}, {
+"do": "choice",
+"speaker": "Sandy",
+"lines": ["Corvos Elétricos. O baterista quebra a baqueta no meio do show. O que ele faz?"],
+"options": [{
+"text": "Toca com a que sobrou.",
+"lines": ["Foi exatamente isso. Eu estava lá. Eu gritei tanto que fiquei dois dias sem voz."]
+}, {
+"text": "Joga a outra na plateia.",
+"lines": ["Também. Acertou a minha testa. Melhor noite da minha vida."]
+}]
+}, {
+"do": "choice",
+"speaker": "Sandy",
+"lines": ["Vidro Moído. A última música tem um minuto de silêncio. Pra que serve?"],
+"options": [{
+"text": "Pra dar tempo de respirar.",
+"lines": ["...É. É pra isso."]
+}, {
+"text": "Acho que a gravação falhou.",
+"lines": ["Ha! Tem gente que jura que foi. Eu gosto mais dessa versão."]
+}]
+}, {
+"do": "say",
+"speaker": "Sandy",
+"lines": ["Passou. Raspando.", "Não vai contar por aí que eu sorri."]
+}],
+"after": PackedStringArray("Fiquei com aquela sua resposta na cabeça. Do silêncio.", "Bom dia, a propósito. Aproveita, eu quase nunca digo isso.")
+}, {
+"title": "Do lado de fora",
+"hint": "Das 20h às 21h, ao lado da taverna.",
+"region": &"town",
+"from": 1200,
+"to": 1260,
+"steps": [{
+"do": "say",
+"speaker": "Sandy",
+"lines": ["Ah. É você. Não, não estou trabalhando. O meu pai segura o balcão sozinho nesta hora."]
+}, {
+"do": "choice",
+"speaker": "Sandy",
+"lines": ["Lá dentro está cheio. Dá pra ouvir daqui."],
+"options": [{
+"text": "Você não gosta de gente?",
+"lines": ["De gente eu gosto. De algumas.", "Não é isso."]
+}, {
+"text": "Você está bem?",
+"lines": ["Essa pergunta é traiçoeira.", "Estou aqui fora. Por hoje isso conta como bem."]
+}, {
+"text": "(Encostar no barril e esperar.)",
+"lines": ["...", "Você não enche o silêncio de conversa. Raro."]
+}]
+}, {
+"do": "say",
+"speaker": "Sandy",
+"lines": ["Lá dentro tem cheiro de coisa que eu quero.", "E eu moro em cima. Todo dia eu desço essa escada e todo dia o cheiro está lá."]
+}, {
+"do": "say",
+"speaker": "Sandy",
+"lines": ["Então, na hora do movimento, eu venho contar tijolo. Aquela parede tem trezentos e doze."]
+}, {
+"do": "choice",
+"speaker": "Sandy",
+"lines": ["Pode ir, se quiser. Eu não sou boa companhia agora."],
+"options": [{
+"text": "Trezentos e treze. Tem um atrás do barril.",
+"lines": ["...Mentira.", "Não acredito. Eu contei quatro vezes. Trezentos e treze."]
+}, {
+"text": "Vou ficar mais um pouco.",
+"lines": ["Faz o que quiser.", "...Obrigada."]
+}]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Vocês ficam ali até o barulho lá dentro baixar."]
+}],
+"after": PackedStringArray("Ontem foi mais curto do que costuma ser. O tempo lá fora.", "Não sei explicar melhor do que isso. Fica por isso mesmo.")
+}, {
+"title": "O maço",
+"hint": "Das 15h30 às 18h, no canto da música, na praça.",
+"region": &"town",
+"from": 930,
+"to": 1080,
+"steps": [{
+"do": "say",
+"speaker": "Sandy",
+"lines": ["Chega aí. O Ravi está afinando a mesma corda faz dez minutos, ele não escuta nada."]
+}, {
+"do": "say",
+"speaker": "Sandy",
+"lines": ["Eu bebo. Quer dizer, bebia. Quer dizer, estou parando. E o cigarro também.", "Você já deve ter juntado as peças."]
+}, {
+"do": "choice",
+"speaker": "Sandy",
+"lines": ["Não é a primeira vez que eu tento. É a quarta. Nas outras eu contei pra todo mundo."],
+"options": [{
+"text": "E o que mudou desta vez?",
+"lines": ["Desta vez eu contei só pra você.", "Quando todo mundo sabe, todo mundo olha. Aí eu paro por eles, e não dura."]
+}, {
+"text": "Quatro vezes é bastante coragem.",
+"lines": ["Ou bastante teimosia. O meu pai diz que é a mesma coisa.", "Nunca ninguém tinha chamado de coragem."]
+}]
+}, {
+"do": "say",
+"speaker": "Sandy",
+"lines": ["Este maço está no meu bolso há nove dias. Fechado. Eu carregava pra provar que aguentava."]
+}, {
+"do": "say",
+"speaker": "Sandy",
+"lines": ["Que ideia idiota, né? Carregar a briga no bolso."]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Ela amassa o maço inteiro e joga na lixeira da praça."]
+}, {
+"do": "choice",
+"speaker": "Sandy",
+"lines": ["Pronto. Não fala nada bonito, por favor."],
+"options": [{
+"text": "Belo arremesso.",
+"lines": ["Ha! Obrigada. Três pontos."]
+}, {
+"text": "(Só concordar com a cabeça.)",
+"lines": ["Isso. Perfeito. Assim."]
+}]
+}, {
+"do": "say",
+"speaker": "Sandy",
+"lines": ["Se um dia eu cair de novo, não me faz discurso. Só isso que eu peço."]
+}],
+"after": PackedStringArray("Dez dias. Hoje a minha mão ficou procurando o bolso o dia todo.", "Achou uma palheta. Já é alguma coisa.")
+}, {
+"title": "O dia um",
+"hint": "Depois das 21h30, na taverna.",
+"region": &"tavern",
+"from": 1290,
+"to": 1560,
+"steps": [{
+"do": "say",
+"speaker": "Sandy",
+"lines": ["Hoje não, {nome}. Estamos fechando."]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Ela não olha para você. Larga o pano no balcão e sai pela porta."]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "card",
+"text": "Lá fora, ao lado dos barris...",
+"time": 2.0
+}, {
+"do": "region",
+"id": &"town",
+"spawn": &"from_tavern",
+"facing": Vector2(0, 1)
+}, {
+"do": "spawn",
+"id": &"sandy",
+"frames": "res://art/village/youth/sandy_frames.tres",
+"at": Vector2(340, 594),
+"facing": Vector2(0, 1)
+}, {
+"do": "move",
+"who": &"player",
+"to": Vector2(312, 600),
+"time": 0.05
+}, {
+"do": "face",
+"dir": Vector2(1, 0)
+}, {
+"do": "fade",
+"alpha": 0.0
+}, {
+"do": "wait",
+"time": 1.0
+}, {
+"do": "say",
+"speaker": "Sandy",
+"lines": ["Eu bebi ontem.", "Eu estava contando os dias. Ontem eu parei de contar."]
+}, {
+"do": "say",
+"speaker": "Sandy",
+"lines": ["Não teve motivo. É isso que me dá raiva. Foi um dia normal."]
+}, {
+"do": "choice",
+"speaker": "Sandy",
+"lines": ["Pode dizer. Que você avisou, que eu prometi. Vai."],
+"options": [{
+"text": "Eu não vim dizer nada.",
+"lines": ["Então por que veio?", "...Deixa. Não responde."]
+}, {
+"text": "Quer que eu fique ou que eu vá?",
+"lines": ["Não sei.", "Fica. Mas não olha pra mim ainda."]
+}, {
+"text": "(Ficar por perto, sem falar.)",
+"lines": ["..."]
+}]
+}, {
+"do": "face",
+"dir": Vector2(0, 1)
+}, {
+"do": "wait",
+"time": 2.0
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Você fica. Ninguém fala por um bom tempo."]
+}, {
+"do": "say",
+"speaker": "Sandy",
+"lines": ["Eu estava com vergonha de você ver.", "Mais do que do meu pai. Olha que coisa."]
+}, {
+"do": "choice",
+"speaker": "Sandy",
+"lines": ["Todos aqueles dias foram pro lixo, então."],
+"options": [{
+"text": "Você viveu cada um deles. Ninguém tira.",
+"lines": ["...", "Vou pensar nisso. Não hoje. Mas vou."]
+}, {
+"text": "Amanhã é o dia um. Eu passo aqui.",
+"lines": ["Dia um.", "Odeio o dia um. Mas já conheço ele."]
+}]
+}, {
+"do": "say",
+"speaker": "Sandy",
+"lines": ["Eu não consigo sozinha. Pronto, falei. Foi a frase mais feia que eu já disse."]
+}, {
+"do": "say",
+"speaker": "Sandy",
+"lines": ["Vai dormir, {nome}. Eu vou subir. Sem parar no balcão."]
+}, {
+"do": "walk",
+"who": &"sandy",
+"to": [Vector2(340, 612)],
+"speed": 30.0
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "card",
+"text": "A luz do quarto dela acendeu pouco depois.",
+"time": 2.6
+}],
+"after": PackedStringArray("Falei com o meu pai hoje cedo. Contei tudo.", "Ele não contou nenhuma piada. Só me abraçou e tirou as garrafas do meu caminho.", "E fui na Clara. Ela me ouviu por uma hora. Vou lá toda semana, a partir de agora.", "Você ficou e não fez discurso. Eu lembro das coisas, tá? Dia dois.")
+}, {
+"title": "A primeira sem beber",
+"hint": "Das 15h30 às 18h, no canto da música, na praça.",
+"region": &"town",
+"from": 930,
+"to": 1080,
+"steps": [{
+"do": "say",
+"speaker": "Sandy",
+"lines": ["Você veio. Ótimo. Péssimo. Eu estou tremendo.", "Todas as músicas que eu fiz até hoje, eu fiz bebendo. Eu achava que vinha de lá."]
+}, {
+"do": "say",
+"speaker": "Sandy",
+"lines": ["Esta não. Esta eu fiz às sete da manhã, com café, no degrau da escada."]
+}, {
+"do": "choice",
+"speaker": "Sandy",
+"lines": ["E se ela for ruim?"],
+"options": [{
+"text": "Aí ela é ruim e é sua.",
+"lines": ["...Isso devia estar escrito numa camiseta. Preta."]
+}, {
+"text": "Eu bato palma do mesmo jeito.",
+"lines": ["Se bater palma por pena eu paro no meio."]
+}]
+}, {
+"do": "say",
+"speaker": "Ravi",
+"lines": ["Dois compassos meus e você entra. Se errar, a gente finge que era assim."]
+}, {
+"do": "say",
+"speaker": "Sandy",
+"lines": ["Chama \"Trezentos e Treze\". É sobre uma parede."]
+}, {
+"do": "music",
+"track": &"sandy_song"
+}, {
+"do": "wait",
+"time": 5.0
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["A voz dela começa baixa. No segundo verso, para de tremer."]
+}, {
+"do": "wait",
+"time": 5.0
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["\"Contei os tijolos da noite inteira / faltava um, e era você na beira.\""]
+}, {
+"do": "wait",
+"time": 6.0
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Na porta da taverna, o Nilo ouve com o pano parado na mão."]
+}, {
+"do": "wait",
+"time": 4.0
+}, {
+"do": "say",
+"speaker": "Sandy",
+"lines": ["...", "Faz tempo que eu não bebo. E eu lembro de cada dia."]
+}, {
+"do": "say",
+"speaker": "Ravi",
+"lines": ["Eu preciso, hã, afinar uma corda. Lá longe. Bem longe."]
+}],
+"after": PackedStringArray("O meu pai pediu pra eu tocar na taverna. Eu disse que sim.", "Vou tocar com um copo de água do lado. Quem reclamar vai tomar café comigo.")
+}])
+ending = {
+"ask": PackedStringArray("Agora a parte difícil. Mais do que cantar.", "Eu gosto de você, {nome}. Não porque você ficou. Porque eu quis que fosse você.", "Mas eu não vou te perder por causa de um rótulo. Então me diz: o que a gente é?"),
+"romance_option": "Quero namorar você.",
+"friend_option": "Quero a sua amizade, pra vida toda.",
+"romance": PackedStringArray("...Repete.", "Não, não repete, eu escutei. Só queria ouvir de novo.", "Eu sou difícil, uso preto no verão e acordo de mau humor. Você foi {avisado|avisada|avisade}."),
+"friend": PackedStringArray("Pra vida toda é muito tempo. Que bom.", "Então está combinado. Você fica com o lado esquerdo da parede e eu com o direito.", "E você escuta todo disco que eu mandar. Isso não é negociável."),
+"again_option": "Quero falar sobre a gente.",
+"again_ask": PackedStringArray("Essa cara eu conheço. Fala logo, sem enrolar."),
+"again": PackedStringArray("...Você demorou, hein?", "Eu já tinha escrito metade de uma música sobre isso. Agora ela tem final.")
+}
+dates = Array[Dictionary]([{
+"title": "Lado B",
+"from": 480,
+"to": 1020,
+"steps": [{
+"do": "say",
+"speaker": "Sandy",
+"lines": ["Sair? De dia? Com sol?", "...Tem um lugar sem sol. Vem."]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "card",
+"text": "Na taverna vazia. O Nilo jura que não está ouvindo.",
+"time": 2.6
+}, {
+"do": "region",
+"id": &"tavern",
+"spawn": &"from_town",
+"facing": Vector2(0, -1),
+"alone": true
+}, {
+"do": "move",
+"who": &"player",
+"to": Vector2(322, 114),
+"time": 0.05
+}, {
+"do": "spawn",
+"id": &"sandy",
+"frames": "res://art/village/youth/sandy_frames.tres",
+"at": Vector2(350, 114),
+"facing": Vector2(-1, 0)
+}, {
+"do": "face",
+"dir": Vector2(1, 0)
+}, {
+"do": "music",
+"track": &"tavern"
+}, {
+"do": "wait",
+"time": 0.3
+}, {
+"do": "fade",
+"alpha": 0.0
+}, {
+"do": "say",
+"speaker": "Sandy",
+"lines": ["A regra é a seguinte: cada um escolhe um disco, e ninguém fala até o lado acabar."]
+}, {
+"do": "choice",
+"speaker": "Sandy",
+"lines": ["Você primeiro. Eu estou julgando."],
+"options": [{
+"text": "O da capa preta.",
+"lines": ["Todas são pretas.", "...Boa escolha."]
+}, {
+"text": "O mais arranhado de todos.",
+"lines": ["Esse eu ouvi mil vezes. Por isso ele é assim.", "Você tem faro. Que irritante."]
+}, {
+"text": "Escolhe por mim.",
+"lines": ["Confiança cega. Perigoso. Gostei."]
+}]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["A agulha desce. Primeiro o chiado, depois um baixo lento, que parece andar pela sala."]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "pass",
+"minutes": 60
+}, {
+"do": "card",
+"text": "Lado A. Ninguém fala.",
+"time": 2.2
+}, {
+"do": "card",
+"text": "Lado B. Ela encosta a cabeça no seu ombro na segunda faixa.",
+"time": 3.0
+}, {
+"do": "fade",
+"alpha": 0.0
+}, {
+"do": "say",
+"speaker": "Sandy",
+"lines": ["Esta aqui eu nunca toquei para ninguém. Eu sempre parava antes."]
+}, {
+"do": "choice",
+"speaker": "Sandy",
+"lines": ["Ela é bonita demais, e eu ficava com raiva."],
+"options": [{
+"text": "(Continuar em silêncio. O lado não acabou.)",
+"lines": ["...", "(Ela percebe, sorri e fecha os olhos até a última nota.)"]
+}, {
+"text": "Obrigad{o|a|e} por não parar hoje.",
+"lines": ["Você falou antes do lado acabar.", "Vou deixar passar. Uma vez."]
+}]
+}, {
+"do": "say",
+"speaker": "Sandy",
+"lines": ["Semana que vem é a sua vez de trazer um. Sem flauta. Eu imploro."]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "card",
+"text": "Lá fora, o sol ainda insiste.",
+"time": 2.2
+}]
+}, {
+"title": "Café preto, céu preto",
+"from": 1020,
+"to": 1290,
+"steps": [{
+"do": "say",
+"speaker": "Sandy",
+"lines": ["Agora? Boa. Agora é a minha hora do dia.", "Pega um casaco. Eu pego a garrafa. Térmica, calma."]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "pass",
+"to": 1200
+}, {
+"do": "card",
+"text": "No gramado, com um lampião só...",
+"time": 2.4
+}, {
+"do": "region",
+"id": &"town",
+"spawn": &"from_tavern",
+"facing": Vector2(0, 1),
+"alone": true
+}, {
+"do": "prop",
+"id": &"toalha",
+"texture": "res://art/village/youth/toalha.png",
+"at": Vector2(574, 640),
+"fine": true,
+"drop": 60
+}, {
+"do": "prop",
+"id": &"cesta",
+"texture": "res://art/farm/home/bread_basket.png",
+"at": Vector2(612, 656),
+"fine": true
+}, {
+"do": "prop",
+"id": &"lampiao",
+"texture": "res://art/farm/cemetery/lantern.png",
+"at": Vector2(536, 650),
+"fine": true,
+"glow": 130
+}, {
+"do": "move",
+"who": &"player",
+"to": Vector2(560, 662),
+"time": 0.05
+}, {
+"do": "spawn",
+"id": &"sandy",
+"frames": "res://art/village/youth/sandy_frames.tres",
+"at": Vector2(588, 662),
+"facing": Vector2(0, -1)
+}, {
+"do": "face",
+"dir": Vector2(0, -1)
+}, {
+"do": "music",
+"track": &"night_stars"
+}, {
+"do": "wait",
+"time": 0.3
+}, {
+"do": "fade",
+"alpha": 0.0
+}, {
+"do": "say",
+"speaker": "Sandy",
+"lines": ["Antes, a esta hora, eu estava contando copos. Agora eu conto estrelas.", "Dá menos dor de cabeça e nunca acaba."]
+}, {
+"do": "choice",
+"speaker": "Sandy",
+"lines": ["Aquela ali eu batizei. Adivinha o nome."],
+"options": [{
+"text": "Cinza de Domingo.",
+"lines": ["Você LEMBROU da banda que eu inventei.", "...Está bem. Agora é esse o nome."]
+}, {
+"text": "Corvo Elétrico.",
+"lines": ["Ha! Quase. Era Vidro Moído. Mas ela combina mais com corvo."]
+}, {
+"text": "{nome}?",
+"lines": ["Convencid{o|a|e}.", "...Era. Era esse mesmo. Bebe o seu café."]
+}]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["O café é forte e está quente demais. Ela segura a caneca com as duas mãos e assopra a sua, não a dela."]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "pass",
+"minutes": 60
+}, {
+"do": "card",
+"text": "O café esfria. Vocês não.",
+"time": 2.2
+}, {
+"do": "fade",
+"alpha": 0.0
+}, {
+"do": "choice",
+"speaker": "Sandy",
+"lines": ["Fala uma coisa que você quer. Uma só. Eu falo a minha depois."],
+"options": [{
+"text": "Mais noites assim.",
+"lines": ["Era a minha. Você roubou a minha."]
+}, {
+"text": "Que você cante essa que está cantarolando.",
+"lines": ["Eu não estou cantar...", "(Ela percebe que estava. E canta, baixinho, até o fim.)"]
+}]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Ela beija você. Tem gosto de café, e de noite, e de mais nada."]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "card",
+"text": "A garrafa ficou vazia. A noite, não.",
+"time": 2.2
+}]
+}])
+visits = Array[Dictionary]([{
+"lines": PackedStringArray("Não fala nada. São seis da manhã e eu estou de pé. Aprecia o tamanho disso.", "Trouxe café. Um para você, um para o seu eu de amanhã."),
+"item": &"coffee",
+"amount": 2
+}, {
+"lines": PackedStringArray("Sua fazenda é clara demais. Eu gosto mesmo assim.", "O meu pai mandou uva. Eu mandei ele mandar."),
+"item": &"grape",
+"amount": 4
+}, {
+"lines": PackedStringArray("Achei esta pedra e ela tem cara de disco. Preta, brilha, risca fácil.", "É sua. Eu vim até aqui só para isso, então capricha na cara de feliz."),
+"item": &"obsidian_ore",
+"amount": 1
+}])

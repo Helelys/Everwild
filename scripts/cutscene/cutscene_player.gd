@@ -2,19 +2,27 @@ class_name CutscenePlayer
 extends Node
 ## Toca cutscenes descritas como lista de passos (2026-12-21). Cada passo e' um
 ## Dictionary com "do" e os seus campos:
-##   region  id, spawn, facing   troca de mapa (apaga os figurantes)
+##   region  id, spawn, facing   troca de mapa (apaga os figurantes); alone = sem moradores
+##           por perto (quem toca a cena esconde, ver main._play_friend_scene)
 ##   fade    alpha              escurece (1) ou clareia (0) a tela
 ##   card    text, time         letreiro sobre a tela preta ("Horas depois...")
 ##   wait    time
 ##   time    day, minute        acerta o relogio do jogo
+##   pass    minutes ou to      passam tantos minutos, ou ate' o minuto `to` se ainda for cedo
 ##   spawn   id, frames, at, facing     figurante (CutsceneActor)
-##   prop    id, texture, at, z, fine   objeto de cena (Sprite2D), ex.: onibus; fine = pixel fino
-##   lumon   id, frames, at, flip      um Lumon parado (folha de batalha)
+##   prop    id, texture, at, fine, drop   objeto de cena (Sprite2D), ex.: onibus; fine = pixel
+##           fino; drop = quanto o desenho desce abaixo do ponto (barco com gente em cima);
+##           glow = tamanho da luz em volta (fogueira)
+##   lumon   id, frames, at, flip, anim   um Lumon parado (folha de batalha; com anim, a
+##           folha de andar pelo mapa, no tamanho dela)
 ##   walk    who, to (ponto ou lista), speed   anda ate' o(s) ponto(s)
 ##   move    who, to, time      desliza um objeto ate' o ponto
 ##   face    who, dir
 ##   show / hide  who
 ##   say     speaker, lines     fala na caixa de dialogo (espera o fim)
+##   choice  speaker, lines, options    pergunta com botoes; cada opcao tem "text" e a
+##           resposta: "lines" (e "speaker", se nao for o mesmo)
+##   music   track              troca a musica (quem tocou a cena devolve a do lugar)
 ##   call    fn                 Callable
 ## "who" e' &"player" (o protagonista) ou o id de um figurante/objeto. Textos
 ## passam por PlayerProfile.fmt ({nome}, {fazenda}, {ele|ela|elu}).
@@ -25,6 +33,7 @@ extends Node
 ## Fim da cutscene (skipped = pulada com Esc).
 signal finished(skipped: bool)
 
+const Palette := preload("res://scripts/art/palette.gd")
 const PLAYER: StringName = &"player"
 const SKIP_ACTION: StringName = &"ui_cancel"
 const SKIP_HOLD := 1.0
@@ -32,6 +41,8 @@ const DEFAULT_WALK_SPEED := 46.0
 const DEFAULT_CARD_TIME := 1.8
 ## Lumon no mapa: tamanho perto do da batalha e distancia do meio aos pes.
 const LUMON_SCALE := 0.6
+## Luz da fogueira dos encontros.
+const GLOW_ENERGY := 0.9
 const LUMON_FEET := 27.0
 
 var _regions: RegionManager
@@ -130,6 +141,9 @@ func _run(step: Dictionary) -> void:
 		"time":
 			if _clock != null:
 				_clock.set_time(int(step.get("day", 1)), int(step.get("minute", 360)))
+		"pass":
+			if _clock != null:
+				_clock.set_time(_clock.day, maxi(_clock.minute + int(step.get("minutes", 0)), int(step.get("to", 0))))
 		"spawn":
 			_spawn_actor(step)
 		"prop":
@@ -148,6 +162,10 @@ func _run(step: Dictionary) -> void:
 				node.visible = String(step["do"]) == "show"
 		"say":
 			await _say(String(step.get("speaker", "{nome}")), step.get("lines", []))
+		"choice":
+			await _choose(step)
+		"music":
+			MusicPlayer.request(self, StringName(step["track"]))
 		"call":
 			var fn: Callable = step.get("fn", Callable())
 			if fn.is_valid():
@@ -163,16 +181,27 @@ func _wait(seconds: float) -> void:
 		left -= get_process_delta_time()
 
 
-func _say(speaker: String, lines: Array) -> void:
-	if _skipped or _ui == null:
-		return
+## Pergunta e resposta. A escolha so' muda a conversa: nenhuma fecha caminho.
+func _choose(step: Dictionary) -> void:
+	var options: Array = step["options"]
+	var speaker := String(step.get("speaker", "{nome}"))
+	var picked := await _say(speaker, step.get("lines", []), options.map(func(option: Dictionary) -> String: return option["text"]))
+	if picked >= 0:
+		await _say(String(options[picked].get("speaker", speaker)), options[picked].get("lines", []))
+
+
+func _say(speaker: String, lines: Array, choices: Array = []) -> int:
+	if _skipped or _ui == null or lines.is_empty():
+		return -1
 	var text := PackedStringArray()
 	for line: String in lines:
 		text.append(PlayerProfile.fmt(line))
-	_ui.call("open_dialog", PlayerProfile.fmt(speaker), text)
+	_ui.call("open_dialog", PlayerProfile.fmt(speaker), text, PlayerProfile.fmt_lines(PackedStringArray(choices)))
 	var box := _ui.call("get_dialog_box") as Node
-	if box != null and bool(_ui.call("is_dialog_open")):
-		await box.finished
+	if box == null or not bool(_ui.call("is_dialog_open")):
+		return -1
+	await box.finished
+	return int(box.call("get_choice"))
 
 
 ## Anda em linha reta por cada ponto (ignora colisoes: e' cena).
@@ -271,11 +300,13 @@ func _spawn_prop(step: Dictionary) -> void:
 	prop.name = "Cutscene_" + String(step["id"])
 	prop.texture = texture
 	prop.centered = true
-	prop.offset = Vector2(0, -texture.get_height() / 2.0)
+	prop.offset = Vector2(0, -texture.get_height() / 2.0 + float(step.get("drop", 0.0)))
 	stage.add_child(prop)
 	prop.global_position = step.get("at", Vector2.ZERO)
 	if bool(step.get("fine", false)):
 		prop.scale = FineSprite.SCALE
+	if step.has("glow"):
+		prop.add_child(GlowLight.make("Glow", int(step["glow"] / prop.scale.x), Palette.GOLD_AMBER, GLOW_ENERGY))
 	_actors[StringName(step["id"])] = prop
 
 
@@ -288,15 +319,19 @@ func _spawn_lumon(step: Dictionary) -> void:
 	body.name = "Cutscene_" + String(step["id"])
 	var sprite := AnimatedSprite2D.new()
 	sprite.sprite_frames = frames
-	var fine := FineSprite.is_fine(frames)
-	LumonArt.sharpen(sprite, fine)
-	sprite.scale = Vector2.ONE * LUMON_SCALE * (FineBox.UNIT if fine else 1.0)
-	sprite.position.y = -LUMON_FEET * LUMON_SCALE
+	var anim: StringName = step.get("anim", &"")
+	if anim != &"":
+		FineSprite.dress(sprite, frames)
+	else:
+		var fine := FineSprite.is_fine(frames)
+		LumonArt.sharpen(sprite, fine)
+		sprite.scale = Vector2.ONE * LUMON_SCALE * (FineBox.UNIT if fine else 1.0)
+		sprite.position.y = -LUMON_FEET * LUMON_SCALE
 	sprite.flip_h = bool(step.get("flip", false))
 	body.add_child(sprite)
 	stage.add_child(body)
 	body.global_position = step.get("at", Vector2.ZERO)
-	sprite.play(&"idle")
+	sprite.play(anim if anim != &"" else &"idle")
 	_actors[StringName(step["id"])] = body
 
 

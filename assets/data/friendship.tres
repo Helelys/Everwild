@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="FriendshipConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/village/friendship_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+points_per_level = 100
+max_level = 10
+talk = 10
+loved = 40
+liked = 20
+common = 5
+hated = -15
+gifts_per_week = 2
+week_days = 7
+scene_levels = Array[int]([2, 4, 6, 8, 10])
+close_level = 6
+date_minutes = 120
+date_energy = 40
+visit_every_days = 3
+visit_from = 360
+visit_to = 540

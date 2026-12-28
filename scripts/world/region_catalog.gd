@@ -18,6 +18,8 @@ const SHOP_ID: StringName = &"shop"
 const SMITHY_ID: StringName = &"smithy"
 const HOSPITAL_ID: StringName = &"hospital"
 const FURNITURE_SHOP_ID: StringName = &"furniture_shop"
+## Atelie do Valentim e da Jheny (2026-12-27): roupas do jogador (Wardrobe).
+const ATELIER_ID: StringName = &"atelier"
 const HOUSE_A_ID: StringName = &"house_a"
 const HOUSE_B_ID: StringName = &"house_b"
 const HOUSE_C_ID: StringName = &"house_c"
@@ -74,6 +76,7 @@ const TOWN_INTERIORS := {
 	HOUSE_C_ID: "Centro de Pesquisa",
 	CARPENTRY_ID: "Marcenaria da Dalva",
 	TAVERN_ID: "Taverna do Nilo",
+	ATELIER_ID: "Ateliê do Valentim",
 }
 
 

@@ -8,7 +8,6 @@ extends Node
 ## se mexe; ao entrar numa regiao, todos sao postos onde ja' estariam.
 
 const SPOTS_NODE := "Spots"
-const TOWN_EXIT_SPAWN := "from_town"
 ## Minutos do jogo em que um morador que saiu ainda pode estar no caminho.
 const TRAVEL_MINUTES := 60
 
@@ -63,6 +62,8 @@ func refresh() -> void:
 func _spot_for(npc: Npc) -> StringName:
 	if _stays_home.is_valid() and bool(_stays_home.call(npc.routine_id)):
 		return NpcSchedule.HOME
+	if Couple.is_visiting(npc.routine_id, _clock.day, _clock.minute):
+		return NpcSchedule.FARM_VISIT
 	return NpcSchedule.entry_at(npc.routine_id, _clock.minute)["spot"]
 
 
@@ -153,12 +154,12 @@ func _goal_of(npc: Npc, spot: StringName) -> Vector2:
 	return marker.global_position if marker != null else npc.global_position
 
 
-## Na cidade, a porta do predio onde fica `spot`; dentro de um predio, a da rua.
+## Na cidade, a porta do lugar onde fica `spot`; fora dela, a saida para a cidade.
 func _door_of(npc: Npc, spot: StringName) -> Vector2:
 	var region := _regions.get_current_instance() as RegionBase
 	if _in_town():
-		return region.get_spawn_position(StringName("from_%s" % NpcSchedule.region_of(npc.routine_id, spot)))
-	return region.get_spawn_position(StringName(TOWN_EXIT_SPAWN))
+		return region.get_spawn_position(NpcSchedule.town_door(NpcSchedule.region_of(npc.routine_id, spot)))
+	return region.get_spawn_position(NpcSchedule.exit_spawn(_regions.get_current_region_id()))
 
 
 func _marker(spot: StringName) -> Marker2D:

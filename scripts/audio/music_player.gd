@@ -44,6 +44,8 @@ const TRACKS := {
 	&"graveyard": {"path": "res://assets/audio/music/graveyard.wav", "volume_db": -3.0},
 	&"home": {"path": "res://assets/audio/music/home.wav", "volume_db": -4.0},
 	&"tavern": {"path": "res://assets/audio/music/tavern.wav", "volume_db": -3.0},
+	# A musica que a Sandy compoe (2026-12-27): toca so' na ultima cena dela.
+	&"sandy_song": {"path": "res://assets/audio/music/sandy_song.wav", "volume_db": -3.0},
 	&"battle_wild": {"path": "res://assets/audio/music/battle_wild.wav", "volume_db": -2.5},
 	&"battle_dance": {"path": "res://assets/audio/music/battle_dance.wav", "volume_db": -2.5},
 }

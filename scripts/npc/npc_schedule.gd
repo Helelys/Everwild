@@ -12,11 +12,16 @@ extends RefCounted
 const HOME: StringName = &"home"
 const BENCH_PREFIX := "bench_"
 const TAVERN_PREFIX := "tavern_"
+## Na fazenda do jogador, quando um par vem visitar (Couple decide o dia).
+const FARM_VISIT: StringName = &"farm_visit"
 
 ## Casa de cada morador (id da folha -> regiao).
 const HOMES := {
 	&"lauro": &"shop", &"bras": &"smithy", &"clara": &"hospital", &"lena": &"furniture_shop",
 	&"dalva": &"carpentry", &"iara": &"house_c", &"rosa": &"house_a", &"lia": &"house_a", &"tito": &"house_b", &"joca": &"house_b",
+	# Jovens (YouthYard).
+	&"sandy": &"tavern", &"ravi": &"tavern", &"jheny": &"atelier", &"valentim": &"atelier", &"emily": &"hospital",
+	&"alana": &"smithy", &"davi": &"house_a", &"martim": &"beach", &"caique": &"forest",
 }
 
 const DAYS := {
@@ -40,6 +45,16 @@ const DAYS := {
 		[780, &"bench_south_left"], [900, &"furniture_front_2"], [1020, &"gate"], [1200, &"tavern_08"], [1450, HOME]],
 	&"joca": [[0, HOME], [380, &"bench_west"], [540, &"hospital_front"], [630, &"gate_2"], [750, &"bench_south_right"],
 		[900, &"fountain_south"], [1050, &"shop_front"], [1190, &"tavern_03"], [1490, HOME]],
+	&"sandy": [[0, HOME], [840, &"barrels_side"], [930, &"music_corner_2"], [1080, HOME], [1200, &"barrels_side"], [1260, HOME]],
+	&"ravi": [[0, HOME], [600, &"music_corner"], [780, HOME], [900, &"music_corner"], [1130, HOME]],
+	&"jheny": [[0, HOME], [540, &"garden_west_2"], [690, HOME], [840, &"shop_side"], [980, HOME], [1190, &"tavern_11"], [1400, HOME]],
+	&"valentim": [[0, HOME], [1050, &"atelier_front"], [1110, HOME], [1180, &"tavern_12"], [1380, HOME]],
+	&"emily": [[0, HOME], [600, &"hospital_side"], [720, HOME], [870, &"garden_west_2"], [1050, HOME], [1200, &"tavern_13"], [1370, HOME]],
+	&"alana": [[0, HOME], [480, &"well_2"], [720, HOME], [880, &"garden_east_2"], [1060, HOME]],
+	&"davi": [[0, HOME], [400, &"shop_side"], [560, &"barrels_side"], [680, HOME], [840, &"hospital_side"], [960, HOME],
+		[1200, &"tavern_14"], [1390, HOME]],
+	&"martim": [[0, HOME], [840, &"well_2"], [1020, HOME]],
+	&"caique": [[0, HOME], [840, &"well_3"], [1020, HOME]],
 }
 
 
@@ -56,7 +71,20 @@ static func home_of(id: StringName) -> StringName:
 static func region_of(id: StringName, spot: StringName) -> StringName:
 	if spot == HOME:
 		return home_of(id)
+	if spot == FARM_VISIT:
+		return RegionCatalog.FARM_ID
 	return RegionCatalog.TAVERN_ID if String(spot).begins_with(TAVERN_PREFIX) else RegionCatalog.TOWN_ID
+
+
+## Ponto de chegada na cidade para quem vem de `region` (a porta do predio, a
+## estrada da praia; da floresta se chega pela fazenda).
+static func town_door(region: StringName) -> StringName:
+	return StringName("from_%s" % (RegionCatalog.FARM_ID if region == RegionCatalog.FOREST_ID else region))
+
+
+## Por onde se sai de `region` a caminho da cidade.
+static func exit_spawn(region: StringName) -> StringName:
+	return &"from_farm" if region == RegionCatalog.FOREST_ID else &"from_town"
 
 
 ## {"spot", "since", "previous"}: onde o morador deve estar em `minute`, desde

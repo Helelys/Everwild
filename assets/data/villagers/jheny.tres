@@ -1,0 +1,707 @@
+[gd_resource type="Resource" script_class="VillagerData" format=3]
+
+[ext_resource type="Script" path="res://scripts/village/villager_data.gd" id="1"]
+[ext_resource type="SpriteFrames" path="res://art/village/youth/jheny_frames.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"jheny"
+npc_name = "Jheny"
+frames = ExtResource("2")
+home_position = Vector2(270, 122)
+talk_range = 44.0
+intro = PackedStringArray("Olá! {nome}, não é? Que bom conhecer alguém de fora do balcão.", "Sou a Jheny. Meu pai e eu chegamos há pouco e abrimos o ateliê, no lado leste da vila.", "Ele corta, eu desenho. E nós dois discutimos sobre botões.")
+daily = Array[PackedStringArray]([PackedStringArray("Essa barra da sua roupa... não, está ótima! É que eu não consigo não olhar.", "Defeito de quem cresceu embaixo da mesa de um alfaiate."), PackedStringArray("Aqui as pessoas perguntam como eu estou e esperam a resposta.", "Ainda estou me acostumando com isso."), PackedStringArray("Quando passar no ateliê, eu quero ajudar você a escolher uma roupa.", "Algo que aguente terra e ainda assim diga quem você é."), PackedStringArray("Já trabalhei com moda na cidade, sim. Mas e a sua plantação, como vai?", "Me conta. Eu gosto de ouvir de coisas que crescem devagar."), PackedStringArray("Descobri que gosto de acordar cedo quando ninguém me obriga.", "O jardim a essa hora é quase só meu."), PackedStringArray("Meu pai mediu a porta, a mesa e o gato do vizinho.", "Ele fica assim quando está ansioso. Eu também, mas meço menos.")])
+tavern = Array[PackedStringArray]([PackedStringArray("Uma mesa, uma sopa quente e ninguém me fotografando.", "Você não faz ideia de como isso é bom."), PackedStringArray("Meu pai já contou do vestido de trezentos botões? Ainda não?", "Então puxa uma cadeira. Vai demorar.")])
+befriendable = true
+loves = Array[StringName]([&"fabric", &"tea", &"pearl"])
+likes = Array[StringName]([&"pink_flowers", &"fruit_salad"])
+hates = Array[StringName]([&"mush"])
+gift_lines = {
+"loved": PackedStringArray("Que bom gosto você tem.", "Sabe que eu nunca sei receber presente? Obrigada. É lindo."),
+"liked": PackedStringArray("Que gentileza! Combina comigo."),
+"common": PackedStringArray("Obrigada, querid{o|a|e}. Vou guardar."),
+"hated": PackedStringArray("Ah. É... original.", "Você me perdoa se eu não ficar com isso?")
+}
+close = Array[PackedStringArray]([PackedStringArray("Hoje o peito apertou de manhã. Respirei, contei os botões da vitrine e passou.", "São sessenta e quatro. Botões, não minutos."), PackedStringArray("Voltei a dormir com a janela aberta. Dá para ouvir os grilos.", "Eles não querem nada de mim. É uma companhia excelente."), PackedStringArray("Eu ria muito antes, sabia? Meu pai me lembrou. Acho que está voltando.")])
+friend = Array[PackedStringArray]([PackedStringArray("Desenhei uma jaqueta pensando em você. Tem um bolso só para sementes.", "Amizade é isso: saber o tamanho dos bolsos do outro."), PackedStringArray("Obrigada por nunca ter perguntado qual era a revista.")])
+romance = Array[PackedStringArray]([PackedStringArray("Vem cá, essa gola... Está perfeita. Eu só queria uma desculpa para chegar perto."), PackedStringArray("Meu pai mediu você para um terno. Eu disse que era cedo. Ele disse que tecido bom demora."), PackedStringArray("Gosto de como você olha para mim. Como quem está ouvindo."), PackedStringArray("Bom dia, meu amor. Dormi oito horas. Seguidas!", "Estou pensando em mandar emoldurar."), PackedStringArray("Guardei um retalho da primeira roupa que você provou aqui.", "Não é romântico. É arquivo. Está bem, é romântico."), PackedStringArray("Hoje o dia está pesado. Não aconteceu nada, é só o dia.", "Fica um minuto? Não precisa dizer nada. Assim está ótimo."), PackedStringArray("O meu pai pergunta por você antes de perguntar por mim.", "Eu finjo que me ofendo. Eu adoro.")])
+several = Array[PackedStringArray]([PackedStringArray("Eu sei dos seus outros amores, querid{o|a|e}. Você nunca me escondeu nada, e isso vale mais do que exclusividade.", "Eu só tenho olhos para você. E durmo muito bem com isso.")])
+scenes = Array[Dictionary]([{
+"title": "O corte certo",
+"hint": "Das 11h30 às 14h, no ateliê.",
+"region": &"atelier",
+"from": 690,
+"to": 840,
+"steps": [{
+"do": "say",
+"speaker": "Jheny",
+"lines": ["Você chegou na hora certa! Fica parad{o|a|e} aí. Não, de perfil. Isso.", "Meu pai mede com a fita. Eu meço com os olhos. A gente empata."]
+}, {
+"do": "choice",
+"speaker": "Jheny",
+"lines": ["Primeira pergunta, e não existe resposta errada: quando você põe uma roupa, quer sentir o quê?"],
+"options": [{
+"text": "Que eu posso trabalhar o dia todo.",
+"lines": ["Então nada de tecido que reclama. Costura dupla no joelho e bolso fundo."]
+}, {
+"text": "Que sou eu mesm{o|a|e}.",
+"lines": ["Essa é a resposta mais difícil de costurar. E a minha favorita."]
+}, {
+"text": "Que está tudo bem.",
+"lines": ["...Entendo isso melhor do que você imagina.", "Forro macio, então. Por dentro, onde só você sabe."]
+}]
+}, {
+"do": "say",
+"speaker": "Jheny",
+"lines": ["Moda não é sobre ser olhada. As pessoas confundem.", "É escolher o que você conta antes de abrir a boca. O verde fala baixo. O vermelho interrompe."]
+}, {
+"do": "choice",
+"speaker": "Jheny",
+"lines": ["E esta aqui, ainda no papel? É um casaco. O que você acha?"],
+"options": [{
+"text": "Parece que ele abraça a pessoa.",
+"lines": ["Era exatamente a ideia! Eu nunca consegui explicar com palavras.", "Posso roubar essa frase para a etiqueta?"]
+}, {
+"text": "Você brilha quando fala disso.",
+"lines": ["Eu? Ah. Faz tempo que ninguém... Obrigada.", "Vou fingir que o rubor é da luz."]
+}]
+}, {
+"do": "say",
+"speaker": "Alfaiate Valentim",
+"lines": ["Filha, a barra do senhor Lauro!"]
+}, {
+"do": "say",
+"speaker": "Jheny",
+"lines": ["Já vou, pai! Volta sempre, sim? Eu tinha esquecido de como isso é bom."]
+}],
+"after": PackedStringArray("Terminei o molde daquele casaco. Chamei de \"Abraço\". A frase era sua.", "Meu pai disse que está torto. Quando ele diz isso, é porque está com inveja.")
+}, {
+"title": "A capa",
+"hint": "Das 14h às 16h, ao lado da venda.",
+"region": &"town",
+"from": 840,
+"to": 980,
+"steps": [{
+"do": "say",
+"speaker": "Jheny",
+"lines": ["Olha que lindo este algodão que o Lauro recebeu! Dá para uma saia, um lenço e ainda sobra..."]
+}, {
+"do": "spawn",
+"id": &"joca",
+"frames": "res://assets/characters/npc/joca_frames.tres",
+"at": Vector2(330, 272),
+"facing": Vector2(-1, 0)
+}, {
+"do": "walk",
+"who": &"joca",
+"to": [Vector2(290, 274)],
+"speed": 34.0
+}, {
+"do": "say",
+"speaker": "Seu Joca",
+"lines": ["Ora, mas eu conheço a senhorita! Lá do barbeiro da cidade!", "A moça da capa da revista! Eu sabia que já tinha visto esse rosto!"]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["O algodão escorrega da mão dela. O sorriso continua no lugar, mas ela não está mais atrás dele."]
+}, {
+"do": "wait",
+"time": 1.0
+}, {
+"do": "choice",
+"speaker": "{nome}",
+"lines": ["..."],
+"options": [{
+"text": "\"Seu Joca, o Lauro estava chamando o senhor.\"",
+"speaker": "Seu Joca",
+"lines": ["Estava? Então deixe-me ir! Boa tarde, boa tarde!"]
+}, {
+"text": "\"Ela está ocupada comigo agora, seu Joca.\"",
+"speaker": "Seu Joca",
+"lines": ["Ah, perdão, perdão! Este velho fala demais. Boa tarde!"]
+}]
+}, {
+"do": "walk",
+"who": &"joca",
+"to": [Vector2(372, 272)],
+"speed": 44.0
+}, {
+"do": "hide",
+"who": &"joca"
+}, {
+"do": "say",
+"speaker": "Jheny",
+"lines": ["Ele não fez por mal. Ele é um doce. Eu só estou... cansada."]
+}, {
+"do": "choice",
+"speaker": "Jheny",
+"lines": ["Só cansada."],
+"options": [{
+"text": "Quer sentar um pouco?",
+"lines": ["Quero. Dois minutos.", "Fala de outra coisa? Qualquer coisa. Fala de nabo."]
+}, {
+"text": "(Pegar o algodão do chão e dobrar.)",
+"lines": ["Você dobra muito mal.", "...Obrigada. Dobra mais um pouco."]
+}]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Aos poucos, a respiração dela volta ao compasso."]
+}, {
+"do": "say",
+"speaker": "Jheny",
+"lines": ["Você não me perguntou nada. Da revista.", "Obrigada. Um dia, talvez. Hoje vamos falar de nabo."]
+}],
+"after": PackedStringArray("O seu Joca me trouxe uma flor e pediu desculpa por ter gritado na rua.", "Ele não entendeu o que fez, e pediu mesmo assim. Fiquei com um nó na garganta. Dos bons.")
+}, {
+"title": "O nome das coisas",
+"hint": "Das 9h às 11h30, no jardim do oeste.",
+"region": &"town",
+"from": 540,
+"to": 690,
+"steps": [{
+"do": "say",
+"speaker": "Jheny",
+"lines": ["Bom dia. Senta comigo? Hoje eu não estou muito enfeitada por dentro."]
+}, {
+"do": "say",
+"speaker": "Jheny",
+"lines": ["Tem dias em que eu acordo e o peito já está correndo, sem eu ter saído da cama.", "E tem dias em que nada corre. Eu olho para o teto e o teto olha para mim."]
+}, {
+"do": "say",
+"speaker": "Jheny",
+"lines": ["A Clara me ajudou a dar nome. Ansiedade. Depressão. Eu achava que era preguiça, ou frescura."]
+}, {
+"do": "choice",
+"speaker": "Jheny",
+"lines": ["É engraçado. Eu desenho roupa para os outros se sentirem bem e, às vezes, não consigo escolher uma meia."],
+"options": [{
+"text": "Tem dia em que a meia é uma vitória.",
+"lines": ["Então hoje eu ganhei duas. Olha: até combinam!"]
+}, {
+"text": "Você está se cuidando?",
+"lines": ["Estou. Toda semana, e com remédio. E caminho até aqui, mesmo sem vontade.", "Principalmente sem vontade."]
+}, {
+"text": "(Ficar olhando as flores com ela.)",
+"lines": ["...", "A de lá abriu ontem. Eu vi. Foi um motivo bom para levantar."]
+}]
+}, {
+"do": "say",
+"speaker": "Jheny",
+"lines": ["Meu pai pergunta se eu estou bem e eu digo que sim, com a minha melhor cara.", "Eu fui treinada para ter uma melhor cara."]
+}, {
+"do": "choice",
+"speaker": "Jheny",
+"lines": ["Teve uma coisa que aconteceu. Na cidade. Eu ainda não consigo dizer."],
+"options": [{
+"text": "Não precisa dizer hoje.",
+"lines": ["Nem amanhã? ...Que alívio.", "Mas é bom saber que tem alguém para o dia em que eu conseguir."]
+}, {
+"text": "Eu estou aqui, com ou sem a história.",
+"lines": ["Com ou sem.", "Você não sabe o tamanho do que acabou de me dar."]
+}]
+}, {
+"do": "say",
+"speaker": "Jheny",
+"lines": ["Agora me conta da fazenda. Com detalhes. Quero saber até da minhoca."]
+}],
+"after": PackedStringArray("Contei para o meu pai que estou em tratamento. Só essa parte.", "Ele ficou quieto e depois fez chá. Três bules. É o jeito dele de abraçar.")
+}, {
+"title": "A história inteira",
+"hint": "Das 17h30 às 18h30, no ateliê.",
+"region": &"atelier",
+"from": 1050,
+"to": 1110,
+"steps": [{
+"do": "say",
+"speaker": "Jheny",
+"lines": ["Meu pai saiu para tomar ar. Fecha a porta, por favor?", "É hoje. Se eu não disser hoje, eu não digo mais."]
+}, {
+"do": "say",
+"speaker": "Jheny",
+"lines": ["Eu tinha vinte anos. Uma agência me ofereceu um contrato: capas, desfiles, viagens.", "E as capas vieram, no começo. Era verdade o bastante para eu confiar."]
+}, {
+"do": "say",
+"speaker": "Jheny",
+"lines": ["Então mudaram o combinado. Disseram que eu já tinha assinado, que eu devia dinheiro, que ninguém ia acreditar em mim."]
+}, {
+"do": "say",
+"speaker": "Jheny",
+"lines": ["E me levaram a posar para uma revista adulta. Eu não queria. Eu disse que não queria."]
+}, {
+"do": "wait",
+"time": 1.0
+}, {
+"do": "say",
+"speaker": "Jheny",
+"lines": ["Eu disse que queria ser vista. Não daquele jeito."]
+}, {
+"do": "choice",
+"speaker": "Jheny",
+"lines": ["Eu assinei, {nome}. A minha letra está lá. Bonita, ainda por cima."],
+"options": [{
+"text": "A culpa não foi sua. Enganaram você.",
+"lines": ["...", "Eu espero há seis anos para alguém dizer isso sem eu ter que pedir."]
+}, {
+"text": "Assinar enganada não é escolher.",
+"lines": ["Não é escolher.", "Deixa eu repetir. Não é escolher. ...Deixa eu repetir mais vezes, em casa."]
+}, {
+"text": "(Puxar a cadeira para perto e ficar.)",
+"lines": ["...", "Obrigada por não virar o rosto. Era disso que eu tinha mais medo."]
+}]
+}, {
+"do": "say",
+"speaker": "Jheny",
+"lines": ["Saí de lá com uma mala e sem o contrato. A Clara me indicou uma advogada. A gente começou a mexer nisso.", "Não é rápido. Mas agora quem tem medo da carta são eles."]
+}, {
+"do": "choice",
+"speaker": "Jheny",
+"lines": ["O meu pai não sabe. Isso fica entre a gente? Quem conta sou eu, quando for a hora."],
+"options": [{
+"text": "Fica entre a gente. Prometo.",
+"lines": ["Eu acredito. Olha que coisa. Eu acredito em você."]
+}, {
+"text": "A história é sua. Só você conta.",
+"lines": ["Minha. É. Faz tempo que ela não parecia minha."]
+}]
+}, {
+"do": "say",
+"speaker": "Jheny",
+"lines": ["Pode abrir a porta. Eu quero ver a rua."]
+}],
+"after": PackedStringArray("Dormi oito horas. E acordei com uma ideia de vestido. Azul, cor de noite, sem pedir licença.", "Ainda pesa. Mas agora eu não carrego com as duas mãos.")
+}, {
+"title": "Do meu jeito",
+"hint": "Das 12h às 14h, no ateliê.",
+"region": &"atelier",
+"from": 720,
+"to": 840,
+"steps": [{
+"do": "say",
+"speaker": "Jheny",
+"lines": ["Você veio. Fica aqui do meu lado? Só fica. Eu falo.", "Pai. Larga a tesoura um minutinho."]
+}, {
+"do": "say",
+"speaker": "Alfaiate Valentim",
+"lines": ["Minha filha? O que foi? É a manga? Eu sabia que era a manga."]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Ela conta tudo. Do começo ao fim, com a voz firme e as mãos tremendo. O alfaiate não interrompe."]
+}, {
+"do": "wait",
+"time": 1.6
+}, {
+"do": "say",
+"speaker": "Alfaiate Valentim",
+"lines": ["E eu perguntando se você estava comendo direito.", "Eu via que tinha alguma coisa. Tive medo de perguntar, e chamei o meu medo de respeito. Perdão, filha."]
+}, {
+"do": "say",
+"speaker": "Jheny",
+"lines": ["Eu também tive medo, pai. Do senhor me olhar diferente."]
+}, {
+"do": "say",
+"speaker": "Alfaiate Valentim",
+"lines": ["Olhar diferente? Eu estou olhando para a pessoa mais corajosa que eu já medi."]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Os dois se abraçam por cima da mesa de corte. A fita métrica cai no chão e ninguém pega."]
+}, {
+"do": "say",
+"speaker": "Jheny",
+"lines": ["Agora sequem os olhos, vocês dois. Eu tenho uma coleção, tenho uma praça, e hoje quem escolhe a roupa sou eu."]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "card",
+"text": "Naquela tarde, na praça...",
+"time": 2.4
+}, {
+"do": "region",
+"id": &"town",
+"spawn": &"from_atelier",
+"facing": Vector2(0, -1)
+}, {
+"do": "move",
+"who": &"player",
+"to": Vector2(512, 474),
+"time": 0.05
+}, {
+"do": "spawn",
+"id": &"jheny",
+"frames": "res://art/village/youth/jheny_desfile_frames.tres",
+"at": Vector2(384, 440),
+"facing": Vector2(1, 0)
+}, {
+"do": "spawn",
+"id": &"valentim",
+"frames": "res://art/village/youth/valentim_frames.tres",
+"at": Vector2(484, 474),
+"facing": Vector2(0, -1)
+}, {
+"do": "spawn",
+"id": &"emily",
+"frames": "res://art/village/youth/emily_frames.tres",
+"at": Vector2(540, 474),
+"facing": Vector2(0, -1)
+}, {
+"do": "spawn",
+"id": &"alana",
+"frames": "res://art/village/youth/alana_frames.tres",
+"at": Vector2(566, 476),
+"facing": Vector2(0, -1)
+}, {
+"do": "spawn",
+"id": &"sandy",
+"frames": "res://art/village/youth/sandy_frames.tres",
+"at": Vector2(456, 476),
+"facing": Vector2(0, -1)
+}, {
+"do": "face",
+"dir": Vector2(0, -1)
+}, {
+"do": "wait",
+"time": 0.4
+}, {
+"do": "fade",
+"alpha": 0.0
+}, {
+"do": "say",
+"speaker": "Emily",
+"lines": ["Senhoras e senhores! Com vocês, a coleção \"Do Meu Jeito\", de Jheny! Eu fiz as luvas!"]
+}, {
+"do": "music",
+"track": &"town_walk"
+}, {
+"do": "walk",
+"who": &"jheny",
+"to": [Vector2(512, 440)],
+"speed": 34.0
+}, {
+"do": "face",
+"who": &"jheny",
+"dir": Vector2(0, 1)
+}, {
+"do": "wait",
+"time": 1.6
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["O vestido é azul, cor de noite, com a barra dourada. Ela para, olha a praça inteira nos olhos e sorri. O sorriso dela."]
+}, {
+"do": "walk",
+"who": &"jheny",
+"to": [Vector2(640, 440)],
+"speed": 34.0
+}, {
+"do": "wait",
+"time": 0.4
+}, {
+"do": "walk",
+"who": &"jheny",
+"to": [Vector2(512, 440)],
+"speed": 34.0
+}, {
+"do": "face",
+"who": &"jheny",
+"dir": Vector2(0, 1)
+}, {
+"do": "say",
+"speaker": "Alfaiate Valentim",
+"lines": ["A costura das costas está torta.", "...Está perfeita. Não consigo enxergar direito, é o sol."]
+}, {
+"do": "choice",
+"speaker": "Jheny",
+"lines": ["Eu queria ser vista. Assim. Era assim."],
+"options": [{
+"text": "Eu estou vendo você.",
+"lines": ["Eu sei. Você viu antes de todo mundo."]
+}, {
+"text": "(Bater palmas, bem alto.)",
+"lines": ["(A praça inteira acompanha. Até a Alana bate palmas, com o abafador.)"]
+}]
+}, {
+"do": "say",
+"speaker": "Sandy",
+"lines": ["Azul escuro. Finalmente alguém nesta vila com bom senso."]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "card",
+"text": "Mais tarde, no ateliê...",
+"time": 2.4
+}, {
+"do": "region",
+"id": &"atelier",
+"spawn": &"from_town",
+"facing": Vector2(0, -1)
+}, {
+"do": "move",
+"who": &"player",
+"to": Vector2(248, 130),
+"time": 0.05
+}, {
+"do": "face",
+"dir": Vector2(1, 0)
+}, {
+"do": "wait",
+"time": 0.3
+}, {
+"do": "fade",
+"alpha": 0.0
+}],
+"after": PackedStringArray("A advogada escreveu: a agência vai ter que responder. E outras moças apareceram, por causa do meu depoimento.", "Eu disse o meu nome inteiro, {nome}. Em voz alta. Não tremi.")
+}])
+ending = {
+"ask": PackedStringArray("Tem uma conversa que eu não ensaiei no espelho. É com você.", "Eu gosto de você, {nome}. E desta vez quem escolheu fui eu, com calma e com os olhos abertos.", "Você não me deve nada por isso. Só me diz a verdade: o que a gente é?"),
+"romance_option": "Quero namorar você.",
+"friend_option": "Quero a sua amizade, a vida toda.",
+"romance": PackedStringArray("Quer? Mesmo? ...Espera, deixa eu guardar essa cara sua. Pronto. Guardei.", "Então vem cá. Sem plateia, sem pose. Só a gente.", "(Ela segura o seu rosto com as duas mãos e beija você.)"),
+"friend": PackedStringArray("A vida toda é um corte generoso. Eu aceito.", "Você foi a primeira pessoa que me ouviu sem querer nada em troca. Isso não tem etiqueta de preço.", "Agora me deixa ajustar essa manga. É privilégio de amiga."),
+"again_option": "Quero falar sobre a gente.",
+"again_ask": PackedStringArray("Pela sua gola torta, o assunto é sério.", "Pode falar. Eu estou ouvindo."),
+"again": PackedStringArray("Eu esperava que você mudasse de ideia. Só não quis puxar a linha.", "(Ela arruma a sua gola, devagar, e beija você.)")
+}
+dates = Array[Dictionary]([{
+"title": "Prova de honestidade",
+"from": 480,
+"to": 1020,
+"steps": [{
+"do": "say",
+"speaker": "Jheny",
+"lines": ["Um encontro? Ótimo. Eu escolho a roupa. A sua, claro."]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "card",
+"text": "No ateliê...",
+"time": 2.4
+}, {
+"do": "region",
+"id": &"atelier",
+"spawn": &"from_town",
+"facing": Vector2(0, -1)
+}, {
+"do": "move",
+"who": &"player",
+"to": Vector2(152, 148),
+"time": 0.05
+}, {
+"do": "spawn",
+"id": &"jheny",
+"frames": "res://art/village/youth/jheny_frames.tres",
+"at": Vector2(182, 146),
+"facing": Vector2(-1, 0)
+}, {
+"do": "face",
+"dir": Vector2(1, 0)
+}, {
+"do": "wait",
+"time": 0.3
+}, {
+"do": "fade",
+"alpha": 0.0
+}, {
+"do": "say",
+"speaker": "Jheny",
+"lines": ["A brincadeira é antiga: eu mostro uma coisa horrível, e você diz a verdade.", "Meu pai e eu jogávamos isso. Ele é péssimo. Elogia tudo."]
+}, {
+"do": "choice",
+"speaker": "Jheny",
+"lines": ["Primeiro: gola de plumas, laranja, com guizos."],
+"options": [{
+"text": "É horrível.",
+"lines": ["Obrigada! É medonha! Eu costurei com amor e continua medonha!"]
+}, {
+"text": "Os guizos têm personalidade.",
+"lines": ["Têm. A personalidade de um gato caindo da escada."]
+}, {
+"text": "Eu usaria.",
+"lines": ["Mentira. Vista.", "...Não acredito. Ficou bom. Eu estou ofendida."]
+}]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Vem um chapéu do tamanho de um guarda-chuva. Vem um colete com onze bolsos, um dentro do outro."]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "pass",
+"minutes": 60
+}, {
+"do": "card",
+"text": "Ela ri de chorar no décimo primeiro bolso.",
+"time": 2.4
+}, {
+"do": "fade",
+"alpha": 0.0
+}, {
+"do": "say",
+"speaker": "Jheny",
+"lines": ["Sabe que eu passei anos me vestindo para os olhos dos outros? E nenhum deles ria."]
+}, {
+"do": "choice",
+"speaker": "Jheny",
+"lines": ["Agora diga a verdade sobre esta aqui. A que eu estou usando."],
+"options": [{
+"text": "Parece com você.",
+"lines": ["...", "Era exatamente isso que eu queria que ela dissesse."]
+}, {
+"text": "Você está feliz com ela?",
+"lines": ["Estou. Que pergunta boa. Ninguém pergunta isso para uma roupa."]
+}]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Ela tira um fio solto do seu ombro. Não havia fio nenhum. Ela beija você assim mesmo."]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "card",
+"text": "O colete de onze bolsos agora é do Valentim. Ele adorou.",
+"time": 2.2
+}]
+}, {
+"title": "A praça vazia",
+"from": 1020,
+"to": 1290,
+"steps": [{
+"do": "say",
+"speaker": "Jheny",
+"lines": ["Gosto desta hora. As vitrines apagam, e a rua deixa de olhar para a gente.", "Caminha comigo?"]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "pass",
+"to": 1200
+}, {
+"do": "card",
+"text": "Na praça, quando todo mundo já entrou...",
+"time": 2.4
+}, {
+"do": "region",
+"id": &"town",
+"spawn": &"from_atelier",
+"facing": Vector2(-1, 0),
+"alone": true
+}, {
+"do": "move",
+"who": &"player",
+"to": Vector2(560, 384),
+"time": 0.05
+}, {
+"do": "spawn",
+"id": &"jheny",
+"frames": "res://art/village/youth/jheny_frames.tres",
+"at": Vector2(590, 382),
+"facing": Vector2(-1, 0)
+}, {
+"do": "face",
+"dir": Vector2(1, 0)
+}, {
+"do": "music",
+"track": &"night_calm"
+}, {
+"do": "wait",
+"time": 0.3
+}, {
+"do": "fade",
+"alpha": 0.0
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["A fonte é o único som. Os passos dela batem na pedra, sem pressa."]
+}, {
+"do": "say",
+"speaker": "Jheny",
+"lines": ["Foi aqui que eu desfilei. Naquele dia eu tremia tanto que a barra balançava sozinha."]
+}, {
+"do": "choice",
+"speaker": "Jheny",
+"lines": ["Hoje eu queria atravessar de novo. Sem roupa nova, sem plateia. Você anda do meu lado?"],
+"options": [{
+"text": "Do seu lado, no seu passo.",
+"lines": ["No meu passo. Então vai ser devagar. Eu quero que demore."]
+}, {
+"text": "Posso aplaudir no final?",
+"lines": ["Um aplauso só. Discreto. Eu sou uma mulher séria."]
+}]
+}, {
+"do": "walk",
+"who": &"jheny",
+"to": [Vector2(600, 398)],
+"speed": 30
+}, {
+"do": "move",
+"who": &"player",
+"to": Vector2(572, 404),
+"time": 0.8
+}, {
+"do": "face",
+"dir": Vector2(0, 1)
+}, {
+"do": "face",
+"who": &"jheny",
+"dir": Vector2(0, 1)
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "pass",
+"minutes": 60
+}, {
+"do": "card",
+"text": "Uma volta. Depois outra, porque a primeira acabou cedo demais.",
+"time": 3.0
+}, {
+"do": "fade",
+"alpha": 0.0
+}, {
+"do": "say",
+"speaker": "Jheny",
+"lines": ["Reparou? Tem um lampião bem em cima de mim. E eu não quis sair da luz."]
+}, {
+"do": "choice",
+"speaker": "Jheny",
+"lines": ["Diga alguma coisa, antes que eu fique sentimental."],
+"options": [{
+"text": "Já era. Você ficou.",
+"lines": ["Fiquei. Que vergonha. Que delícia."]
+}, {
+"text": "Eu amo você.",
+"lines": ["(Ela para. Endireita as costas, como quem recebe um prêmio. Depois desiste da pose.)", "Eu também amo você. Muito."]
+}]
+}, {
+"do": "say",
+"speaker": "",
+"lines": ["Ela segura o seu rosto com as duas mãos, no meio da praça, debaixo da luz, e beija você."]
+}, {
+"do": "fade",
+"alpha": 1.0
+}, {
+"do": "card",
+"text": "Um aplauso só. Discreto.",
+"time": 2.2
+}]
+}])
+visits = Array[Dictionary]([{
+"lines": PackedStringArray("Bom dia, querid{o|a|e}. Trouxe chá. Desta vez, bem quente.", "E trouxe agulha também. Esse seu punho está pedindo socorro desde ontem."),
+"item": &"tea",
+"amount": 2
+}, {
+"lines": PackedStringArray("Atravessei a estrada de salto. Nunca mais. A paisagem valeu.", "Sobrou tecido do último desfile. Faça alguma coisa bonita com ele."),
+"item": &"fabric",
+"amount": 2
+}, {
+"lines": PackedStringArray("Vi estas flores e pensei em você. Depois vi você e esqueci as flores.", "Tome, antes que eu esqueça de novo."),
+"item": &"pink_flowers",
+"amount": 2
+}])

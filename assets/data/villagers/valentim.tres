@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="VillagerData" format=3]
+
+[ext_resource type="Script" path="res://scripts/village/villager_data.gd" id="1"]
+[ext_resource type="SpriteFrames" path="res://art/village/youth/valentim_frames.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"valentim"
+npc_name = "Alfaiate Valentim"
+frames = ExtResource("2")
+home_position = Vector2(176, 82)
+talk_range = 46.0
+service = &"tailor"
+service_title = "Ateliê do Valentim"
+intro = PackedStringArray("Muito prazer. Valentim, alfaiate. Quarenta e dois de ombro, estou certo? Desculpe, é o hábito.", "Minha filha e eu abrimos este ateliê há pouco. Entre, prove, troque de cor. Provar é de graça.")
+daily = Array[PackedStringArray]([PackedStringArray("Escolhi este terreno pelo sol da manhã. Luz é tudo para um alfaiate.", "Medi três vezes antes de comprar. Deu o mesmo tamanho nas três."), PackedStringArray("Roupa boa não chama atenção. Ela faz a pessoa ficar mais ereta.", "Repare. O senhor Lauro, por exemplo, precisa de um colete novo."), PackedStringArray("Certa vez fiz um vestido com trezentos botões. A cliente desistiu no dia do baile.", "Guardei. Alana disse que daria uma boa armadura de dragão."), PackedStringArray("Minha Jheny tem um olho que não se ensina. Puxou à mãe.", "Ela anda quieta. Deve ser a mudança... Deve ser."), PackedStringArray("Linha azul, linha cinza, linha azul. O mar daqui daria um belo casaco.", "Um dia ainda faço.")])
+tavern = Array[PackedStringArray]([PackedStringArray("O segredo desta sopa é o louro. O do paletó é o avesso.", "Tudo o que presta tem um lado que ninguém vê."), PackedStringArray("Boa noite! Sente-se. Costas retas, por gentileza.", "Brincadeira. Em parte.")])
+befriendable = false

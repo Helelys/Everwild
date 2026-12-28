@@ -32,6 +32,7 @@ signal use_requested(item_id: StringName)
 var _inventory: Inventory
 var _frame: Control
 var _grid: GridContainer
+var _player_face: TextureRect
 var _empty_label: Label
 var _detail_label: Label
 var _day_label: Label
@@ -73,6 +74,12 @@ func toggle() -> void:
 		close()
 	else:
 		open()
+
+
+func refresh_look() -> void:
+	var look := PlayerProfile.look
+	(_player_face.texture as AtlasTexture).atlas = load(PlayerLook.sheet_path(look.hair, look.body)) as Texture2D
+	_player_face.material = look.make_material()
 
 
 func open() -> void:
@@ -138,13 +145,14 @@ func _build() -> void:
 	portrait.position = Vector2(16, DIVIDER_Y + 10)
 	_frame.add_child(portrait)
 	var atlas := AtlasTexture.new()
-	var look := PlayerProfile.look
-	atlas.atlas = load(PlayerLook.sheet_path(look.hair, look.body)) as Texture2D
 	atlas.region = PlayerLook.BUST_RECT
 	var player := TextureRect.new()
 	player.name = "Player"
 	player.texture = atlas
-	player.material = look.make_material()
+	_player_face = player
+	refresh_look()
+	# A troca de cores exige a cor exata: com filtro linear, as bordas nao trocam.
+	player.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	player.position = Vector2(4, 52 - 44 - 3)
 	player.size = PlayerLook.BUST_RECT.size
 	player.mouse_filter = Control.MOUSE_FILTER_IGNORE

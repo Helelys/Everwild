@@ -80,6 +80,9 @@ const BUILDINGS: Array = [
 	# Loja de moveis (2026-12-21).
 	{"id": "FurnitureShop", "art": "furniture_shop", "base": Vector2(740, 232), "door_x": FurnitureShopArt.DOOR_X,
 		"region": &"furniture_shop", "sign": ["MOVEIS", Rect2(0, -40, 40, 9)]},
+	# Atelie (2026-12-27): arte so' em pixel fino (art_src/scenery/town_houses.mjs) e cena feita a mao.
+	{"id": "Atelier", "art": "atelier", "base": Vector2(920, 614), "door_x": 12, "region": &"atelier",
+		"sign": ["ATELIÊ", Rect2(0, -40, 40, 9)]},
 	# Marcenaria (2026-12-21): a Dalva reforma a casa do jogador.
 	{"id": "Carpentry", "art": "carpentry", "base": Vector2(600, 576), "door_x": 0, "region": &"carpentry",
 		"sign": ["MARCENARIA", Rect2(-27, -43, 54, 9)]},
@@ -109,6 +112,8 @@ const PATHS: Array[Rect2i] = [
 	Rect2i(48, 33, 2, 3),
 	# Trilhas dos jardins, a oeste e a leste.
 	Rect2i(6, 23, 2, 5), Rect2i(54, 23, 2, 5),
+	# Da rua de baixo ate' o atelie (2026-12-27).
+	Rect2i(50, 36, 4, 2), Rect2i(52, 38, 9, 2),
 ]
 const WELL_POSITION := Vector2(400, 652)
 const FOUNTAIN_POSITION := Vector2(512, 378)
@@ -164,7 +169,7 @@ const TREES: Array = [
 	["Tree", Vector2(56, 276)], ["Tree", Vector2(972, 300)], ["Tree", Vector2(808, 268)], ["Tree", Vector2(200, 420)],
 	["TreeBig", Vector2(296, 452)], ["Tree", Vector2(56, 420)], ["Tree", Vector2(712, 420)], ["Tree", Vector2(968, 420)],
 	["Tree", Vector2(56, 640)], ["TreeBig", Vector2(152, 672)], ["Tree", Vector2(312, 676)], ["Tree", Vector2(680, 660)],
-	["TreeBig", Vector2(864, 668)], ["Tree", Vector2(960, 600)],
+	["TreeBig", Vector2(960, 702)], ["Tree", Vector2(868, 704)],
 	["Bush", Vector2(208, 256)], ["Bush", Vector2(348, 252)], ["Bush", Vector2(448, 226)], ["Bush", Vector2(580, 226)],
 	["Bush", Vector2(676, 244)], ["Bush", Vector2(944, 312)], ["Bush", Vector2(60, 512)], ["Bush", Vector2(176, 512)],
 	["Bush", Vector2(824, 470)], ["Bush", Vector2(936, 512)], ["Bush", Vector2(456, 640)],
@@ -254,12 +259,12 @@ const ROOM_PROPS := {
 	"stall_onion": Vector2(28, 10), "stall_carrot": Vector2(28, 10), "tall_shelf": Vector2(26, 10),
 	"low_shelf": Vector2(26, 10), "jar_rack": Vector2(36, 10), "bread_basket": Vector2(18, 8),
 	"crate_seeds": Vector2(24, 8), "crate_bottles": Vector2(24, 8), "crate_flowers": Vector2(24, 8),
-	"barrels": Vector2(14, 10), "home_bed": Vector2(30, 34), "home_stove": Vector2(28, 14),
+	"barrels": Vector2(14, 10), "home_bed": Vector2(30, 42), "home_stove": Vector2(28, 14),
 	"home_wardrobe": Vector2(26, 10), "home_table": Vector2(40, 12), "home_armchair": Vector2(20, 12),
 	"home_bookcase": Vector2(26, 10), "anvil": Vector2(20, 10), "smithy_counter": Vector2(60, 12),
 	"quench_barrel": Vector2(18, 10), "crate_coal": Vector2(26, 10), "crate_ore": Vector2(26, 10),
 	"grindstone": Vector2(20, 8), "forge": Vector2(54, 16),
-	"hospital_counter": Vector2(72, 12), "hospital_bed": Vector2(26, 32), "medicine_cabinet": Vector2(32, 10),
+	"hospital_counter": Vector2(72, 12), "hospital_bed": Vector2(26, 42), "medicine_cabinet": Vector2(32, 10),
 	"hospital_sink": Vector2(26, 10), "healing_cradle": Vector2(38, 12), "waiting_sofa": Vector2(48, 12),
 	"waiting_table": Vector2(20, 8), "folding_screen": Vector2(38, 8), "medicine_cart": Vector2(30, 8),
 	"lab_counter": Vector2(72, 12), "lab_bookcase": Vector2(56, 10), "lab_incubator": Vector2(32, 12),
