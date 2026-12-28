@@ -145,14 +145,14 @@ func _check_categories() -> void:
 	var a := BattleMonster.from_monster_data(_monster(&"varkhan"), 1)
 	var d := BattleMonster.from_monster_data(_monster(&"ravok"), 1)
 	# Varkhan: ATK 5, ATK SP 10. Ravok: DEF 8, DEF SP 7. Ambos neutros (Fogo x Normal).
-	_check(BattleManager.move_damage(a, d, &"scratch") == 1, "físico: ATK 5 - DEF 8 -> mínimo 1")
-	_check(BattleManager.move_damage(a, d, &"fireball") == int(round(3 * 1.2)),
-		"especial: (ATK SP 10 - DEF SP 7) x 1,2 = 4")
+	_check(BattleManager.move_damage(a, d, &"scratch") == 3, "físico: ATK 5 contra DEF 8, poder 55 = 3")
+	_check(BattleManager.move_damage(a, d, &"fireball") == int(round(5 * 1.5)),
+		"especial: ATK SP 10 contra DEF SP 7, poder 60 = 5, x 1,5 do próprio elemento = 8")
 	var leaf := BattleMonster.from_monster_data(_monster(&"sylvarn"), 1)
 	var water := BattleMonster.from_monster_data(_monster(&"nerith"), 1)
-	# Sylvarn ATK 10 x Nerith DEF 6 = 4; Corte de Folha 120 e Grama > Agua 2x.
-	_check(BattleManager.move_damage(leaf, water, &"leaf_cut") == int(round(4 * 1.2 * 2.0)),
-		"Corte de Folha (físico) contra Água: (10 - 6) x 1,2 x 2 = 10")
+	# Sylvarn ATK 10 x Nerith DEF 6, poder 60: 6; Grama x 1,5 e Grama > Agua 2x.
+	_check(BattleManager.move_damage(leaf, water, &"leaf_cut") == int(round(6 * 1.5 * 2.0)),
+		"Corte de Folha (físico) contra Água: 6 x 1,5 x 2 = 18")
 	_check(MoveCatalog.move_category(&"shell") == MoveCatalog.Category.STATUS, "Carapaça é de status")
 
 
@@ -162,6 +162,10 @@ func _check_fortify() -> void:
 	var crab := BattleMonster.from_monster_data(_monster(&"nymbryalis"), 1)
 	var foe := BattleMonster.from_monster_data(_monster(&"sylvarn"), 1)
 	crab.speed = 99
+	crab.max_hp = 999
+	crab.hp = 999
+	foe.max_hp = 999
+	foe.hp = 999
 	m.start(crab, foe)
 	var def_before := crab.effective_defense()
 	var spdef_before := crab.effective_sp_defense()

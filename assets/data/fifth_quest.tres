@@ -33,9 +33,9 @@ needs = Array[Dictionary]([{
 boss = {
 "id": &"umbrax",
 "level": 40,
-"hp_mult": 2.2,
-"stat_mult": 1.0,
-"def_mult": 0.8,
+"hp_mult": 3.4,
+"stat_mult": 0.7,
+"def_mult": 1.0,
 "moves": [&"last_night", &"crypt_claws", &"endless_howl", &"grave_silence"],
 "enrage_at": 0.5,
 "title": "QUINTO GUARDIÃO",

@@ -30,7 +30,7 @@ chapters = Array[Dictionary]([{
 "boss": {
 "id": &"verdaryn",
 "level": 8,
-"hp_mult": 2.0,
+"hp_mult": 2.8,
 "stat_mult": 0.9,
 "def_mult": 0.65,
 "moves": [&"ancient_thorns", &"forest_charge", &"root_grip", &"spring_breath"],
@@ -91,8 +91,8 @@ chapters = Array[Dictionary]([{
 "boss": {
 "id": &"rokthar",
 "level": 22,
-"hp_mult": 2.0,
-"stat_mult": 1.0,
+"hp_mult": 2.4,
+"stat_mult": 0.9,
 "def_mult": 0.65,
 "moves": [&"mountain_fall", &"colossus_fist", &"earth_groan", &"living_rock"],
 "enrage_at": 0.5,
@@ -129,9 +129,9 @@ chapters = Array[Dictionary]([{
 "boss": {
 "id": &"draeven",
 "level": 30,
-"hp_mult": 2.4,
-"stat_mult": 1.0,
-"def_mult": 0.75,
+"hp_mult": 3.2,
+"stat_mult": 0.7,
+"def_mult": 1.0,
 "moves": [&"volcano_heart", &"ember_storm", &"crater_howl", &"undying_flame"],
 "enrage_at": 0.5,
 "title": "GUARDIÃO",

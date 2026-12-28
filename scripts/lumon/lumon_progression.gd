@@ -6,8 +6,8 @@ extends RefCounted
 ## podem passar outra config por set_config().
 ##
 ## Vantagem elemental (revista em 2026-12-27): Fogo > Grama > Agua > Fogo;
-## Pedra > Fogo; Agua e Grama > Pedra; Fantasma > Normal > Dark > Fantasma. Contra Lumon de dois elementos os multiplicadores se somam por
-## multiplicacao (2 x 0,5 = 1).
+## Pedra > Fogo; Agua e Grama > Pedra; Fantasma > Normal > Dark > Fantasma. Contra Lumon de dois elementos uma vantagem
+## e uma desvantagem se anulam.
 
 const DEFAULT_CONFIG_PATH := "res://assets/data/progression.tres"
 
@@ -77,15 +77,25 @@ static func xp_reward(enemy_level: int) -> int:
 # ---------------------------------------------------------------- elementos
 
 ## Multiplicador de um ataque do elemento `attack_element` contra os elementos
-## do alvo (1.0 neutro, 2.0 vantagem, 0.5 desvantagem; produto nos duplos).
+## do alvo (1.0 neutro, 2.0 vantagem, 0.5 desvantagem). Nos duplos, uma
+## vantagem anula uma desvantagem e duas iguais se multiplicam.
 static func effectiveness(attack_element: MonsterData.Element, target_elements: Array) -> float:
-	var total := 1.0
+	var balance := 0
 	for target: MonsterData.Element in target_elements:
 		if target in BEATS.get(attack_element, []):
-			total *= config().super_effective
+			balance += 1
 		elif attack_element in BEATS.get(target, []):
-			total *= config().not_effective
-	return total
+			balance -= 1
+	return pow(config().super_effective if balance > 0 else config().not_effective, absi(balance))
+
+
+## Reforco da vantagem pelo nivel: quem tem vantagem e esta' acima do alvo bate
+## mais forte (1.0 sem vantagem ou sem nivel a mais).
+static func level_edge(multiplier: float, attacker_level: int, defender_level: int) -> float:
+	if multiplier <= 1.0:
+		return 1.0
+	var gap := clampi(attacker_level - defender_level, 0, config().advantage_level_cap)
+	return 1.0 + config().advantage_per_level * float(gap)
 
 
 ## Texto da batalha para o multiplicador ("" quando neutro).

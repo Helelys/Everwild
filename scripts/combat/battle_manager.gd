@@ -9,7 +9,7 @@ extends RefCounted
 ##
 ## Regras desta etapa:
 ## - quem tem maior velocidade comeca; empate de velocidade: o jogador comeca;
-## - dano base = max(1, ataque do atacante - defesa do defensor);
+## - dano: a conta do Pokemon Black & White (move_damage);
 ## - Defender reduz em 50% o proximo ataque recebido (arredondado para baixo,
 ##   minimo 1) e e' consumido nesse ataque; defender de novo nao acumula;
 ## - com HP 0 a batalha termina na hora (vitoria ou derrota) e nenhuma acao e'
@@ -76,9 +76,13 @@ static func flee_chance(runner: BattleMonster, chaser: BattleMonster) -> float:
 	return clampf(float(runner.speed) / float(maxi(1, chaser.speed)), LumonProgression.config().flee_min_chance, 1.0)
 
 
-## Dano base do ataque: max(1, ataque - defesa).
-static func base_damage(attack: int, defense: int) -> int:
-	return maxi(MIN_DAMAGE, attack - defense)
+## Dano base, a conta do Pokemon Black & White (2026-12-28):
+## (2 x nivel / 5 + 2) x poder x ataque / defesa / 50 + 2, com as divisoes
+## arredondadas para baixo. O ataque e' dividido pela defesa, nao subtraido:
+## uma defesa alta reduz o dano, mas nao o zera.
+static func base_damage(level: int, power: float, attack: int, defense: int) -> int:
+	var strength := floorf(2.0 * float(level) / 5.0 + 2.0)
+	return int(floorf(strength * power * float(attack) / float(maxi(1, defense)) / 50.0)) + 2
 
 
 ## Dano apos o efeito de Defender: 50% do dano base, arredondado para baixo
@@ -92,23 +96,36 @@ static func attack_damage(attacker: BattleMonster, defender: BattleMonster) -> i
 	return move_damage(attacker, defender, MoveCatalog.TACKLE)
 
 
-## Dano de um ataque: dano base (golpe fisico: ATK - DEF; especial: ATK SP -
-## DEF SP; com os estagios) x poder/100 x vantagem elemental, arredondado
-## (minimo 1); depois a reducao de Defender.
+## Dano de um ataque sem sorteio nem critico (o maior golpe comum): dano base
+## (fisico: ATK e DEF; especial: ATK SP e DEF SP; com os estagios) x bonus do
+## proprio elemento x vantagem elemental (com o reforco dos niveis a mais,
+## LumonProgression.level_edge), minimo 1; depois a reducao de Defender.
 static func move_damage(attacker: BattleMonster, defender: BattleMonster, move_id: StringName) -> int:
 	if attacker == null or defender == null:
 		return 0
-	var base: int
-	if MoveCatalog.is_special(move_id):
-		base = base_damage(attacker.effective_sp_attack(), defender.effective_sp_defense())
-	else:
-		base = base_damage(attacker.effective_attack(), defender.effective_defense())
-	var multiplier: float = float(MoveCatalog.move_power(move_id)) / 100.0 \
-		* LumonProgression.effectiveness(MoveCatalog.move_element(move_id), defender.get_elements())
+	var special := MoveCatalog.is_special(move_id)
+	var cfg := LumonProgression.config()
+	var base := base_damage(attacker.level, cfg.power_base + float(MoveCatalog.move_power(move_id)) * cfg.power_scale,
+		attacker.effective_sp_attack() if special else attacker.effective_attack(),
+		defender.effective_sp_defense() if special else defender.effective_defense())
+	var element := MoveCatalog.move_element(move_id)
+	var advantage := LumonProgression.effectiveness(element, defender.get_elements())
+	var multiplier: float = advantage * LumonProgression.level_edge(advantage, attacker.level, defender.level)
+	if element in attacker.get_elements():
+		multiplier *= cfg.same_element_bonus
 	var damage: int = maxi(MIN_DAMAGE, int(round(float(base) * multiplier)))
 	if defender.defending:
 		return defended_damage(damage)
 	return damage
+
+
+## Sorteio do golpe: {damage, critical}. Varia de damage_roll_min a 100% do dano
+## e as vezes sai um critico (os testes fixam a semente com set_rng_seed).
+func roll_damage(damage: int) -> Dictionary:
+	var cfg := LumonProgression.config()
+	var critical := _rng.randf() < cfg.crit_chance
+	var factor := _rng.randf_range(cfg.damage_roll_min, 1.0) * (cfg.crit_multiplier if critical else 1.0)
+	return {"damage": maxi(MIN_DAMAGE, int(roundf(float(damage) * factor))), "critical": critical}
 
 
 ## Inicia a batalha com as copias de trabalho. Devolve false se invalido.
@@ -471,12 +488,15 @@ func _resolve(side: StringName, action: StringName, move_id: StringName) -> Dict
 	var target_hp_before: int = target.hp
 	var actor_had_defense: bool = actor.defending
 	var multiplier: float = 1.0
+	var critical: bool = false
 	var healed: int = 0
 	# A defesa de 5 turnos conta um turno a cada acao do proprio Lumon (usar de
 	# novo renova o efeito em _apply_status).
 	_tick_fortify(actor, messages)
 	if action == ACTION_ATTACK:
-		damage = move_damage(actor, target, move_id)
+		var roll := roll_damage(move_damage(actor, target, move_id))
+		damage = roll["damage"]
+		critical = roll["critical"]
 		multiplier = LumonProgression.effectiveness(MoveCatalog.move_element(move_id), target.get_elements())
 		# O efeito de Defender do alvo e' consumido por este unico ataque.
 		defended = target.consume_defense()
@@ -488,6 +508,8 @@ func _resolve(side: StringName, action: StringName, move_id: StringName) -> Dict
 		else:
 			messages.append("%s usa %s em %s e causa %d de dano!" % [actor.display_name,
 				MoveCatalog.move_name(move_id), target.display_name, damage])
+		if critical:
+			messages.append("Golpe crítico!")
 		var note := LumonProgression.effectiveness_text(multiplier)
 		if note != "":
 			messages.append(note)
@@ -529,6 +551,7 @@ func _resolve(side: StringName, action: StringName, move_id: StringName) -> Dict
 		"action": action,
 		"move": move_id,
 		"effectiveness": multiplier,
+		"critical": critical,
 		"healed": healed,
 		"actor": actor,
 		"target": target,

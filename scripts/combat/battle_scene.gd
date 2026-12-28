@@ -206,7 +206,7 @@ const PORTRAIT_FOCUS := {
 	MonsterCatalog.MARINIX_ID: Vector2i(60, 66),
 	MonsterCatalog.AQUARION_ID: Vector2i(42, 56),
 	MonsterCatalog.TIDEPUFF_ID: Vector2i(56, 72),
-	MonsterCatalog.SYLVANIN_ID: Vector2i(54, 52),
+	MonsterCatalog.SYLVANIN_ID: Vector2i(56, 69),
 	MonsterCatalog.SPECTRION_ID: Vector2i(40, 72),
 	&"spectrion_b": Vector2i(52, 64),
 	MonsterCatalog.UMBRAX_ID: Vector2i(32, 86),
@@ -475,7 +475,7 @@ func is_boss() -> bool:
 func _apply_boss(monster: BattleMonster) -> void:
 	var hp_mult := float(boss.get("hp_mult", 1.0))
 	var stat_mult := float(boss.get("stat_mult", 1.0))
-	# O dano e' ataque menos defesa: defesa alta demais deixa o chefe imune.
+	# A defesa divide o dano: `def_mult` ajusta a duracao da luta.
 	var def_mult := float(boss.get("def_mult", stat_mult))
 	monster.max_hp = maxi(1, int(round(float(monster.max_hp) * hp_mult)))
 	monster.hp = monster.max_hp

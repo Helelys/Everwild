@@ -19,6 +19,9 @@ const LEGACY_STATS := {
 ## golpes especiais darem o mesmo dano de antes).
 static func apply() -> void:
 	MoveCatalog.lumon_learnsets_enabled = false
+	# Sem sorteio de dano nem critico: os numeros destes testes sao fixos.
+	LumonProgression.config().damage_roll_min = 1.0
+	LumonProgression.config().crit_chance = 0.0
 	# O jogo antigo comeca com o parceiro no nivel 1 (a opcao temporaria de
 	# comecar no maximo, de 2026-12-21, fica desligada aqui).
 	LumonProgression.config().starter_max_level = false

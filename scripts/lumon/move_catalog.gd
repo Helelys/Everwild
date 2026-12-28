@@ -9,7 +9,7 @@ extends RefCounted
 ## Lumon leva no maximo ProgressionConfig.max_moves ataques; ao aprender mais
 ## um, sai o de menor `rank` (ver LumonProgression.learn).
 ##
-## Tipos: DAMAGE (dano = dano base * power / 100 * vantagem elemental), HEAL
+## Tipos: DAMAGE (dano pelo poder, ver BattleManager.move_damage), HEAL
 ## (cura ProgressionConfig.heal_ratio da vida maxima), GUARD (+1 estagio de
 ## defesa), WEAKEN (-1 estagio de ataque no adversario) e FORTIFY (defesa e
 ## defesa especial x ProgressionConfig.fortify_multiplier por

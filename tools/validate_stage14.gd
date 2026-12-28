@@ -29,6 +29,8 @@ func _run() -> void:
 	_check_config()
 	_check_stats_and_xp()
 	_check_effectiveness()
+	_check_level_edge()
+	_check_black_white()
 	_check_moves()
 	_check_partner()
 	_check_combat()
@@ -128,12 +130,74 @@ func _check_effectiveness() -> void:
 		normal_ok = normal_ok and is_equal_approx(eff.call(E.NORMAL, [el]), 1.0) \
 			and is_equal_approx(eff.call(el, [E.NORMAL]), 1.0)
 	_check(normal_ok, "Normal: neutro contra Fogo, Grama, Água, Pedra e Normal")
-	_check(is_equal_approx(eff.call(E.FIRE, [E.WATER, E.GRASS]), 1.0), "duplo Água+Grama contra Fogo: 0,5 x 2 = 1")
+	_check(is_equal_approx(eff.call(E.FIRE, [E.WATER, E.GRASS]), 1.0), "duplo Água+Grama contra Fogo: os dois se anulam")
 	_check(is_equal_approx(eff.call(E.GRASS, [E.WATER, E.FIRE]), 1.0)
 		and is_equal_approx(eff.call(E.WATER, [E.FIRE, E.NORMAL]), 2.0), "duplos multiplicam os dois elementos")
 	_check(LumonProgression.effectiveness_text(2.0) == "É super eficaz!"
 		and LumonProgression.effectiveness_text(0.5) == "Não é muito eficaz..."
 		and LumonProgression.effectiveness_text(1.0) == "", "avisos de eficacia")
+
+
+## Vantagem com niveis a mais (pedido do usuario, 2026-12-27): o Varkhan nivel 5
+## derruba qualquer Lumon de Grama nivel 2 da floresta com uma Bola de Fogo.
+func _check_level_edge() -> void:
+	print("--- Vantagem com níveis a mais ---")
+	var edge := LumonProgression.level_edge
+	_check(is_equal_approx(edge.call(2.0, 5, 2), 1.3) and is_equal_approx(edge.call(2.0, 30, 2), 1.5),
+		"3 níveis acima: +30%; o reforço para em 5 níveis (+50%)")
+	_check(is_equal_approx(edge.call(2.0, 5, 5), 1.0) and is_equal_approx(edge.call(2.0, 2, 5), 1.0),
+		"mesmo nível ou abaixo: sem reforço")
+	_check(is_equal_approx(edge.call(1.0, 9, 2), 1.0) and is_equal_approx(edge.call(0.5, 9, 2), 1.0),
+		"sem vantagem elemental o nível não reforça")
+	var varkhan := BattleMonster.from_monster_data(_monster(MonsterCatalog.VARKHAN_ID), 5)
+	for id: StringName in [MonsterCatalog.SYLVANIN_ID, MonsterCatalog.VERDARYN_ID, MonsterCatalog.ELARION_ID, MonsterCatalog.SYLVARN_ID]:
+		var foe := BattleMonster.from_monster_data(_monster(id), 2)
+		# Mesmo no pior sorteio do dano.
+		var damage := int(round(BattleManager.move_damage(varkhan, foe, &"fireball") * LumonProgression.config().damage_roll_min))
+		_check(damage >= foe.max_hp, "Varkhan nível 5 vence %s nível 2 em um golpe (%d de %d)" % [foe.display_name, damage, foe.max_hp])
+
+
+## Dano como no Black & White (pedido do usuario, 2026-12-28).
+func _check_black_white() -> void:
+	print("--- Dano Black & White ---")
+	# Todo golpe do proprio elemento com vantagem, no mesmo nivel, tira um pedaco
+	# de verdade da vida.
+	var worst := 1.0
+	var pair := ""
+	for level: int in [5, 12, 20, 35, 50]:
+		for a: StringName in MonsterCatalog.MONSTER_PATHS:
+			var user := BattleMonster.from_monster_data(_monster(a), level)
+			for b: StringName in MonsterCatalog.MONSTER_PATHS:
+				var foe := BattleMonster.from_monster_data(_monster(b), level)
+				var strongest := 0
+				for move: StringName in user.moves:
+					if MoveCatalog.is_damage(move) and MoveCatalog.move_element(move) in user.get_elements() and LumonProgression.effectiveness(MoveCatalog.move_element(move), foe.get_elements()) > 1.0:
+						strongest = maxi(strongest, BattleManager.move_damage(user, foe, move))
+				if strongest > 0 and float(strongest) / foe.max_hp < worst:
+					worst = float(strongest) / foe.max_hp
+					pair = "%s x %s, nível %d" % [a, b, level]
+	_check(worst >= 0.2, "o pior golpe com vantagem ainda tira %d%% da vida (%s)" % [int(worst * 100.0), pair])
+	var grass := BattleMonster.from_monster_data(_monster(MonsterCatalog.SYLVARN_ID), 5)
+	var stone := BattleMonster.from_monster_data(_monster(&"rokthar"), 5)
+	var hit := BattleManager.move_damage(grass, stone, &"leaf_cut")
+	_check(hit * 2 >= stone.max_hp, "Grama contra Pedra (Sylvarn x Rokthar, nível 5): dois golpes vencem (%d de %d)" % [hit, stone.max_hp])
+	_check(BattleManager.move_damage(grass, stone, &"tackle") < hit, "o golpe do elemento certo vale mais que a Investida")
+	# Sorteio: 85% a 100%, com critico de vez em quando.
+	var m := BattleManager.new()
+	m.set_rng_seed(7)
+	var low := 999
+	var high := 0
+	var criticals := 0
+	for i in 2000:
+		var roll := m.roll_damage(100)
+		if roll["critical"]:
+			criticals += 1
+			_failures += int(roll["damage"] < 170 or roll["damage"] > 200)
+		else:
+			low = mini(low, roll["damage"])
+			high = maxi(high, roll["damage"])
+	_check(low == 85 and high == 100, "o dano varia de 85%% a 100%% (%d a %d)" % [low, high])
+	_check(criticals > 80 and criticals < 175, "crítico em cerca de 1 a cada 16 golpes, em dobro (%d em 2000)" % criticals)
 
 
 func _check_moves() -> void:
@@ -282,21 +346,22 @@ func _check_combat() -> void:
 	basic.start(BattleMonster.from_monster_data(_monster(MonsterCatalog.VARKHAN_ID)),
 		BattleMonster.from_monster_data(_monster(MonsterCatalog.KAEDRON_ID)))
 	var r: Dictionary = basic.player_attack()
-	_check(r["performed"] and r["damage"] == 1 and r["move"] == &"scratch",
-		"Arranhão (físico) contra a defesa alta do Kaedron: ATK 5 - DEF 11 -> mínimo 1")
+	_check(r["performed"] and r["damage"] >= 2 and r["move"] == &"scratch",
+		"Arranhão (físico) contra a defesa alta do Kaedron ainda tira %d" % r["damage"])
 
 	var m := _pair(MonsterCatalog.VARKHAN_ID, MonsterCatalog.SYLVARN_ID, 25)
 	var player := m.get_player()
 	var target := m.get_opponent()
 	target.max_hp = 999
 	target.hp = 999
-	var base := BattleManager.base_damage(player.effective_sp_attack(), target.effective_sp_defense())
-	var expected := int(round(base * 1.6 * 2.0))
+	var base := BattleManager.base_damage(player.level, 70.0, player.effective_sp_attack(), target.effective_sp_defense())
+	var expected := int(round(base * 1.5 * 2.0 * LumonProgression.level_edge(2.0, player.level, target.level)))
 	_check(BattleManager.move_damage(player, target, &"flamethrower") == expected,
-		"Lança-chamas (especial, poder 160) contra Grama: (ATK SP - DEF SP) x 1,6 x 2")
+		"Lança-chamas (especial, poder 70) contra Grama: dano base x 1,5 do próprio elemento x 2 x reforço dos níveis")
 	var res: Dictionary = m.player_use_move(&"flamethrower")
-	_check(res["performed"] and res["damage"] == expected and is_equal_approx(res["effectiveness"], 2.0),
-		"usar Lança-chamas tira %d de vida" % expected)
+	var full := expected * (2 if res["critical"] else 1)
+	_check(res["performed"] and res["damage"] >= int(full * 0.85) and res["damage"] <= full and is_equal_approx(res["effectiveness"], 2.0),
+		"usar Lança-chamas tira de 85%% a 100%% de %d (tirou %d)" % [full, res["damage"]])
 	var msgs: Array = res["messages"]
 	_check(msgs.any(func(t: String) -> bool: return t.contains("usa Lança-chamas"))
 		and msgs.has("É super eficaz!"), "mensagem com o nome do ataque e 'É super eficaz!'")

@@ -18,6 +18,20 @@ extends Resource
 ## Multiplicadores de dano: com vantagem e com desvantagem elemental.
 @export var super_effective: float = 2.0
 @export var not_effective: float = 0.5
+## Dano como no Pokemon Black & White (2026-12-28, BattleManager.move_damage):
+## poder = power_base + poder do catalogo x power_scale (120 vira 60, 200 vira
+## 80, 240 vira 90, a escala de la'), bonus de golpe do proprio
+## elemento, sorteio do dano (de damage_roll_min a 1) e golpe critico.
+@export var power_base: float = 30.0
+@export var power_scale: float = 0.25
+@export var same_element_bonus: float = 1.5
+@export_range(0.0, 1.0) var damage_roll_min: float = 0.85
+@export_range(0.0, 1.0) var crit_chance: float = 0.0625
+@export var crit_multiplier: float = 2.0
+## Com vantagem elemental, cada nivel do atacante acima do alvo aumenta o dano
+## nesta fracao, contando no maximo `advantage_level_cap` niveis.
+@export var advantage_per_level: float = 0.1
+@export var advantage_level_cap: int = 5
 ## TEMPORARIO (2026-12-21, para testar as batalhas): o Lumon inicial ja'
 ## comeca no nivel maximo, com todos os ataques aprendidos. Desligue
 ## (false) para o jogo normal, em que ele comeca em `starter_level`.

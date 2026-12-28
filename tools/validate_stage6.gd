@@ -224,7 +224,7 @@ func _check_initial_setup_and_turn_order() -> void:
 		and faster_opponent.get_player().hp == 24,
 		"jogador não age fora do seu turno (adversário mais rápido)")
 	_check(faster_opponent.enemy_take_turn().get("performed", false)
-		and faster_opponent.is_player_turn() and faster_opponent.get_player().hp == 23,
+		and faster_opponent.is_player_turn() and faster_opponent.get_player().hp == 21,
 		"adversário age e devolve o turno ao jogador")
 
 	# Empate de velocidade: deterministico, o jogador comeca.
@@ -251,12 +251,11 @@ func _check_initial_setup_and_turn_order() -> void:
 		"log do empate informa a velocidade igual (5)")
 
 func _check_damage_formula() -> void:
-	_check(BattleManager.base_damage(9, 6) == 3, "dano base: 9 - 6 = 3 (Varkhan x Kaedron)")
-	_check(BattleManager.base_damage(9, 8) == 1, "dano base: 9 - 8 = 1 (Varkhan x Sylvarn)")
-	_check(BattleManager.base_damage(6, 6) == 1, "dano base: 6 - 6 = 1 (empate vira dano mínimo)")
-	_check(BattleManager.base_damage(7, 4) == 3, "dano base: 7 - 4 = 3 (Kaedron x Varkhan)")
-	_check(BattleManager.base_damage(2, 99) == 1 and BattleManager.base_damage(5, 5) == 1
-		and BattleManager.base_damage(1, 1) == 1, "dano mínimo nunca inferior a 1")
+	# A conta do Black & White (2026-12-28): (2 x nivel / 5 + 2) x poder x ataque / defesa / 50 + 2.
+	_check(BattleManager.base_damage(1, 55.0, 9, 6) == 5, "dano base: nível 1, poder 55, 9 contra 6 = 5 (Varkhan x Kaedron)")
+	_check(BattleManager.base_damage(1, 55.0, 6, 6) == 4, "dano base: ataque igual à defesa ainda tira 4")
+	_check(BattleManager.base_damage(50, 100.0, 100, 100) == 46, "nível 50, poder 100, atributos iguais = 46, como lá")
+	_check(BattleManager.base_damage(1, 55.0, 2, 99) == 2, "defesa enorme não zera o dano")
 	_check(BattleManager.defended_damage(3) == 1 and BattleManager.defended_damage(4) == 2
 		and BattleManager.defended_damage(5) == 2, "defesa reduz 50% arredondando para baixo")
 	_check(BattleManager.defended_damage(1) == 1 and BattleManager.defended_damage(2) == 1,
@@ -264,33 +263,33 @@ func _check_damage_formula() -> void:
 
 	var attacker: BattleMonster = _battle_monster(MonsterCatalog.VARKHAN_ID)
 	var defender: BattleMonster = _battle_monster(MonsterCatalog.KAEDRON_ID)
-	_check(BattleManager.attack_damage(attacker, defender) == 3, "attack_damage sem defesa = 3")
+	_check(BattleManager.attack_damage(attacker, defender) == 5, "attack_damage sem defesa = 5")
 	defender.defending = true
-	_check(BattleManager.attack_damage(attacker, defender) == 1 and defender.defending,
-		"attack_damage com defesa = 1 e não consome o efeito (quem consome é a resolução)")
+	_check(BattleManager.attack_damage(attacker, defender) == 2 and defender.defending,
+		"attack_damage com defesa = 2 e não consome o efeito (quem consome é a resolução)")
 	_check(BattleManager.attack_damage(null, defender) == 0, "attack_damage com atacante nulo = 0")
 
 	var manager := _make_manager(MonsterCatalog.VARKHAN_ID, MonsterCatalog.KAEDRON_ID)
 	var result: Dictionary = manager.player_attack()
 	_check(result.get("performed", false) and result.get("action", &"") == BattleManager.ACTION_ATTACK
-		and result.get("damage", 0) == 3 and not result.get("defended", true),
-		"ataque do jogador: 3 de dano em Kaedron")
-	_check(result.get("target_hp_before", 0) == 26 and result.get("target_hp_after", 0) == 23
-		and manager.get_opponent().hp == 23 and manager.get_player().hp == 20,
-		"HP do adversário atualizado (26 -> 23) e do jogador intacto")
+		and result.get("damage", 0) == 5 and not result.get("defended", true),
+		"ataque do jogador: 5 de dano em Kaedron")
+	_check(result.get("target_hp_before", 0) == 26 and result.get("target_hp_after", 0) == 21
+		and manager.get_opponent().hp == 21 and manager.get_player().hp == 20,
+		"HP do adversário atualizado (26 -> 21) e do jogador intacto")
 	var messages: Array = result.get("messages", [])
 	_check(messages.size() == 1 and String(messages[0]).contains("Varkhan ataca Kaedron")
-		and String(messages[0]).contains("3 de dano"),
+		and String(messages[0]).contains("5 de dano"),
 		"mensagem informa quem atacou, quem recebeu e o dano causado")
 	_check(manager.get_log()[manager.get_log().size() - 1] == String(messages[0]),
 		"mensagem do ataque entra no histórico da batalha")
 
-	# Dano minimo dentro de uma batalha real: Nerith (ATQ 6) x Kaedron (DEF 6).
+	# Ataque igual a' defesa dentro de uma batalha real: Nerith (ATQ 6) x Kaedron (DEF 6).
 	var min_manager := _make_manager(MonsterCatalog.NERITH_ID, MonsterCatalog.KAEDRON_ID)
 	var min_result: Dictionary = min_manager.player_attack()
-	_check(min_result.get("performed", false) and min_result.get("damage", 0) == 1
-		and min_manager.get_opponent().hp == 25,
-		"ataque com ataque igual a defesa causa 1 de dano (26 -> 25)")
+	_check(min_result.get("performed", false) and min_result.get("damage", 0) == 4
+		and min_manager.get_opponent().hp == 22,
+		"ataque com ataque igual a defesa causa 4 de dano (26 -> 22)")
 
 func _check_defense_effect() -> void:
 	var manager := _make_manager(MonsterCatalog.VARKHAN_ID, MonsterCatalog.KAEDRON_ID)
@@ -308,28 +307,28 @@ func _check_defense_effect() -> void:
 	_check(manager.get_current_side() == BattleManager.SIDE_OPPONENT,
 		"após Defender o turno passa ao adversário")
 
-	# Adversario ataca com o efeito ativo: 3 de dano base viram 1 (50% para baixo).
+	# Adversario ataca com o efeito ativo: 8 de dano viram 4 (50% para baixo).
 	var enemy_result: Dictionary = manager.enemy_take_turn()
 	_check(enemy_result.get("performed", false) and enemy_result.get("action", &"") == BattleManager.ACTION_ATTACK
-		and enemy_result.get("damage", 0) == 1 and enemy_result.get("defended", false),
-		"ataque contra defensor: 3 de dano base reduzidos para 1 (50%)")
-	_check(manager.get_player().hp == 19 and manager.get_player().hp != 20
-		and enemy_result.get("target_hp_before", 0) == 20 and enemy_result.get("target_hp_after", 0) == 19,
-		"HP do defensor cai de 20 para 19 (defesa não cura)")
+		and enemy_result.get("damage", 0) == 4 and enemy_result.get("defended", false),
+		"ataque contra defensor: 8 de dano reduzidos para 4 (50%)")
+	_check(manager.get_player().hp == 16 and manager.get_player().hp != 20
+		and enemy_result.get("target_hp_before", 0) == 20 and enemy_result.get("target_hp_after", 0) == 16,
+		"HP do defensor cai de 20 para 16 (defesa não cura)")
 	_check(not manager.get_player().defending, "efeito de defesa consumido pelo primeiro ataque recebido")
 	var enemy_messages: Array = enemy_result.get("messages", [])
 	_check(enemy_messages.size() == 2 and String(enemy_messages[0]).contains("estava se defendendo")
 		and String(enemy_messages[0]).contains("dano reduzido em 50%")
 		and String(enemy_messages[1]).contains("Kaedron ataca Varkhan")
-		and String(enemy_messages[1]).contains("1 de dano"),
+		and String(enemy_messages[1]).contains("4 de dano"),
 		"mensagens do ataque defendido mostram a redução e o dano final")
 
 	# Na rodada seguinte, sem defesa ativa, o ataque volta a causar o dano cheio.
 	_check(manager.player_attack().get("performed", false), "jogador volta a atacar no seu turno")
 	var full_hit: Dictionary = manager.enemy_take_turn()
-	_check(not full_hit.get("defended", true) and full_hit.get("damage", 0) == 3
-		and manager.get_player().hp == 16,
-		"defesa não persiste: segundo ataque causa 3 de dano (19 -> 16)")
+	_check(not full_hit.get("defended", true) and full_hit.get("damage", 0) == 8
+		and manager.get_player().hp == 8,
+		"defesa não persiste: segundo ataque causa 8 de dano (16 -> 8)")
 
 	# Nao acumular: defesa repetida continua uma unica reducao de 50%.
 	var stack_manager := _make_manager(MonsterCatalog.VARKHAN_ID, MonsterCatalog.KAEDRON_ID)
@@ -345,8 +344,8 @@ func _check_defense_effect() -> void:
 		and String((stack_result.get("messages", []) as Array)[0]).contains("não acumula"),
 		"Defender novamente não acumula efeitos (mensagem avisa)")
 	var no_repeat: Dictionary = stack_manager.enemy_take_turn()
-	_check(no_repeat.get("action", &"") == BattleManager.ACTION_ATTACK and no_repeat.get("damage", 0) == 1
-		and no_repeat.get("defended", false) and stack_manager.get_player().hp == 19
+	_check(no_repeat.get("action", &"") == BattleManager.ACTION_ATTACK and no_repeat.get("damage", 0) == 4
+		and no_repeat.get("defended", false) and stack_manager.get_player().hp == 16
 		and not stack_manager.get_player().defending,
 		"adversário não repete Defender e o dano reduzido é apenas 50% (3 -> 1), consumindo o efeito")
 
@@ -437,18 +436,18 @@ func _check_ai_behavior() -> void:
 	var manager := _make_manager(MonsterCatalog.VARKHAN_ID, MonsterCatalog.KAEDRON_ID)
 	manager.player_attack()
 	var attack_turn: Dictionary = manager.enemy_take_turn()
-	_check(attack_turn.get("action", &"") == BattleManager.ACTION_ATTACK and attack_turn.get("damage", 0) == 3
-		and manager.get_player().hp == 17,
-		"adversário com vida cheia ataca automaticamente (Varkhan 20 -> 17)")
+	_check(attack_turn.get("action", &"") == BattleManager.ACTION_ATTACK and attack_turn.get("damage", 0) == 8
+		and manager.get_player().hp == 12,
+		"adversário com vida cheia ataca automaticamente (Varkhan 20 -> 12)")
 	manager.player_attack()
 	manager.get_opponent().hp = 9
 	var defend_turn: Dictionary = manager.enemy_take_turn()
 	_check(defend_turn.get("action", &"") == BattleManager.ACTION_DEFEND and manager.get_opponent().defending
-		and manager.get_player().hp == 17,
+		and manager.get_player().hp == 12,
 		"adversário com vida baixa (9/26) defende automaticamente sem causar dano")
 	var hit_defended: Dictionary = manager.player_attack()
-	_check(hit_defended.get("damage", 0) == 1 and hit_defended.get("defended", false)
-		and manager.get_opponent().hp == 8 and not manager.get_opponent().defending,
+	_check(hit_defended.get("damage", 0) == 2 and hit_defended.get("defended", false)
+		and manager.get_opponent().hp == 7 and not manager.get_opponent().defending,
 		"ataque do jogador contra adversário defendendo causa dano reduzido e consome a defesa")
 	_check(manager.get_turn_count() == 5, "cada ação (jogador ou adversário) conta um turno")
 
@@ -487,7 +486,7 @@ func _check_victory_and_defeat() -> void:
 		and not late_enemy.get("performed", true) and late_enemy.get("reason", &"") == &"battle_over",
 		"ações após o fim são bloqueadas (battle_over)")
 	_check(manager.get_turn_count() == turns_at_end and manager.get_log().size() == log_size
-		and manager.get_player().hp == 17 and manager.get_opponent().hp == 0 and finished_events.size() == 1,
+		and manager.get_player().hp == 12 and manager.get_opponent().hp == 0 and finished_events.size() == 1,
 		"ações tardias não alteram nada nem reemitem battle_finished")
 
 	# Derrota: Kaedron zera o HP de Varkhan.
@@ -618,24 +617,24 @@ func _check_battle_scene_ui() -> void:
 
 	# Atacar: dano atualiza HP/barra/mensagens e o adversario responde sozinho.
 	attack_button.pressed.emit()
-	_check(manager.get_turn_count() == 1 and manager.get_opponent().hp == 23,
-		"clicar em Atacar executa o ataque uma única vez (26 -> 23)")
+	_check(manager.get_turn_count() == 1 and manager.get_opponent().hp == 21,
+		"clicar em Atacar executa o ataque uma única vez (26 -> 21)")
 	_check(battle.is_resolving() and attack_button.disabled and defend_button.disabled,
 		"durante a resolução os botões ficam desabilitados")
 	attack_button.pressed.emit()
 	battle.call("_request_player_action", BattleManager.ACTION_DEFEND)
-	_check(manager.get_turn_count() == 1 and manager.get_opponent().hp == 23,
+	_check(manager.get_turn_count() == 1 and manager.get_opponent().hp == 21,
 		"cliques repetidos durante a resolução são ignorados")
-	_check(enemy_hp_label.text == "HP 23/26" and is_equal_approx(enemy_bar.value, 23.0),
+	_check(enemy_hp_label.text == "HP 21/26" and is_equal_approx(enemy_bar.value, 21.0),
 		"barra e valor de HP do adversário atualizados após o ataque")
 	_check(manager.get_current_side() == BattleManager.SIDE_OPPONENT,
 		"turno passa ao adversário após o ataque do jogador")
 	_check(turn_label.text == "Vez do adversário: Kaedron", "rótulo indica o turno do adversário")
 	var idle: bool = await _wait_until_idle(battle)
 	_check(idle, "adversário executa o turno automaticamente")
-	_check(manager.get_current_side() == BattleManager.SIDE_PLAYER and manager.get_player().hp == 17,
-		"turno volta ao jogador com o dano do adversário aplicado (20 -> 17)")
-	_check(player_hp_label.text == "HP 17/20" and is_equal_approx(player_bar.value, 17.0),
+	_check(manager.get_current_side() == BattleManager.SIDE_PLAYER and manager.get_player().hp == 12,
+		"turno volta ao jogador com o dano do adversário aplicado (20 -> 12)")
+	_check(player_hp_label.text == "HP 12/20" and is_equal_approx(player_bar.value, 12.0),
 		"barra e valor de HP do jogador atualizados")
 	_check(not attack_button.disabled and not defend_button.disabled,
 		"botões reabilitados no turno do jogador")
@@ -652,11 +651,11 @@ func _check_battle_scene_ui() -> void:
 	_check(message_label.text.contains("Varkhan está se defendendo"),
 		"mensagem informa que o monstro está se defendendo")
 	var idle_defend: bool = await _wait_until_idle(battle)
-	_check(idle_defend and manager.get_player().hp == 16,
-		"defesa reduz o ataque seguinte em 50% (3 -> 1; HP 17 -> 16)")
+	_check(idle_defend and manager.get_player().hp == 8,
+		"defesa reduz o ataque seguinte em 50% (8 -> 4; HP 12 -> 8)")
 	_check(not manager.get_player().defending and manager.get_turn_count() == 4,
 		"efeito de defesa consumido no único ataque recebido")
-	_check(player_hp_label.text == "HP 16/20" and is_equal_approx(player_bar.value, 16.0),
+	_check(player_hp_label.text == "HP 8/20" and is_equal_approx(player_bar.value, 8.0),
 		"barra e valor de HP refletem o dano reduzido")
 	_check(message_label.text.contains("dano reduzido em 50%"),
 		"mensagem informa a redução do dano pela defesa")
@@ -725,9 +724,9 @@ func _check_battle_scene_ui() -> void:
 	slow_attack.pressed.emit()
 	_check(slow_manager.get_turn_count() == 0, "clique antes do turno do jogador é ignorado")
 	var slow_idle: bool = await _wait_until_idle(slow_battle)
-	_check(slow_idle and slow_manager.is_player_turn() and slow_manager.get_player().hp == 23,
-		"adversário age sozinho no início (Sylvarn 24 -> 23) e devolve o turno")
-	_check(slow_player_hp.text == "HP 23/24" and not slow_attack.disabled,
+	_check(slow_idle and slow_manager.is_player_turn() and slow_manager.get_player().hp == 21,
+		"adversário age sozinho no início (Sylvarn 24 -> 21) e devolve o turno")
+	_check(slow_player_hp.text == "HP 21/24" and not slow_attack.disabled,
 		"interface atualizada e ações liberadas no turno do jogador")
 	# Derrota: HP do jogador chega a zero no ataque do adversario.
 	slow_manager.get_player().take_damage(slow_manager.get_player().hp - 1)
