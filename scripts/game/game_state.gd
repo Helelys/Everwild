@@ -409,6 +409,29 @@ static func swap_with_reserve(team_index: int, reserve_index: int) -> bool:
 	return true
 
 
+## Liberta um Lumon da equipe ou do computador: ele vai embora para sempre. O
+## ultimo da equipe nao pode sair. O Lumonario continua com a especie.
+static func release_lumon(member: LumonInstance) -> bool:
+	if member == null:
+		return false
+	if member in _reserve:
+		_reserve.erase(member)
+		return true
+	if member not in _team or _team.size() <= 1:
+		return false
+	_team.erase(member)
+	return true
+
+
+## Quantos Lumons dessa especie o jogador tem (equipe e computador).
+static func count_owned(id: StringName) -> int:
+	var total := 0
+	for member in _team + _reserve:
+		if member.species_id == id:
+			total += 1
+	return total
+
+
 ## Poe um Lumon novo na equipe, ou na reserva com a equipe cheia. Devolve
 ## true se entrou na equipe.
 static func add_lumon(inst: LumonInstance) -> bool:

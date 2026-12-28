@@ -83,7 +83,7 @@ func resolve_reward(monster_id: StringName, inventory: SoulInventory = null, lev
 			"Você já guarda a alma de %s." % monster.display_name, null, bag)
 	elif bag.is_full():
 		result = _make_result(monster_id, monster.display_name, false, RESULT_FULL, chance, roll,
-			"Baú de almas cheio (%d/%d): o rubi de %s se desfez." % [bag.count(), bag.get_capacity(), monster.display_name],
+			"Baú de almas cheio (%d/%d): o rubi de %s se desfez. Descarte um na aba Lumons (R)." % [bag.count(), bag.get_capacity(), monster.display_name],
 			null, bag)
 	else:
 		var had_space: bool = bag.add_soul(monster_id, look)

@@ -3,15 +3,17 @@ extends Control
 ## Lumons guardados (a reserva de GameState, sem limite). E' o unico lugar em
 ## que da' para trocar a equipe com os guardados: "Guardar", "Levar na equipe"
 ## e, com a equipe cheia, "Trocar" (o proximo clique na equipe escolhe quem
-## fica). O mesmo conteudo em todos os computadores (cabana e centro de
+## fica). "Libertar" (2026-12-28) solta o selecionado para sempre, com
+## confirmacao. O mesmo conteudo em todos os computadores (cabana e centro de
 ## pesquisa). Abre pelo InteractSpot `computer` (main.gd); fecha com E/Esc.
 
 const Palette := preload("res://scripts/art/palette.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const BackpackUi := preload("res://scripts/ui/backpack_ui.gd")
+const SoulPanelScript := preload("res://scripts/ui/soul_inventory_panel.gd")
 const MonsterSelectionScript := preload("res://scripts/ui/monster_selection.gd")
 
-const FRAME_SIZE := Vector2(300, 256)
+const FRAME_SIZE := Vector2(300, 274)
 const SLOT_SIZE := Vector2(36, 36)
 const SLOT_GAP := 8
 const COLUMNS := 6
@@ -37,6 +39,9 @@ var _in_team := true
 var _index := -1
 ## Guardado que espera o clique em quem sai da equipe cheia (-1 = ninguem).
 var _swapping := -1
+var _release_button: Button
+## Lumon a espera de confirmacao para ser libertado (null sem pergunta).
+var _releasing: LumonInstance
 
 
 func _ready() -> void:
@@ -52,11 +57,13 @@ func open() -> void:
 	_in_team = true
 	_index = -1
 	_swapping = -1
+	_releasing = null
 	_say("")
 	_refresh()
 
 
 func close() -> void:
+	_releasing = null
 	visible = false
 
 
@@ -86,6 +93,7 @@ func select_team(index: int) -> bool:
 	var member := GameState.get_team_member(index)
 	if member == null:
 		return false
+	_releasing = null
 	if _swapping >= 0:
 		var incoming := GameState.get_reserve_member(_swapping)
 		var stored := _swapping
@@ -103,6 +111,7 @@ func select_stored(index: int) -> bool:
 	if GameState.get_reserve_member(index) == null:
 		return false
 	_swapping = -1
+	_releasing = null
 	_in_team = false
 	_index = index
 	_say("")
@@ -113,6 +122,8 @@ func select_stored(index: int) -> bool:
 ## O botao: guarda quem e' da equipe, leva quem esta' guardado, ou comeca (e
 ## cancela) a troca quando a equipe esta' cheia.
 func use_button() -> bool:
+	if _releasing != null:
+		return confirm_release()
 	if _swapping >= 0:
 		_swapping = -1
 		_say("")
@@ -141,6 +152,41 @@ func use_button() -> bool:
 		_say("Escolha na equipe quem fica no lugar de %s." % stored.get_display_name())
 	_refresh()
 	return true
+
+
+## "Libertar": pergunta antes; com a pergunta aberta, o mesmo botao cancela.
+func ask_release() -> bool:
+	if _releasing != null:
+		_releasing = null
+		_refresh()
+		return false
+	var member := _selected()
+	if member == null or _swapping >= 0 or (_in_team and GameState.get_team_size() <= 1):
+		return false
+	_releasing = member
+	_say("")
+	_refresh()
+	return true
+
+
+func is_asking_release() -> bool:
+	return _releasing != null
+
+
+func confirm_release() -> bool:
+	var member := _releasing
+	_releasing = null
+	var done := GameState.release_lumon(member)
+	if done:
+		SfxPlayer.play(&"ui_close")
+		_say("%s foi embora, livre." % member.get_display_name())
+		_index = -1
+	_refresh()
+	return done
+
+
+func _selected() -> LumonInstance:
+	return GameState.get_team_member(_index) if _in_team else GameState.get_reserve_member(_index)
 
 
 # ------------------------------------------------------------------ montagem
@@ -191,6 +237,7 @@ func _build() -> void:
 
 	_name_label = _add_label("NameLabel", "", Rect2(left, INFO_TOP, 160, 12), UiTheme.FONT_SIZE_SECTION)
 	_info_label = _add_label("InfoLabel", "", Rect2(left, INFO_TOP + 12, 160, 10), UiTheme.FONT_SIZE_SMALL, Palette.WOOD_SHADE)
+	_info_label.add_theme_constant_override("line_spacing", -4)
 	_button = Button.new()
 	_button.name = "MoveButton"
 	_button.focus_mode = Control.FOCUS_NONE
@@ -199,6 +246,14 @@ func _build() -> void:
 	_frame.add_child(_button)
 	_button.position = Vector2(left + width - BUTTON_SIZE.x, INFO_TOP + 2)
 	_button.size = BUTTON_SIZE
+	_release_button = Button.new()
+	_release_button.name = "ReleaseButton"
+	_release_button.focus_mode = Control.FOCUS_NONE
+	UiTheme.style_button(_release_button, UiTheme.FONT_SIZE_SMALL)
+	_release_button.pressed.connect(func() -> void: ask_release())
+	_frame.add_child(_release_button)
+	_release_button.position = _button.position + Vector2(0, BUTTON_SIZE.y + 3)
+	_release_button.size = BUTTON_SIZE
 	_message = _add_label("MessageLabel", "", Rect2(left, FRAME_SIZE.y - 26, 200, 10), UiTheme.FONT_SIZE_SMALL, Palette.GOLD_SHADE)
 	var footer := _add_label("FooterHint", "E / Esc: fechar", Rect2(left + width - 140, FRAME_SIZE.y - 18, 140, 10),
 		UiTheme.FONT_SIZE_SMALL, Palette.WOOD_MID)
@@ -225,8 +280,9 @@ func _refresh() -> void:
 	_fill(_grid, stored, slots, false)
 	_team_label.text = "Equipe %d/%d" % [team.size(), GameState.TEAM_SIZE]
 	_stored_label.text = "Guardados: %d" % stored.size()
-	var member := GameState.get_team_member(_index) if _in_team else GameState.get_reserve_member(_index)
+	var member := _selected()
 	_button.visible = member != null
+	_release_button.visible = member != null and _swapping < 0
 	if member == null:
 		_name_label.text = "Escolha um Lumon"
 		_info_label.text = "Clique em alguém da equipe ou guardado."
@@ -234,6 +290,16 @@ func _refresh() -> void:
 	_name_label.text = member.get_display_name()
 	_info_label.text = "%s   Nv. %d   HP %d/%d" % [member.get_monster().get_element_name(), member.level,
 		member.get_hp(), member.get_max_hp()]
+	_release_button.text = "Libertar"
+	_release_button.disabled = _in_team and team.size() <= 1
+	if _releasing != null:
+		_name_label.text = "Libertar %s Nv. %d?" % [member.get_display_name(), member.level]
+		var rare := SoulPanelScript.release_question(member).contains("Cuidado")
+		_info_label.text = "Ele vai embora para sempre." + ("\nNão aparece na natureza: talvez\nvocê não consiga outro!" if rare else "")
+		_button.text = "Sim, libertar"
+		_button.disabled = false
+		_release_button.text = "Cancelar"
+		return
 	if _swapping >= 0:
 		_button.text = "Cancelar"
 	elif _in_team:

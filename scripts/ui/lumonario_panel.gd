@@ -31,6 +31,9 @@ const EXTRA_HABITATS := {
 	&"thalassor": "Gruta das Marés, na ilha em alto-mar",
 }
 
+## Tem lugar fixo, mas so' aparece uma vez, na missao dele.
+const QUEST_ONLY: Array[StringName] = [&"thalassor"]
+
 ## A aba pedida pelo jogador.
 signal tab_requested(tab: StringName)
 
@@ -106,6 +109,23 @@ func next_look() -> void:
 		return
 	_look = (_look + 1) % MonsterCatalog.get_monster(id).variant_count()
 	_show_card(id)
+
+
+## O Lumon aparece em algum encontro selvagem? (EXTRA_HABITATS: encontros fora da tabela das regioes.)
+static func is_wild(monster_id: StringName) -> bool:
+	for region: RegionData in RegionCatalog.build_all():
+		if region != null and region.encounters != null and (region.encounters.has_monster(monster_id, false) \
+				or region.encounters.has_monster(monster_id, true)):
+			return true
+	return EXTRA_HABITATS.has(monster_id) and not monster_id in QUEST_ONLY
+
+
+## Aviso para quem vai soltar um Lumon ("" quando da' para achar outro):
+## `left` e' quantos da especie ainda ficam com o jogador.
+static func rare_warning(monster_id: StringName, left: int) -> String:
+	if left > 0 or is_wild(monster_id):
+		return ""
+	return "Cuidado: %s não aparece na natureza e talvez você não consiga outro!" % MonsterCatalog.get_monster(monster_id).display_name
 
 
 ## Onde o Lumon vive (regioes com ele na tabela de encontros, ou o texto fixo).
