@@ -28,21 +28,22 @@ static func use_potion(inventory: Inventory, member: LumonInstance = null) -> Di
 			member.get_hp(), member.get_max_hp()]}
 
 
-## Cura completa e gratis (enfermeira do hospital).
+## Quantos Lumons (equipe e guardados no computador) estao sem a vida cheia.
+static func wounded() -> int:
+	return (GameState.get_team() + GameState.get_reserve()).filter(func(m: LumonInstance) -> bool: return not m.is_hp_full()).size()
+
+
+## Cura completa e gratis (enfermeira do hospital): a equipe e os guardados.
 static func heal_at_hospital() -> Dictionary:
 	var monster := GameState.get_selected_monster()
 	if monster == null:
 		return {"performed": false, "message": "Você ainda não tem um Lumon parceiro."}
-	var everyone := GameState.get_team() + GameState.get_reserve()
-	var all_full := true
-	for member in everyone:
-		all_full = all_full and member.is_hp_full()
-	var team := everyone.size() > 1
-	if all_full:
-		return {"performed": false, "message": "Sua equipe já está em plena forma!" if team
+	var many := GameState.get_team().size() + GameState.get_reserve().size() > 1
+	if wounded() == 0:
+		return {"performed": false, "message": "Todos os seus Lumons já estão em plena forma!" if many
 			else "%s já está em plena forma!" % monster.display_name}
 	GameState.heal_monster_full()
-	return {"performed": true, "message": "Sua equipe está curada e pronta para outra!" if team
+	return {"performed": true, "message": "Todos os seus Lumons estão curados!" if many
 		else "%s está curado e pronto para outra!" % monster.display_name}
 
 

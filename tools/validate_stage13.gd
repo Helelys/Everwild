@@ -227,6 +227,29 @@ func _check_hp_and_potions() -> void:
 	var healed := PartnerCare.heal_at_hospital()
 	_check(healed["performed"] and GameState.is_monster_hp_full(), "hospital cura por completo")
 	_check(not PartnerCare.heal_at_hospital()["performed"], "hospital: vida cheia, nada a curar")
+	# Parceiro inteiro e os outros feridos: o botao continua aceso e cura todos.
+	var before: Dictionary = GameState.to_save()
+	for i in GameState.TEAM_SIZE:
+		GameState.add_lumon(LumonInstance.create(MonsterCatalog.VERDARYN_ID, 5))
+	var others := GameState.get_team().slice(1) + GameState.get_reserve()
+	for member: LumonInstance in others:
+		member.set_hp(0)
+	var stock: Array[StringName] = [ItemData.POTION]
+	_ui.open_shop_panel("Hospital", stock, true)
+	var panel = _ui.get_shop_panel()
+	await _wait_physics(2)
+	var button := panel.find_child("HealButton", true, false) as Button
+	_check(GameState.is_monster_hp_full() and not GameState.get_reserve().is_empty() and not button.disabled,
+		"parceiro inteiro, outros feridos: dá para curar")
+	if OS.get_cmdline_user_args().has("foto"):
+		for i in 20:
+			await process_frame
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png("res://production/qa/evidence/hospital_curar_todos.png")
+	button.pressed.emit()
+	_check(others.all(func(m: LumonInstance) -> bool: return m.is_hp_full()) and button.disabled, "cura a equipe toda e os guardados no computador")
+	panel.close()
+	GameState.load_save(before)
 
 
 func _check_shop() -> void:

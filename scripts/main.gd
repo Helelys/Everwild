@@ -1279,11 +1279,11 @@ func _process(_delta: float) -> void:
 	_repeat_held_tool()
 
 
-## Com um bau, uma conversa ou qualquer tela aberta o mundo para (jogador,
+## Com um bau, uma conversa, uma batalha ou qualquer tela aberta o mundo para (jogador,
 ## moradores, animais, itens no chao); so' a interface continua (2026-12-24).
 ## Cutscenes conversam com o mundo andando.
 func _refresh_world_pause() -> void:
-	var stop: bool = (_ui.is_panel_open() or _ui.is_monster_selection_open()) and not is_cutscene_running()
+	var stop: bool = (_ui.is_panel_open() or _ui.is_monster_selection_open() or has_active_battle()) and not is_cutscene_running()
 	if get_tree().paused != stop:
 		get_tree().paused = stop
 

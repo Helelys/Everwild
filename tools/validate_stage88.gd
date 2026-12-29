@@ -172,6 +172,13 @@ func _check_challenge(id: StringName, minute: int, how: String) -> void:
 	var manager: BattleManager = battle.get_manager()
 	_check(battle._rivals.map(func(r: BattleMonster) -> StringName: return r.monster_id) == Array(data.challenge_team)
 		and battle._rivals.all(func(r: BattleMonster) -> bool: return r.level in [10, 15]), "os três da pessoa, nos níveis 10 ou 15")
+	# O mundo espera: quem estava andando fica parado ate' a luta acabar.
+	var walker := npc.global_position
+	npc.end_talk()
+	npc.walk(PackedVector2Array([walker + Vector2(60, 0)]), Callable())
+	await _wait_physics(20)
+	_check(paused and npc.global_position == walker, "os moradores ficam parados durante a batalha")
+	npc.stop()
 	battle.set_action_delay(0.02)
 	if how == "win":
 		await _wait_seconds(1.6)
@@ -198,6 +205,7 @@ func _check_challenge(id: StringName, minute: int, how: String) -> void:
 	var said: PackedStringArray = PlayerProfile.fmt_lines(data.challenge_won if how == "win" else data.challenge_lost)
 	_check(_box.is_open() and _box.get("_lines") == said and not _main.call("has_active_battle"), "a pessoa comenta o resultado")
 	await _close_box()
+	_check(not paused, "o mundo volta a andar depois da batalha")
 	_check(_player().is_control_enabled() and _regions.get_current_region_id() == where, "o controle volta no mesmo lugar, sem hospital")
 	_check(Friendship.points(id) == points + (100 if how == "win" else 0), "%s" % ("+1 coração" if how == "win" else "a amizade não muda"))
 	_check(GameState.get_soul_inventory().count() == souls, "sem rubi de alma")
@@ -277,6 +285,11 @@ func _close_box() -> void:
 		else:
 			_box.advance()
 	await _wait(4)
+
+
+func _wait_physics(frames: int) -> void:
+	for i in frames:
+		await physics_frame
 
 
 func _wait_seconds(time: float) -> void:
