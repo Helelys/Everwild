@@ -226,7 +226,8 @@ static func meet(id: StringName) -> void:
 
 ## Registro da amizade com `id` (criado vazio na primeira vez): "pontos",
 ## "conversa" (ultimo dia), "semana" e "presentes", "cenas" (vividas), "depois"
-## (dia da cena, ate' a conversa seguinte), "gostos" (descobertos) e "laco".
+## (dia da cena, ate' a conversa seguinte), "gostos" (descobertos), "laco",
+## "desafio" (ultima semana), "desafio_venceu" e "guardado" (pontos dos desafios).
 static func friend_record(id: StringName) -> Dictionary:
 	if not _friends.has(id):
 		_friends[id] = {}

@@ -261,6 +261,10 @@ var intro: bool = false
 ## Batalha de chefe (2026-12-22, ThalassorQuest.BOSS): {"hp_mult", "stat_mult",
 ## "def_mult" (igual ao stat_mult), "moves", "enrage_at", "heals" (1), "title"}. Vazio = batalha comum. Chefe nao deixa fugir.
 var boss: Dictionary = {}
+## Desafio de um morador (2026-12-28, FriendChallenge): {"name", "team": [{"id",
+## "level"}]}. Vazio = batalha comum. Os Lumons dele entram um de cada vez; e'
+## amistoso: a vida da equipe do jogador volta ao que era, e da' para desistir.
+var challenge: Dictionary = {}
 
 @onready var _enemy_sprite: TextureRect = $EnemyPanel/EnemySprite
 @onready var _enemy_anim: AnimatedSprite2D = $EnemyPanel/EnemyAnim
@@ -307,6 +311,9 @@ var _xp_bar: ProgressBar
 var _xp_result: Dictionary = {}
 ## Equipe (2026-12-22): copia de batalha -> Lumon da equipe (LumonInstance).
 var _team_map: Dictionary = {}
+## Todos os Lumons do adversario, na ordem em que entram (so' no desafio).
+var _rivals: Array[BattleMonster] = []
+var _rival_pips: RivalPips
 ## Comando "Trocar" e a lista da equipe no painel de comandos.
 var _switch_button: Button
 var _switch_buttons: Array[Button] = []
@@ -317,6 +324,18 @@ var _fx: BattleFx
 var _intro: BattleIntro
 var _anim_tweens: Dictionary = {}
 var _shake_tween: Tween
+
+
+## Quantos Lumons o morador do desafio ainda tem de pe'.
+class RivalPips extends Control:
+	const STEP := 11.0
+	var standing: Array[bool] = []
+
+	func _draw() -> void:
+		for index in standing.size():
+			var at := Vector2(4.5 + index * STEP, 4.5)
+			draw_circle(at, 4.5, Palette.INK_DARK)
+			draw_circle(at, 3.0, Palette.GOLD_BRIGHT if standing[index] else Palette.WOOD_SHADE)
 
 
 func _ready() -> void:
@@ -400,6 +419,9 @@ func start_from_game_state() -> bool:
 	if GameState.is_team_fainted():
 		_show_unavailable("Sua equipe está sem forças. Cure-a no hospital da cidade.")
 		return false
+	if is_challenge():
+		opponent_id = challenge["team"][0]["id"]
+		opponent_level = challenge["team"][0]["level"]
 	var opponent_monster: MonsterData = MonsterCatalog.get_monster(opponent_id)
 	if opponent_monster == null:
 		_show_unavailable("Adversário '%s' não existe no catálogo." % opponent_id)
@@ -427,6 +449,11 @@ func start_from_game_state() -> bool:
 	if opponent_copy != null and is_boss():
 		_apply_boss(opponent_copy)
 	GameState.mark_seen(opponent_id)
+	_rivals = [opponent_copy]
+	if is_challenge():
+		for rival: Dictionary in (challenge["team"] as Array).slice(1):
+			_rivals.append(BattleMonster.from_monster_data(MonsterCatalog.get_monster(rival["id"]), rival["level"]))
+			GameState.mark_seen(rival["id"])
 	return _begin(active, opponent_copy, bench)
 
 
@@ -443,6 +470,7 @@ func start_battle(player_monster: MonsterData, opponent_monster: MonsterData, pl
 	if player_copy != null and player_hp >= 1:
 		player_copy.hp = mini(player_hp, player_copy.max_hp)
 	_team_map.clear()
+	_rivals = [opponent_copy]
 	return _begin(player_copy, opponent_copy, [])
 
 
@@ -452,7 +480,7 @@ func _begin(player_copy: BattleMonster, opponent_copy: BattleMonster, bench: Arr
 	_switch_open = false
 	if not _manager.battle_finished.is_connected(_on_battle_finished):
 		_manager.battle_finished.connect(_on_battle_finished)
-	if not _manager.start(player_copy, opponent_copy, bench):
+	if not _manager.start(player_copy, opponent_copy, bench, _rivals.slice(1), String(challenge.get("name", ""))):
 		_show_unavailable("Não foi possível iniciar a batalha.")
 		return false
 	_error_message = ""
@@ -469,6 +497,10 @@ func _begin(player_copy: BattleMonster, opponent_copy: BattleMonster, bench: Arr
 
 func is_boss() -> bool:
 	return not boss.is_empty()
+
+
+func is_challenge() -> bool:
+	return not challenge.is_empty()
 
 
 ## Chefe: vida e atributos multiplicados, os golpes proprios e a furia.
@@ -567,14 +599,15 @@ func _on_flee_pressed() -> void:
 	flee()
 
 
-## Comando "Fugir": tenta sair da batalha. Falhando, o adversario age.
+## Comando "Fugir": tenta sair da batalha. Falhando, o adversario age. No
+## desafio e' "Desistir", que sempre funciona.
 func flee() -> void:
 	if _resolving or _manager == null or not _manager.is_player_turn() or is_boss():
 		return
 	_resolving = true
 	_moves_open = false
 	_refresh_ui()
-	await _after_player_result(_manager.player_flee())
+	await _after_player_result(_manager.player_flee(is_challenge()))
 
 
 ## Abre a lista da equipe no painel de comandos (no turno do jogador).
@@ -657,17 +690,21 @@ func _on_battle_finished(outcome: int) -> void:
 	if not _uses_game_state or _manager.get_player() == null:
 		return
 	var player: BattleMonster = _manager.get_player()
-	# A vida de cada um volta para a equipe (0 para quem desmaiou).
-	for copy: BattleMonster in _team_map:
-		(_team_map[copy] as LumonInstance).set_hp(copy.hp)
-	if _team_map.is_empty():
-		GameState.set_monster_hp(player.hp)
+	# A vida de cada um volta para a equipe (0 para quem desmaiou). O desafio e'
+	# amistoso: ninguem sai machucado.
+	if not is_challenge():
+		for copy: BattleMonster in _team_map:
+			(_team_map[copy] as LumonInstance).set_hp(copy.hp)
+		if _team_map.is_empty():
+			GameState.set_monster_hp(player.hp)
 	BattleSounds.play_outcome(outcome)
 	if outcome != BattleManager.Outcome.PLAYER_VICTORY:
 		return
 	# A equipe inteira ganha a XP cheia, lute quem lutar (2026-12-24); quem
 	# esta' em campo e' anunciado por ultimo, para ficar visivel no historico.
-	var total := LumonProgression.xp_reward(_manager.get_opponent().level)
+	var total := 0
+	for rival in _rivals:
+		total += LumonProgression.xp_reward(rival.level)
 	var bench_gained := false
 	for copy: BattleMonster in _team_map:
 		if copy == player:
@@ -753,6 +790,17 @@ func _after_player_result(result: Dictionary) -> void:
 		return
 	# Turno do adversario: executa sozinho depois do intervalo.
 	await _wait_delay(action_delay)
+	if _manager.is_opponent_switching():
+		# A queda termina antes do proximo entrar.
+		await _wait_delay(action_delay)
+		if not is_inside_tree():
+			_resolving = false
+			return
+		var sent := _manager.send_next_opponent()
+		_refresh_ui()
+		_play_anim(_enemy_anim, _manager.get_opponent(), ANIM_ENTRANCE)
+		_play_action_anims(sent)
+		await _wait_delay(action_delay)
 	_finish_enemy_turn()
 
 
@@ -821,6 +869,9 @@ func _refresh_ui() -> void:
 	_refresh_side(_manager.get_opponent(), _enemy_sprite, _enemy_anim, _enemy_name, _enemy_element, _enemy_hp_bar, _enemy_hp_label)
 	if is_boss() and _manager.get_opponent() != null:
 		_enemy_name.text += "  " + String(boss.get("title", ""))
+	_rival_pips.visible = is_challenge()
+	_rival_pips.standing.assign(_rivals.map(func(rival: BattleMonster) -> bool: return not rival.is_defeated()))
+	_rival_pips.queue_redraw()
 	_refresh_messages()
 	_refresh_actions()
 
@@ -875,6 +926,8 @@ func _refresh_messages() -> void:
 		_turn_label.text = "Batalha encerrada"
 	elif _manager.is_awaiting_switch():
 		_turn_label.text = "Escolha o próximo Lumon"
+	elif _manager.is_opponent_switching():
+		_turn_label.text = "%s escolhe o próximo Lumon" % challenge.get("name", "O adversário")
 	elif _manager.is_player_turn():
 		_turn_label.text = "Sua vez: %s" % _manager.get_player().display_name
 	else:
@@ -886,6 +939,8 @@ func _refresh_actions() -> void:
 	var player_can_act: bool = _manager.is_player_turn() and not _resolving
 	_attack_button.disabled = not player_can_act
 	_flee_button.disabled = not player_can_act or is_boss()
+	if is_challenge():
+		_flee_button.text = "Desistir"
 	_item_button.text = "Itens (%d)" % get_potion_count()
 	_item_button.disabled = not player_can_act or not _can_use_potion()
 	_switch_button.disabled = not player_can_act or not _has_switch_target()
@@ -916,7 +971,8 @@ func _refresh_actions() -> void:
 		button.disabled = not player_can_act
 		if has_move:
 			var move_id: StringName = player.moves[index]
-			button.text = "%s\n%s" % [MoveCatalog.move_name(move_id), MoveCatalog.move_summary(move_id)]
+			button.text = "%s\n%s" % [MoveCatalog.move_name(move_id), MoveCatalog.move_summary(move_id, true)]
+			button.tooltip_text = MoveCatalog.move_summary(move_id)
 			button.add_theme_color_override("font_color",
 				ELEMENT_COLORS.get(MoveCatalog.move_element(move_id), Palette.TEXT_LIGHT).lerp(Palette.TEXT_LIGHT, 0.45))
 	_move_back_button.visible = moves_open
@@ -926,7 +982,9 @@ func _refresh_actions() -> void:
 		_result_label.visible = true
 		if _manager.get_outcome() == BattleManager.Outcome.PLAYER_VICTORY:
 			_result_label.text = "Vitória! %s venceu a batalha." % _manager.get_player().display_name
-			if int(_xp_result.get("levels", 0)) > 0:
+			if is_challenge():
+				_result_label.text = "Vitória! Você venceu o desafio de %s!" % challenge["name"]
+			elif int(_xp_result.get("levels", 0)) > 0:
 				_result_label.text = "Vitória! %s subiu para o nível %d!" % [_manager.get_player().display_name,
 					int(_xp_result["level"])]
 			elif int(_xp_result.get("xp", 0)) > 0:
@@ -934,7 +992,7 @@ func _refresh_actions() -> void:
 					int(_xp_result["xp"])]
 			_result_label.add_theme_color_override("font_color", Palette.TEXT_GOLD)
 		elif _manager.get_outcome() == BattleManager.Outcome.FLED:
-			_result_label.text = "Você fugiu da batalha."
+			_result_label.text = "Você desistiu do desafio." if is_challenge() else "Você fugiu da batalha."
 			_result_label.add_theme_color_override("font_color", Palette.TEXT_LIGHT)
 		else:
 			_result_label.text = "Derrota... sua equipe foi derrotada." if _team_map.size() > 1 \
@@ -1067,6 +1125,11 @@ func _apply_layout() -> void:
 	# Nivel de cada lado (na linha da vida) e a barra de XP do jogador.
 	_enemy_level_label = _level_label(enemy_panel, _enemy_hp_label)
 	_player_level_label = _level_label(player_panel, _player_hp_label)
+	_rival_pips = RivalPips.new()
+	_rival_pips.name = "RivalPips"
+	_rival_pips.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_place(_rival_pips, Rect2(12, plate_y + PLATE_HEIGHT + 1, 40, 9))
+	enemy_panel.add_child(_rival_pips)
 	_xp_bar = ProgressBar.new()
 	_xp_bar.name = "XpBar"
 	_xp_bar.show_percentage = false
@@ -1103,7 +1166,8 @@ func _style_move(button: Button) -> void:
 			piece = &"card_dark_hover"
 		elif state == "pressed":
 			piece = &"card_dark_on"
-		var box := FineBox.create(piece, Vector2(5, 1))
+		# Margem de 3: os nomes mais longos (77 px) cabem nos 85 do botao.
+		var box := FineBox.create(piece, Vector2(3, 1))
 		button.add_theme_stylebox_override(state, box)
 	button.add_theme_color_override("font_color", Palette.TEXT_LIGHT)
 	button.add_theme_color_override("font_hover_color", Palette.TEXT_GOLD)
@@ -1294,13 +1358,13 @@ func _start_intro() -> void:
 		{"node": $EnemyPanel, "from": Vector2(320, 0), "delay": 0.05, "lumon": true},
 		{"node": $PlayerPanel, "from": Vector2(-360, 0), "delay": 0.2, "lumon": true},
 		{"node": $LogPanel, "from": Vector2(0, -80), "delay": 0.25},
-		{"node": $ActionPanel, "from": Vector2(0, 120), "delay": BattleIntro.BOSS_EXTRA + 0.3 if is_boss() else 0.3},
+		{"node": $ActionPanel, "from": Vector2(0, 120), "delay": BattleIntro.BOSS_EXTRA + 0.3 if is_boss() or is_challenge() else 0.3},
 	]
 	var opponent := _manager.get_opponent()
 	_intro.revealed.connect(_play_entrance)
 	_intro.landed.connect(_on_lumon_landed)
 	_intro.finished.connect(func() -> void: _intro = null)
-	_intro.play(covered, slides, opponent.display_name if is_boss() else "")
+	_intro.play(covered, slides, opponent.display_name if is_boss() else ("Desafio: %s" % challenge["name"] if is_challenge() else ""))
 
 
 ## Entrada animada em andamento (null sem ela).

@@ -627,3 +627,7 @@ visits = Array[Dictionary]([{
 "item": &"obsidian_ore",
 "amount": 1
 }])
+challenge_team = Array[StringName]([&"corvrax", &"caldrak", &"noctalis"])
+challenge_ask = PackedStringArray("Os meus três contra a sua equipe. Sem plateia, sem drama.")
+challenge_won = PackedStringArray("Tá. Você ganhou limpo.", "...Foi divertido. Mas não espalha.")
+challenge_lost = PackedStringArray("Ganhei. Vou pôr um disco para comemorar.", "Semana que vem tem mais.")

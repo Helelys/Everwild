@@ -221,6 +221,9 @@ var _seating: Seating
 ## Rotina dos moradores.
 var _town_life: TownLife
 var _friend_talk: FriendTalk
+## Desafio de um morador (battle_scene.challenge, mais "friend"): o que vai comecar e o em curso.
+var _pending_challenge: Dictionary = {}
+var _active_challenge: Dictionary = {}
 ## Abertura depois da criacao de personagem (scripts/cutscene/intro_cutscene.gd).
 var _cutscene: CutscenePlayer
 ## Troca de andar/saida da caverna em andamento (ignora novos pedidos).
@@ -315,6 +318,7 @@ func _ready() -> void:
 	_friend_talk.ended.connect(_on_friend_talk_ended)
 	_friend_talk.scene_lived.connect(_on_friend_scene_lived)
 	_friend_talk.date_ended.connect(_on_date_ended)
+	_friend_talk.challenge_accepted.connect(_on_challenge_accepted)
 	_ui.monster_selected.connect(_on_monster_selected)
 	_ui.item_use_requested.connect(_on_item_use_requested)
 	_ui.totem_pull_requested.connect(_on_totem_pull_requested)
@@ -2216,6 +2220,17 @@ func _on_friend_talk_ended() -> void:
 	_on_service_closed()
 
 
+## Desafio da semana: a luta e' ao ar livre, mesmo se o convite foi dentro de casa.
+func _on_challenge_accepted(id: StringName) -> void:
+	var team := FriendChallenge.roll_team(id, GameState.get_team(), _wild_rng)
+	if not _can_start_wild_battle(team[0]["id"]):
+		return
+	_pending_challenge = {"friend": id, "name": YouthYard.data_of(id).npc_name, "team": team}
+	_on_wild_encounter_requested(team[0]["id"], team[0]["level"])
+	if has_active_battle():
+		FriendChallenge.begin(id, _clock.day)
+
+
 func _on_look_changed() -> void:
 	_regions.get_player().apply_look(PlayerProfile.look)
 
@@ -2508,18 +2523,21 @@ func _on_wild_encounter_requested(monster_id: StringName, level: int = 0) -> voi
 	_active_opponent_id = monster_id
 	_active_boss = _pending_boss
 	_pending_boss = {}
+	_active_challenge = _pending_challenge
+	_pending_challenge = {}
 	_battle = battle
 	battle.name = WILD_BATTLE_NODE_NAME
 	# Chefe tem sempre a aparencia normal da especie.
-	_active_opponent_look = MonsterCatalog.get_monster(monster_id).roll_variant(_wild_rng) if _active_boss.is_empty() else 0
+	_active_opponent_look = MonsterCatalog.get_monster(monster_id).roll_variant(_wild_rng) if _active_boss.is_empty() and _active_challenge.is_empty() else 0
 	battle.set("opponent_id", monster_id)
 	battle.set("opponent_look", _active_opponent_look)
 	battle.set("opponent_level", LumonProgression.clamp_level(level) if level > 0
 		else LumonProgression.roll_wild_level(_wild_rng, _is_night_here(), _regions.get_current_region_id()))
 	battle.set("action_delay", BATTLE_ACTION_DELAY)
 	battle.set("intro", true)
-	battle.set("field_style", BattleField.style_for(_regions.get_current_region_id()))
+	battle.set("field_style", BattleField.style_for(_battle_region()))
 	battle.set("light", _battle_light())
+	battle.set("challenge", _active_challenge)
 	if not _active_boss.is_empty():
 		battle.set("boss", _active_boss)
 	battle.set("inventory", _inventory)
@@ -2531,9 +2549,15 @@ func _on_wild_encounter_requested(monster_id: StringName, level: int = 0) -> voi
 		MusicPlayer.request_battle(self, BATTLE_MUSIC_FADE)
 
 
+## Onde a luta acontece: o desafio dentro de casa vai para a cidade.
+func _battle_region() -> StringName:
+	var region := _regions.get_current_region_id()
+	return RegionCatalog.TOWN_ID if not _active_challenge.is_empty() and INDOOR_REGIONS.has(region) else region
+
+
 ## Luz da luta: a da hora, so' ao ar livre (caverna, gruta e casas nao mudam).
 func _battle_light() -> BattleLight:
-	var region := _regions.get_current_region_id()
+	var region := _battle_region()
 	if INDOOR_REGIONS.has(region) or region in [RegionCatalog.TIDAL_GROTTO_ID, RegionCatalog.CRYPT_ID] or _regions.get_current_instance() is CaveFloor:
 		return null
 	return BattleLight.at(_outdoor_tint(), _clock.config, BattleField.style_for(region))
@@ -2608,6 +2632,12 @@ func _on_wild_battle_return_requested(outcome: int) -> void:
 		_battle_return_position_valid = false
 	_set_player_control(true)
 	_play_region_music()
+	if not _active_challenge.is_empty():
+		var friend: StringName = _active_challenge["friend"]
+		_active_challenge = {}
+		_set_player_control(false)
+		_friend_talk.finish_challenge(friend, outcome == BattleManager.Outcome.PLAYER_VICTORY)
+		return
 	if outcome == BattleManager.Outcome.PLAYER_VICTORY:
 		Achievements.unlock(&"first_victory")
 		if _clock.is_night():

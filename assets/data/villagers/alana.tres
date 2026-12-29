@@ -641,3 +641,7 @@ visits = Array[Dictionary]([{
 "item": &"emerald_ore",
 "amount": 1
 }])
+challenge_team = Array[StringName]([&"rokthar", &"draknid", &"marionyx"])
+challenge_ask = PackedStringArray("(Ela põe três pedrinhas em fila na sua frente. Depois aponta para os seus Lumons.)")
+challenge_won = PackedStringArray("(Ela recolhe as pedrinhas uma por uma. A mais bonita, ela deixa para você.)", "... ...")
+challenge_lost = PackedStringArray("(Ela alinha as três pedrinhas outra vez, satisfeita, e faz um risquinho no caderno.)")

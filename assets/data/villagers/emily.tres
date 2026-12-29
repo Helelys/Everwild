@@ -565,3 +565,7 @@ visits = Array[Dictionary]([{
 "item": &"strawberry_shake",
 "amount": 1
 }])
+challenge_team = Array[StringName]([&"elarion", &"aquarion", &"kaedron"])
+challenge_ask = PackedStringArray("Episódio de duelo! Os meus três heróis contra a sua equipe. Topa?")
+challenge_won = PackedStringArray("Que final de temporada! Você lutou como protagonista!")
+challenge_lost = PackedStringArray("Vitória da Capitã Aurora!", "Mas todo rival volta mais forte. É regra de anime.")

@@ -208,10 +208,18 @@ func _refresh() -> void:
 	_detail.add_child(hearts)
 	_text("StepLabel", next_step(_selected, _day), Rect2(TEXT_X, 48, width, 64), UiTheme.FONT_SIZE_BODY, Palette.HUD_INK)
 	_label(_detail, "TalkLabel", "Conversa de hoje: %s" % ("feita" if Friendship.talked_today(_selected, _day) else "falta"),
-		Rect2(TEXT_X, 124, width, 10), UiTheme.FONT_SIZE_SMALL, Palette.WOOD_SHADE)
+		Rect2(TEXT_X, 118, width, 10), UiTheme.FONT_SIZE_SMALL, Palette.WOOD_SHADE)
 	_label(_detail, "GiftLabel", "Presentes na semana: %d de %d" % [Friendship.gifts_this_week(_selected, _day), FriendshipConfig.shared().gifts_per_week],
-		Rect2(TEXT_X, 138, width, 10), UiTheme.FONT_SIZE_SMALL, Palette.WOOD_SHADE)
+		Rect2(TEXT_X, 131, width, 10), UiTheme.FONT_SIZE_SMALL, Palette.WOOD_SHADE)
+	_label(_detail, "ChallengeLabel", "Desafio da semana: %s" % challenge_state(_selected, _day),
+		Rect2(TEXT_X, 144, width, 10), UiTheme.FONT_SIZE_SMALL, Palette.WOOD_SHADE)
 	_add_tastes()
+
+
+static func challenge_state(id: StringName, day: int) -> String:
+	if not FriendChallenge.fought_this_week(id, day):
+		return "falta"
+	return "vencido" if FriendChallenge.won_this_week(id, day) else "perdido"
 
 
 func _add_portrait(npc_name: String, met: bool) -> void:

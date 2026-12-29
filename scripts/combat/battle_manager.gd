@@ -53,6 +53,10 @@ var _bench: Array[BattleMonster] = []
 var _participants: Array[BattleMonster] = []
 ## O Lumon do jogador desmaiou e ainda ha banco: falta escolher o proximo.
 var _awaiting_switch: bool = false
+## Lumons que o adversario ainda nao pos em campo (desafio dos moradores).
+var _reserves: Array[BattleMonster] = []
+## Nome do dono deles, para as mensagens.
+var _rival_name: String = ""
 var _current_side: StringName = &""
 var _outcome: Outcome = Outcome.ONGOING
 var _turn_count: int = 0
@@ -129,7 +133,10 @@ func roll_damage(damage: int) -> Dictionary:
 
 
 ## Inicia a batalha com as copias de trabalho. Devolve false se invalido.
-func start(player: BattleMonster, opponent: BattleMonster, bench: Array[BattleMonster] = []) -> bool:
+## `reserves`: os proximos Lumons do adversario, em ordem; a batalha so' e'
+## vencida quando todos caem.
+func start(player: BattleMonster, opponent: BattleMonster, bench: Array[BattleMonster] = [],
+		reserves: Array[BattleMonster] = [], rival_name: String = "") -> bool:
 	if player == null or opponent == null:
 		return false
 	if player.is_defeated() or opponent.is_defeated():
@@ -137,6 +144,8 @@ func start(player: BattleMonster, opponent: BattleMonster, bench: Array[BattleMo
 	_player = player
 	_opponent = opponent
 	_bench = bench.duplicate()
+	_reserves = reserves.duplicate()
+	_rival_name = rival_name
 	_participants = [player]
 	_awaiting_switch = false
 	_player.defending = false
@@ -234,6 +243,30 @@ func player_switch(bench_index: int) -> Dictionary:
 	}
 	turn_changed.emit(_get_side_monster(_current_side))
 	return result
+
+
+## True quando o Lumon do adversario caiu e ele ainda tem outro para mandar.
+func is_opponent_switching() -> bool:
+	return _outcome == Outcome.ONGOING and _opponent != null and _opponent.is_defeated() and not _reserves.is_empty()
+
+
+## O adversario manda o proximo Lumon e age em seguida, como o jogador depois
+## de um desmaio.
+func send_next_opponent() -> Dictionary:
+	if not is_opponent_switching():
+		return _fail(SIDE_OPPONENT, ACTION_SWITCH, &"invalid_state", "O adversário não tem quem mandar.")
+	var outgoing := _opponent
+	_opponent = _reserves.pop_front()
+	_current_side = SIDE_OPPONENT
+	var messages: Array[String] = ["%s manda %s!" % [_rival_name if _rival_name != "" else "O adversário", _opponent.display_name]]
+	_add_message(messages[0])
+	turn_changed.emit(_opponent)
+	return {
+		"performed": true, "side": SIDE_OPPONENT, "action": ACTION_SWITCH, "forced": true,
+		"actor": _opponent, "target": _opponent, "outgoing": outgoing, "damage": 0,
+		"messages": messages, "battle_over": false, "outcome": _outcome,
+		"next_side": _current_side, "turn_count": _turn_count,
+	}
 
 
 func _bench_has_able() -> bool:
@@ -378,8 +411,9 @@ func player_use_item(item_name: String, heal: int) -> Dictionary:
 
 
 ## Turno do jogador: tenta fugir. Conseguindo, a batalha acaba (Outcome.FLED,
-## sem XP); falhando, o turno passa para o adversario.
-func player_flee() -> Dictionary:
+## sem XP); falhando, o turno passa para o adversario. `sure`: desistir de um
+## desafio, sem sorteio.
+func player_flee(sure: bool = false) -> Dictionary:
 	if _outcome != Outcome.ONGOING:
 		return _fail(SIDE_PLAYER, ACTION_FLEE, &"battle_over", "A batalha já terminou.")
 	if _current_side != SIDE_PLAYER:
@@ -388,11 +422,11 @@ func player_flee() -> Dictionary:
 		return _fail(SIDE_PLAYER, ACTION_FLEE, &"invalid_state", "Estado da batalha inválido.")
 	var messages: Array[String] = []
 	_tick_fortify(_player, messages)
-	var chance := flee_chance(_player, _opponent)
+	var chance := 1.0 if sure else flee_chance(_player, _opponent)
 	var escaped: bool = chance >= 1.0 or _rng.randf() < chance
 	if escaped:
 		_outcome = Outcome.FLED
-		messages.append("%s fugiu da batalha!" % _player.display_name)
+		messages.append("Você desistiu do desafio." if sure else "%s fugiu da batalha!" % _player.display_name)
 	else:
 		messages.append("%s tentou fugir, mas não conseguiu!" % _player.display_name)
 		_current_side = SIDE_OPPONENT
@@ -529,6 +563,10 @@ func _resolve(side: StringName, action: StringName, move_id: StringName) -> Dict
 		messages.append("%s desmaiou! Escolha o próximo Lumon." % target.display_name)
 		_awaiting_switch = true
 		_current_side = SIDE_PLAYER
+	elif side == SIDE_PLAYER and is_opponent_switching():
+		# Falta alguem do adversario: ele entra em send_next_opponent().
+		messages.append("%s desmaiou!" % target.display_name)
+		_current_side = SIDE_OPPONENT
 	elif target.is_defeated():
 		# Fim imediato: o turno nao passa para o derrotado.
 		_outcome = Outcome.PLAYER_VICTORY if side == SIDE_PLAYER else Outcome.PLAYER_DEFEAT

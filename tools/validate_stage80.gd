@@ -122,7 +122,7 @@ func _check_dates(id: StringName, first_day: int) -> void:
 			if _box.is_choosing() or not _box.is_open():
 				break
 			_box.advance()
-		_check(_box.is_choosing() and _box.get_choices().size() == 2, "\"%s\": aparece o convite" % title)
+		_check(_box.is_choosing() and _box.get_choices()[1] == FriendTalk.DATE_ASK, "\"%s\": aparece o convite" % title)
 		_box.choose(1)
 		await process_frame
 		var doubled := await _play_through(id, index)
