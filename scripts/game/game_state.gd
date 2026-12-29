@@ -69,6 +69,8 @@ static var _thalassor_stage: int = 0
 static var _thalassor_day: int = 0
 ## Missao principal (MainQuest): capitulo, etapa, oferendas e rubis guardados.
 static var _main_quest: Dictionary = {}
+## Presente da Iara (SecondLumon): "vitorias" e "entregue".
+static var _second_lumon: Dictionary = {}
 
 
 ## Registra o monstro escolhido pelo jogador (chamado pela selecao inicial).
@@ -92,6 +94,16 @@ static func get_selected_monster_id() -> StringName:
 	if not _selection_confirmed:
 		return &""
 	return _team[0].species_id if not _team.is_empty() else _selected_monster_id
+
+
+## Inicial escolhido no comeco da partida, mesmo que ja' tenha saido da equipe.
+static func get_starter_id() -> StringName:
+	return _selected_monster_id if _selection_confirmed else &""
+
+
+## Andamento do segundo Lumon (o proprio registro: SecondLumon escreve nele).
+static func second_lumon() -> Dictionary:
+	return _second_lumon
 
 
 ## Dados completos do monstro escolhido (null se nada foi confirmado).
@@ -177,6 +189,7 @@ static func reset_progress() -> void:
 	_thalassor_stage = 0
 	_thalassor_day = 0
 	_main_quest = {}
+	_second_lumon = {}
 
 
 # --------------------------------------------------------------- casa
@@ -226,7 +239,8 @@ static func meet(id: StringName) -> void:
 
 ## Registro da amizade com `id` (criado vazio na primeira vez): "pontos",
 ## "conversa" (ultimo dia), "semana" e "presentes", "cenas" (vividas), "depois"
-## (dia da cena, ate' a conversa seguinte), "gostos" (descobertos) e "laco".
+## (dia da cena, ate' a conversa seguinte), "gostos" (descobertos), "laco",
+## "desafio" (ultima semana), "desafio_venceu" e "guardado" (pontos dos desafios).
 static func friend_record(id: StringName) -> Dictionary:
 	if not _friends.has(id):
 		_friends[id] = {}
@@ -728,7 +742,7 @@ static func to_save() -> Dictionary:
 		"conhecidos": _met.keys().map(func(id: StringName) -> String: return String(id)),
 		"amizades": _friends_to_save(),
 		"thalassor_etapa": _thalassor_stage, "thalassor_dia": _thalassor_day,
-		"coracao": get_main_quest(),
+		"coracao": get_main_quest(), "segundo": _second_lumon.duplicate(),
 		"trabalhos": _jobs_to_save(), "companheiro": _companion_out,
 	}
 
@@ -829,5 +843,7 @@ static func load_save(data: Dictionary) -> void:
 			_coconut_days[StringName(str(palm))] = int(coconuts[palm])
 	_thalassor_stage = int(data.get("thalassor_etapa", 0))
 	_thalassor_day = int(data.get("thalassor_dia", 0))
+	if data.get("segundo") is Dictionary:
+		_second_lumon = (data["segundo"] as Dictionary).duplicate()
 	if data.get("coracao") is Dictionary:
 		set_main_quest(data["coracao"])

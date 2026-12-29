@@ -705,3 +705,7 @@ visits = Array[Dictionary]([{
 "item": &"pink_flowers",
 "amount": 2
 }])
+challenge_team = Array[StringName]([&"sylvanin", &"myrthalis", &"nyxune"])
+challenge_ask = PackedStringArray("Hoje eu acordei com vontade de vencer alguma coisa. Um duelo, {nome}?")
+challenge_won = PackedStringArray("Perdi com a barra da roupa intacta. Já é alguma coisa.", "Parabéns, {nome}.")
+challenge_lost = PackedStringArray("Ganhei! Eu devia ser mais modesta.", "Hoje, não.")

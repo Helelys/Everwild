@@ -805,3 +805,7 @@ visits = Array[Dictionary]([{
 "item": &"rope",
 "amount": 2
 }])
+challenge_team = Array[StringName]([&"marinix", &"tidepuff", &"morvane"])
+challenge_ask = PackedStringArray("Os meus três contra a sua equipe. Se você perder, eu não conto para ninguém. Quase ninguém.")
+challenge_won = PackedStringArray("Justo. Você leu a maré melhor que eu.")
+challenge_lost = PackedStringArray("Não foi sorte. Foi vento a favor.", "Volta na semana que vem.")

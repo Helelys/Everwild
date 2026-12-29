@@ -247,7 +247,7 @@ static func is_damage(move_id: StringName) -> bool:
 
 
 ## Descricao curta para a interface (ex.: "Fogo  Poder 120" / "Agua  Cura").
-static func move_summary(move_id: StringName) -> String:
+static func move_summary(move_id: StringName, short: bool = false) -> String:
 	var element := MonsterData.element_name(move_element(move_id))
 	match move_kind(move_id):
 		Kind.HEAL:
@@ -257,7 +257,7 @@ static func move_summary(move_id: StringName) -> String:
 		Kind.WEAKEN:
 			return "%s  Ataque -" % element
 		Kind.FORTIFY:
-			return "%s  Defesa + (%d turnos)" % [element, LumonProgression.config().fortify_turns]
+			return ("%s  Defesa + (%dt)" if short else "%s  Defesa + (%d turnos)") % [element, LumonProgression.config().fortify_turns]
 	return "%s  %s %d" % [element, "Esp." if is_special(move_id) else "Fis.", move_power(move_id)]
 
 

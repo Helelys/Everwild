@@ -16,3 +16,12 @@ extends Resource
 @export var scene_path: String = ""
 ## Configuracao de encontros propria da regiao (arquitetura; sem encontros ativos).
 @export var encounters: EncounterConfig
+## Encontros da entrada da regiao, mais faceis (null = a regiao e' uma so').
+## O `region_id` desta config e' a chave da faixa de nivel da entrada.
+@export var edge_encounters: EncounterConfig
+
+
+## O Lumon aparece aqui neste periodo, na entrada ou no fundo?
+func has_wild(monster_id: StringName, night: bool) -> bool:
+	return (encounters != null and encounters.has_monster(monster_id, night)) \
+		or (edge_encounters != null and edge_encounters.has_monster(monster_id, night))

@@ -496,13 +496,14 @@ func _check_battle_scene() -> void:
 	attack.pressed.emit()
 	await _wait_frames(1)
 	var hp_before := manager.get_opponent().hp
+	# Antes do golpe: um critico ja' pode acabar a luta aqui.
+	var xp_before := GameState.get_monster_xp()
 	battle.use_move(1)
 	await _wait_frames(4)
 	_check(manager.get_opponent().hp < hp_before, "escolher Bola de Fogo ataca o adversário")
 	_check(manager.get_log().any(func(t: String) -> bool: return t.contains("usa Bola de Fogo"))
 		and manager.get_log().has("É super eficaz!"), "histórico mostra o ataque e a vantagem")
 	# Vence e ganha XP.
-	var xp_before := GameState.get_monster_xp()
 	manager.get_opponent().hp = 1
 	for i in 6:
 		if manager.is_finished():

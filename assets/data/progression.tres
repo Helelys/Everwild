@@ -31,7 +31,16 @@ stage_multipliers = PackedFloat32Array(0.5, 0.75, 1, 1.5, 2)
 wild_day_levels = Vector2i(2, 4)
 wild_night_levels = Vector2i(4, 6)
 region_levels = Dictionary[StringName, Vector2i]({
+&"forest_edge": Vector2i(2, 3),
 &"beach": Vector2i(6, 10),
 &"volcano": Vector2i(20, 30),
 &"cemetery": Vector2i(30, 40)
+})
+gift_wins = 3
+gift_level = 5
+gift_options = Dictionary[StringName, PackedStringArray]({
+&"varkhan": PackedStringArray("sylvanin"),
+&"nerith": PackedStringArray("caldrak"),
+&"sylvarn": PackedStringArray("tidepuff"),
+&"kaedron": PackedStringArray("sylvanin", "caldrak", "tidepuff")
 })

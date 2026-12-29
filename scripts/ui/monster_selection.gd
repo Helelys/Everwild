@@ -54,9 +54,8 @@ var _confirmation_pending: bool = false
 func _ready() -> void:
 	visible = false
 	theme = UiTheme.shared()
-	UiTheme.style_button(_confirm_button, UiTheme.FONT_SIZE_BODY)
-	UiTheme.style_button(_yes_button, UiTheme.FONT_SIZE_BODY)
-	UiTheme.style_button(_no_button, UiTheme.FONT_SIZE_BODY)
+	for button: Button in [_confirm_button, _yes_button, _no_button]:
+		_style_button(button)
 	_confirm_button.pressed.connect(_on_confirm_pressed)
 	_yes_button.pressed.connect(_on_yes_pressed)
 	_no_button.pressed.connect(_on_no_pressed)
@@ -211,7 +210,40 @@ func _refresh_cards() -> void:
 			continue
 		var selected: bool = monster_id == _selected_id
 		var hovered: bool = monster_id == _hovered_id
-		card.add_theme_stylebox_override("panel", UiTheme.card_box(selected, hovered))
+		card.add_theme_stylebox_override("panel", _card_box(selected, hovered))
+
+
+## Desenho do inicial nesta tela: o de antes do pixel fino (art/ui/starters), a
+## pedido do usuario em 2026-12-28. No resto do jogo vale portrait_for().
+static func _starter_portrait(monster: MonsterData) -> Texture2D:
+	var path := "res://art/ui/starters/%s.png" % monster.id
+	return load(path) as Texture2D if ResourceLoader.exists(path, "Texture2D") else portrait_for(monster)
+
+
+## Caixa lisa de canto arredondado, o visual antigo desta tela.
+static func _flat_box(fill: Color, border: Color, width: int = 1) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = fill
+	box.border_color = border
+	box.set_border_width_all(width)
+	box.set_corner_radius_all(2)
+	return box
+
+
+static func _card_box(selected: bool, hovered: bool) -> StyleBoxFlat:
+	if selected:
+		return _flat_box(Palette.CARD_BG_SELECTED, Palette.CARD_BORDER_SELECTED, 2)
+	return _flat_box(Palette.CARD_BG_HOVER if hovered else Palette.CARD_BG, Palette.CARD_BORDER)
+
+
+static func _style_button(button: Button) -> void:
+	UiTheme.style_button(button, UiTheme.FONT_SIZE_BODY)
+	button.material = null
+	button.add_theme_color_override("font_disabled_color", Palette.TEXT_DISABLED)
+	var fills := {"normal": Palette.BUTTON_NORMAL, "hover": Palette.BUTTON_HOVER,
+		"pressed": Palette.BUTTON_PRESSED, "disabled": Palette.BUTTON_DISABLED}
+	for state: String in fills:
+		button.add_theme_stylebox_override(state, _flat_box(fills[state], Palette.BUTTON_BORDER))
 
 
 func _create_card(monster: MonsterData) -> PanelContainer:
@@ -220,7 +252,7 @@ func _create_card(monster: MonsterData) -> PanelContainer:
 	card.mouse_filter = Control.MOUSE_FILTER_STOP
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	card.add_theme_stylebox_override("panel", UiTheme.card_box(false, false))
+	card.add_theme_stylebox_override("panel", _card_box(false, false))
 	card.gui_input.connect(_on_card_gui_input.bind(monster.id))
 	card.mouse_entered.connect(_on_card_mouse_entered.bind(monster.id))
 	card.mouse_exited.connect(_on_card_mouse_exited.bind(monster.id))
@@ -242,11 +274,12 @@ func _create_card(monster: MonsterData) -> PanelContainer:
 
 	var sprite := TextureRect.new()
 	sprite.name = "Sprite"
-	sprite.texture = portrait_for(monster)
+	sprite.texture = _starter_portrait(monster)
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	if sprite.texture != monster.sprite and sprite.texture != null:
-		LumonArt.show(sprite, sprite.texture)
-		sprite.custom_minimum_size = Vector2(sprite.size.x, maxf(sprite.size.y, SPRITE_BOX_HEIGHT))
+		sprite.custom_minimum_size = Vector2(sprite.texture.get_width(), maxf(sprite.texture.get_height(), SPRITE_BOX_HEIGHT))
+		sprite.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 	else:
 		sprite.custom_minimum_size = Vector2(64, SPRITE_BOX_HEIGHT)
 		sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED

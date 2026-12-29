@@ -1072,6 +1072,8 @@ func _check_wild_victory() -> void:
 	var opponent_id: StringName = battle.get(&"opponent_id")
 	var config: EncounterConfig = RegionCatalog.get_encounter_config(RegionCatalog.FOREST_ID)
 	var day_ids: Array[StringName] = config.get_monster_ids(false)
+	# O capim perto da porteira tem a lista da entrada (2026-12-28).
+	day_ids.append_array(RegionCatalog.get_edge_config(RegionCatalog.FOREST_ID).get_monster_ids(false))
 	_check(day_ids.has(opponent_id),
 		"selvagem sorteado pertence a lista diurna da floresta (%s)" % opponent_id)
 	battle.set_action_delay(0.02)

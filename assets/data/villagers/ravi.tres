@@ -653,3 +653,7 @@ visits = Array[Dictionary]([{
 "item": &"harmonica",
 "amount": 1
 }])
+challenge_team = Array[StringName]([&"spectrion", &"nymbryalis", &"veydrak"])
+challenge_ask = PackedStringArray("{nome}, toda boa canção precisa de um duelo. Me ajuda a escrever esta?")
+challenge_won = PackedStringArray("Vai virar refrão: \"e então {nome} venceu\".", "A rima eu resolvo depois.")
+challenge_lost = PackedStringArray("Desta vez a canção é minha.", "Semana que vem você escreve a próxima estrofe.")

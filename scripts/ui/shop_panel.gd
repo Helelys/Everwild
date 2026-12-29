@@ -142,7 +142,7 @@ func buy(item_id: StringName, amount: int = 1) -> Dictionary:
 	return result
 
 
-## Hospital: cura completa e gratis do parceiro.
+## Hospital: cura completa e gratis de todos os Lumons.
 func heal() -> Dictionary:
 	var result := PartnerCare.heal_at_hospital()
 	if bool(result.get("performed", false)):
@@ -327,7 +327,7 @@ func _build_heal_strip() -> void:
 	_partner_hp.position = Vector2(44, 19)
 	_partner_hp.size = Vector2(130, 12)
 	_heal_strip.add_child(_partner_hp)
-	_heal_button = _button("HealButton", "Curar (grátis)", func() -> void: heal())
+	_heal_button = _button("HealButton", "Curar todos (grátis)", func() -> void: heal())
 	_heal_button.position = Vector2(_heal_strip.size.x - 96, 10)
 	_heal_button.size = Vector2(96, 16)
 	_heal_strip.add_child(_heal_button)
@@ -420,5 +420,6 @@ func _refresh() -> void:
 		var lead := GameState.get_lead()
 		_partner_sprite.texture = MonsterSelectionScript.portrait_for(monster, lead.variant if lead != null else 0)
 		_partner_name.text = monster.display_name if monster != null else "Sem parceiro"
-		_partner_hp.text = PartnerCare.hp_text()
-		_heal_button.disabled = monster == null or GameState.is_monster_hp_full()
+		var wounded := PartnerCare.wounded()
+		_partner_hp.text = PartnerCare.hp_text() + ("   Feridos: %d" % wounded if wounded > 0 else "")
+		_heal_button.disabled = monster == null or wounded == 0

@@ -69,6 +69,23 @@ static func add_points(id: StringName, amount: int) -> int:
 	return after - before
 
 
+## Ganha um coracao inteiro (um nivel). O que passa da proxima cena fica guardado
+## e entra quando ela for vivida; no nivel maximo nao ha' o que ganhar.
+## Devolve {"gained", "kept"} em pontos.
+static func win_heart(id: StringName) -> Dictionary:
+	var heart := _config().points_per_level
+	var gained := add_points(id, heart)
+	var kept := heart - gained if scenes_lived(id) < _config().scene_levels.size() else 0
+	if kept > 0:
+		GameState.friend_record(id)["guardado"] = kept_points(id) + kept
+	return {"gained": gained, "kept": kept}
+
+
+## Pontos ganhos em desafios que esperam a proxima cena.
+static func kept_points(id: StringName) -> int:
+	return int(GameState.friend_record(id).get("guardado", 0))
+
+
 static func talked_today(id: StringName, day: int) -> bool:
 	return int(GameState.friend_record(id).get("conversa", 0)) == day
 
@@ -164,6 +181,8 @@ static func live_scene(id: StringName, day: int) -> void:
 	record["cenas"] = mini(scenes_lived(id) + 1, _config().scene_levels.size())
 	record["conversa"] = day
 	record["depois"] = day
+	if kept_points(id) > 0:
+		record["guardado"] = kept_points(id) - add_points(id, kept_points(id))
 
 
 ## Falas do primeiro encontro num dia depois da cena (vazio se nao ha').

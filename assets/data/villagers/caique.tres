@@ -758,3 +758,7 @@ visits = Array[Dictionary]([{
 "item": &"feed",
 "amount": 8
 }])
+challenge_team = Array[StringName]([&"ravok", &"verdaryn", &"draeven"])
+challenge_ask = PackedStringArray("Duelo! Os meus três contra os seus. Quem perder... perde! Não pensei na aposta ainda.")
+challenge_won = PackedStringArray("Que surra! Meus Lumons querem o seu autógrafo.")
+challenge_lost = PackedStringArray("Ganhei! Vou contar pro meu pai, pro Martim e pra uma Terrabell.")

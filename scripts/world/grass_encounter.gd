@@ -24,6 +24,9 @@ signal encounter_triggered(monster_id: StringName)
 @export var region_id: StringName = &"forest"
 ## Celulas (em coordenadas de tile) que formam as manchas de capim alto.
 @export var patch_cells: PackedVector2Array = PackedVector2Array()
+## Coluna (em tiles) onde acaba a entrada da regiao: o capim antes dela usa os
+## encontros da entrada (RegionData.edge_encounters). 0 = sem entrada.
+@export var edge_until_x: int = 0
 ## Tamanho do tile em pixels (mesmo das regioes: 16).
 @export var tile_size: int = 16
 ## Chance de encontro a cada verificacao enquanto o jogador caminha no capim.
@@ -70,6 +73,7 @@ var _protection: float = 0.0
 var _blocked: bool = false
 var _battle_pending: bool = false
 var _config: EncounterConfig
+var _edge_config: EncounterConfig
 var _player: Node2D
 var _last_monster_id: StringName = &""
 ## Pe' do jogador (local) quando ele esta' no capim; Vector2.INF = fora.
@@ -86,6 +90,7 @@ func _ready() -> void:
 	_rebuild_cells()
 	set_rng_seed(rng_seed)
 	_config = RegionCatalog.get_encounter_config(region_id)
+	_edge_config = RegionCatalog.get_edge_config(region_id) if edge_until_x > 0 else null
 	_sound_rng.randomize()
 	_rustle_player = AudioStreamPlayer.new()
 	_rustle_player.name = "RustlePlayer"
@@ -102,7 +107,7 @@ func _process(delta: float) -> void:
 	if _blocked or _battle_pending or _config == null:
 		_timer = 0.0
 		return
-	if _config.total_weight(night) <= 0:
+	if _config_here().total_weight(night) <= 0:
 		return
 	# Parar ou sair do capim nao zera o passo: atravessar manchas pequenas
 	# tambem conta (2026-12-24).
@@ -122,7 +127,7 @@ func _process(delta: float) -> void:
 func roll_encounter() -> StringName:
 	if _blocked or _battle_pending or _protection > 0.0:
 		return &""
-	if _config == null or _config.total_weight(night) <= 0:
+	if _config == null or _config_here().total_weight(night) <= 0:
 		return &""
 	if _rng.randf() >= encounter_chance:
 		return &""
@@ -140,8 +145,9 @@ func roll_encounter() -> StringName:
 func pick_monster(roll: float) -> StringName:
 	if _config == null:
 		return &""
-	var entries: Array[Dictionary] = _config.get_entries(night)
-	var total: int = _config.total_weight(night)
+	var config := _config_here()
+	var entries: Array[Dictionary] = config.get_entries(night)
+	var total: int = config.total_weight(night)
 	if entries.is_empty() or total <= 0:
 		return &""
 	var target: float = clampf(roll, 0.0, 0.999999) * float(total)
@@ -217,6 +223,23 @@ func is_in_patch_at(world_position: Vector2) -> bool:
 	var size: float = float(maxi(1, tile_size))
 	var cell := Vector2i(int(floor(world_position.x / size)), int(floor(world_position.y / size)))
 	return _cells.has(cell)
+
+
+## Chave da faixa de nivel dos selvagens onde o jogador esta': a regiao ou a
+## entrada dela.
+func zone_id() -> StringName:
+	return _config_here().region_id if _config != null else region_id
+
+
+## Encontros da mancha onde o jogador esta' (a entrada ou o resto da regiao).
+func _config_here() -> EncounterConfig:
+	if _edge_config == null:
+		return _config
+	if _player == null or not is_instance_valid(_player):
+		_player = get_tree().get_first_node_in_group(&"player") as Node2D
+	if _player == null or not is_in_patch_at(_player.global_position):
+		return _config
+	return _edge_config if _player.global_position.x < float(edge_until_x * tile_size) else _config
 
 
 ## Quantidade de celulas de capim alto registradas.

@@ -219,7 +219,7 @@ const NPCS: Array = [
 			"Ninguém deve andar pelo capim alto sem um Lumon. Tenho quatro filhotes que precisam de um lar.",
 			"Escolha um deles para ser o seu parceiro!"],
 		"lines_after": ["Como vai o seu Lumon? Cuide bem dele!",
-			"Lumons ficam mais fortes a cada batalha. Na floresta, ao sul da sua fazenda, você encontra outros.",
+			"Lumons ficam mais fortes a cada batalha. Na floresta, ao sul da fazenda, os da entrada são os mais fracos.",
 			"Se tiver um rubi de alma, eu desperto o Lumon que mora nele. Ele vem direto para a sua equipe."]},
 	{"id": &"lia", "name": "Lia", "region": &"house_a", "pos": Vector2(112, 128),
 		"lines": ["Adoro o barulho da fonte da praça! Dá até para encher o regador nela.",

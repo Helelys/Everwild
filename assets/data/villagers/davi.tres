@@ -680,3 +680,7 @@ visits = Array[Dictionary]([{
 "item": &"carrot_cake",
 "amount": 1
 }])
+challenge_team = Array[StringName]([&"varkhan", &"nerith", &"sylvarn"])
+challenge_ask = PackedStringArray("A massa está descansando. Dá tempo de um duelo, se você quiser.")
+challenge_won = PackedStringArray("Você foi incrível! Eu aprendi um monte.", "E a massa nem passou do ponto.")
+challenge_lost = PackedStringArray("Eu ganhei? Desculpa! Quer dizer... não.", "Eu ganhei!")

@@ -37,6 +37,13 @@ extends Resource
 @export var friend: Array[PackedStringArray] = []
 @export var romance: Array[PackedStringArray] = []
 @export var several: Array[PackedStringArray] = []
+@export_group("Desafio")
+## Os tres Lumons do desafio da semana, sempre os mesmos e nesta ordem.
+@export var challenge_team: Array[StringName] = []
+## O convite (depois da conversa do dia) e o que diz quando o jogador vence ou perde.
+@export var challenge_ask: PackedStringArray = PackedStringArray()
+@export var challenge_won: PackedStringArray = PackedStringArray()
+@export var challenge_lost: PackedStringArray = PackedStringArray()
 @export_group("Historia")
 ## Uma cena por nivel de FriendshipConfig.scene_levels, em ordem: "title", "hint"
 ## (onde e quando), "region", "from" e "to" (minutos), "steps" (passos do

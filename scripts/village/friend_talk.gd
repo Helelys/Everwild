@@ -11,6 +11,8 @@ signal ended
 signal scene_lived
 ## Voltaram de um encontro (main.gd devolve energia).
 signal date_ended
+## O jogador aceitou o desafio da semana (depois de `ended`): main.gd abre a batalha.
+signal challenge_accepted(id: StringName)
 
 const ItemData := preload("res://scripts/inventory/item_data.gd")
 const GIVE := "Dar de presente: %s"
@@ -28,6 +30,10 @@ const NOTICE_DATE := "Um tempo com %s. Você está se sentindo melhor."
 const NOTICE_VISIT := "%s trouxe: %s x%d."
 const NOTICE_BAG_FULL := "Mochila cheia. Abra espaço e fale com %s de novo."
 const SCENE_NOTICE_TIME := 4.5
+const CHALLENGE := "Aceitar o desafio"
+const NOTICE_HEART := "Você venceu o desafio! +1 coração com %s."
+const NOTICE_HEART_KEPT := "Você venceu! O coração de %s fica guardado até a próxima cena de vocês."
+const NOTICE_WON := "Você venceu o desafio de %s!"
 
 var _ui: Node
 var _inventory: Inventory
@@ -35,6 +41,7 @@ var _clock: DayClock
 var _region: Callable
 var _play_steps: Callable
 var _busy := false
+var _challenged := false
 
 
 ## `region()` devolve o id da regiao atual; `play_steps(steps, npc)` toca uma cena e
@@ -56,7 +63,24 @@ func start(npc: Npc, item: StringName) -> void:
 	if _busy:
 		return
 	_busy = true
+	_challenged = false
 	await _run(npc, item)
+	_busy = false
+	ended.emit()
+	if _challenged:
+		challenge_accepted.emit(npc.routine_id)
+
+
+## Volta do desafio: o que a pessoa diz e, na vitoria, o coracao.
+func finish_challenge(id: StringName, won: bool) -> void:
+	_busy = true
+	var data := YouthYard.data_of(id)
+	await _say(data.npc_name, data.challenge_won if won else data.challenge_lost)
+	var heart := FriendChallenge.finish(id, won)
+	if won:
+		SfxPlayer.play(&"heart_bloom")
+		var notice := NOTICE_HEART_KEPT if heart["kept"] > 0 else (NOTICE_HEART if heart["gained"] > 0 else NOTICE_WON)
+		_ui.call("show_notice", notice % data.npc_name, SCENE_NOTICE_TIME)
 	_busy = false
 	ended.emit()
 
@@ -81,9 +105,10 @@ func _run(npc: Npc, item: StringName) -> void:
 	elif npc.routine_spot == NpcSchedule.FARM_VISIT and Couple.visit_pending(id, _clock.day):
 		await _receive_visit(id, speaker)
 	elif not await _offer_gift(id, speaker, item):
+		var met := GameState.has_met(id)
 		var lines := YouthYard.talk(npc, _clock.day)
 		Friendship.talk(id, _clock.day)
-		await _daily(npc, speaker, lines)
+		await _daily(npc, speaker, lines, met and FriendChallenge.is_available(id, _clock.day))
 	_tell_level(id, speaker, before)
 
 
@@ -142,19 +167,30 @@ func _go_out(npc: Npc, speaker: String, date: Dictionary) -> void:
 
 
 ## Conversa do dia. Quem escolheu amizade pode mudar de ideia por aqui; quem
-## namora pode convidar para sair.
-func _daily(npc: Npc, speaker: String, lines: PackedStringArray) -> void:
+## namora pode convidar para sair. `challenge`: a pessoa propoe o desafio da semana.
+func _daily(npc: Npc, speaker: String, lines: PackedStringArray, challenge: bool) -> void:
 	var id := npc.routine_id
 	var date := Couple.date_now(id, _clock.day, _clock.minute)
-	if not date.is_empty():
-		if await _say(speaker, lines, PackedStringArray([DATE_BYE, DATE_ASK])) == 1:
-			await _go_out(npc, speaker, date)
-		return
 	var ending := YouthYard.data_of(id).ending
-	if Friendship.bond(id) != Friendship.BOND_FRIEND or ending.is_empty():
+	var options := PackedStringArray([BYE if date.is_empty() else DATE_BYE])
+	if not date.is_empty():
+		options.append(DATE_ASK)
+	elif Friendship.bond(id) == Friendship.BOND_FRIEND and not ending.is_empty():
+		options.append(ending["again_option"])
+	if challenge:
+		lines = lines + YouthYard.data_of(id).challenge_ask
+		options.append(CHALLENGE)
+	if options.size() == 1:
 		await _say(speaker, lines)
 		return
-	if await _say(speaker, lines, PackedStringArray([BYE, ending["again_option"]])) != 1:
+	var picked := await _say(speaker, lines, options)
+	if picked <= 0:
+		return
+	if options[picked] == CHALLENGE:
+		_challenged = true
+		return
+	if not date.is_empty():
+		await _go_out(npc, speaker, date)
 		return
 	if await _say(speaker, ending["again_ask"], PackedStringArray([ending["romance_option"], ending["friend_option"]])) == 0:
 		await _say(speaker, ending["again"])

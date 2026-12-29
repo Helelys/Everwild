@@ -160,11 +160,6 @@ static func style_button(button: Button, font_size: int = FONT_SIZE_BODY) -> voi
 	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 
 
-## Cartao escuro da selecao de Lumon (UI-06).
-static func card_box(selected: bool, hovered: bool) -> FineBox:
-	return FineBox.create(&"card_dark_on" if selected else (&"card_dark_hover" if hovered else &"card_dark"), Vector2.ZERO)
-
-
 ## Cartao de pergaminho (diario, quadro de projetos).
 static func paper_card_box(selected: bool, hovered: bool) -> FineBox:
 	return FineBox.create(&"card_on" if selected else (&"card_hover" if hovered else &"card"))

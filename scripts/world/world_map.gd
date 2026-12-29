@@ -169,7 +169,7 @@ static func levels(id: StringName) -> Vector2i:
 	var config := LumonProgression.config()
 	match id:
 		RegionCatalog.FOREST_ID:
-			return Vector2i(config.wild_day_levels.x, config.wild_night_levels.y)
+			return Vector2i(mini(config.wild_day_levels.x, config.region_levels[RegionCatalog.FOREST_EDGE_ID].x), config.wild_night_levels.y)
 		RegionCatalog.CAVE_ID:
 			return (load(CAVE_CONFIG) as CaveConfig).wild_levels
 	return config.region_levels.get(id, Vector2i.ZERO)
@@ -178,6 +178,8 @@ static func levels(id: StringName) -> Vector2i:
 ## Onde esta' o objetivo da missao: {region, at} ({} = nenhum lugar certo).
 static func objective() -> Dictionary:
 	if not GameState.is_selection_confirmed():
+		return _door(RegionCatalog.HOUSE_C_ID)
+	if SecondLumon.is_ready():
 		return _door(RegionCatalog.HOUSE_C_ID)
 	match MainQuest.step():
 		MainQuest.Step.TREE, MainQuest.Step.OFFER, MainQuest.Step.RETURN:
