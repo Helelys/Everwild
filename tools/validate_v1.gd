@@ -177,7 +177,7 @@ const UI_SCRIPT_SNIPPETS := {
 		"preload(\"res://scripts/art/palette.gd\")", "BackpackUi.build_frame(",
 	],
 	"res://scripts/ui/monster_selection.gd": [
-		"preload(\"res://scripts/art/palette.gd\")", "UiTheme.style_button(", "UiTheme.card_box(",
+		"preload(\"res://scripts/art/palette.gd\")", "UiTheme.style_button(", "Palette.CARD_BG",
 	],
 }
 
@@ -369,8 +369,6 @@ func _check_theme() -> void:
 	_check(button.get_theme_stylebox("focus") is StyleBoxEmpty, "style_button: focus = StyleBoxEmpty")
 	button.free()
 
-	_check(UiTheme.card_box(true, false).piece == &"card_dark_on" and UiTheme.card_box(false, true).piece == &"card_dark_hover" \
-			and UiTheme.card_box(false, false).piece == &"card_dark", "card_box: normal, com o mouse e escolhido")
 
 	_check(UiTheme.hp_color(1.0) == Palette.HP_HIGH and UiTheme.hp_color(0.5) == Palette.HP_MID \
 			and UiTheme.hp_color(0.25) == Palette.HP_LOW,

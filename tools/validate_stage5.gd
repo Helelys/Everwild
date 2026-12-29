@@ -266,7 +266,7 @@ func _check_selection_options() -> void:
 		var element_label := card.get_node_or_null("Margin/Content/ElementLabel") as Label
 		var desc_label := card.get_node_or_null("Margin/Content/DescriptionLabel") as Label
 		var stats := card.get_node_or_null("Margin/Content/Stats") as GridContainer
-		if sprite == null or sprite.texture != preload("res://scripts/ui/monster_selection.gd").portrait_for(monster):
+		if sprite == null or sprite.texture == null or sprite.texture.resource_path != "res://art/ui/starters/%s.png" % monster.id:
 			cards_ok = false
 		if name_label == null or name_label.text != monster.display_name:
 			cards_ok = false
@@ -313,12 +313,12 @@ func _check_selection_options() -> void:
 		"seleção permanece após tentativa inválida")
 
 	var hover_card := panel.get_node("Option_sylvarn") as PanelContainer
-	var base_bg := (hover_card.get_theme_stylebox("panel") as FineBox).piece
+	var base_bg := (hover_card.get_theme_stylebox("panel") as StyleBoxFlat).bg_color
 	hover_card.mouse_entered.emit()
-	var hover_bg := (hover_card.get_theme_stylebox("panel") as FineBox).piece
+	var hover_bg := (hover_card.get_theme_stylebox("panel") as StyleBoxFlat).bg_color
 	_check(hover_bg != base_bg, "hover destaca o cartão sob o mouse")
 	hover_card.mouse_exited.emit()
-	_check((hover_card.get_theme_stylebox("panel") as FineBox).piece == base_bg,
+	_check((hover_card.get_theme_stylebox("panel") as StyleBoxFlat).bg_color == base_bg,
 		"sair com o mouse devolve o estilo normal")
 
 	var click := InputEventMouseButton.new()
@@ -334,8 +334,8 @@ func _check_selection_options() -> void:
 func _card_is_highlighted(card: Control) -> bool:
 	if card == null:
 		return false
-	var box := card.get_theme_stylebox("panel") as FineBox
-	return box != null and box.piece == &"card_dark_on"
+	var box := card.get_theme_stylebox("panel") as StyleBoxFlat
+	return box != null and box.border_width_left == 2
 
 
 func _check_world_blocked() -> void:
