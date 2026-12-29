@@ -114,8 +114,7 @@ func next_look() -> void:
 ## O Lumon aparece em algum encontro selvagem? (EXTRA_HABITATS: encontros fora da tabela das regioes.)
 static func is_wild(monster_id: StringName) -> bool:
 	for region: RegionData in RegionCatalog.build_all():
-		if region != null and region.encounters != null and (region.encounters.has_monster(monster_id, false) \
-				or region.encounters.has_monster(monster_id, true)):
+		if region != null and (region.has_wild(monster_id, false) or region.has_wild(monster_id, true)):
 			return true
 	return EXTRA_HABITATS.has(monster_id) and not monster_id in QUEST_ONLY
 
@@ -134,10 +133,10 @@ static func habitat(monster_id: StringName) -> String:
 		return String(EXTRA_HABITATS[monster_id])
 	var places: Array[String] = []
 	for region: RegionData in RegionCatalog.build_all():
-		if region == null or region.encounters == null:
+		if region == null:
 			continue
-		var day := region.encounters.has_monster(monster_id, false)
-		var night := region.encounters.has_monster(monster_id, true)
+		var day := region.has_wild(monster_id, false)
+		var night := region.has_wild(monster_id, true)
 		if not day and not night:
 			continue
 		var when := "" if day and night else (" (de dia)" if day else " (à noite)")

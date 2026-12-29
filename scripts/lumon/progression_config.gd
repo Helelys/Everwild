@@ -56,6 +56,13 @@ extends Resource
 ## Nivel dos Lumons selvagens da floresta: de dia e de noite (minimo, maximo).
 @export var wild_day_levels: Vector2i = Vector2i(2, 4)
 @export var wild_night_levels: Vector2i = Vector2i(4, 6)
-## Regioes com faixa propria, dia e noite (2026-12-24): floresta ate' 6, praia
+## Regioes com faixa propria, dia e noite (2026-12-24): entrada da floresta 2-3
+## (RegionCatalog.FOREST_EDGE_ID, 2026-12-28), resto da floresta ate' 6, praia
 ## 6-10, caverna 11-20 (CaveConfig) e vulcao 20-30.
-@export var region_levels: Dictionary[StringName, Vector2i] = {&"beach": Vector2i(6, 10), &"volcano": Vector2i(20, 30), &"cemetery": Vector2i(30, 40)}
+@export var region_levels: Dictionary[StringName, Vector2i] = {&"forest_edge": Vector2i(2, 3), &"beach": Vector2i(6, 10), &"volcano": Vector2i(20, 30), &"cemetery": Vector2i(30, 40)}
+## Segundo Lumon, presente da Iara (2026-12-28, SecondLumon): vitorias na
+## floresta para ela chamar, nivel dele e o que cada inicial recebe (o tipo que
+## vence a fraqueza do inicial; com mais de um, o jogador escolhe).
+@export_range(0, 50) var gift_wins: int = 3
+@export_range(1, 50) var gift_level: int = 5
+@export var gift_options: Dictionary[StringName, PackedStringArray] = {}

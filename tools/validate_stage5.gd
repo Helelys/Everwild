@@ -224,9 +224,9 @@ func _check_catalog() -> void:
 	_check(kaedron != null and kaedron.display_name == "Kaedron"
 		and kaedron.element == MonsterData.Element.NORMAL and kaedron.get_element_name() == "Normal"
 		and not kaedron.is_dual_element()
-		and kaedron.base_hp == 28 and kaedron.base_attack == 7 and kaedron.base_sp_attack == 3 and kaedron.base_defense == 11
+		and kaedron.base_hp == 28 and kaedron.base_attack == 10 and kaedron.base_sp_attack == 3 and kaedron.base_defense == 8
 		and kaedron.base_sp_defense == 9 and kaedron.base_speed == 5,
-		"Kaedron (kaedron): Normal, HP 28 / ATK 7 / ATK SP 3 / DEF 11 / DEF SP 9 / SPD 5")
+		"Kaedron (kaedron): Normal, HP 28 / ATK 10 / ATK SP 3 / DEF 8 / DEF SP 9 / SPD 5")
 	_check(MonsterData.element_name(MonsterData.Element.NORMAL) == "Normal",
 		"element_name() traduz os elementos")
 

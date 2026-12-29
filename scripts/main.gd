@@ -178,6 +178,8 @@ var _quest_busy: bool = false
 var _was_indoor := false
 ## A conversa atual com a Iara e' sobre a pagina do diario.
 var _telling_iara: bool = false
+## A conversa atual com a Iara e' a entrega do segundo Lumon (SecondLumon).
+var _gifting: bool = false
 var _battle_return_position: Vector2 = Vector2.ZERO
 var _battle_return_position_valid: bool = false
 var _reward_manager: SoulRewardManager = SoulRewardManager.new()
@@ -1728,6 +1730,8 @@ func _refresh_quest() -> void:
 
 ## Objetivo da historia: O Coracao do Vale e, depois dele, o Quinto Guardiao.
 func _quest_text() -> String:
+	if SecondLumon.is_ready():
+		return SecondLumon.QUEST_TEXT
 	return FifthQuest.quest_text() if MainQuest.is_done() else MainQuest.quest_text()
 
 
@@ -1983,6 +1987,10 @@ func _on_npc_talk_requested(npc: Npc) -> void:
 		and MainQuest.step() == MainQuest.Step.TELL
 	if _telling_iara:
 		lines = PackedStringArray(MainQuest.LINES_IARA)
+	_gifting = npc.service == Npc.SERVICE_RESEARCH and not _telling_iara and SecondLumon.is_ready()
+	if _gifting:
+		_ui.open_dialog(npc.npc_name, PlayerProfile.fmt_lines(SecondLumon.lines()), SecondLumon.choices(), true)
+		return
 	if npc.service == Npc.SERVICE_FISHER:
 		if GameState.get_thalassor_stage() == ThalassorQuest.Stage.LETTER:
 			# Veio pela carta: a conversa e' a cutscene do conserto do barco.
@@ -2144,6 +2152,14 @@ func _on_dialog_finished() -> void:
 		_telling_iara = false
 		MainQuest.advance()
 		_refresh_quest()
+		_on_service_closed()
+		return
+	if _gifting:
+		_gifting = false
+		var notice := SecondLumon.give(int(_ui.get_dialog_box().call("get_choice")))
+		SfxPlayer.play(&"soul")
+		_refresh_quest()
+		_ui.show_notice(notice, 5.0)
 		_on_service_closed()
 		return
 	if npc != null and is_instance_valid(npc) and npc.service == Npc.SERVICE_FISHER:
@@ -2474,6 +2490,13 @@ func _current_encounter_node() -> Node:
 	return null
 
 
+## Chave da faixa de nivel dos selvagens: a regiao, ou a entrada dela no capim
+## de la' (GrassEncounter.zone_id).
+func _encounter_zone() -> StringName:
+	var grass := _current_encounter_node() as GrassEncounter
+	return grass.zone_id() if grass != null else _regions.get_current_region_id()
+
+
 ## Encontro sorteado pelo capim alto: abre a batalha contra o selvagem.
 ## Picaretada numa pedra com um Lumon dormindo (Rokthar, Veydrak): a pedra se
 ## levanta e a batalha comeca (sem parceiro em condicoes, segue so' uma pedra).
@@ -2532,7 +2555,7 @@ func _on_wild_encounter_requested(monster_id: StringName, level: int = 0) -> voi
 	battle.set("opponent_id", monster_id)
 	battle.set("opponent_look", _active_opponent_look)
 	battle.set("opponent_level", LumonProgression.clamp_level(level) if level > 0
-		else LumonProgression.roll_wild_level(_wild_rng, _is_night_here(), _regions.get_current_region_id()))
+		else LumonProgression.roll_wild_level(_wild_rng, _is_night_here(), _encounter_zone()))
 	battle.set("action_delay", BATTLE_ACTION_DELAY)
 	battle.set("intro", true)
 	battle.set("field_style", BattleField.style_for(_battle_region()))
@@ -2646,6 +2669,8 @@ func _on_wild_battle_return_requested(outcome: int) -> void:
 			_resolve_boss_victory(monster_id)
 		else:
 			_resolve_wild_victory(monster_id)
+			if _regions.get_current_region_id() == RegionCatalog.FOREST_ID and SecondLumon.count_win():
+				_refresh_quest()
 			_light_vigil_lamp(lamp)
 	elif outcome == BattleManager.Outcome.FLED:
 		Achievements.unlock(&"first_flee")

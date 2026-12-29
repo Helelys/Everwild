@@ -12,6 +12,9 @@ extends RefCounted
 
 const FARM_ID: StringName = &"farm"
 const FOREST_ID: StringName = &"forest"
+## Entrada da floresta (2026-12-28): nao e' uma regiao, so' a chave dos encontros
+## e da faixa de nivel do capim perto da porteira (GrassEncounter.edge_until_x).
+const FOREST_EDGE_ID: StringName = &"forest_edge"
 const CABIN_ID: StringName = &"cabin"
 const TOWN_ID: StringName = &"town"
 const SHOP_ID: StringName = &"shop"
@@ -240,6 +243,7 @@ static func _build_forest() -> RegionData:
 	data.display_name = "Floresta"
 	data.scene_path = FOREST_SCENE_PATH
 	data.encounters = _forest_encounters()
+	data.edge_encounters = _forest_edge_encounters()
 	return data
 
 
@@ -281,6 +285,20 @@ static func _forest_encounters() -> EncounterConfig:
 	]
 	config.daytime_entries = daytime
 	config.nighttime_entries = nighttime
+	return config
+
+
+## Entrada da floresta, dia e noite: so' Lumons Normais, para nenhum inicial
+## comecar com vantagem ou desvantagem de elemento.
+static func _forest_edge_encounters() -> EncounterConfig:
+	var config := EncounterConfig.new()
+	config.region_id = FOREST_EDGE_ID
+	var entries: Array[Dictionary] = [
+		EncounterConfig.make_entry(MonsterCatalog.RAVOK_ID, 50),
+		EncounterConfig.make_entry(MonsterCatalog.MORVANE_ID, 50),
+	]
+	config.daytime_entries = entries
+	config.nighttime_entries = entries.duplicate(true)
 	return config
 
 
@@ -347,6 +365,14 @@ static func _encounters(region_id: StringName) -> EncounterConfig:
 	var config := EncounterConfig.new()
 	config.region_id = region_id
 	return config
+
+
+## Encontros da entrada de uma regiao (null = sem entrada propria).
+static func get_edge_config(region_id: StringName) -> EncounterConfig:
+	for region: RegionData in build_all():
+		if region != null and region.id == region_id:
+			return region.edge_encounters
+	return null
 
 
 ## Configuracao de encontros de uma regiao ja cadastrada (null se nao existir).
